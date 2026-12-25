@@ -104,4 +104,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
 
 Open [localhost](http://127.0.0.1:8000/). The public site serves this layout from the `gh-pages` branch. The `main` branch holds the source. No external model service or API key is required.
 
-[Dependencies and notices](docs/THIRD-PARTY.md)
+## Software license
+
+The [MIT License](LICENSE) covers only the project's original software, including the C++ generator, viewer code and tools. You may modify and redistribute it, use it commercially or sell copies. Keep the copyright and permission notices in all copies or substantial portions of the software.
+
+The license does not cover OEM materials, logos, photos, model assets or print files. This includes CAD drawings, meshes and printable parts. Third-party dependencies keep their [own licenses and notices](docs/THIRD-PARTY.md).

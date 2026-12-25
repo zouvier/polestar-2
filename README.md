@@ -1,5 +1,9 @@
 # Polestar 2 · MY24 Pilot, Plus and Performance
 
+> **Unofficial digital twin.** This is an independent, non-commercial educational and hobby project. It is not affiliated with, sponsored by, endorsed by or approved by Polestar or any other original equipment manufacturer (OEM).
+>
+> The [MIT License](LICENSE) permits commercial use of the original software. It does **not** cover the model or print files. This project authorizes no commercial use of those assets. [Read the use and safety notes](#before-using-a-part).
+
 A full-size C++20 reference model for the US left-hand-drive Long range Dual motor. It starts in Magnesium with Zinc Nappa upholstery and staggered 20-inch Performance wheels.
 
 **[Open the 3D viewer](https://zouvier.github.io/polestar-2/)** · [Download the model and print files](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) · [Dimension drawings](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/dimensions.pdf)
@@ -9,6 +13,10 @@ A full-size C++20 reference model for the US left-hand-drive Long range Dual mot
 Explore 5,380 named parts in the stock assembly. Select a panel to fade its surroundings, open the doors and liftback, or inspect the [steering controls](https://zouvier.github.io/polestar-2/#driver) and [floor mat pins](https://zouvier.github.io/polestar-2/#clips). The online viewer loads geometry as you go. The [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) is a single self-contained HTML file.
 
 ## Before using a part
+
+**Rights and reuse.** Names, trademarks, logos, vehicle designs and other intellectual property belong to their respective rights holders. This project grants no permission to use them. The model and print files are provided for non-commercial educational visualization and evaluation of prototypes and display models. This notice grants no asset license. Including the model in a game, distributing it or reusing it in other ways may require separate permission from the relevant rights holders.
+
+**Safety and limits.** These experimental reconstructions and estimates are uncertified. To the fullest extent permitted by law, they are supplied as-is without warranties of accuracy, fit, fitness for any purpose, safety or noninfringement. You must independently check what rights you have, whether the files suit your purpose and what risks you face. Never install unvalidated printed parts on a real vehicle or use them in safety-critical applications.
 
 **Scale is 1:1. Physical fit is unverified.** The published length is 4,606 mm, the width is 1,859 mm or 1,985 mm with the mirrors extended, and Performance height is 1,473 mm. The wheelbase is 2,735 mm. Front and rear tracks are 1,602 mm and 1,601 mm. [Polestar gives the reference conditions here](https://www.polestar.com/us/manual/polestar-2/2024/article/600bb602685314bdc0a80151151322eb/).
 
@@ -39,6 +47,8 @@ Use a WebGL 2 browser. For offline viewing, download the HTML file and open it l
 | [Surface check](https://zouvier.github.io/polestar-2/#survey) | Review registered measurements against the exact component. The supplied examples are synthetic. |
 
 ## Pick a file
+
+> **Unofficial model and print files.** For non-commercial educational visualization and prototype or display evaluation. The software's MIT license does not cover these files. No commercial asset use is authorized. Check [rights, fit and safety](#before-using-a-part) before downloading.
 
 All files are available in [the V2 release](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0). Check downloads against [SHA256SUMS.txt](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/SHA256SUMS.txt).
 

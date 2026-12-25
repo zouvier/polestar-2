@@ -22,6 +22,7 @@ button:active:not(:disabled){background:#cbd2d4}
 .brand{gap:14px;flex:1}
 h1,h2,h3,h4,strong{font-weight:500}
 h1{font-size:26px;line-height:1.1;letter-spacing:-1px}
+h1 small{display:inline-block;vertical-align:middle;letter-spacing:normal;color:inherit}
 .sub,small,.label,h4{color:var(--soft);font-size:12px}
 .sub{display:block;margin-top:4px;line-height:1.2}
 .sub span{padding:0 4px;color:#8c989d}

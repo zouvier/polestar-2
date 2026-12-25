@@ -159,7 +159,7 @@ def release(base):
 
 
 def source():
-    src = [Path(p) for p in ("README.md", "CMakeLists.txt", ".gitignore")]
+    src = [Path(p) for p in ("README.md", "LICENSE", "CMakeLists.txt", ".gitignore")]
     for folder in ("config", "docs", "examples", "include", "src", "tests", "tools", "viewer"):
         src.extend(files(Path(folder)))
     return {f.as_posix(): f for f in src}
@@ -213,9 +213,9 @@ def archive(dest, name, contents, create):
     return filename
 
 
-CAD_NOTE = b"""POLESTAR 2 / MY24 / LONG RANGE DUAL MOTOR / PILOT + PLUS + PERFORMANCE
-
-Use millimeters. X increases from nose to tail, Y to vehicle right and Z upward.
+USE_NOTICE = (Path(__file__).resolve().parents[1] / "docs" / "MODEL-USE.txt").read_bytes()
+HEADER = b"POLESTAR 2 / MY24 / LONG RANGE DUAL MOTOR / PILOT + PLUS + PERFORMANCE\n\n" + USE_NOTICE + b"\n"
+CAD_NOTE = HEADER + b"""Use millimeters. X increases from nose to tail, Y to vehicle right and Z upward.
 Stock layout: cad/vehicle.step contains the native subset. It omits components.
 Use parts/step-index.csv for the individual STEP paths. Filter by vehicle or
 selected wheel set. Import each required part once, at the existing origin.
@@ -229,9 +229,7 @@ Never drill or certify wheel, brake, battery or structural work from this model.
 Consult docs/SOURCES.md and docs/MEASUREMENT.md before using an interface.
 """
 
-PRINT_NOTE = b"""POLESTAR 2 / MY24 / LONG RANGE DUAL MOTOR / PILOT + PLUS + PERFORMANCE
-
-Start with print/factory20-1to24.3mf at 100 percent. It is 191.917 mm long.
+PRINT_NOTE = HEADER + b"""Start with print/factory20-1to24.3mf at 100 percent. It is 191.917 mm long.
 The full-mm display is 4,606 mm long. STL units are millimeters.
 The display uses fixed wheels and reinforced features in one solid.
 Place tires down. Review supports under the body, mirrors and arches.

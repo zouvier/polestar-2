@@ -28,8 +28,10 @@ SETS = {
     "Polestar-2-reference.zip": ["dimensions.svg", "dimensions.pdf", "reports", "sections", "surface-examples", "references"],
 }
 ALLOWED = {".step",".json",".3mf",".stl",".csv",".svg",".pdf",".dxf",".glb",".png"}
-NOTE = """Polestar 2 MY24 | Long range Dual motor | Pilot, Plus and Performance
+USE_NOTICE = (Path(__file__).resolve().parents[1] / "docs" / "MODEL-USE.txt").read_text(encoding="utf-8")
+NOTE = f"""Polestar 2 MY24 | Long range Dual motor | Pilot, Plus and Performance
 
+{USE_NOTICE}
 Independent reconstruction. Estimated dimensions and interfaces. Check your
 actual vehicle before designing parts. Physical fit and safety are unverified.
 Never use the model to approve safety-critical vehicle modifications.

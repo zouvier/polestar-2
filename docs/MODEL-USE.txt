@@ -1,0 +1,23 @@
+Unofficial digital twin
+
+This independent, non-commercial educational and hobby project is not
+affiliated with, sponsored by, endorsed by or approved by Polestar or any
+other original equipment manufacturer (OEM). Names, trademarks, logos,
+vehicle designs and other intellectual property belong to their respective
+rights holders. This project grants no permission to use them.
+
+The MIT License permits commercial use of the original software. It does not
+cover model or print files. These files are provided for non-commercial
+educational visualization and evaluation of prototypes and display models.
+This notice grants no asset license. This project authorizes no commercial
+use of these assets. Including them in a game, distributing them or
+otherwise reusing them may require separate permission from the relevant
+rights holders.
+
+These experimental reconstructions and estimates are uncertified. To the
+fullest extent permitted by law, they are supplied as-is without warranties
+of accuracy, fit, fitness for any purpose, safety or noninfringement. You
+must independently check what rights you have, whether the files suit your
+purpose and what risks you face. Never install unvalidated printed parts on
+a real vehicle or use them in safety-critical applications. Never rely on
+these estimates for high-voltage work.

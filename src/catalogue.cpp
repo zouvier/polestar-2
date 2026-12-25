@@ -1,6 +1,7 @@
 #include "dxf.hpp"
 #include "p2/contact.hpp"
 #include "p2/assembly.hpp"
+#include "part-numbers.hpp"
 #include <manifold/cross_section.h>
 #include <fstream>
 #include <iomanip>
@@ -103,10 +104,18 @@ void writeComponents(const fs::path& root,const Model& full,bool exportMeshes,
     const fs::path parts=root/"parts";
     fs::create_directories(parts);
     fs::create_directories(root/"reports");
+    const auto numbers=Json::parse(referenceData);
+    std::map<std::string,const Json*> byId;
+    for(const auto& group:numbers.at("components")){
+        if(group.value("wheel",selected)!=selected)continue;
+        for(std::string id:group.at("ids"))
+            if(!byId.emplace(id,&group).second)throw std::logic_error("Repeated reference group "+id);
+    }
     std::ofstream csv(parts/"parts.csv");
     csv.exceptions(std::ios::badbit|std::ios::failbit);
     csv<<"component_id,assembly_id,assembly,component,class,role,primary,finish,triangles,shells,"
-          "min_x_mm,min_y_mm,min_z_mm,max_x_mm,max_y_mm,max_z_mm,area_mm2,volume_mm3,stl,evidence,fit_verified,step_file,step_product,step_scope\n";
+          "min_x_mm,min_y_mm,min_z_mm,max_x_mm,max_y_mm,max_z_mm,area_mm2,volume_mm3,stl,evidence,fit_verified,step_file,step_product,step_scope,"
+          "oe_manufacturer_status,part_numbers,reference_applicability,reference_sources\n";
     csv<<std::fixed<<std::setprecision(6);
     Json list=Json::array();
     std::set<std::string> ids;
@@ -115,6 +124,26 @@ void writeComponents(const fs::path& root,const Model& full,bool exportMeshes,
         auto id=c.next(part);
         if(!ids.insert(id).second)throw std::logic_error("Duplicate part ID "+id);
         auto entry=component(part,id);
+        std::string status="unknown",codes,scope,links;
+        entry["references"]=Json::array();
+        if(auto it=byId.find(id);it!=byId.end()){
+            const auto& group=*it->second;
+            entry["references"]=group.at("references");
+            entry["reference_applicability"]=scope=group.at("applicability").get<std::string>();
+            std::set<std::string> cited;
+            for(const auto& ref:group.at("references")){
+                auto type=ref.at("type").get<std::string>();
+                if((type=="oe"||type=="manufacturer")&&status!="known")status=ref.at("status");
+                if(!codes.empty())codes+=" | ";
+                codes+=type+" "+ref.at("number").get<std::string>();
+                for(std::string alias:ref.value("aliases",Json::array()))codes+=" / "+alias;
+                for(std::string key:ref.at("sources"))if(cited.insert(key).second){
+                    if(!links.empty())links+=" | ";
+                    links+=numbers.at("sources").at(key).at(1).get<std::string>();
+                }
+            }
+        }
+        entry["oe_manufacturer_status"]=status;
         auto a=classify(part);
         std::string group=fileId(a.title),path;
         auto m=exchangeMesh(part);
@@ -138,7 +167,7 @@ void writeComponents(const fs::path& root,const Model& full,bool exportMeshes,
         csv<<m.SurfaceArea()<<','<<m.Volume()<<','<<path<<','<<quote(part.basis)<<",false,";
         if(!step.is_null())csv<<step.at("file").get<std::string>()<<','<<quote(step.at("product").get<std::string>())<<','<<step.at("scope").get<std::string>();
         else csv<<",,";
-        csv<<"\n";
+        csv<<','<<status<<','<<quote(codes)<<','<<quote(scope)<<','<<quote(links)<<"\n";
     }
     csv.close();
     native.check();
@@ -161,6 +190,7 @@ void writeComponents(const fs::path& root,const Model& full,bool exportMeshes,
         other.check();
     }
     writeJson(root/"reports"/"parts.json",{{"units","mm"},{"axes","+X rearward, +Y vehicle right, +Z up"},
+        {"reference_sources",numbers.at("sources")},{"optional_kits",numbers.at("kits")},
         {"origin","Front plane, car center plane, nominal ground"},{"fit_verified",false},{"wheel",selected},{"component_count",full.parts.size()},{"alternate_wheel_step",std::move(alternate)},
         {"alternate_wheel_stl",std::move(wheelMeshes)},{"components",std::move(list)}});
     if(exportMeshes){

@@ -36,6 +36,17 @@ h1 small{display:inline-block;vertical-align:middle;letter-spacing:normal;color:
 #car{touch-action:none;cursor:grab;outline-offset:-3px}
 #stage[data-tool=measure] #car{cursor:crosshair}
 #car:active{cursor:grabbing}
+#roadmap,#quickView{position:absolute;left:var(--pad);border-radius:10px;background:#ffffffdf;box-shadow:0 2px 7px #192c3810;font-size:13px}
+#roadmap{top:3px;padding:0 13px;max-width:min(324px,calc(100% - 2 * var(--pad)));z-index:1}
+#roadmap summary{padding:10px 0;font-weight:600;color:var(--ink)}
+#roadmap summary::marker{color:#a55d06}
+#roadmap span{color:var(--soft);margin-left:10px;font-weight:400}
+#roadmap[open]{background:#fafcfc;box-shadow:0 8px 32px #192c3824;max-height:85%;overflow:auto}
+#roadmap p{margin:0 0 12px;line-height:1.5}
+#quickView{bottom:3px;color:var(--soft)}
+#quickView span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#studio:is(.open,.collapsed) :is(#roadmap,#quickView),#stage[data-altered] #roadmap,#stage[data-ready]:not([data-ready^="car-"]) #roadmap{display:none}
+#resolution{display:block;margin-top:7px}
 #markers{pointer-events:none;stroke:#fff;stroke-width:2.5;fill:#df8714;filter:drop-shadow(0 1px 2px #14232999)}
 #distance,#loading,#toast{background:#15232cee;color:#fff;position:absolute;z-index:2;border-radius:8px;padding:9px 14px;max-width:92%;font-size:13px;text-align:center;pointer-events:none}
 #distance{font-variant-numeric:tabular-nums;transform:translate(-50%,calc(-100% - 8px));white-space:nowrap}
@@ -101,6 +112,14 @@ input#at{max-width:85px}
 #results{margin:0 -7px}
 #results .result{display:block;min-height:49px;text-align:left;border-top:1px solid #e0e5e6;border-radius:0;width:100%;padding:9px 7px;font-weight:500;overflow-wrap:anywhere}
 .result small{display:block;margin-top:4px;line-height:1.25}
+#refTools{display:flex;align-items:center;justify-content:space-between;margin:-5px 0 4px}
+.references{padding:9px 10px;margin:8px 0;background:#eaf0f1;border-radius:7px;overflow-wrap:anywhere}
+.references strong,.references small,.references a{display:block}
+.references a{color:#285269;text-underline-offset:2px}
+.references small{margin-top:5px;font-size:12px}
+.result .refLabel{font-size:12px;color:#20546a}
+#results .references{margin:5px 7px}
+#results .result code{display:block;font-size:11px;margin-top:4px}
 #more,.wide{width:100%;margin-top:10px}
 #detail .downloads{margin:12px 0 16px;border-top:1px solid #dce1e4;padding-top:6px}
 #detail .downloads p{margin:6px 0;line-height:1.45;font-size:12px}
@@ -236,7 +255,7 @@ th{font-weight:500}
 @media(max-width:1000px){.packages{display:none}}
 @media(max-width:700px) and (orientation:portrait) and (min-height:670px){
   #studio:not(.open,.collapsed) #stage[data-ready^="car-"]:not([data-altered]) #mobileInfo{
-    display:flex;position:absolute;bottom:4.5%;left:0;right:0;flex-direction:column;align-items:center;pointer-events:none
+    display:flex;position:absolute;bottom:50px;left:0;right:0;flex-direction:column;align-items:center;pointer-events:none
   }
   #mobileInfo button{pointer-events:auto;font-size:14px}
   #mobileInfo small{font-size:11px}
@@ -680,4 +699,23 @@ button,input,select{-webkit-tap-highlight-color:transparent}
   .detailFirst #linkageOptions{margin-bottom:6px}
   .detailFirst #linkageDetail{min-height:33px}
   #drawer .detailFirst #playLatch{min-height:37px}
+}
+@media(max-width:700px),(max-height:610px){
+  #roadmap{font-size:12px;padding:0 9px}
+  #roadmap summary{padding:9px 0}
+  #roadmap:not([open]) span{display:none}
+  #quickView{font-size:12px;min-height:34px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  #quickView{left:50%;transform:translateX(-50%);white-space:nowrap}
+  #roadmap[open]{max-width:calc(100% - 2 * var(--pad))}
+}
+@media(min-width:365px) and (max-width:700px) and (orientation:portrait){
+  #roadmap:not([open]) span{display:block;font-size:11px;margin:1px 0 0 12px}
+}
+@media(max-width:355px) and (orientation:portrait){
+  #roadmap{left:5px;padding:0 6px;font-size:11px}
+}
+@media(max-height:610px) and (orientation:landscape){
+  #quickView{font-size:11px;padding:4px 7px}
 }

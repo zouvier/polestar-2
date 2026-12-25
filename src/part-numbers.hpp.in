@@ -1,0 +1,5 @@
+#pragma once
+// The same reference list used by the viewer. No runtime path dependency.
+namespace p2 {
+inline constexpr char referenceData[] = R"catalogue(@P2_REFERENCES@)catalogue";
+}

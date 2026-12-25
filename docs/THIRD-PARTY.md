@@ -11,6 +11,8 @@ The vehicle reference was constructed procedurally from the [documented dimensio
 
 ## Build and verification tools
 
+The streamed preview builder uses the MIT-licensed meshoptimizer simplifier by Arseny Kapoulkine included in the pinned Three.js package. It runs locally during packaging. The preview contains reduced geometry derived from this project's model.
+
 CMake resolves pinned source archives for the two C++ dependencies. The optional native CAD build links to an installed [Open CASCADE](https://dev.opencascade.org/project/licensing) 7.9.3. The Apple silicon bootstrap downloads a checksum-pinned micromamba archive and installs a local conda-forge package and dependencies. Those libraries and installers are excluded from this delivery.
 
 The viewer build and tests use the packages recorded in [package-lock.json](../viewer/package-lock.json), plus a local Chrome browser. The QA scripts use [these Python packages](../tools/requirements-qa.txt). Blender and PrusaSlicer were used for rendering and print simulation. The original tools, browser, Python environments, installers, Node modules and their caches are excluded.

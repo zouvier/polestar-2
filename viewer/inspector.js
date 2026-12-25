@@ -1,4 +1,5 @@
 import { stepFiles } from "./step-files.js";
+import {references,referenceCSV,sources,status,statusName,typeName} from "./part-numbers.js";
 import * as T from "three";
 import {inspectionParts} from "./pair-section.js";
 import {openingInspector} from "./openings.js";
@@ -18,7 +19,7 @@ import { remote,signalSurface,litFinish } from "./remote.js";
 import { configuration } from "./appearance.js";
 import { viewport } from "./stage.js";
 import { overlays } from "./overlay.js";
-import { unpack, geometry, position, poseMatrices, mm, finish, binarySTL } from "./geometry.js";
+import {unpack,geometry,position,poseMatrices,mm,finish,binarySTL,previewIndex,loadPreview,previewGeometry} from "./geometry.js";
 
 const $=id=>document.getElementById(id),all=q=>document.querySelectorAll(q);
 const show=(id,on)=>$(id).hidden=!on;
@@ -90,6 +91,8 @@ async function main(){
     if(s.compare){clearPoints();return sync(typeof reframe==="string"?reframe:reframe?"overlay":null);}
   },()=>{if(s.compare){clearPoints();showContext();view.draw();}},save);
   const cached=new Map(),materials=new Map();
+  const preview=previewIndex(),proxies=new Map();
+  let previewData,showingPreview=false;
   let lookup=new Map(),records=[],epoch=0,shown=[],pageLimit=35,scrollList=0;
   const current=()=>lookup.get(s.selected);
   let cutaway=false;
@@ -307,15 +310,17 @@ async function main(){
     }
     showContext();
   }
+  function meshFor(r,geo){
+    const mesh=new T.Mesh(geo,material(r));
+    mesh.matrixAutoUpdate=false;mesh.name=r.component_id;mesh.userData.record=r;
+    return mesh;
+  }
   function request(r){
     let entry=cached.get(r);
     if(!entry){
       entry={};cached.set(r,entry);
-      entry.ready=geometry(r).then(geo=>{
-        const mesh=new T.Mesh(geo,material(r));
-        mesh.matrixAutoUpdate=false;mesh.name=r.component_id;mesh.userData.record=r;
-        entry.mesh=mesh;
-      });
+      entry.ready=geometry(r).then(geo=>{entry.mesh=meshFor(r,geo);})
+        .catch(e=>{cached.delete(r);throw e;});
     }
     return entry.ready;
   }
@@ -394,24 +399,42 @@ async function main(){
     if(s.compare&&overlay.selected?.study&&s.wheel!==src.selected){
       s.wheel=src.selected;setupCatalogue();wheelInfo();catalogue();
     }
-    const id=++epoch,needed=records.filter(visible);
-    const todo=needed.filter(r=>!cached.get(r)?.mesh);
+    const id=++epoch;
+    // Preview meshes live separately. A selection replaces only its proxy with
+    // the exact component. All cuts, measurements and motion use original data.
+    const quick=!!preview&&installed()&&s.wheel===src.selected&&!full()&&
+      !["measure","inlet","cargo"].includes(s.tool);
+    const chosen=current();
+    const needed=records.filter(r=>quick?r===chosen||!!preview.ranges[r.blob]:visible(r));
+    const todo=needed.filter(r=>(!quick||r===chosen)&&!cached.get(r)?.mesh);
     stage.dataset.busy="true";
-    if(todo.length){
+    show("resolution",false);
+    show("quickView",false);
+    if(todo.length||(quick&&!proxies.size)){
       show("loading",true);
-      text("progress",shown.length?"Loading components…":"Opening local model…");
+      text("progress",quick&&!proxies.size?"Loading exterior preview…":"Loading full detail…");
     }
     try{
-      let next=0;
+      let next=0,completed=0;
       async function loader(){
         while(next<todo.length&&id===epoch){
           const r=todo[next++];await request(r);
-          if(id===epoch&&next%36===0)text("progress","Loading "+Math.round(100*next/todo.length)+"%");
+          ++completed;
+          if(id===epoch&&completed%36===0)text("progress","Full detail · "+Math.round(100*completed/todo.length)+"%");
         }
       }
-      await Promise.all(Array.from({length:Math.min(6,todo.length)},loader));
+      const jobs=Array.from({length:Math.min(6,todo.length)},loader);
+      if(quick&&!proxies.size)jobs.push(previewData??=loadPreview(preview));
+      await Promise.all(jobs);
       if(id!==epoch)return;
-      shown=needed.map(r=>cached.get(r).mesh);
+      if(quick&&!proxies.size){
+        const bytes=await previewData;
+        if(id!==epoch)return;
+        for(const r of records)if(preview.ranges[r.blob])
+          proxies.set(r,meshFor(r,previewGeometry(r,bytes,preview.ranges[r.blob])));
+      }
+      showingPreview=quick;
+      shown=needed.map(r=>quick&&r!==chosen?proxies.get(r):cached.get(r).mesh);
       for(const m of shown)if(screenPart(m.name))m.visible=true;
       if(s.compare&&overlay.selected)shown.push(...overlay.meshes);
       retint();pose();
@@ -419,8 +442,11 @@ async function main(){
       view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent);
       opening?.attach();
       if(!s.compare)view.marker(null);
+      // On return from a large view, free decoded geometry and GPU buffers.
+      // Compressed groups stay reusable during the visit.
+      const trim=quick&&cached.size>64;
       for(const [r,entry] of cached){
-        if(entry.mesh&&r.layer!==s.wheel&&r.layer!=="cabin"&&r.layer!=="exterior"){
+        if(entry.mesh&&((trim&&r!==chosen)||(r.layer!==s.wheel&&r.layer!=="cabin"&&r.layer!=="exterior"))){
           entry.mesh.geometry.dispose();cached.delete(r);
         }
       }
@@ -431,8 +457,10 @@ async function main(){
       stage.dataset.ready=(s.compare?"compare":s.mode)+"-"+s.wheel;
       stage.dataset.busy="false";
       stage.dataset.revision=String(id);
+      show("quickView",quick);
+      show("resolution",quick&&!!chosen);
       text("density",needed.length.toLocaleString("en-US")+" visible of "+records.length.toLocaleString("en-US")+
-        " components. Opening, sectioning or removing parts also reveals concealed structure.");
+        (quick?" components. Simplified exterior and cabin context. Select a part to load its full geometry.":" components. Opening, sectioning or removing parts also reveals concealed structure."));
       show("loading",false);
       if(!shown.length)message("No components visible. Use Restore all.");
       $("export").disabled=!current()?.mm||!cached.get(current())?.mesh;
@@ -499,7 +527,10 @@ async function main(){
     }
     if(tool==="compare"&&!s.compare){
       resetVisibility();resetPoses();clearPoints();clearClip();
-      s.mode="car";s.compare=true;views();drawer(tool);sync(overlay.selected?.study?"pair":"overlay");return;
+      s.mode="car";s.compare=true;views();drawer(tool);
+      if(preview&&!overlay.selected)overlay.init();
+      else sync(overlay.selected?.study?"pair":"overlay");
+      return;
     }
     if(["motion","explode"].includes(tool)&&s.compare){
       s.compare=false;resetVisibility();sync("angle");
@@ -509,7 +540,13 @@ async function main(){
     }
     drawer(tool);
     if(tool==="parts")catalogue();
-    if(tool==="measure")clearPoints();
+    if(tool==="measure"){
+      clearPoints();
+      if(preview&&installed()&&!full()){
+        $("full").checked=s.deep=true;
+        sync();
+      }
+    }
     if(tool==="section"&&!s.section){
       clearPoints();s.section=true;clip(true);sync();
     }
@@ -554,9 +591,12 @@ async function main(){
     show("listBox",!current());show("detail",!!current());
     if(current())detail(current());else results();
   }
+  let numbers;
   function setupCatalogue(){
     records=[...layers.exterior,...layers.cabin,...layers[s.wheel]];
     lookup=new Map(records.map(r=>[r.component_id,r]));
+    numbers=references(s.wheel);
+    text("coverage",numbers.byId.size+" of "+records.length.toLocaleString("en-US")+" referenced");
     const assemblies=new Map(records.map(r=>[r.assembly_id,r.assembly]));
     const prior=$("assembly").value;
     $("assembly").replaceChildren(new Option("All assemblies",""));
@@ -565,20 +605,45 @@ async function main(){
     }
     if(assemblies.has(prior))$("assembly").value=prior;
   }
+  click("refCSV",()=>save(new Blob([referenceCSV(records,numbers,s.wheel)],{type:"text/csv;charset=utf-8"}),"part-references-"+s.wheel+".csv"));
+  function evidence(box,group){
+    box.replaceChildren();
+    if(!group){box.append(node("small","OE / manufacturer · Not identified"));return;}
+    if(group.name)box.append(node("strong",group.name+" · Optional kit only"));
+    for(const ref of group.references){
+      const line=node("small",typeName[ref.type]+" · "+statusName[ref.status]+" ");
+      line.append(node("code",[ref.number,...ref.aliases||[]].join(" / ")));
+      box.append(line);
+    }
+    box.append(node("small",group.applicability+" Exact fit unverified. Confirm with an authorized parts or service source."));
+    for(const key of new Set(group.references.flatMap(r=>r.sources))){
+      const [label,url]=sources[key],link=node("a",label+" ↗");
+      link.href=url;link.target="_blank";link.rel="noopener noreferrer";box.append(link);
+    }
+  }
   function results(){
-    const words=$("search").value.trim().toLowerCase().split(/\s+/),group=$("assembly").value;
-    const list=records.filter(r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r))&&(!group||group===r.assembly_id)&&words.every(w=>r.index.includes(w)));
-    text("listCount",list.length.toLocaleString("en-US")+" components");
+    const query=$("search").value,group=$("assembly").value,match=numbers.search(query);
+    const id=query.trim().toLowerCase();
+    const exactId=lookup.has(id);
+    const list=records.filter(r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r))&&(!group||group===r.assembly_id)&&(exactId?r.component_id===id:match.accepts(r)));
+    const kits=group?[]:match.kits;
+    text("listCount",list.length.toLocaleString("en-US")+(list.length===1?" component":" components")+(kits.length?" · "+kits.length+" optional kit"+(kits.length===1?"":"s"):""));
     const rows=list.slice(0,pageLimit).map(r=>{
       const b=node("button",r.component,"result");
       b.dataset.id=r.component_id;b.title=r.component_id;
       b.append(node("small",(s.hidden.has(r.component_id)?"Hidden · ":"")+r.assembly+" / "+r.class));
+      const group=numbers.byId.get(r.component_id);
+      b.append(node("code",r.component_id));
+      const summary=group?group.references.map(ref=>typeName[ref.type]+" "+ref.number).join(" · "):"OE / manufacturer";
+      b.append(node("small",summary+" · "+statusName[status(group)],group?"refLabel":""));
       b.onclick=()=>{scrollList=$("scroll").scrollTop;select(r,true);};
       return b;
     });
-    $("results").replaceChildren(...rows);
+    $("results").replaceChildren(...kits.map(kit=>{
+      const box=node("div",undefined,"references");evidence(box,kit);return box;
+    }),...rows);
     show("more",pageLimit<list.length);
-    if(!list.length)$("results").append(node("p","No matches. Try a shorter name or clear the assembly filter."));
+    if(!list.length&&!kits.length)$("results").append(node("p","No matches. Check the full number, try a shorter name or clear the assembly filter."));
   }
   function select(r,fromList=false){
     if(!r)return;
@@ -594,6 +659,7 @@ async function main(){
   const stepButtons=stepFiles({$,current,save,message});
   function detail(r){
     text("partName",r.component);text("partId",r.component_id);
+    evidence($("partReferences"),numbers.byId.get(r.component_id));
     const assembly=records.filter(a=>a.assembly_id===r.assembly_id).length;
     text("isolateAssembly","Assembly ("+assembly+")");
     $("isolateAssembly").setAttribute("aria-label","Isolate assembly");
@@ -1023,6 +1089,7 @@ async function main(){
   click("paintTool",()=>toggle("paint"));click("cabinPaint",()=>paintView("front"));
   for(const b of all("[data-preview]"))b.onclick=()=>paintView(b.dataset.preview);
   $("full").onchange=()=>{s.deep=$("full").checked;sync();};
+  click("quickView",()=>{$("full").checked=s.deep=true;sync();});
   const packMotion=packPlayer({s,apply(){
     sliders.stack(s.stack);flags();view.rapid();pose();
   }});
@@ -1417,15 +1484,20 @@ async function main(){
       })
     }:null,opening:opening?.stats(),remote:keySim.stats(),lighting:lamps.stats(),packMotion:packMotion.state(),animation:actuator.state(),block:trial?.stats(),
     signals:shown.filter(m=>m.userData.record?.signal&&keySim.isLit(m.userData.record.signal)).map(m=>m.name),
-    ...view.stats(),appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
+    ...view.stats(),preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
     trayGlass:shown.some(m=>m.visible&&screenPart(m.name)),inlet:inlet?.stats(),cargo:cargo?.stats(),survey:survey.read(),trayCamera,isolatedCharger,switchSet,switchSide,pattern:switchNotes.stats(),visible:shown.length,loaded:cached.size,channels:{...s.channels},explode:s.explode,stack:s.stack,
     measurements:s.points.map(mm),isolated:s.isolated&&{...s.isolated},hidden:s.hidden.size,
     overlay:s.compare?overlay.selected?.name||null:null,check:s.compare?overlay.state:null,source:{...src.files},
     matrices:Object.fromEntries(shown.filter(m=>ids.includes(m.name)).map(m=>[m.name,m.matrix.toArray()]))
   })});
   setupCatalogue();wheelInfo();views();flags();clearPoints();
-  await overlay.init();
+  if(!preview)await overlay.init();
   function route(){
+    if(location.hash==="#parts"||location.hash.startsWith("#parts?")){
+      mode("car");$("assembly").value="";pageLimit=35;
+      $("search").value=new URLSearchParams(location.hash.split("?")[1]).get("q")||"";
+      drawer("parts");catalogue();return;
+    }
     const samples={"#sweep":"sweep","#samples":"samples-door-right","#hood-samples":"samples-hood-right"}[location.hash];
     if(samples&&overlay.has(samples)){
       returnToVehicle();resetPoses();s.compare=true;views();drawer("compare");

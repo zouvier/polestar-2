@@ -59,7 +59,13 @@
       <button id="visibilityFlag" hidden></button><button id="positionFlag" hidden></button>
       <button id="sectionFlag" hidden></button><button id="compareFlag" hidden>Overlay ×</button>
     </div>
-    <div id="loading" role="status"><span></span><div id="progress">Opening local model…</div></div>
+    <details id="roadmap">
+      <summary>Coming next <span>Electrical mapping</span></summary>
+      <p>Planned work starts with 12 V power, fuses, wiring harnesses, the high-voltage layout, charging, motors and sensors.</p>
+      <p>More verified part numbers, mechanical, interior and exterior refinements, interactive diagrams and more customization and export options are also planned.</p>
+    </details>
+    <button id="quickView" hidden>Exterior preview <span>Load full detail</span></button>
+    <div id="loading" role="status"><span></span><div id="progress">Opening model…</div></div>
     <div id="toast" role="status" hidden></div>
   </div>
   <aside id="drawer" class="surface" hidden aria-label="Inspection tools">
@@ -86,15 +92,16 @@
         <div id="views" class="matrix"></div>
         <div class="row"><button id="frameAll">Frame visible</button><button id="reset">Reset model</button></div>
         <button class="wide" id="chooseWheels" data-icon="wheel">Change wheel setup</button>
-        <label class="check"><input id="full" type="checkbox">Load concealed structure</label>
+        <label class="check"><input id="full" type="checkbox">Full detail · include concealed structure</label>
         <p id="density"></p>
         <p>Drag to orbit. Pinch or scroll to zoom. Pan with two fingers or the right mouse button.</p>
       </section>
       <section id="partsPanel" hidden>
         <div id="listBox">
-          <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Find a part, assembly or ID" aria-label="Find a component" autocomplete="off"></label>
+          <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Part number, name or ID" aria-label="Find a component by number, name, assembly or ID" autocomplete="off" spellcheck="false"></label>
           <label class="label" for="assembly">Assembly</label><select id="assembly"></select>
-          <div class="split"><small id="listCount"></small><button id="restore" class="link">Restore all</button></div>
+          <div class="split"><small id="listCount" role="status"></small><button id="restore" class="link">Restore all</button></div>
+          <div id="refTools"><button id="refCSV" class="link">Catalogue CSV</button><small id="coverage"></small></div>
           <div id="results"></div><button id="more">More components</button>
         </div>
         <div id="detail" hidden>
@@ -102,6 +109,8 @@
           <h3 id="partName"></h3>
           <div class="idrow"><code id="partId"></code><button class="icon" id="copyId" aria-label="Copy component ID" data-icon="copy"></button></div>
           <div class="row partActions"><button class="primary" id="isolate">Isolate part</button><button id="isolateAssembly">Assembly</button></div>
+          <div id="partReferences" class="references"></div>
+          <small id="resolution" hidden>Full-detail selection · simplified surroundings</small>
           <div class="row"><button id="hidePart">Hide part</button><button id="hideAssembly">Hide assembly</button></div>
           <div id="focusControls">
             <label class="slider" for="contextLevel"><span>Surroundings <output for="contextLevel" id="contextRead">28%</output></span>

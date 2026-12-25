@@ -5,6 +5,7 @@ import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { gzipSync, crc32 } from "node:zlib";
 import { encodeSTL } from "./pack-stl.mjs";
+import { validateReferences } from "./part-numbers.js";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
@@ -461,6 +462,7 @@ try{
       const dxf=info.section?input("references/door-sweep/inspection.dxf").toString("base64"):null;
       data.gauges.push({name:"sweep",check:true,dxf,blob:blob(fd,bytes)});
     }
+    validateReferences(data.layers);
     const manifest=blob(fd,Buffer.from(JSON.stringify(data)));
     fs.writeFileSync(fd,tail.replace("MANIFEST_ID",manifest));
   }finally{fs.closeSync(fd);}

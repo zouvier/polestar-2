@@ -43,6 +43,10 @@ add_library(p2core STATIC
   src/drawings.cpp src/contact.cpp src/clearance.cpp src/steering_column.cpp src/door_latch.cpp
 )
 target_include_directories(p2core PUBLIC include)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS config/part-numbers.json)
+file(READ config/part-numbers.json P2_REFERENCES)
+configure_file(src/part-numbers.hpp.in part-numbers.hpp @ONLY)
+set_source_files_properties(src/catalogue.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(p2core PUBLIC manifold nlohmann_json::nlohmann_json ZLIB::ZLIB)
 if(P2_STEP)
   list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/.deps/cad")

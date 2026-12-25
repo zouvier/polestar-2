@@ -1,0 +1,57 @@
+{
+  "sources": {
+    "glavista": ["Glavista", "https://www.glavista.com/en/windscreen-polestar-polestar-2-5dr-2020-8849agacmvz"],
+    "donor": ["Pacific Motors · MY24", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/local-pickup-only-front-windshield-window-glass-oem-31688222-polestar-2-2024"],
+    "mat": ["MAMOPARTS · mat", "https://mamoparts.com/en/polestar-2-rubber-mat-charging-tray-cover-31689535"],
+    "cap": ["MAMOPARTS · cap", "https://mamoparts.com/en/genuine-polestar-hubcap-for-performance-rim-32134984?c=19609"],
+    "carbon": ["MANN-FILTER · carbon", "https://www.mann-filter.com/en/catalog/search-results/product.suffix.html/cuk29010_mann-filter.html"],
+    "bio": ["MANN-FILTER · biofunctional", "https://www.mann-filter.com/uk-en/catalogue/search-results/product.suffix.html/fp29010_mann-filter.html"],
+    "manual": ["Polestar · US MY24", "https://www.polestar.com/us/manual/polestar-2/2024/article/03fc7b070649fcccc0a801513f993bc8/"]
+  },
+  "components": [
+    {
+      "ids": ["greenhouse-windscreen"],
+      "applicability": "Polestar 2 front pane only. Supplier and 2024 donor support the OE reference. No curvature or safety inference.",
+      "references": [
+        {"type": "oe", "number": "31688222", "aliases": ["3168 8222"], "status": "known", "sources": ["glavista", "donor"]},
+        {"type": "eurocode", "number": "8849AGACMVZ", "status": "known", "sources": ["glavista"]},
+        {"type": "supplier", "number": "102705", "status": "known", "sources": ["glavista"]}
+      ]
+    },
+    {
+      "ids": ["centre-console-charging-mat"],
+      "applicability": "Supplier lists the removable charging tray mat for Polestar 2 from 2021. Check console variant.",
+      "references": [
+        {"type": "oe", "number": "31689535", "status": "candidate", "sources": ["mat"]}
+      ]
+    },
+    {
+      "ids": ["front-wheels-front-centre-cap-l", "front-wheels-front-centre-cap-r", "rear-wheels-rear-centre-cap-l", "rear-wheels-rear-centre-cap-r"],
+      "wheel": "factory20",
+      "applicability": "Supplier lists the Performance rim cap for Polestar 2 from 2021. Confirm wheel design and finish.",
+      "references": [
+        {"type": "oe", "number": "32134984", "status": "candidate", "sources": ["cap"]}
+      ]
+    },
+    {
+      "ids": ["bulkhead-fittings-climate-air-filter"],
+      "applicability": "Aftermarket alternatives for the 350 kW EV from January 2023. Filter height differs from the reconstruction.",
+      "references": [
+        {"type": "manufacturer", "number": "CUK 29 010", "status": "candidate", "sources": ["carbon"]},
+        {"type": "manufacturer", "number": "FP 29 010", "status": "candidate", "sources": ["bio"]}
+      ]
+    }
+  ],
+  "kits": [
+    {
+      "name": "Front mudflap kit",
+      "applicability": "Optional front accessory in the US MY24 manual. Installation on this car is unconfirmed.",
+      "references": [{"type": "oe", "number": "32341467", "status": "known", "sources": ["manual"]}]
+    },
+    {
+      "name": "Rear mudflap kit",
+      "applicability": "Optional rear accessory in the US MY24 manual. Installation on this car is unconfirmed.",
+      "references": [{"type": "oe", "number": "32341471", "status": "known", "sources": ["manual"]}]
+    }
+  ]
+}

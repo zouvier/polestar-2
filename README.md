@@ -28,6 +28,12 @@ Treat the results as layout, visual and prototype studies. Never use these estim
 
 ## Inspect it
 
+The [live viewer](https://zouvier.github.io/polestar-2/) opens with a simplified exterior and visible cabin details. Choose **Load full detail** for the whole car. Selecting a part loads its original mesh. Measurements, cuts and STL exports use full-resolution geometry. The archived v2.0.0 downloads are unchanged.
+
+Open [Parts](https://zouvier.github.io/polestar-2/#parts) to search by name, internal ID or complete reference. Try [3168 8222](https://zouvier.github.io/polestar-2/#parts?q=3168%208222) for the windscreen or [32134984](https://zouvier.github.io/polestar-2/#parts?q=32134984) for the four candidate Performance wheel caps. Select a result to see its source and applicability, or use **Catalogue CSV** for all components in the selected configuration.
+
+The [reference list](config/part-numbers.json) separates OE and manufacturer numbers, supplier IDs, Eurocodes and optional kits. A known reference documents a number. A candidate depends on the version or needs corroboration. Unidentified parts retain their internal IDs. Neither 3MF identifiers nor fuse positions establish an OE number. Confirm exact vehicle fit with an authoritative parts or service source.
+
 Use a WebGL 2 browser. For offline viewing, download the HTML file and open it locally. Allow time for the initial load on lower-memory devices. The STEP download contains selected subassemblies.
 
 | View | What to try |
@@ -113,6 +119,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
 ```
 
 Open [localhost](http://127.0.0.1:8000/). The public site serves this layout from the `gh-pages` branch. The `main` branch holds the source. No external model service or API key is required.
+
+To check the streamed Performance configuration, run `node viewer/stream-check.mjs http://127.0.0.1:8000/ review-model` with that server running. The test compares downloaded windscreen STL bytes with the local file.
 
 ## Software license
 

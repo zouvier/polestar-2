@@ -12,6 +12,11 @@ async function groupBytes(id){
   const [index,start,end]=directory.entries[Number(id.slice(1))];
   const hash=directory.files[index];
   if(!/^b\d+$/.test(id)||!/^[0-9a-f]{64}$/.test(hash))throw Error("Unknown geometry group");
+  const bytes=await verifiedBytes(hash);
+  if(!(start>=0&&start<end&&end<=bytes.length))throw Error("Bad geometry offsets");
+  return bytes.subarray(start,end);
+}
+function verifiedBytes(hash){
   let result=pages.get(hash);
   if(!result){
     result=(async()=>{
@@ -26,9 +31,13 @@ async function groupBytes(id){
     pages.set(hash,result);
     result.catch(()=>pages.delete(hash));
   }
-  const bytes=await result;
-  if(!(start>=0&&start<end&&end<=bytes.length))throw Error("Bad geometry offsets");
-  return bytes.subarray(start,end);
+  return result;
+}
+export function previewIndex(){
+  const groups=document.getElementById("groups");
+  if(!groups)return null;
+  directory??=JSON.parse(groups.textContent);
+  return directory.preview;
 }
 export async function unpack(id){
   const block=document.getElementById(id);
@@ -43,11 +52,46 @@ export async function unpack(id){
       for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
     }
   }
+  return inflate(bytes);
+}
+async function inflate(bytes){
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
+// Only the HTTP viewer has this separate display layer. Keep it out of the
+// exact geometry cache used by the STL correction and surface check paths.
+export async function loadPreview({hash}){
+  if(!/^[0-9a-f]{64}$/.test(hash))throw Error("Invalid preview hash");
+  return inflate(await verifiedBytes(hash));
+}
+export function previewGeometry(record,bytes,[offset,n,count]){
+  const geo=new T.BufferGeometry();
+  function take(Type,length){
+    const data=new Type(bytes.buffer,bytes.byteOffset+offset,length);
+    offset+=data.byteLength;
+    return data;
+  }
+  if(record.uv){
+    const uv=take(Float32Array,n*2);
+    geo.setAttribute("uv",new T.BufferAttribute(uv,2));
+  }
+  const q=take(Uint16Array,n*3),pos=new Float32Array(q.length);
+  for(let i=0;i<q.length;i++){
+    const k=i%3;
+    pos[i]=record.min[k]+q[i]/65535*(record.max[k]-record.min[k]);
+  }
+  geo.setAttribute("position",new T.BufferAttribute(pos,3));
+  geo.setIndex(new T.BufferAttribute(take(Uint16Array,count),1));
+  geo.setAttribute("normal",new T.BufferAttribute(take(Int8Array,n*3),3,true));
+  if(record.color)geo.setAttribute("color",new T.BufferAttribute(take(Uint8Array,n*4),4,true));
+  geo.boundingBox=new T.Box3(new T.Vector3(...record.min),new T.Vector3(...record.max));
+  geo.boundingSphere=geo.boundingBox.getBoundingSphere(new T.Sphere());
+  return geo;
+}
 export async function geometry(record){
-  const b=await unpack(record.blob);
+  return decodeGeometry(record,await unpack(record.blob));
+}
+export function decodeGeometry(record,b){
   let offset=0;
   const geo=new T.BufferGeometry(),n=record.v*3;
   for(const name of ["position","normal"]){

@@ -1,0 +1,87 @@
+{
+  "pdf": "https://nrd-static.nhtsa.dot.gov/reports/vehdb/v10000/v14200/v14214R001.pdf",
+  "test": "M20225900",
+  "vehicle": "2022 AWD, 19 inch, MGA frontal NCAP",
+  "date": "2022-06-27",
+  "as_tested_kg": 2327.5,
+  "units": "mm",
+  "pdf_p11": {
+    "front_axle_A": 478,
+    "A_B": 1073,
+    "B_C": 993,
+    "B_rear_axle": 1192
+  },
+  "pdf_p25": {
+    "from_rear_plane": {
+      "upper_leading_RL": [
+        3167,
+        3189
+      ],
+      "lower_leading_RL": [
+        3189,
+        3207
+      ],
+      "upper_trailing_RL": [
+        2105,
+        2091
+      ],
+      "lower_trailing_RL": [
+        2174,
+        2176
+      ],
+      "column": 2666,
+      "dash_RCL": [
+        2872,
+        2953,
+        2868
+      ],
+      "bumper_LR": [
+        4502,
+        4502
+      ],
+      "centre_length": 4622
+    }
+  },
+  "pdf_p26": {
+    "C1_to_C6": 1280,
+    "C_left_to_right": [
+      4502,
+      4602,
+      4618,
+      4618,
+      4602,
+      4502
+    ]
+  },
+  "pdf_p27": {
+    "front_opening_upper_LR": [
+      960,
+      965
+    ],
+    "front_opening_lower_LR": [
+      846,
+      848
+    ],
+    "wheelbase": 2744
+  },
+  "pdf_p28": {
+    "inside_window_jamb": 742,
+    "from_fixed_seat_track": {
+      "brake": 548,
+      "foot_rest": 559,
+      "steering_hub": 41,
+      "left_knee": 321,
+      "right_knee": 324
+    }
+  },
+  "pdf_p29": {
+    "windscreen_periphery": 4178,
+    "per_side": 2089,
+    "sketch_A": 1168,
+    "sketch_B": 295,
+    "sketch_C": 1498,
+    "sketch_D": 756,
+    "sketch_E": 412,
+    "sketch_F": 565
+  }
+}

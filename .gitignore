@@ -1,0 +1,19 @@
+/build*/
+/.deps/
+/.venv/
+/tmp/
+/private/
+/out/
+.DS_Store
+__pycache__/
+*.pyc
+
+node_modules/
+
+/output/playwright/
+/.playwright-cli/
+
+# Local coordination and unpublished evidence
+/HANDOFF.md
+/.ruff_cache/
+/clearance-test-*/

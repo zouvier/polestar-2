@@ -1,0 +1,294 @@
+#include "shield_fittings.hpp"
+#include "p2/front_floor.hpp"
+#include "front_sections.hpp"
+#include "p2/surface.hpp"
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace p2::foredeck {
+namespace {
+constexpr auto guard="Front splash shield",tray="Front service shield",stay="Front lower transverse panel";
+const Poly arc={{63.,131.},{85.,388.},{184.,607.},{337.,762.}};
+const Poly mainFix={{332.,0.},{332.,360.},{430.,487.},{686.,283.}};
+const Poly sideFix={{485.,503.},{680.,461.},{799.,447.}};
+const Poly aftFix={{1014.,349.},{1014.,191.}};
+constexpr auto duct="Lower radiator support";
+const Poly rearSeats={{976.,226.},{976.,-231.},{867.,-83.}};
+
+double curve(const Poly& rows,double y){
+    if(y<=rows.front().x)return rows.front().y;
+    size_t i=1;
+    while(i<rows.size()&&y>rows[i].x)++i;
+    if(i==rows.size())return rows.back().y;
+    auto a=rows[i-1],b=rows[i];
+    return mix(a.y,b.y,(y-a.x)/(b.x-a.x));
+}
+double base(double x){
+    return 146.+30.*sqr(clamp((590.-x)/425.))+4.1*ease((x-935.)/437.);
+}
+double edge(double y){
+    // Inside edge of the lower lip at the rear of its turned flange.
+    static const Poly outer={{0.,75.},{130.,77.},{195.,80.},{260.,84.},{324.,91.},
+        {386.,99.},{444.,112.},{498.,132.},{550.,161.},{598.,195.},{643.,235.},
+        {686.,280.},{716.,315.},{733.,332.},{751.,349.},{769.,362.},{785.,371.},
+        {796.,376.},{805.,384.},{816.,406.},{830.,453.}};
+    return curve(outer,y);
+}
+double heel(double x){
+    static const Poly z={{0.,216.},{120.,216.},{150.,214.8},{185.,211.5},{225.,206.6},
+        {271.,200.2},{306.,195.3},{337.,191.1},{360.,187.8},{383.,184.3},{410.,182.},{453.,180.}};
+    return curve(z,x)-nose::returnDrop(x);
+}
+double flare(double x,double y){
+    double e=edge(y);
+    // Leave an interleaved lip above the bumper return. Gradually lose
+    // the slope toward the flatter middle shield.
+    double entry=heel(x)+5.95;
+    double blend=ease((x-e-9.)/std::min(186.,std::max(50.,456.-e)));
+    return mix(entry,base(x)+16.97+4.*ease((y-519.)/210.),blend);
+}
+template<typename Fn>void bothSides(const Poly& points,Fn fn){
+    for(auto p:points){fn(p);if(p.y!=0)fn({p.x,-p.y});}
+}
+BodyPanel shield(){
+    // Aft edge with three rectangular ears, followed by the two
+    // shoulders and a broader return immediately ahead of each tyre.
+    static const Poly rear={{0.,360.},{41.,360.},{48.,358.},{53.,347.},{54.,292.},
+        {58.,281.},{70.,280.},{289.,280.},{302.,281.},{308.,298.},{310.,347.},
+        {318.,359.},{396.,398.},{426.,411.},{444.,422.},{451.,449.},
+        {466.,452.},{507.,452.},{528.,447.},{550.,444.},{731.,446.},{806.,449.},{824.,445.}};
+    std::vector<double> ys;
+    for(auto a:rear)ys.push_back(a.x);
+    for(double y:{9.,23.,62.,107.,117.,123.,136.,142.,187.,197.,203.,216.,223.,244.,
+             262.,269.,276.,333.,339.,353.,361.,368.,375.,384.,395.,403.,414.,421.,
+             437.,456.,479.,492.,541.,564.,584.,596.,602.,607.,613.,618.,624.,
+             641.,655.,675.,692.,714.,733.,744.,750.,755.,761.,767.,774.,781.,791.,
+             794.,799.,810.,815.,820.})ys.push_back(y);
+    for(double center:{62.,185.,309.})for(double d:{-38.,-28.,-23.,-17.,16.,23.,28.,38.})
+        ys.push_back(center+d);
+    std::sort(ys.begin(),ys.end());
+    ys.erase(std::unique(ys.begin(),ys.end()),ys.end());
+    Patch p{guard,{},false};
+    int count=int(ys.size())-1;
+    for(int i=-count;i<=count;++i){
+        double y=ys[std::abs(i)],reach=curve(rear,y);
+        double tab=0.;
+        for(auto q:arc)tab=std::max(tab,ease((30.-std::abs(y-q.y))/12.));
+        double start=edge(y)-7.-(21.+4.3*ease((y-486.)/70.))*tab;
+        auto& row=p.poles.emplace_back();
+        for(double t:{0.,.025,.057,.09,.12,.147,.173,.19,.22,.275,.33,.41,.52,.62,.71,
+                     .768,.806,.825,.841,.855,.876,.92,.953,.981,1.}){
+            double x=mix(start,reach,t);
+            double rib=0.;
+            for(double h:{62.,185.,309.})
+                rib=std::max(rib,ease((28.-std::abs(y-h))/9.));
+            double outer=ease((33.-std::abs(y-430.))/15.);
+            double line=ease((x-101.)/19.)*ease((255.-x)/15.);
+            double z=flare(x,y)+(5.1*rib+10.3*outer)*line;
+            row.emplace_back(x,i<0?-y:y,z);
+        }
+    }
+    return {guard,closeSheet(p,{0.,0.,4.1})};
+}
+double serviceWidth(double x){
+    static const Poly sides={{292.,365.},{301.,383.},{370.,493.},{392.,525.},
+          {408.,531.},{459.,531.},{488.,529.},{504.,501.},{551.,481.},{607.,468.},
+          {622.,470.},{655.,480.},{762.,471.},{805.,460.},{821.,442.},{825.,411.},
+          {830.,400.},{856.,398.},{1034.,398.}};
+    return curve(sides,x);
+}
+double serviceZ(double x,double y){
+    double d=30.;
+    for(auto q:mainFix)d=std::min(d,length(P{x,y}-q));
+    // Seven countersunk wells and the five long and two short stiffeners.
+    double amount=ease((x-350.)/48.)*ease((996.-x)/55.);
+    double rib=0.;
+    for(double h:{0.,152.,304.,408.}){
+        double roll=ease((21.-std::abs(y-h))/9.);
+        if(h>400.)roll*=ease((x-429.)/19.)*ease((644.-x)/58.);
+        rib=std::max(rib,roll);
+    }
+    return base(x)+6.3*(1.-amount*rib*ease((d-20.)/10.))+5.*ease((30.-d)/13.);
+}
+BodyPanel service(){
+    Patch p{tray,{},false};
+    std::vector<double> ys{0,8,13,18,23,35,76,111,190,220,252,262,277,281,
+        289,297,302,314,320,328,337,345,356,365,377,390,401,415,420,426,439,456,468,484,497,508,519,531};
+    for(double d:{-34.,-24.,-20.,-13.,13.,20.,24.,34.})ys.push_back(152.+d);
+    std::sort(ys.begin(),ys.end());
+    int count=int(ys.size())-1;
+    for(double x:{292.,295.,301.,307.,313.,320.,330.,339.,350.,356.,363.,372.,388.,397.,403.,
+                  409.,417.,425.,430.,439.,447.,454.,461.,476.,485.,492.,504.,528.,561.,594.,
+                  614.,625.,636.,651.,658.,664.,670.,678.,686.,696.,703.,711.,722.,740.,
+                  760.,792.,805.,815.,821.,825.,830.,842.,865.,906.,942.,963.,978.,996.,1015.,1028.,1034.}){
+        auto& row=p.poles.emplace_back();
+        for(int j=-count;j<=count;j++){
+            double y=ys[std::abs(j)],w=serviceWidth(x);
+            if(y>337.)y=mix(337.,w,(y-337.)/(531.-337.));
+            row.emplace_back(x,j<0?-y:y,serviceZ(x,y));
+        }
+    }
+    return {tray,closeSheet(p,{0.,0.,4.6})};
+}
+BodyPanel transverse(){
+    Patch p{stay,{},false};
+    for(double x:{995.,1004.,1015.,1036.,1043.,1057.,1073.,1090.,1109.,1128.,1158.,1194.,
+                  1220.,1251.,1276.,1294.,1311.,1344.,1370.,1390.,1402.,1409.,1414.}){
+        auto& row=p.poles.emplace_back();
+        double width=387.+68.*ease((x-1030.)/80.)+185.*ease((x-1256.)/117.);
+        for(int i=-4;i<=4;i++)for(auto a:Poly{{-58,0},{-39,0},{-29,0},{-23,1},{-18,1},{16,1},{22,1},{30,0},{38,0}}){
+            double y=116.*i+a.x;
+            y*=width/522.;
+            double fold=9.1*ease((1089.-x)/52.);
+            double z=base(x)+5.9+fold-5.9*a.y*ease((x-1084.)/43.)*ease((1395.-x)/37.)
+                       +10.*ease((std::abs(y)-462.)/163.);
+            row.emplace_back(x,y,z);
+        }
+        row.emplace_back(x,width,base(x)+5.9+9.1*ease((1089.-x)/52.)+10.*ease((width-462.)/163.));
+    }
+    return {stay,closeSheet(p,{0.,0.,4.5})};
+}
+BodyPanel support(){
+    // The MY24 removal view shows another plate with transverse draws
+    // and two shoulders once the main shield is removed. Reconstruct
+    // this layer independently from the large longitudinal ribs.
+    Patch p{duct,{},false};
+    for(auto k:Poly{{248,306},{252,335},{260,358},{272,385},{289,402},{313,419},{327,437},
+                 {341,452},{354,471},{369,491},{382,508},{397,516},{412,518},{433,519},
+                 {448,516},{455,510},{463,484},{472,478},{497,465},{517,448},{525,432},
+                 {539,392},{558,374},{580,361},{608,352},{622,348},{637,339},{646,323},{649,290}}){
+        double x=k.x;
+        auto& row=p.poles.emplace_back();
+        for(int j=0;j<=42;j++){
+            double u=greville(j,43)*2.-1.,y=u*k.y;
+            double z=base(x)+25.1+6.2*ease((312.-x)/65.);
+            for(double across:{360.,476.,574.})
+                z+=6.7*ease((27.-std::abs(x-across))/14.)*ease((.88-std::abs(u))/.21);
+            row.emplace_back(x,y,z+3.8*ease((std::abs(y)-380.)/90.));
+        }
+    }
+    return {duct,closeSheet(p,{0,0,4.8})};
+}
+// Fit references only. The large seven and the smaller perimeter
+// retainers are separate operations in the MY24 bumper instructions.
+// Spotfaces align the flange of each screw with the sloping return.
+// These are local surface stations, not prescribed drilling coordinates.
+double bearing(P p){
+    return p.x==63.?201.56:p.x==85.?201.72:p.x==184.?197.28:190.07;
+}
+double backSeat(P p){
+    // Opposing clamp land. The thin return stays continuous under
+    // the annular foot of the air guide, with .12 mm model relief.
+    return p.x==63.?203.8:p.x==85.?203.8:p.x==184.?199.03:192.28;
+}
+void fixings(Model& m){
+    for(const auto& item:hardware()){
+        bool chin=item.label.starts_with("Chin screw ");
+        m.add("Underbody",item.label,item.finish,
+              profile::fromAxes(item.x,item.y,item.z,item.label).Transform(item.frame),Print::Skip,
+              chin?"Eight lower screws. PF5x20 catalogue candidate. Seats, receiver, drive and shank relief inferred. No threads":
+              "Front tray fastener study. All dimensions and seats approximate");
+    }
+}
+} // namespace
+std::vector<Fastener> hardware(){
+    std::vector<Fastener> parts;
+    auto fixture=[&](const std::string& key,P at,double z)->profile::Recipe&{
+        manifold::mat3x4 tr{{1.,0.,0.},{0.,1.,0.},{0.,0.,1.},{at.x,at.y,z}};
+        parts.push_back({key,Graphite,tr,{},{},{}});
+        return parts.back().z;
+    };
+    auto fastener=[&](const std::string& key,P at,double z,double r,double depth,double stem=2.88){
+        auto& blank=fixture(key,at,z);
+        blank.turn({{0,-4.1},{r*.53,-4.1},{r*.88,-3.55},{r,-2.4},
+             {r,-.55},{r-.56,0.},{stem,0.},{stem,depth-1.7},{1.55,depth},{0.,depth}},48);
+        Poly socket;
+        for(int j=0;j<48;j++)socket.push_back(polar(2.33+.38*std::cos(pi*j/4.),pi*j/24.));
+        blank.cut.push_back({profile::Feature::Extrusion,socket,{},-4.8,-1.9});
+    };
+    int i=0;
+    bothSides(arc,[&](P at){
+        fastener("Chin screw "+std::to_string(++i),at,bearing(at)-.12,7.48,20.,2.5);
+    });
+    auto screw=[&](P at,bool large){
+        auto name=std::string(large?"Tray seat screw ":"Tray edge screw ")+std::to_string(++i);
+        double z=serviceZ(at.x,std::abs(at.y))-(large?2.9:.88);
+        fastener(name,at,z,large?10.9:6.9,large?(at.x<460.?31.:20.8):17.1);
+    };
+    i=0;
+    bothSides(mainFix,[&](P at){screw(at,true);});
+    i=0;
+    bothSides(sideFix,[&](P at){screw(at,false);});
+    bothSides(aftFix,[&](P at){screw(at,false);});
+    fixture("Tray centre retainer",{1014.,84.},152.05).turn({{0.,-2.8},{5.6,-2.8},{8.,-1.4},{8.,0.},{3.5,0.},
+                        {3.5,12.},{4.,13.},{2.3,16.2},{0.,16.2}},36);
+    parts.back().finish=Black;
+    return parts;
+}
+void bosses(const std::string& part,std::vector<openings::Slot>& additions){
+    if(part!=guard)return;
+    // Circular screw receivers and aft webs on the inner face of the
+    // removed air guide. Bore is a smooth inspection clearance for the
+    // PF5 envelope. No inference of screw preload or material modulus.
+    bothSides(arc,[&](P p){
+        V start{p.x,p.y,heel(p.x)+5.95};
+        additions.push_back({{start,{0,0,1}},ellipse({0,0},{5.75,5.75},36),backSeat(p)+.12-start.z,16.6});
+        additions.push_back({{start,{0,-1,0}},
+                {{3.85,1.55},{13.9,.94},{13.9,5.1},{5.8,14.55},{3.85,14.55}},-1.05,1.05});
+    });
+}
+void addHoles(const std::string& part,std::vector<openings::Hole>& out){
+    auto hole=[&](P p,double z,double r){out.push_back({{p.x,p.y,z},{0,0,1},r});};
+    if(part==guard||part=="Lower front lip")
+        bothSides(arc,[&](P p){
+            hole(p,heel(p.x)+11.,part==guard?2.64:3.18);
+            if(part!=guard){
+                out.push_back({{p.x,p.y,bearing(p)-5.},{0,0,1},7.96,5.,64});
+                out.push_back({{p.x,p.y,backSeat(p)+4.},{0,0,1},6.19,4.,64});
+            }
+        });
+    if(part==guard){
+        bothSides(mainFix,[&](P p){if(p.x<460.)hole(p,flare(p.x,std::abs(p.y)),9.15);});
+        for(double y:{-372.,-246.,-123.,0.,123.,246.,372.}){
+            for(double x:{132.,240.})hole({x,y},flare(x,std::abs(y)),3.4);
+        }
+        for(double y:{-549.,549.})for(double x:{221.,318.})hole({x,y},flare(x,std::abs(y)),3.4);
+    }
+    if(part==duct){
+        bothSides(mainFix,[&](P p){if(p.x<460.)hole(p,base(p.x)+27.,5.2);});
+    }
+    if(part==tray){
+        bothSides(mainFix,[&](P p){hole(p,base(p.x)+9.,5.4);});
+        bothSides(sideFix,[&](P p){hole(p,base(p.x)+7.,3.85);});
+        for(auto p:rearSeats)hole(p,base(p.x)+6.,11.1);
+    }
+    if(part==stay||part==tray){
+        bothSides(aftFix,[&](P p){hole(p,159.,3.85);});
+        hole({1014.,84.},159.,4.55);
+    }
+}
+void addSlots(const std::string& part,std::vector<openings::Slot>& out){
+    if(part!=guard)return;
+    // The single vent lies on picture-right in the front, upward-facing
+    // view. With the nose at the top of the photo this maps to vehicle L.
+    for(int i=-2;i<=2;i++){
+        double half=29.-std::abs(i)*3.85;
+        out.push_back({{{386.+i*11.,-712.,185.},{0.,0.,1.}},rect(-3.48,-half,3.48,half,2.,3),-33.,33.});
+    }
+    for(double dir:{-1.,1.})
+        out.push_back({{{406.,dir*607.,179.},{0.,0.,1.}},rect(-5.1,-13.,5.1,13.,2.5),-32.,32.});
+}
+std::vector<BodyPanel> frontShields(){
+    return {shield(),service(),support(),transverse()};
+}
+void addFrontShields(Model& m){
+    for(auto& p:frontShields()){
+        auto solid=openings::pierce(sampleBand(p.faces,3,3),p.name);
+        if(solid.Decompose().size()!=1)throw std::runtime_error("Loose shield fragment "+p.name);
+        m.add("Underbody",p.name,p.name==guard?WheelWell:Graphite,solid,Print::Skip,
+              "MY24 workshop sequence and 32132078 donor views. Plate, slot and hole geometry provisional");
+    }
+    fixings(m);
+}
+} // namespace p2::foredeck

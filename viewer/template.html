@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polestar 2 · MY24 component inspector</title>
+<link rel="icon" href="data:,">
+<style>/*CSS*/</style>
+</head>
+<body>
+<main id="studio" aria-label="Polestar 2 component inspector">
+  <header id="bar">
+    <div class="brand">
+      <svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true">
+        <path d="M1 1 20 21 1 42 21 28V16ZM43 43 24 23 43 2 23 16V28Z" fill="#1d262a"/>
+        <path d="M1 1 21 16 21 22ZM1 42 21 22 21 28ZM43 2 23 16 23 22ZM43 43 23 22 23 28Z" fill="#879095"/>
+      </svg>
+      <div><h1>Polestar 2</h1><span class="sub">MY24 <span> / </span> Long range Dual motor<span class="packages"> · Pilot · Plus · Performance</span></span></div>
+    </div>
+    <nav id="modes" aria-label="Model">
+      <button data-mode="car" aria-pressed="true">Vehicle</button>
+      <button data-mode="cabin" aria-pressed="false">Cabin</button>
+      <button data-mode="battery" aria-pressed="false">Battery</button>
+      <button data-mode="wheel" aria-pressed="false">Wheels</button>
+    </nav>
+    <div class="utilities">
+      <button id="paintTool" data-tool="paint" class="quick" aria-label="Colors" title="Body paint and seat upholstery"><i id="paintDot"></i><span>Colors</span></button>
+      <button id="keyTool" data-tool="key" data-icon="key" class="quick" aria-label="Key" title="Standard key and hazards"><span>Key</span></button>
+      <button class="icon" id="notes" aria-label="Model notes" title="Model notes and keyboard shortcuts" data-icon="info"></button>
+      <button class="icon" id="collapse" aria-label="Hide controls" title="Hide controls (H)" data-icon="expand"></button>
+    </div>
+  </header>
+  <div id="stage" data-busy="true">
+    <canvas id="car" tabindex="0" aria-label="3D model. Drag to orbit. Use arrow keys to rotate, plus or minus to zoom and F to frame. Select a component in Parts or touch its surface."></canvas>
+    <svg id="markers" aria-hidden="true"><line/><circle r="5"/><circle r="5"/></svg>
+    <svg id="surveyPins" aria-hidden="true"></svg>
+    <svg id="switchMarks" aria-hidden="true" style="display:none"></svg>
+    <div id="sliceBadge" hidden></div>
+    <div id="distance" hidden></div><div id="locator" aria-hidden="true" hidden></div>
+    <div id="rail" class="surface">
+      <button class="icon" data-icon="plus" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)"></button>
+      <button class="icon" data-icon="minus" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)"></button>
+      <button class="icon" data-icon="focus" id="fit" aria-label="Frame visible" title="Frame visible (F)"></button>
+      <button class="icon" data-icon="home" id="home" aria-label="Reset view" title="Reset pose, tools and camera (R)"></button>
+    </div>
+    <div id="orbit" class="surface" role="group" aria-label="Rotate view">
+      <button class="icon" id="tiltUp" aria-label="Tilt up" title="Tilt up" data-icon="up"></button>
+      <button class="icon" id="turnLeft" aria-label="Rotate left" title="Rotate left" data-icon="up"></button>
+      <svg id="orbitCar" width="18" height="27" viewBox="0 0 18 28" aria-hidden="true"><path d="M3 25Q2 24 2 18V7Q2 2 6 2H12Q16 2 16 7V18Q16 25 15 25Q9 27 3 25Z" stroke="#243237" stroke-width="1.5" fill="#d2dadd"/><path d="M3 7Q9 5 15 7L13 12H5ZM4 19H14L15 22H3Z" fill="#27363c"/><path d="M4 3H14" stroke="#cf730e" stroke-width="2"/></svg>
+      <button class="icon" id="turnRight" aria-label="Rotate right" title="Rotate right" data-icon="up"></button>
+      <button class="icon" id="orbitOut" aria-label="Zoom out" data-icon="minus"></button>
+      <button class="icon" id="orbitIn" aria-label="Zoom in" data-icon="plus"></button>
+      <button class="icon" id="tiltDown" aria-label="Tilt down" title="Tilt down" data-icon="up"></button>
+    </div>
+    <div id="mobileInfo"><button id="mobileWheels" data-icon="wheel"><span id="mobileLabel"></span></button><small>Reference model · Fit unverified</small></div>
+    <div id="signals" aria-live="polite" hidden><span data-icon="hazard"></span><span id="signalName"></span><button id="signalStop" data-icon="close" aria-label="Stop demonstration"></button></div>
+    <div id="flags">
+      <button id="visibilityFlag" hidden></button><button id="positionFlag" hidden></button>
+      <button id="sectionFlag" hidden></button><button id="compareFlag" hidden>Overlay ×</button>
+    </div>
+    <div id="loading" role="status"><span></span><div id="progress">Opening local model…</div></div>
+    <div id="toast" role="status" hidden></div>
+  </div>
+  <aside id="drawer" class="surface" hidden aria-label="Inspection tools">
+    <div class="drawerTitle"><h2 aria-live="polite" id="heading"></h2><button id="trayScreen" hidden aria-pressed="true" aria-label="Centre display" title="Show or hide the centre display">Screen</button><button class="icon" id="closeTool" data-icon="close" aria-label="Close tool"></button></div>
+    <div id="scroll">
+      <section id="paintPanel" hidden>
+        <div class="row" id="previewScope">
+          <button data-preview="body">Vehicle</button>
+          <button data-preview="front">Front seats</button>
+          <button data-preview="rear">Rear seats</button>
+        </div>
+        <div class="split"><h4>Exterior</h4><strong id="paintName"></strong></div>
+        <div class="samples" id="paintChoices" role="group" aria-label="Body colors"></div>
+        <div class="customPaint"><label for="paintPicker">Custom paint</label><input id="paintPicker" type="color" aria-label="Custom paint color"><input type="text" spellcheck="false" id="paintHex" maxlength="7" aria-label="Custom paint hex"></div>
+        <div class="split"><h4>Seats</h4><strong id="seatsName"></strong></div>
+        <div class="samples" id="seatsChoices" role="group" aria-label="Seat finishes"></div>
+        <div class="customPaint"><label for="seatsPicker">Custom leather</label><input id="seatsPicker" type="color" aria-label="Custom seat color"><input type="text" spellcheck="false" id="seatsHex" maxlength="7" aria-label="Custom seat hex"></div>
+        <div class="split"><strong id="ashName"></strong><button class="link" id="resetPaint">Reset colors</button></div>
+        <p id="seatDescription"></p>
+        <p>Colors are screen approximations. These preview changes leave your files and part dimensions untouched.</p>
+      </section>
+      <section id="viewsPanel" hidden>
+        <div class="row" id="projection"><button data-camera="persp">Perspective</button><button data-camera="ortho">Orthographic</button></div>
+        <div id="views" class="matrix"></div>
+        <div class="row"><button id="frameAll">Frame visible</button><button id="reset">Reset model</button></div>
+        <button class="wide" id="chooseWheels" data-icon="wheel">Change wheel setup</button>
+        <label class="check"><input id="full" type="checkbox">Load concealed structure</label>
+        <p id="density"></p>
+        <p>Drag to orbit. Pinch or scroll to zoom. Pan with two fingers or the right mouse button.</p>
+      </section>
+      <section id="partsPanel" hidden>
+        <div id="listBox">
+          <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Find a part, assembly or ID" aria-label="Find a component" autocomplete="off"></label>
+          <label class="label" for="assembly">Assembly</label><select id="assembly"></select>
+          <div class="split"><small id="listCount"></small><button id="restore" class="link">Restore all</button></div>
+          <div id="results"></div><button id="more">More components</button>
+        </div>
+        <div id="detail" hidden>
+          <div class="split"><button class="link" data-icon="back" id="back">Catalogue</button><button class="link" id="restoreDetail">Restore all</button></div>
+          <h3 id="partName"></h3>
+          <div class="idrow"><code id="partId"></code><button class="icon" id="copyId" aria-label="Copy component ID" data-icon="copy"></button></div>
+          <div class="row partActions"><button class="primary" id="isolate">Isolate part</button><button id="isolateAssembly">Assembly</button></div>
+          <div class="row"><button id="hidePart">Hide part</button><button id="hideAssembly">Hide assembly</button></div>
+          <div id="focusControls">
+            <label class="slider" for="contextLevel"><span>Surroundings <output for="contextLevel" id="contextRead">28%</output></span>
+              <input id="contextLevel" type="range" min="0" max="100" step="1" value="28"></label>
+            <div class="row"><button id="focusPart" data-icon="focus">Frame part</button><button id="contextFit">Frame all</button></div>
+            <div class="row zoomPair"><button id="partMinus" data-icon="minus" aria-label="Zoom out from part"></button><button id="partPlus" data-icon="plus" aria-label="Zoom in on part"></button></div>
+          </div>
+          <button id="checkPart" class="wide">Check surface</button>
+          <div class="downloads">
+            <button class="wide" id="export" data-icon="download">Part STL</button>
+            <input hidden type="file" id="stepFolder" webkitdirectory multiple aria-label="Open local CAD folder">
+            <button class="wide" id="stepFile" hidden>Download part STEP</button>
+            <p id="stepNote" hidden>Keep the CAD folder beside this viewer to access STEP files.</p>
+            <button class="wide" id="stepAssembly" hidden>Download assembly STEP</button>
+            <p id="assemblyNote" hidden></p>
+            <p>Vehicle mm · Installed position. Poses and cuts are omitted. Verify fit and printability.</p>
+          </div>
+          <dl id="facts"></dl>
+          <h4>Installed bounds · mm</h4><table id="bounds"></table>
+          <p id="evidence"></p>
+
+        </div>
+      </section>
+      <section id="batteryPanel" hidden>
+        <div class="split"><h3>78 kWh</h3><small id="batteryCount"></small></div>
+        <div id="packCuts" class="row" aria-label="Pack layers">
+          <button data-cut="closed">Case</button>
+          <button data-cut="open">Inside</button>
+          <button data-cut="lower">Lower</button>
+          <button data-cut="plates">Plates</button>
+        </div>
+        <div id="packEquipment" hidden class="row" aria-label="2024 battery details">
+          <button data-cut="control">Disconnect unit</button>
+          <button data-cut="pocket">Footwell pocket</button>
+        </div>
+        <div class="row" id="batteryViews">
+          <button data-pack="alone">Pack only</button>
+          <button data-pack="car">In the car</button>
+          <button data-pack="spread">Explode</button>
+        </div>
+        <div id="packTravel" hidden>
+          <label class="slider" for="packSlide"><span>Layer spacing <output for="packSlide" id="packValue">100%</output></span>
+            <input type="range" id="packSlide" min="0" max="100" value="100"></label>
+          <button class="wide" id="packPlay">Reassemble</button>
+        </div>
+        <label id="packTone" class="slider" hidden><span>Vehicle opacity <output for="packAlpha" id="packReading">23%</output></span><input type="range" id="packAlpha" min="0" max="88" value="23"></label>
+        <div class="row">
+          <button id="packAngled" data-icon="views">Angle</button><button id="packTop">Top</button><button id="packSide">Side</button><button id="packBottom">Below</button>
+        </div>
+        <div id="bayChooser" hidden>
+          <div class="split"><label id="bayLabel" class="label" for="packBay">Module position</label><button class="link" id="findBay" disabled>Inspect</button></div>
+          <select id="packBay"></select>
+          <p id="bayWarning" class="warning">All 27 envelopes use an estimated height of 80 mm. The center cover joint is raised over positions 05–08. Actual heights are unknown.</p>
+        </div>
+        <button class="wide" id="packInlet">See charge port</button>
+        <button id="packParts" class="wide" data-icon="parts">Browse battery parts</button>
+        <p id="packNote">The raised spine follows the center console. The rear section sits under the rear seat.</p>
+        <p>US dual motor study. The 27 positions follow an earlier pack. No measured internal dimensions or service information.</p>
+      </section>
+      <section id="keyPanel" hidden>
+        <div id="keyStatus" class="split"><div><small>Standard key</small><h3 id="lockState">Unlocked</h3></div><span id="indicators" aria-label="Turn signals"><i data-icon="arrow"></i><i data-icon="arrow"></i></span></div>
+        <div id="remote" role="group" aria-label="Key controls">
+          <div class="fob" aria-hidden="true">
+            <div class="fobLoop"></div><span class="fobShell"></span>
+            <svg viewBox="0 0 44 44" width="36" height="36"><path d="M1 1 20 21 1 42 21 28V16ZM43 43 24 23 43 2 23 16V28Z" fill="#101113"/><path d="M1 1 21 16 21 22ZM1 42 21 22 21 28ZM43 2 23 16 23 22ZM43 43 23 22 23 28Z" fill="#3d4144"/></svg>
+          </div>
+          <button id="panic" data-key="panic" aria-label="Panic alarm"><span>Panic</span><i data-icon="hazard"></i></button>
+          <button id="lock" data-key="lock" aria-label="Lock"><i data-icon="lock"></i><span>Lock</span></button>
+          <button id="unlock" data-key="unlock" aria-label="Unlock"><i data-icon="unlock"></i><span>Unlock</span></button>
+          <button id="tail" data-key="tail" aria-label="Tailgate"><i data-icon="tail"></i><span>Tailgate</span></button>
+        </div>
+        <div id="response" role="status" aria-live="polite">Tap Lock or Unlock. Hold either one to move all four windows.</div>
+        <div class="row" id="lampViews"><button id="lightFront">Front</button><button id="lightRear">Rear</button><button id="dusk" aria-pressed="false">Dusk</button></div>
+        <div class="row"><button data-icon="hazard" id="hazard" aria-pressed="false">Hazards</button><button id="fobTail" data-icon="tail">Open trunk</button></div>
+        <div class="row"><button id="vent">Open windows</button><button id="seal">Close windows</button></div>
+        <div class="row"><button id="cabSwitch">Console switch</button><button id="replayLights">Welcome lights</button></div>
+        <button class="wide" id="keyInlet">Charge door & indicator</button>
+        <div class="row"><button id="gotoMotion">All openings</button><button id="clearKey">Reset key</button></div>
+        <details><summary>How to use the key</summary>
+          <p>Use Front or Rear to see the lights. Dusk dims the studio. Welcome lights replays a center-out red sweep separately from the amber indicators.</p>
+          <p>The sequence and timing are illustrative. The demo shows selected exterior lamps. It omits cabin lighting, sound and door-handle illumination.</p>
+          <p>Press the trunk button once to release just the liftback. Hold to open or close. The shortcut above demonstrates a hold.</p>
+          <p>Double-tap Panic within three seconds or hold it for three seconds. Wait five seconds before pressing Unlock to cancel. Otherwise it ends after 2 minutes 45 seconds.</p>
+          <p>The red triangle below the center display switches on the hazard lights. This silent model shows signals and horn status. It has no connection to a car.</p>
+        </details>
+      </section>
+      <section id="motionPanel" hidden>
+        <div class="row" id="motionLens" role="group" aria-label="Opening views" hidden>
+          <button data-lens="all" aria-pressed="true">Whole car</button>
+          <button data-lens="hinges">Hinges</button>
+          <button data-lens="travel">Travel</button>
+        </div>
+        <div id="openingButtons"></div>
+        <div id="reachPanel" hidden>
+          <div id="linkageOptions" hidden>
+            <label class="split" for="linkageDetail">Mechanism <output id="linkageCount"></output></label>
+            <select id="linkageDetail"></select>
+            <button id="playLatch" class="primary" hidden>Watch release</button>
+          </div>
+          <label for="reachRange" class="split"><strong id="reachTitle"></strong><output id="reachDegrees"></output></label>
+          <input type="range" id="reachRange" min="0" max="58" value="0" step="1">
+          <div id="lockLegend" hidden><span>Loop</span><span>Fork</span><span id="lockPawl">Pawl</span></div>
+          <div id="reachData">
+            <div class="reachNumbers"><span id="extentName"></span><strong id="extentValue"></strong></div>
+            <div class="reachNumbers"><span id="otherName"></span><strong id="otherValue"></strong></div>
+            <div class="reachNumbers"><span id="peakName"></span><strong id="peakValue"></strong></div>
+          </div>
+          <div class="row"><button id="reframeMotion">Recenter</button><button id="reachSave">1:1 DXF</button></div>
+          <p id="reachNote"></p>
+          <label class="split" for="motionFade">Car opacity <output id="motionLevel">14%</output></label>
+          <input id="motionFade" type="range" min="0" max="95" step="1" value="14">
+        </div>
+        <div class="row"><button class="primary" id="openAll">Open all six</button><button id="closeSix">Close all six</button></div>
+        <div id="running" hidden><div class="split"><strong id="motionState">Opening</strong><button class="link" id="pause">Pause</button></div><progress id="travel" value="0" max="1"></progress></div>
+        <div id="actionInfo" aria-live="polite">Tap a panel to move it. Use the sliders below for a precise position.</div>
+        <div class="row"><button id="gotoKey" data-icon="key">Key & lights</button><button id="setLift">Set lift stop</button></div>
+        <div class="row"><button id="motionCargo" data-icon="tail">Cargo area</button><button id="motionInlet">Charge door</button></div>
+        <div class="split"><small>Trial positions</small><button class="link" id="closed">Reset positions</button></div>
+        <div id="tracks"></div>
+        <button id="motionFit" class="wide">Frame current pose</button>
+        <p id="motionNote"></p><details><summary>Motion assumptions</summary><dl id="basisMotion"></dl></details>
+      </section>
+      <section id="explodePanel" hidden>
+        <div id="spreads"></div>
+        <div class="row"><button id="assemble">Reassemble</button><button id="spreadFit">Frame visible</button></div>
+        <p>Assembly offsets and internal spacing come from the model. Components with zero offset stay in place. These directions illustrate grouping only.</p>
+        <p>Spreading parts clears sections and distances and pauses comparison. Return both controls to zero to use those tools.</p>
+      </section>
+      <section id="measurePanel" hidden>
+        <output id="result" aria-live="polite">Choose the first point.</output>
+        <div id="points"></div><div class="row"><button id="clear">Clear</button><button id="endMeasure">Finish</button></div>
+        <button class="wide" id="startSurvey">Check a surface</button>
+        <p>Pick two visible surfaces for a straight-line distance between mesh points in the current pose. X runs aft, Y right and Z up. A new pick starts another pair.</p>
+      </section>
+      <section id="surveyPanel" hidden>
+        <div class="split" id="spotName"><strong id="surveyPart"></strong><button id="backPart" class="link">Part details</button></div>
+        <div class="row"><button id="pointsFile" data-icon="plus">Load points</button><button id="pointsDemo">Door example</button></div>
+        <input type="file" id="pointsInput" accept=".csv,.json" hidden>
+        <div id="surveyNotice" role="status" aria-live="polite"></div>
+        <div id="pointReadings" hidden>
+          <div class="split" id="pointSummary"><span id="spotCount"></span><span id="spotRms"></span></div>
+          <div class="row" id="pointNav">
+            <button aria-label="Previous point" id="prevPoint">‹</button>
+            <select id="pointSelect" aria-label="Survey point"></select>
+            <button aria-label="Next point" id="nextPoint">›</button>
+          </div>
+          <div id="pointDetails">
+            <div class="split"><output id="spotDelta"></output><span id="spotDirection"></span></div>
+            <div id="spotUnits">Vehicle mm</div>
+            <div class="split"><span>Input</span><code id="spotInput"></code></div>
+            <div class="split"><span>Model</span><code id="spotModel"></code></div>
+          </div>
+          <div class="row"><button id="framePoint" aria-pressed="false">See section</button><button id="frameSurvey">Frame part</button><button id="maxPoint">Largest</button></div>
+          <div class="split" id="spotExport"><small id="spotPlane"></small><button id="spotDXF" class="link">Section DXF</button></div>
+        </div>
+        <div id="pickSettings">
+          <label for="spotAxis" class="label">Probe from</label>
+          <div class="row">
+            <select id="spotAxis" aria-label="Probe from">
+              <option value="right">Right</option><option value="left">Left</option>
+              <option value="top">Above</option><option value="bottom">Below</option>
+              <option value="front">Front</option><option value="rear">Rear</option>
+            </select>
+            <button id="pickSpot" aria-pressed="false">Pick on part</button>
+          </div>
+          <form id="spotEntry" hidden>
+            <label class="label" for="spotValue" id="spotAsk"></label>
+            <div class="row"><input id="spotValue" type="number" step="any" required autocomplete="off" placeholder="mm"><button type="submit">Add point</button></div>
+          </form>
+        </div>
+        <div class="row" id="exportReadings" hidden>
+          <button id="saveSpots">Points CSV</button><button id="saveResiduals">Results CSV</button><button id="forgetSpots">Clear</button>
+        </div>
+        <details id="probeGuide"><summary>How to check a surface</summary>
+          <p>Choose the component in Parts. Pick a spot and enter the coordinate you measured in the vehicle frame. The model uses the first surface of this component from the chosen side. X points aft, Y right and Z up.</p>
+          <p>Or load a local CSV of registered points. Use one row per ID, in millimetres. Add the last column for several parts. A component-specific JSON report from <code>p2 compare --bundle</code> also works.</p>
+          <code>id,view,x_mm,y_mm,z_mm,component_id</code>
+          <p>Orange means farther out than the model, blue means farther in. Rings show the input position and dots mark the model. Markers remain visible through the surface. Check registration and obstructions independently.</p>
+          <p>The viewer works locally. Export your readings before leaving this tool. A comparison alone cannot verify fit.</p>
+        </details>
+      </section>
+      <section id="sectionPanel" hidden>
+        <div class="row" id="axes"><button data-axis="x">X</button><button data-axis="y">Y</button><button data-axis="z">Z</button></div>
+        <label class="label" for="at" id="planeTitle">Plane position · mm</label>
+        <div class="row cut"><input type="range" id="slider" aria-label="Section position"><input id="at" type="number" aria-label="Position in millimeters"></div>
+        <div class="row"><button id="flip">Reverse</button><button id="endSection">Clear section</button></div>
+        <p id="clipDescription"></p>
+        <p>Live cut through the visible meshes. Exposed edges are uncapped. Measurement skips the removed side.</p>
+      </section>
+      <section id="wheelPanel" hidden>
+        <label class="label" for="wheel">Wheel setup</label><select id="wheel"></select>
+        <div class="row" id="axleBtns"><button data-axle="front">Front</button><button data-axle="rear">Rear</button></div>
+        <label class="check"><input id="brakes" type="checkbox">Brakes only · left side</label>
+        <div class="row" id="wheelActions"><button id="wheelMode">Inspect wheel</button><button id="wheelCar">On vehicle</button></div>
+        <p class="warning">Polestar excludes standard 19″ and 20″ wheels for Performance. Alternative setups are studies. Vehicle fit is unverified.</p>
+        <table id="specs"></table><h4>Change from stock · mm</h4><table id="deltaTable"></table>
+        <p id="basis"></p><details id="proxy"><summary>Wheel clearance · model only</summary><p id="proxyScope"></p><table id="proxyResults"></table><p id="proxyLimit"></p></details><p>Disc and caliper geometry is approximate. No clearance, steering, load or tire approval follows from this view.</p>
+      </section>
+      <section id="phonePanel" hidden>
+        <div class="row" id="trayViews" role="group" aria-label="Tray views">
+          <button data-tray="phone" aria-pressed="true">From seat</button>
+          <button data-tray="trayTop">Top</button>
+          <button data-tray="left">Side</button>
+        </div>
+        <div id="trayHardware" hidden>
+          <div class="row" role="group" aria-label="Console hardware">
+            <button data-tray="usb" aria-pressed="false">USB-C covers</button>
+            <button data-tray="charger" aria-pressed="false">Under tray</button>
+            <button data-tray="selector" aria-pressed="false" id="showSelector" hidden>Shifter</button>
+          </div>
+          <div id="lidControls" hidden>
+            <div class="split"><h4>USB-C covers</h4><small id="lidReadout"></small></div>
+            <div class="row">
+              <button id="mediaLid" aria-pressed="false">Open media</button>
+              <button id="powerLid" aria-pressed="false">Open power</button>
+            </div>
+            <button id="bothLids" class="wide">Open both</button>
+            <p>The white ring marks the media port. Both ports can charge. The hinge motion approximates the fold of each lid.</p>
+          </div>
+          <div id="selectorControls" hidden>
+            <div class="split"><h4>Shifter underside</h4><small id="selectorCount"></small></div>
+            <div class="row" role="group" aria-label="Shifter parts">
+              <button data-switch="plate" aria-pressed="true">Panel</button>
+              <button data-switch="mount" aria-pressed="false">Carrier</button>
+              <button data-switch="rings" aria-pressed="false">Sleeves</button>
+            </div>
+            <label class="slider" for="switchContext"><span>Console opacity <output id="switchLevel" for="switchContext">5%</output></span>
+              <input type="range" id="switchContext" min="0" max="100" value="5"></label>
+            <div class="row">
+              <button id="switchSide" aria-pressed="false">Side view</button>
+              <button id="switchPart">Inspect sleeve</button>
+            </div>
+            <div class="split"><small id="switchReadout"></small><button id="switchDXF" class="link">1:1 DXF</button></div>
+            <button id="switchDims" class="wide" aria-pressed="true">Show dimensions</button>
+            <p>Estimated center spacing and bore diameter. The drawing looks up from below. Verify against your car before designing a mount.</p>
+          </div>
+          <div id="moduleControls" hidden>
+            <div class="split"><h4>Wireless charger</h4><small>Underside</small></div>
+            <label class="slider" for="moduleContext"><span>Console opacity <output id="moduleLevel" for="moduleContext">8%</output></span>
+              <input type="range" id="moduleContext" min="0" max="100" value="8"></label>
+            <div class="row">
+              <button id="isolateModule" aria-pressed="false">Charger only</button>
+              <button id="chargerParts">Inspect plate</button>
+            </div>
+            <p>The charger sits behind the grip surface. The smaller housing serves the USB ports. Check the module number on your car. The shell and connectors are estimates.</p>
+          </div>
+        </div>
+          <div id="phoneTest" hidden>
+            <div class="split"><h4>Phone test block</h4><small id="phoneDimensions"></small></div>
+            <div class="row" id="phoneSizes" role="group" aria-label="Choose test block" hidden>
+              <button id="phoneSmall" aria-pressed="true">148 × 72 mm</button>
+              <button id="phoneLarge" aria-pressed="false">163 × 82 mm</button>
+            </div>
+            <div class="row"><button id="phoneMove">Slide block in</button><button id="phoneClear">Clear</button></div>
+            <label class="slider" for="phoneRange"><span>Placement <output for="phoneRange" id="phoneTravel">Removed</output></span>
+              <input type="range" min="0" max="100" value="0" id="phoneRange"></label>
+            <div class="split" id="trialResult" hidden><small id="trialNote"></small><button class="link" id="trialLocate">Show gap</button></div>
+            <div id="trialCut" class="split" hidden><small id="cutLabel"></small><button class="link" id="cutFile">Section DXF</button></div>
+            <div class="split"><small><span id="trialPitch"></span></small><button class="link" id="phoneDownload">Download 3MF</button></div>
+          </div>
+        <div class="row"><button id="trayHazard" data-icon="hazard" aria-pressed="false">Hazards</button><button id="returnCar" data-icon="key">See vehicle</button></div>
+        <p id="trayTip">Side view shows the slide under the screen. Hide the screen to see the whole pad. Tap the red triangle to try the hazards.</p>
+        <p id="trayDisclaimer">The blocks have no camera bump. The tray angle and dimensions are estimates for a left-hand-drive car. Check your own car before making parts.</p>
+      </section>
+      <section id="inletPanel" hidden>
+        <div class="row" role="group" aria-label="Charging port view">
+          <button data-inlet="panel">Pocket</button><button data-inlet="hinge">Hinge</button>
+          <button data-inlet="car">In car</button>
+        </div>
+        <div class="row"><button class="primary" id="inletMove">Open door</button>
+          <button id="inletPause" hidden>Pause</button><button id="capView" aria-pressed="false">Hide DC cap</button>
+        </div>
+        <label class="split" for="inletSlider">Charge door <output id="inletValue">0°</output></label>
+        <input type="range" id="inletSlider" min="0" step="1" value="0">
+        <p id="inletGuide">Left rear quarter. Tap the painted door or use the slider.</p>
+        <div class="split"><label class="label" for="inletState">Indicator preview</label><i id="portDot" aria-hidden="true"></i></div>
+        <select id="inletState"></select>
+        <p aria-live="polite" id="inletMeaning"></p>
+        <label for="portFade" class="split">Car opacity <output id="portReading">100%</output></label>
+        <input type="range" id="portFade" min="0" max="100" value="100">
+        <div class="row"><button id="portPart" data-icon="parts">Inspect door</button>
+          <button id="portBattery">Battery</button>
+        </div>
+        <p>US port, simulated states. The cap and strap can be hidden to inspect the graphic underneath. The hinge travel, recess and flash timing are estimates. No connection to a car.</p>
+      </section>
+      <section id="cargoPanel" hidden>
+        <div class="row" role="group" aria-label="Cargo view">
+          <button data-cargo="installed">In car</button><button data-cargo="cutaway">Cutaway</button>
+          <button data-cargo="divider">Divider</button>
+        </div>
+        <div class="row">
+          <button id="cargoLift" data-icon="tail">Open trunk</button>
+          <button id="cargoFold">Fold seats</button>
+        </div>
+        <div class="row">
+          <button id="cargoFlip" class="primary">Lift divider</button>
+          <button id="cargoPause" hidden>Pause</button>
+          <button id="cargoFrame">Recenter</button>
+        </div>
+        <label class="split" for="cargoAngle">Divider angle <output id="cargoValue">0°</output></label>
+        <input type="range" id="cargoAngle" min="0" step="1" value="0">
+        <p id="cargoNote" aria-live="polite"></p>
+        <div class="reachNumbers"><span>Load floor</span><strong>1,020 × 939 mm</strong></div>
+        <div class="reachNumbers"><span>Seats folded</span><strong>1,776 mm</strong></div>
+        <p>Polestar’s nominal lengths and width. The seatbacks slope up and the sill rises above the carpet.</p>
+        <div id="cargoDXF">
+          <label class="label" for="cargoDrawing">Fixed sections · millimeters</label>
+          <select id="cargoDrawing">
+            <option value="floor">Plan · divider closed</option>
+            <option value="stowed">Side · seats up</option>
+            <option value="divider">Side · divider up</option>
+            <option value="folded">Side · seats folded</option>
+          </select>
+          <button class="wide" data-icon="drawing" id="cargoSave">Save 1:1 DXF</button>
+          <p id="cargoCut"></p>
+        </div>
+        <button class="wide" data-icon="parts" id="cargoParts">Inspect floor panel</button>
+        <p>Reconstructed trim and motion. The fabric straps use a single fold. Verify your car before making parts.</p>
+      </section>
+      <section id="cabinPanel" hidden>
+        <button id="cabinIndex" class="link">‹ All cabin views</button>
+        <div class="row"><button id="cabinPaint">Seat colors</button><button id="cabinPhone">Charging mat</button></div>
+        <div class="row" id="cabinMore"><button id="cabinCargo" aria-label="Cargo area">Cargo</button><button id="cabinAir" hidden>Air ducts</button><button id="cabinDoor" hidden>Doors</button><button id="cabinVisor" hidden>Visors</button></div>
+        <div class="row" id="driverViews" role="group" aria-label="Driver details" hidden>
+          <button data-driver="driver">Steering</button><button data-driver="pedals">Pedals</button><button data-driver="mats">Mats</button><button data-driver="clips">Clips</button>
+        </div>
+        <div id="driverPanel" hidden>
+          <div id="pinPanel" hidden>
+            <div class="row" role="group" aria-label="Front mat">
+              <button data-matside="L">Driver</button><button data-matside="R">Passenger</button>
+            </div>
+            <div class="row" role="group" aria-label="Mat retainer">
+              <button data-pin="Outer">Outer pin</button><button data-pin="Inner">Inner pin</button>
+            </div>
+            <label class="slider" for="matLift"><span>Lift mat <output for="matLift" id="matRise">34 mm</output></span><input id="matLift" type="range" min="0" max="44" value="34"></label>
+            <div class="row"><button id="matDown">Seat mat</button><button id="matUp">Lift clear</button></div>
+          </div>
+          <p id="driverHint"></p>
+        </div>
+        <label class="label" for="cabinGroup">Cabin group</label><select id="cabinGroup"></select>
+        <p id="cabinHint">Choose a group to study its shape in place. Use Parts to select a specific component or assembly.</p>
+        <div id="overheadPanel" hidden>
+          <div class="row" role="group" aria-label="Roof detail">
+            <button data-roof="visor">Visors</button><button data-roof="mirror">Mirror</button><button data-roof="lights">Lamps</button>
+          </div>
+          <div id="shadeMoves">
+            <div class="row" role="group" aria-label="Visor side"><button data-sidepad="l">Driver</button><button data-sidepad="r">Passenger</button></div>
+            <div class="row" role="group" aria-label="Visor travel">
+              <button data-shade="0">Stow</button><button data-shade="50">Lower</button><button data-shade="100">Side</button>
+            </div>
+            <div class="row"><button id="vanity" class="primary">Open mirror</button><button id="shadePause" hidden>Pause</button></div>
+            <label class="slider" for="shadeTravel"><span>Travel <output id="shadeState"></output></span>
+              <input type="range" id="shadeTravel" min="0" max="100" step="0.1" value="0"></label>
+            <p id="shadeNote"></p>
+          </div>
+          <div id="readingLamps" hidden>
+            <div class="row"><button data-readlamp="l">Left light</button><button data-readlamp="r">Right light</button></div>
+            <p>Tap the front lenses or their reading switches to turn them on and off.</p>
+          </div>
+          <div id="mirrorDetail" hidden>
+            <div class="row"><button id="stalk">See mount</button><button id="reflector">See front</button></div>
+            <p>The split cover surrounds a short swivel arm. Five upper vents on each side open into the shroud.</p>
+          </div>
+          <button class="wide" id="skyFrame">Recenter</button>
+          <label class="slider" for="roofFade"><span>Roof opacity <output id="roofOpacity">19%</output></span>
+            <input type="range" min="0" max="100" id="roofFade" value="19"></label>
+          <p>Reconstructed trim. Pivot locations and travel are estimates.</p>
+        </div>
+        <div id="doorPanel" hidden>
+          <label class="label" for="doorSide">Door</label>
+          <select id="doorSide">
+            <option value="front-door-l">Front left · Driver</option>
+            <option value="front-door-r">Front right</option>
+            <option value="rear-door-l">Rear left</option>
+            <option value="rear-door-r">Rear right</option>
+          </select>
+          <div class="row" role="group" aria-label="Door detail">
+            <button data-leaf="whole">Full door</button><button data-leaf="card">Trim</button><button data-leaf="lift">Regulator</button>
+          </div>
+          <label class="slider" id="panelTone" for="doorAlpha"><span>Door opacity <output for="doorAlpha" id="doorAlphaRead">11%</output></span><input type="range" id="doorAlpha" min="0" max="85" value="11"></label>
+          <label class="slider" for="glassStroke"><span>Window travel <output for="glassStroke" id="glassHeight">0%</output></span><input type="range" id="glassStroke" min="0" max="100" step=".1" value="0"></label>
+          <div class="row"><button id="glassDown">Lower</button><button id="glassStop">Stop</button><button id="glassUp">Raise</button></div>
+          <div class="row"><button id="doorRocker">Switches</button><button id="doorFull">Open on car</button></div>
+          <p id="doorNote" aria-live="polite"></p>
+        </div>
+        <div id="airPanel" hidden>
+          <div class="row" role="group" aria-label="Vent circuits">
+            <button data-air="all">Both</button><button data-air="face">Face</button><button data-air="glass">Glass</button>
+          </div>
+          <div class="row"><button id="airBox" aria-pressed="true">Blower case</button><button id="airTrim" aria-pressed="false">Grille</button></div>
+          <div class="row"><button data-airview="ducts">Angle</button><button data-airview="outlets">Outlets</button><button data-airview="feed">Below</button></div>
+          <label class="slider" for="airFade"><span>Cabin opacity <output for="airFade" id="airOpacity">0%</output></span><input type="range" id="airFade" min="0" max="85" value="0"></label>
+          <p id="airNote">Blue feeds the face vents. Orange feeds the glass. Select a part to inspect it. Hidden routes are estimates.</p>
+        </div>
+        <div class="row"><button id="cabinParts">Browse parts</button><button id="cabinTop">View from above</button></div>
+      </section>
+      <section id="comparePanel" hidden>
+        <label class="label" for="overlaySelect">Overlay</label><select id="overlaySelect"></select>
+        <div id="samples" hidden>
+          <div class="split"><label for="separation">Separation</label><output id="gapValue" for="separation"></output></div>
+          <input id="separation" type="range" min="0" max="132" value="96" step="1">
+          <div class="row"><button id="mate">Bring together</button><button id="apart">Separate</button></div>
+          <div class="row"><button id="positive" data-icon="download">Positive 3MF</button><button id="negative" data-icon="download">Negative 3MF</button></div>
+          <label class="rangeLabel">Context<input type="range" id="sampleFade" min="0" max="100" value="22" aria-label="Context opacity"></label>
+        </div>
+        <div id="inspection" hidden>
+          <div id="inspectionStat"><strong id="pairValue"></strong><span id="pairAt"></span>
+          <small id="pairNote"></small></div>
+          <div class="row" id="pairFrames"><button data-snapshot="start">Start</button><button data-snapshot="review">Review</button><button data-snapshot="end">End</button></div>
+          <div class="row"><button id="inspectPair" data-icon="focus">See both parts</button>
+            <button id="inspectPoint" data-icon="focus">Inspect point</button></div>
+          <div id="pairCut" hidden>
+            <div class="split"><small id="pairPlane"></small><button class="link" id="pairDXF">Section DXF</button></div>
+            <div class="sectionLegend"><span>Vehicle</span><span>Candidate</span><span>Overlap</span></div>
+          </div>
+          <label class="rangeLabel">Context<input type="range" id="checkFade" min="0" max="100" value="48" aria-label="Inspection context opacity"></label>
+        </div>
+        <p id="overlayDescription"></p>
+        <input hidden type="file" id="stlInput" accept=".stl"><input hidden type="file" id="checkInput" accept=".glb">
+        <div class="row"><button id="importStl" data-icon="file">Open local STL</button><button id="importCheck" data-icon="file">Open check</button></div>
+        <p id="overlayError" role="alert" hidden></p>
+        <label class="label" for="contextLayer">Show with</label>
+        <select id="contextLayer"><option value="contact">Source panel</option><option value="car">Whole vehicle</option><option value="cabin">Cabin</option><option value="none">Overlay only</option></select>
+        <div class="row"><button id="framePart">Frame overlay</button><button id="frameContext">Frame all</button></div>
+        <button id="locate" class="wide" data-icon="focus">Locate on vehicle</button>
+        <label class="check"><input id="showThrough" type="checkbox">Show through model</label>
+        <label class="rangeLabel">Opacity<input type="range" id="opacity" min="10" max="100" value="100"></label>
+        <button id="endCompare" class="wide">Remove overlay</button>
+        <p>Open a registered binary STL in vehicle mm or load <b>inspection.glb</b> from a C++ clearance check on this bundle. Files up to 128 MiB stay in this tab. No automatic alignment. The ring marks the selected point even when hidden.</p>
+      </section>
+    </div>
+  </aside>
+  <button id="reveal" class="icon surface" data-icon="contract" hidden aria-label="Show controls" title="Show controls (H)"></button>
+  <footer>
+    <button id="setup" data-icon="wheel"><span><strong id="wheelLabel"></strong><small id="wheelHint"></small></span><span data-icon="up"></span></button>
+    <nav id="tools" class="surface" aria-label="Inspection tools">
+      <button data-tool="views" data-icon="views">Views</button>
+      <button data-tool="parts" data-icon="parts">Parts</button>
+      <button data-tool="motion" data-icon="motion">Motion</button>
+      <button data-tool="explode" data-icon="explode">Explode</button>
+      <button data-tool="measure" data-icon="measure">Measure</button>
+      <button data-tool="section" data-icon="section">Section</button>
+      <button data-tool="compare" data-icon="compare">Compare</button>
+      <button data-tool="drawing" data-icon="drawing">Drawing</button>
+    </nav>
+    <button id="disclaimer"><strong>Reference model</strong><small>Fit unverified · mm</small></button>
+  </footer>
+</main>
+<section id="drawing" hidden aria-label="Dimension sheet">
+  <div class="paperbar">
+    <h2>Dimensions</h2><button class="icon" id="smaller" data-icon="minus" aria-label="Zoom drawing out"></button>
+    <button class="icon" id="larger" data-icon="plus" aria-label="Zoom drawing in"></button>
+    <button id="paper" data-icon="print">Print</button><button class="icon" id="closePaper" data-icon="close" aria-label="Close drawing"></button>
+  </div>
+  <div id="paperScroll" tabindex="0"><div id="sheet"><!--FIGURE--></div></div>
+</section>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="drawerTitle"><h2 id="aboutTitle">Model notes</h2><button class="icon" id="close" aria-label="Close notes" data-icon="close"></button></div>
+  <div class="notes">
+    <h3>Polestar 2 · 2024</h3>
+    <p>Long range Dual motor with Pilot, Plus and Performance. US left-hand drive assumed. Independent reconstruction for inspection. Surfaces, structures, hardware, motion and clearances are approximate.</p>
+    <p>Standard 19″ and 20″ wheels are excluded by Polestar for Performance. The 20″ Performance setup is the reference. Alternative geometries illustrate dimensional changes only.</p>
+    <h4>Nominal references · mm</h4><table id="dimensions"></table>
+    <div id="groundNotes" hidden>
+      <h4>Ground and ramp references</h4>
+      <p id="groundBasis"></p>
+      <table id="groundReport"></table>
+      <p id="groundLimit"></p>
+    </div>
+    <p>The origin is at the nose on the ground centerline. X points rearward, Y to vehicle right and Z up. Mesh readings in mm describe the reconstruction only. Verify against the vehicle independently.</p>
+    <p>The viewer initially defers concealed structures. Views can load them on demand. Body panels stay in their installed vehicle coordinates for export. Section and pick positions follow the current pose.</p>
+    <h4>Keyboard</h4>
+    <p>Focus the canvas to orbit with arrow keys and zoom with + or −. F frames visible geometry, R resets the model, H hides or restores controls, and Esc closes the active panel. Use Tab and Enter to browse tools.</p>
+    <p id="sourceNote"></p>
+  </div>
+</dialog>
+<!--BLOBS-->
+<script id="program" data-blocks="1" data-source="MANIFEST_ID">/*PROGRAM*/</script>
+</body>
+</html>

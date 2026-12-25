@@ -1,0 +1,195 @@
+import {restoreSTL} from "./part-stl.js";
+import * as T from "three";
+
+export const mm=({x,y,z})=>[x*1000,-z*1000,y*1000];
+export const world=([x,y,z])=>new T.Vector3(x*.001,z*.001,-y*.001);
+// The single-file viewer always uses its own inert templates. A separate
+// loopback preview can request verified groups of these same gzip blocks.
+const pages=new Map();
+let directory;
+async function groupBytes(id){
+  if(!directory)directory=JSON.parse(document.getElementById("groups").textContent);
+  const [index,start,end]=directory.entries[Number(id.slice(1))];
+  const hash=directory.files[index];
+  if(!/^b\d+$/.test(id)||!/^[0-9a-f]{64}$/.test(hash))throw Error("Unknown geometry group");
+  let result=pages.get(hash);
+  if(!result){
+    result=(async()=>{
+      const response=await fetch("blocks/"+hash+".bin",{mode:"same-origin",credentials:"omit"});
+      if(!response.ok)throw Error("Geometry group unavailable");
+      const b=await response.arrayBuffer();
+      const check=new Uint8Array(await crypto.subtle.digest("SHA-256",b));
+      if(Array.from(check,v=>v.toString(16).padStart(2,"0")).join("")!==hash)
+        throw Error("Preview data changed. Reload this page.");
+      return new Uint8Array(b);
+    })();
+    pages.set(hash,result);
+    result.catch(()=>pages.delete(hash));
+  }
+  const bytes=await result;
+  if(!(start>=0&&start<end&&end<=bytes.length))throw Error("Bad geometry offsets");
+  return bytes.subarray(start,end);
+}
+export async function unpack(id){
+  const block=document.getElementById(id);
+  let bytes;
+  if(!block)bytes=await groupBytes(id);
+  else{
+    const text=block.content.firstChild.data;
+    if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(text);
+    else{
+      const s=atob(text);
+      bytes=new Uint8Array(s.length);
+      for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
+    }
+  }
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+export async function geometry(record){
+  const b=await unpack(record.blob);
+  let offset=0;
+  const geo=new T.BufferGeometry(),n=record.v*3;
+  for(const name of ["position","normal"]){
+    const f=new Float32Array(n),u=new Uint32Array(f.buffer);
+    for(let k=0;k<3;k++){
+      let prev=0,p=offset+k*record.v;
+      for(let j=k;j<n;j+=3,p++){
+        prev^=b[p]|(b[p+n]<<8)|(b[p+2*n]<<16)|(b[p+3*n]<<24);
+        u[j]=prev;
+      }
+    }
+    offset+=4*n;
+    geo.setAttribute(name,new T.BufferAttribute(f,3));
+  }
+  if(record.color){
+    geo.setAttribute("color",new T.BufferAttribute(b.slice(offset,offset+record.v*4),4,true));
+    offset+=record.v*4;
+  }
+  if(record.uv){
+    const size=record.v*8;
+    const uv=b.slice(offset,offset+size);
+    geo.setAttribute("uv",new T.BufferAttribute(new Float32Array(uv.buffer,uv.byteOffset,record.v*2),2));
+    offset+=size;
+  }
+  const index=record.v<65536?new Uint16Array(record.i):new Uint32Array(record.i);
+  let last=0;
+  for(let j=0;j<index.length;j++){
+    let v=0,shift=0,c;
+    do{
+      if(offset>=b.length||shift>28)throw Error("Invalid triangle stream");
+      c=b[offset++];v|=(c&127)<<shift;shift+=7;
+    }while(c&128);
+    last+=(v>>>1)^-(v&1);
+    if(last<0||last>=record.v)throw Error("Index outside component");
+    index[j]=last;
+  }
+  if(offset!==b.length)throw Error("Invalid block size");
+  geo.setIndex(new T.BufferAttribute(index,1));
+  geo.boundingBox=new T.Box3(new T.Vector3(...record.min),new T.Vector3(...record.max));
+  geo.boundingSphere=geo.boundingBox.getBoundingSphere(new T.Sphere());
+  return geo;
+}
+
+// Rigid registration uses homogeneous world matrices in GLB axes. Child
+// tracks are in the unposed vehicle frame and follow the door's full motion.
+export function poseMatrices({tracks,channels,release,playback},values){
+  const poses={};
+  function pose(key){
+    if(poses[key])return poses[key];
+    const channel=key.split("/")[0],parent=channels[channel].parent;
+    const angle=values[channel];
+    // Always source a full rigid transform. The latch study has a finer
+    // sampling interval over the short roll-out than the rest of the door.
+    const fine=release?.[key]?.[Math.round(angle*100)];
+    const row=playback?.[key]?.[Math.round(angle*10)];
+    const sample=Number.isInteger(angle)?tracks[key][angle]:
+      fine||(row&&{q:row,mm:[row[4],row[5],row[6]]});
+    if(!sample)throw Error("Pose outside the sampled range for "+key);
+    const {q:[x,y,z,w],mm}=sample;
+    const m=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion(x,z,-y,w)).setPosition(world(mm));
+    if(parent)m.premultiply(pose(parent));
+    return poses[key]=m;
+  }
+  for(const k of Object.keys(tracks))pose(k);
+  return poses;
+}
+export function position(mesh,r,poses,explode,stack){
+  const m=mesh.matrix;
+  if(r.motion_track)m.copy(poses[r.motion_track]);else m.identity();
+  if(explode||stack){
+    const t=world(r.explode_mm).multiplyScalar(explode/100).addScaledVector(world(r.stack_mm),stack/100);
+    m.elements[12]+=t.x;m.elements[13]+=t.y;m.elements[14]+=t.z;
+  }
+  mesh.matrixWorldNeedsUpdate=true;
+}
+export function finish(m,vertexColors,selected=false,record,styling){
+  const {baseColorFactor:[r,g,b,opacity],roughnessFactor,metallicFactor}=m.pbrMetallicRoughness;
+  const glazing=m.name==="Tinted glass"||m.name==="Panoramic";
+  const mat=new T.MeshStandardMaterial({
+    name:m.name,color:new T.Color(r,g,b),vertexColors,roughness:roughnessFactor,metalness:metallicFactor,
+    side:m.doubleSided?T.DoubleSide:T.FrontSide,opacity:glazing?(m.name==="Tinted glass"?.945:.989):opacity,transparent:m.alphaMode==="BLEND",
+    depthWrite:glazing||m.alphaMode!=="BLEND",emissive:new T.Color(...(m.emissiveFactor||[0,0,0]))
+  });
+  if(glazing&&!selected){
+    // Laminated surfaces retain a soft studio reflection, even where the
+    // direct sources hit the glass at a grazing angle. Leave depth writes
+    // enabled so contact shadows use the outer pane rather than a seat.
+    mat.customProgramCacheKey=()=>"P2 glazing";
+    mat.onBeforeCompile=shader=>{
+      const tag="#include <opaque_fragment>";
+      shader.fragmentShader=shader.fragmentShader.replace(tag,`
+        vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+        float grazing=pow(1.-clamp(dot(normal,eye),0.,1.),4.);
+        vec3 reflected=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
+        float sky=smoothstep(-.12,.9,reflected.y);
+        float band=smoothstep(.04,.26,reflected.y)*(1.-smoothstep(.27,.43,reflected.y));
+        vec3 tone=vec3(.011,.016,.022)+vec3(.013,.022,.030)*(sky+.6*band);
+        outgoingLight=(tone+.31*outgoingLight/(.7+outgoingLight*5.))*(1.+1.32*grazing);
+        diffuseColor.a=mix(diffuseColor.a,1.,grazing);
+      `+tag);
+    };
+  }
+  if(record&&styling)styling.dress(mat,record);
+  if(vertexColors && (record?.finish_role==="paint"||m.name==="Magnesium")){
+    // The P2 paint channel carries the sampled accessibility of the
+    // flange and recess. Ambient reflections share the same occlusion.
+    mat.customProgramCacheKey=()=>"P2 paint AO";
+    mat.onBeforeCompile=shader=>{
+      const tag="#include <aomap_fragment>";
+      shader.fragmentShader=shader.fragmentShader.replace(tag,tag+`
+        float access = clamp(vColor.r,0.0,1.0);
+        float occlusion = pow(access,.63);
+        reflectedLight.directDiffuse *= 1.0/max(occlusion,.12);
+        reflectedLight.indirectDiffuse *= 1.0/max(occlusion,.12);
+        reflectedLight.indirectSpecular *= occlusion;
+        reflectedLight.directSpecular *= occlusion;
+        reflectedLight.indirectDiffuse *= occlusion;
+      `);
+    };
+  }
+  if(selected){
+    mat.color.lerp(new T.Color(0xf09a19),.81);
+    mat.emissive.add(new T.Color(0x713800));
+    mat.transparent=false;mat.opacity=1;mat.depthWrite=true;
+  }
+  return mat;
+}
+
+// Export the immutable vertex buffer, never a world, clipping or pose matrix.
+export async function binarySTL(geo,record){
+  if(!record.mm)throw Error("This build has no STL for "+record.component_id);
+  const data=restoreSTL(geo.getAttribute("position").array,geo.index.array,await unpack(record.mm));
+  if(record.stl_crc32!==undefined){
+    const table=new Uint32Array(256);
+    for(let i=0;i<256;i++){
+      let v=i;
+      for(let j=0;j<8;j++)v=(v>>>1)^(v&1?0xedb88320:0);
+      table[i]=v;
+    }
+    let crc=-1;
+    for(let i=0;i<data.length;i++)crc=table[(crc^data[i])&255]^(crc>>>8);
+    if((~crc>>>0)!==record.stl_crc32)throw Error("Installed STL did not match the component catalogue");
+  }
+  return new Blob([data],{type:"model/stl"});
+}

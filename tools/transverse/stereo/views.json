@@ -1,0 +1,440 @@
+{
+  "14215": {
+    "centre_guess_mm": [
+      1993,
+      -898,
+      688
+    ],
+    "first_tile_offsets_mm": [
+      51.5,
+      115.5,
+      94.5,
+      33.5
+    ],
+    "cameras": [
+      {
+        "photo": 5,
+        "sha256": "f1d2e719ac5225f5e5314757af80b63ac2bae7a3c258646e88909e04a2bc5775",
+        "url": "https://nrd-static.nhtsa.dot.gov/photos/vehdb/v10000/v14200/v14215P005.JPG",
+        "width_px": 6000,
+        "height_px": 4000,
+        "exif_focal_mm": 32,
+        "start_yaw_deg": -56,
+        "start_origin_px": [
+          4675,
+          1900
+        ],
+        "start_depth_mm": 4700
+      },
+      {
+        "photo": 7,
+        "sha256": "7afafbc145235740dcb8a28d0425ade4499e4f3e76a1f6aab09fece47a3211c4",
+        "url": "https://nrd-static.nhtsa.dot.gov/photos/vehdb/v10000/v14200/v14215P007.JPG",
+        "width_px": 6000,
+        "height_px": 4000,
+        "exif_focal_mm": 28,
+        "start_yaw_deg": 0,
+        "start_origin_px": [
+          2650,
+          2120
+        ],
+        "start_depth_mm": 5580
+      },
+      {
+        "photo": 9,
+        "sha256": "4b401dc8e874c58e8aba8f6f99afe9b256856ed999f2aa0b8b1d298875adeca1",
+        "url": "https://nrd-static.nhtsa.dot.gov/photos/vehdb/v10000/v14200/v14215P009.JPG",
+        "width_px": 6000,
+        "height_px": 4000,
+        "exif_focal_mm": 32,
+        "start_yaw_deg": 54,
+        "start_origin_px": [
+          1305,
+          2010
+        ],
+        "start_depth_mm": 5580
+      }
+    ],
+    "side_rear_picks_px": {
+      "rear seam at belt fold": [
+        [
+          4629,
+          1654
+        ],
+        [
+          2754,
+          1550
+        ]
+      ],
+      "rear seam at stripe": [
+        [
+          4624,
+          1728
+        ],
+        [
+          2703,
+          1648
+        ]
+      ],
+      "rear seam at arch crown": [
+        [
+          4602,
+          1947
+        ],
+        [
+          2547,
+          1925
+        ]
+      ],
+      "rear seam at wheel trim": [
+        [
+          4587,
+          2022
+        ],
+        [
+          2515,
+          2038
+        ]
+      ],
+      "flap top front": [
+        [
+          4810,
+          1695
+        ],
+        [
+          2894,
+          1608
+        ]
+      ],
+      "flap top rear": [
+        [
+          5046,
+          1693
+        ],
+        [
+          3142,
+          1611
+        ]
+      ],
+      "flap lower front": [
+        [
+          4810,
+          1878
+        ],
+        [
+          2774,
+          1863
+        ]
+      ],
+      "flap lower rear": [
+        [
+          4974,
+          1878
+        ],
+        [
+          2953,
+          1868
+        ]
+      ],
+      "flap front at stripe top": [
+        [
+          4772,
+          1731
+        ],
+        [
+          2844,
+          1658
+        ]
+      ],
+      "flap rear at stripe top": [
+        [
+          5085,
+          1732
+        ],
+        [
+          3174,
+          1669
+        ]
+      ],
+      "flap front at stripe bottom": [
+        [
+          4769,
+          1764
+        ],
+        [
+          2816,
+          1703
+        ]
+      ],
+      "flap rear at stripe bottom": [
+        [
+          5082,
+          1762
+        ],
+        [
+          3140,
+          1717
+        ]
+      ],
+      "grip TL": [
+        [
+          4137,
+          1727
+        ],
+        [
+          2295,
+          1634
+        ]
+      ],
+      "grip TR": [
+        [
+          4474,
+          1728
+        ],
+        [
+          2555,
+          1638
+        ]
+      ],
+      "grip BL": [
+        [
+          4141,
+          1794
+        ],
+        [
+          2268,
+          1712
+        ]
+      ],
+      "grip BR": [
+        [
+          4467,
+          1790
+        ],
+        [
+          2531,
+          1716
+        ]
+      ]
+    }
+  },
+  "14216": {
+    "centre_guess_mm": [
+      2145,
+      -900,
+      685
+    ],
+    "first_tile_offsets_mm": [
+      884.0,
+      984.0,
+      954.0,
+      954.0
+    ],
+    "cameras": [
+      {
+        "photo": 5,
+        "sha256": "a13589ca192d3b8a454bdf1e60a1041510d33e91d94e0489e599b37b4ce18397",
+        "url": "https://nrd-static.nhtsa.dot.gov/photos/vehdb/v10000/v14200/v14216P005.JPG",
+        "width_px": 3984,
+        "height_px": 2656,
+        "exif_focal_mm": 28,
+        "start_yaw_deg": -48,
+        "start_origin_px": [
+          3057,
+          1450
+        ],
+        "start_depth_mm": 4700
+      },
+      {
+        "photo": 7,
+        "sha256": "408f8213892a3d66475410198ebd58440f43d502e55915c5718df918d6772143",
+        "url": "https://nrd-static.nhtsa.dot.gov/photos/vehdb/v10000/v14200/v14216P007.JPG",
+        "width_px": 3984,
+        "height_px": 2656,
+        "exif_focal_mm": 23,
+        "start_yaw_deg": -4,
+        "start_origin_px": [
+          2067,
+          1532
+        ],
+        "start_depth_mm": 4950
+      },
+      {
+        "photo": 9,
+        "sha256": "b5a7825da936c3fa67cbe512238ac3583b64ca697ad300ef75fbaf60cc904969",
+        "url": "https://nrd-static.nhtsa.dot.gov/photos/vehdb/v10000/v14200/v14216P009.JPG",
+        "width_px": 3984,
+        "height_px": 2656,
+        "exif_focal_mm": 25,
+        "start_yaw_deg": 51,
+        "start_origin_px": [
+          1151,
+          1508
+        ],
+        "start_depth_mm": 4820
+      }
+    ],
+    "side_rear_picks_px": {
+      "rear seam at belt fold": [
+        [
+          3121,
+          1281
+        ],
+        [
+          2250,
+          1240
+        ]
+      ],
+      "rear seam at stripe": [
+        [
+          3121,
+          1325
+        ],
+        [
+          2226,
+          1298
+        ]
+      ],
+      "rear seam at arch crown": [
+        [
+          3118,
+          1454
+        ],
+        [
+          2145,
+          1450
+        ]
+      ],
+      "rear seam at wheel trim": [
+        [
+          3108,
+          1501
+        ],
+        [
+          2117,
+          1528
+        ]
+      ],
+      "flap top front": [
+        [
+          3233,
+          1307
+        ],
+        [
+          2365,
+          1281
+        ]
+      ],
+      "flap top rear": [
+        [
+          3346,
+          1316
+        ],
+        [
+          2541,
+          1287
+        ]
+      ],
+      "flap lower front": [
+        [
+          3231,
+          1420
+        ],
+        [
+          2319,
+          1431
+        ]
+      ],
+      "flap lower rear": [
+        [
+          3314,
+          1425
+        ],
+        [
+          2438,
+          1435
+        ]
+      ],
+      "flap front at stripe top": [
+        [
+          3206,
+          1330
+        ],
+        [
+          2332,
+          1306
+        ]
+      ],
+      "flap rear at stripe top": [
+        [
+          3371,
+          1344
+        ],
+        [
+          2581,
+          1327
+        ]
+      ],
+      "flap front at stripe bottom": [
+        [
+          3203,
+          1350
+        ],
+        [
+          2318,
+          1332
+        ]
+      ],
+      "flap rear at stripe bottom": [
+        [
+          3369,
+          1362
+        ],
+        [
+          2559,
+          1355
+        ]
+      ],
+      "grip TL": [
+        [
+          2854,
+          1317
+        ],
+        [
+          1905,
+          1279
+        ]
+      ],
+      "grip TR": [
+        [
+          3028,
+          1321
+        ],
+        [
+          2115,
+          1294
+        ]
+      ],
+      "grip BL": [
+        [
+          2857,
+          1351
+        ],
+        [
+          1890,
+          1330
+        ]
+      ],
+      "grip BR": [
+        [
+          3037,
+          1359
+        ],
+        [
+          2102,
+          1342
+        ]
+      ]
+    }
+  }
+}

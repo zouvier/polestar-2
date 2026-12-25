@@ -1,0 +1,34 @@
+[
+  {
+    "id": "factory20",
+    "label": "20″ Performance · staggered",
+    "design": "performance",
+    "basis": "MY24 Polestar dimensions. Performance face reconstructed from the brochure.",
+    "front": {"rim_in":20, "width_in":8, "et_mm":50, "tyre_mm":245, "aspect_pct":40},
+    "rear":  {"rim_in":20, "width_in":9, "et_mm":53, "tyre_mm":245, "aspect_pct":40}
+  },
+  {
+    "id": "square20",
+    "label": "20″ × 8.5 ET48 · square",
+    "design": "split",
+    "basis": "Team 1EV EXL115 listing. Generic face only. Manufacturer of the wheel claims Performance fit.",
+    "front": {"rim_in":20, "width_in":8.5, "et_mm":48, "tyre_mm":245, "aspect_pct":40},
+    "rear":  {"rim_in":20, "width_in":8.5, "et_mm":48, "tyre_mm":245, "aspect_pct":40}
+  },
+  {
+    "id": "study19",
+    "label": "19″ × 8.5 ET42 · study",
+    "design": "radial",
+    "basis": "Mann Engineering SL6 rim dimensions. Hypothetical tyre and face. Vendor clearance claim for the named rim only. Standard 19-inch OE wheels excluded.",
+    "front": {"rim_in":19, "width_in":8.5, "et_mm":42, "tyre_mm":245, "aspect_pct":45},
+    "rear":  {"rim_in":19, "width_in":8.5, "et_mm":42, "tyre_mm":245, "aspect_pct":45}
+  },
+  {
+    "id": "study21",
+    "label": "21″ · BST size study",
+    "design": "turbine",
+    "basis": "MY23 BST envelope comparison only. The BST-only size is not approved for this 2024 PPP by this source. Generic face.",
+    "front": {"rim_in":21, "width_in":8.5, "et_mm":50, "tyre_mm":245, "aspect_pct":35},
+    "rear":  {"rim_in":21, "width_in":9, "et_mm":53, "tyre_mm":245, "aspect_pct":35}
+  }
+]

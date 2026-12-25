@@ -1,0 +1,4 @@
+id,x_mm,y_mm,z_mm,nx,ny,nz,diameter_mm
+test_offset,893,389,345,-1,0,-1,9.5
+test_origin,863,349,342,0,0,1,8
+extra,812,205,330,0,-1,0,11

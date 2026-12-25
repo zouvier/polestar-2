@@ -1,0 +1,16 @@
+{
+  "units": "mm",
+  "plane": "xz",
+  "minimum_mm": [
+    1810,
+    805,
+    465
+  ],
+  "maximum_mm": [
+    1990,
+    945,
+    645
+  ],
+  "spacing_mm": 2,
+  "max_error_mm": 0.1
+}

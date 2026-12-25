@@ -1,0 +1,3 @@
+id,x_mm,y_mm,z_mm,nx,ny,nz,diameter_mm
+test_origin,1000,200,30,0,0,1,8
+test_offset,960,230,33,0,1,1,10

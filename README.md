@@ -1,0 +1,107 @@
+# Polestar 2 · MY24 Pilot, Plus and Performance
+
+A full-size C++20 reference model for the US left-hand-drive Long range Dual motor. It starts in Magnesium with Zinc Nappa upholstery and staggered 20-inch Performance wheels.
+
+**[Open the 3D viewer](https://zouvier.github.io/polestar-2/)** · [Download the model and print files](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) · [Dimension drawings](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/dimensions.pdf)
+
+[![The interactive viewer showing the Polestar 2 from the front left](docs/viewer.png)](https://zouvier.github.io/polestar-2/)
+
+Explore 5,380 named parts in the stock assembly. Select a panel to fade its surroundings, open the doors and liftback, or inspect the [steering controls](https://zouvier.github.io/polestar-2/#driver) and [floor mat pins](https://zouvier.github.io/polestar-2/#clips). The online viewer loads geometry as you go. The [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) is a single self-contained HTML file.
+
+## Before using a part
+
+**Scale is 1:1. Physical fit is unverified.** The published length is 4,606 mm, the width is 1,859 mm or 1,985 mm with the mirrors extended, and Performance height is 1,473 mm. The wheelbase is 2,735 mm. Front and rear tracks are 1,602 mm and 1,601 mm. [Polestar gives the reference conditions here](https://www.polestar.com/us/manual/polestar-2/2024/article/600bb602685314bdc0a80151151322eb/).
+
+The surfaces, panel thicknesses, attachment coordinates, moving joints and clearances are reconstructions. No verified complete scan, body datum table, original engineering CAD or Performance brake template was available for this build. Confirm the part number, measure its interfaces and check a low-cost sample on the actual car. A shared wheelbase or common accessory listing cannot establish that 2022 and 2024 mounting points match.
+
+Treat the results as layout, visual and prototype studies. Never use these estimates to locate drilling, certify wheel or brake fit, design load-bearing hardware, work on the high-voltage system or determine safe vehicle operation.
+
+[Sources and model-year comparison](docs/SOURCES.md) · [Measurement workflow](docs/MEASUREMENT.md) · [Structure](docs/STRUCTURE.md) · [Cabin](docs/CABIN.md) · [Verification](docs/VERIFICATION.md)
+
+## Inspect it
+
+Use a WebGL 2 browser. For offline viewing, download the HTML file and open it locally. Allow time for the initial load on lower-memory devices. The STEP download contains selected subassemblies.
+
+| View | What to try |
+| --- | --- |
+| [Vehicle](https://zouvier.github.io/polestar-2/) | Drag to orbit. Pinch or scroll to zoom. Use the arrows, ±, or the on-screen controls. Select a part to focus, then change context opacity to see where it sits. Press F to frame. |
+| [Motion](https://zouvier.github.io/polestar-2/#motion) | Open the hood, hatch and doors. Pause, reverse, or move a slider. Inspect a hinge, strut or the first 3.5° of [latch release](https://zouvier.github.io/polestar-2/#latch). |
+| [Liftback](https://zouvier.github.io/polestar-2/#trunk) | Follow the [powered support](https://zouvier.github.io/polestar-2/#drive) at the roof and the [lock](https://zouvier.github.io/polestar-2/#catch) moving past its [striker](https://zouvier.github.io/polestar-2/#receiver) at the sill. |
+| [Key and lamps](https://zouvier.github.io/polestar-2/#key) | Try lock, unlock, tailgate and panic. The red triangle runs the hazards independently. This is a local simulation. |
+| [Finishes](https://zouvier.github.io/polestar-2/#colors) | Try six exterior colors or choose a custom color. Change the [seat trim](https://zouvier.github.io/polestar-2/#seats). The three finishes share a common seat shape. |
+| [Battery](https://zouvier.github.io/polestar-2/#battery) | Place the case in the car, lift the cover and inspect the [module layout](https://zouvier.github.io/polestar-2/#modules), [plates](https://zouvier.github.io/polestar-2/#plates) [disconnect housing](https://zouvier.github.io/polestar-2/#disconnect) and [its recess](https://zouvier.github.io/polestar-2/#pocket). Layout and appearance only. |
+| [Charging tray](https://zouvier.github.io/polestar-2/#phone) | Use Side and slide each test block down toward the dash. Show the gap or first contact. Check [USB covers](https://zouvier.github.io/polestar-2/#usb), [charger](https://zouvier.github.io/polestar-2/#charger) and [shifter sleeves](https://zouvier.github.io/polestar-2/#selector). |
+| [Doors](https://zouvier.github.io/polestar-2/#trim) | Pick the door, then tap a [switch](https://zouvier.github.io/polestar-2/#switches) and move the [glass](https://zouvier.github.io/polestar-2/#window). Change the opacity to follow the motor, carriage and rails. |
+| [Overhead](https://zouvier.github.io/polestar-2/#visor) | Lower a visor, open its [vanity mirror](https://zouvier.github.io/polestar-2/#vanity) and turn the visor sideways. Try the [reading lights](https://zouvier.github.io/polestar-2/#reading) and inspect the [mirror mounting](https://zouvier.github.io/polestar-2/#mirror). |
+| [Driver area](https://zouvier.github.io/polestar-2/#driver) | Inspect the keys, [pedals](https://zouvier.github.io/polestar-2/#pedals) and [mats](https://zouvier.github.io/polestar-2/#mats). Lift either front mat at the inner or outer pin. |
+| [Air ducts](https://zouvier.github.io/polestar-2/#air) | Trace the blue routes to the face vents and the amber routes to the glass. Use Below to inspect the air box. |
+| [Cargo](https://zouvier.github.io/polestar-2/#cargo) | [Fold the backrests](https://zouvier.github.io/polestar-2/#load), move the [divider](https://zouvier.github.io/polestar-2/#divider) and export a floor section. Open the [charge flap](https://zouvier.github.io/polestar-2/#port) separately. |
+| [Surface check](https://zouvier.github.io/polestar-2/#survey) | Review registered measurements against the exact component. The supplied examples are synthetic. |
+
+## Pick a file
+
+All files are available in [the V2 release](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0). Check downloads against [SHA256SUMS.txt](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/SHA256SUMS.txt).
+
+| Download | Contents |
+| --- | --- |
+| [Display print](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-1to24.3mf) · [Print kit](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-print-kit.zip) | 1:24 display model with fixed wheels. The kit adds alternate wheels, full-size profiles, gauge sheets, door-edge samples and coupons. |
+| [3MF assembly](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-assembly-mm.3mf) · [GLB assembly](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2.glb) | Full-size stock model with separate installed parts. Keep their placement when importing. |
+| [Parts](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-parts.zip) | Per-component STL files, wheel variants and a parts list. |
+| [STEP sets](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-STEP.zip) | Hood assembly, locks and linkage, carpet and pins. Use either the parent assembly or its hardware subsets to avoid duplicates. |
+| [GLB layers](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-layers.zip) | Cabin, exterior, trim and four interchangeable wheel studies. Load one wheel set at a time. |
+| [Reference pack](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-reference.zip) | Sections, dimensions, digital inspection reports and illustrative survey data. |
+| [Field sheet](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/print-at-100-percent.pdf) · [Door creases](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/door-creases.pdf) | Print at actual size. Check the 100 mm scale bar. |
+
+Use millimeters in STEP, STL, DXF and 3MF. The origin is at the nose, on the ground at the vehicle centerline. X increases aft, Y to vehicle right and Z up. GLB uses meters and maps the axes to (X, Z, −Y).
+
+## Build
+
+Use a C++20 compiler and CMake 3.24 or later. On Apple silicon, `sh tools/bootstrap-mac.sh` sets up the local Open CASCADE dependency, builds and runs CTest. With an existing compatible Open CASCADE installation use the following from the project root.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DP2_STEP=ON -DP2_FACETED=ON
+cmake --build build --parallel 4
+ctest --test-dir build --output-on-failure
+```
+
+For a mesh-only build without Open CASCADE use a separate folder and set `-DP2_STEP=OFF -DP2_FACETED=OFF`. The full build adds native STEP generation, inspection and CAD verification. Run `build/p2 --help` for the command list.
+
+```sh
+build/p2 finishes
+build/p2 wheels --check
+build/p2 generate --wheel factory20 --all-wheels --paint magnesium --seats zinc --no-step --out trial
+build/p2 extract --part panels-front-door-r --out door.3mf
+build/p2 pose --open front-door-l=45,liftback=40 --out open.glb
+build/p2 section --bundle trial --part panels-front-door-r --axis x --at 1900 --out section.dxf
+build/p2 phone --bundle trial --length 148 --width 72 --thickness 9.6 --out phone-study
+```
+
+Wheel options live in [config/wheels.json](config/wheels.json). The stock front is 8 × 20 ET50 and the rear is 9 × 20 ET53 with 245/40 R20 tires. The other three presets are envelope studies. Polestar [excludes the standard 19- and 20-inch rims from Performance cars](https://www.polestar.com/uk/manual/polestar-2/2024/article/2bdfa513685a4481c0a80151642cf7b2/). A compatible diameter and offset say nothing about a particular spoke or barrel clearing the brakes.
+
+## Generate the viewer and verify the set
+
+Use the locked Node dependencies, a local Chrome browser and the Python QA environment. The first dependency install needs network access. Both workflows below require a new output folder. Use `preview` for the viewer, samples and mesh tests or `full` for the CAD files and additional native checks. Full generation, verification and slicing can take hours.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r tools/requirements-qa.txt
+npm ci --prefix viewer
+sh tools/generate-set.sh build/p2 review-model preview
+sh tools/verify-set.sh build/p2 review-model
+```
+
+For a complete CAD run substitute `full` and a fresh directory. See the [verification record](docs/VERIFICATION.md) for the scope of the published checks. For registration, actual survey data and interference studies, see [measurement](docs/MEASUREMENT.md). Preserve original scans and record the model revision with each comparison.
+
+## Serve a local copy
+
+Run the following commands after generating `review-model`. The output is an HTML entry page and a folder of compressed geometry. Each requested group is checked against its SHA-256 digest. The browser needs localhost or HTTPS for this feature.
+
+```sh
+node viewer/stream.mjs review-model build/site
+mv build/site/fast.html build/site/index.html
+python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
+```
+
+Open [localhost](http://127.0.0.1:8000/). The public site serves this layout from the `gh-pages` branch. The `main` branch holds the source. No external model service or API key is required.
+
+[Dependencies and notices](docs/THIRD-PARTY.md)

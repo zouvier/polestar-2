@@ -1,0 +1,517 @@
+#include "p2/appearance.hpp"
+#include "p2/assembly.hpp"
+#include "p2/linkages.hpp"
+#include <cctype>
+#include <algorithm>
+#include <stdexcept>
+
+namespace p2 {
+Solid exchangeMesh(const Part& p){
+    // Keep the ruled returns and the cubic skin grids intact. Collapsing
+    // nearly coplanar edges here can connect points on opposite bends.
+    // Re-triangulate very narrow boolean edges at the pierced openings
+    // before serializing positions to float32.
+    if(p.name=="Front bumper cover"||p.name=="Rear bumper cover"||
+       p.name.starts_with("Front fender ")||p.name.starts_with("Rear quarter and roof rail ")||
+       p.name.starts_with("Front door inner pressing ")||p.name.starts_with("Rear door inner pressing ")||
+       p.name.find(" door sash outer pressing ")!=std::string::npos||
+       p.name=="Front door R"||p.name=="Front door L"||p.name=="Rear door R"||p.name=="Rear door L")
+        return checked(p.solid.WithPrecision(8.e-7).RemoveDegenerates(),p.name);
+    if(p.group=="Panels"||p.group=="Closure structure"||p.group=="Door frames"||p.group=="Door structure"||
+       p.group=="Markings")
+        return p.solid;
+    return checked(p.solid.WithPrecision(2.e-7).RemoveDegenerates(),p.name);
+}
+std::string fileId(std::string t){
+    std::string s;
+    for(unsigned char c:t){
+        if(std::isalnum(c))s+=char(std::tolower(c));
+        else if(!s.empty()&&s.back()!='-')s+='-';
+    }
+    if(s.ends_with('-'))s.pop_back();
+    if(s.empty())throw std::logic_error("Component needs a name");
+    return s;
+}
+std::string Catalogue::next(const Part& p){
+    auto label=p.name;
+    // Earlier previews used shorter envelope heights in the centre. Keep
+    // their stable catalogue IDs while correcting the human-readable name.
+    if((p.group=="Battery modules"||p.group=="Battery thermal")&&label.starts_with("Forward centre "))
+        label.insert(14," reduced");
+    auto key=fileId(p.group+" "+label);
+    int serial=++counts[key];
+    return serial==1?key:key+"-"+std::to_string(serial);
+}
+
+// STEP products are addressed by their label. A mesh can also re-use
+// that label without receiving a native solid. Catch ambiguities before
+// building the assemblies, including accidental collisions across classes.
+void checkLabels(const Model& model){
+    std::map<std::string,std::string> labels;
+    Catalogue ids;
+    for(const auto& p:model.parts){
+        auto id=ids.next(p);
+        // A named production component must be handleable as one piece.
+        // A single GLB node can otherwise silently collect loose meshes.
+        if(p.solid.Decompose().size()!=1)
+            throw std::invalid_argument("Disconnected geometry in "+id);
+        auto [it,unique]=labels.emplace(p.name,id);
+        if(!unique)throw std::invalid_argument("Repeated component label "+p.name+
+                      " in "+it->second+" and "+id);
+    }
+}
+
+Assignment classify(const Part& part){
+    const auto& name=part.name;const auto& group=part.group;
+    auto is=[&](std::string_view head){return name.starts_with(head);};
+    auto has=[&](std::string_view word){return name.find(word)!=std::string::npos;};
+    int side=name.ends_with(" L")?-1:name.ends_with(" R")?1:0;
+    std::string end=side<0?" L":side>0?" R":"";
+    bool front=is("Front");
+    bool skin=group=="Panels";
+    auto item=[](std::string title,std::string role,V apart,V stack=V(0.),bool body=false){
+        return Assignment{std::move(title),std::move(role),apart,stack,body};
+    };
+    if(group=="Roof hardware"||has(" roof carrier doubler ")){
+        bool insert=group=="Roof hardware";
+        return item(std::string(front?"Front":"Rear")+" roof receivers"+end,insert?"insert":"support",
+            {front?-42.:42.,side*305.,232.},{0.,side*(insert?140.:-46.),0.});
+    }
+    if(group=="Clearance study")return item(group,"inspection",V(0.));
+    // These parts are fixed to the body even while the bonnet moves.
+    if(group=="End supports"&&is("Hood safety "))
+        return item("Front latch","hardware",{-170.,0.,115.},{0.,0.,has("lever")?75.:0.});
+    if(group=="End supports"&&(is("Front headlamp bridge")||is("Front lamp ")||
+                              is("Headlamp saddle ")||is("Headlamp cross saddle")||is("Lamp corner ")))
+        return item("Lamp carrier"+end,has("saddle ")||is("Lamp corner ")?"hardware":"support",
+                    {-222.,side*295.,71.},{0.,side*54.,has("lower")?-120.:has("stanchion")?0.:94.},true);
+    if(group=="Bulkhead fittings"&&!is("Brake unit")){
+        bool blower=is("Blower")||is("Climate fan")||is("Climate scroll");
+        return item(blower?"Cabin blower":"Heater case",
+            has("filter")||has("hatch")?"insert":has("pipe")?"pipe":blower?"fan":"housing",
+            {126.,blower?361.:24.,-112.},
+            {has("pipe")?-212.:has("hatch")?338.:has("pass through")?-135.:0.,0.,
+             is("Blower wheel")?52.:is("Blower motor")?-122.:is("Climate scroll upper")?169.:
+             is("Climate air filter")?152.:is("Climate inlet hood")?245.:0.});
+    }
+    if(group=="Bulkhead fittings")
+        return item("Brake unit","hardware",{-70.,0.,230.},
+                    {has("input")?113.:has("reservoir")?-145.:0.,0.,has("tank")?114.:0.});
+    if(is("Front door")||is("Rear door")||group=="Mirrors"||group=="Door trim"){
+        if(!side)throw std::logic_error("Door part without a side: "+name);
+        if(group=="Mirrors")front=true;
+        std::string title=(front?"Front door":"Rear door")+end;
+        V away{front?-103.:135.,side*890.,25.};
+        auto door=[&](std::string role,double out,bool separate=false){
+            return item(title,role,away,{0,out*side,0},separate);
+        };
+        if(skin)return door("skin",186.,true);
+        if(group=="Mirrors"){
+            // The deployable heads remain children of their doors in
+            // motion. Isolating a mirror gives its detachable assembly.
+            V spread{};
+            std::string role="housing";
+            if(has("mounting plate")){spread={0.,-side*113.,-38.};role="support";}
+            if(has("retainer")){spread={0.,-side*42.,-48.};role="fastener";}
+            if(has("screw")){spread={0.,-side*199.,-68.};role="fastener";}
+            if(has("access plug")){spread={0.,-side*201.,-98.};role="plug";}
+            if(has("pad")){spread={0.,-side*87.,-100.};role="gasket";}
+            if(has("cast carrier")||has("catch")){
+                spread={0.,-side*44.,-39.};role="mount";
+                if(has("catch"))spread.y-=side*120.;
+            }
+            if(has("loom")||has("lead")||has("camera ")){
+                spread={27.,-side*134.,-195.};role="wiring";
+                if(has("camera ")&&!has("lead"))spread.x+=47.;
+                if(has("connector"))spread.x+=45.;
+                if(has("camera lock"))spread.z+=36.;
+                if(has("camera insert"))spread.x+=91.;
+                if(has("grommet"))spread.y-=side*41.;
+            }
+            if(has("cover")||has("Underside"))spread.z-=92.;
+            if(has("Underside")){role="camera";spread.y+=side*45.;spread.z-=has("optic")?86.:43.;}
+            if(has("swivel"))spread.z+=47.;
+            if(has("journal")){spread.z+=78.;role="spindle";}
+            if(has("shroud"))spread.z+=169.;
+            if(has("rotor"))spread.z+=209.;
+            if(has("drive")||has("bearing cap")){spread.z+=260.;role="drive";}
+            if(has("bearing cap"))spread.z+=53.;
+            if(has("drive cradle"))spread.x+=60.;
+            if(has("drive case"))spread.x+=123.;
+            if(has("Housing"))spread.z+=384.;
+            if(has("Indicator")||has("light guide")){
+                spread={0.,side*(has("Indicator")?242.:135.),212.};role="repeater";
+            }
+            if(has("backing"))spread={225.,-side*75.,223.};
+            if(has("Reflector")||has("blind spot")){
+                spread={308.,-side*122.,223.};role="glass";
+                if(has("blind spot"))spread.x+=65.;
+            }
+            return item("Front door mirror"+end,role,{-210.,side*1310.,400.},spread,is("Housing"));
+        }
+        if(group=="Door hardware"&&has("post clip"))
+            return item(title,"hardware",away,{0.,side*92.,147.});
+        if(group=="Door hardware")return item(title,"hardware",away,{-136.,-92.*side,0.});
+        if(group=="Markings")return door("decal",235.);
+        if(group=="Handles")return door("handle",398.);
+        if(group=="Door frames"){
+            double out=has("sash foot")?-18.:has("closing plate")?-49.:has("inner garnish")?-123.:
+                       has("pressing")?0.:has("reveal strip")?216.:166.;
+            double lift=has("sash foot")?6.:has("waist")||has("belt moulding")?54.:147.;
+            if(has("reveal strip"))lift+=32.;
+            if(has("mirror triangle"))lift+=8.;
+            return item(title,"frame",away,{0.,side*out,lift},true);
+        }
+        if(group=="Window lifts"){
+            double out=has("retainer")?171.:has("pressure plate")?136.:has("glass bush")?100.:
+                     has("shoe")?7.:has("guide channel")?-102.:has("drum")?-203.:-145.;
+            return item(title,"hardware",away,{0.,side*out,has("carriage")?58.:0.});
+        }
+        if(group=="Side glass")return item(title,"glass",away,{0.,side*188.,128.},true);
+        if(group=="Door seals"&&has("weatherstrip"))
+            return door(has("tape")?"adhesive":"seal",has("tape")?-62.:-104.);
+        if(group=="Door seals")return item(title,"seal",away,{0.,side*51.,120.});
+        if(group=="Door structure"){
+            if(has("pressing"))return door("inner",-72.,true);
+            return door("reinforcement",32.);
+        }
+        if(group=="Door trim")return door(has("service")?"panel":"cabinside",has("service")?-237.:-379.);
+        if(group=="Cladding"&&has("blade clip"))return item(title,"hardware",away,{0,198.*side,-102.});
+        if(group=="Cladding")return item(title,"cladding",away,{0,241.*side,-102.},true);
+        throw std::logic_error("Unassigned door component "+name);
+    }
+    if(group=="Front wheels"||group=="Rear wheels"){
+        bool f=group=="Front wheels";
+        if(has("acoustic strip"))return item((f?"Front wheel":"Rear wheel")+end,"liner",
+                    {f?-69.:75.,side*676.,-20.},{0.,side*-508.,0.},true);
+        if(has("valve")){
+            double reach=has("stem")?152.:has("sleeve")?207.:has("core")?263.:has("pin")?305.:377.;
+            return item((f?"Front wheel":"Rear wheel")+end,has("valve L")||has("valve R")?"cover":"hardware",
+                        {f?-69.:75.,side*676.,-20.},{0.,side*reach,0.},true);
+        }
+        bool cover=has("cap")||has("hub"),bolt=has("lug bolt")||has("lug collar");
+        return item((f?"Front wheel":"Rear wheel")+end,has("tyre")?"tyre":cover?"cover":bolt?"fastener":"rim",
+                    {f?-69.:75.,side*676.,-20.},{0.,side*(has("tyre")?-205.:cover?298.:has("lug collar")?154.:bolt?196.:90.),0.},true);
+    }
+    if(group=="Brakes"){
+        bool disc=has("disc"),inner=has("inboard")||has("slider")||has("actuator");
+        bool plate=has("splash"),retainer=has("retainer");
+        double travel=plate?-275.:retainer?115.:disc?0.:has("pad")?has("inner")?-74.:74.:inner?-166.:165.;
+        return item((front?"Front brake":"Rear brake")+end,retainer?"fastener":plate?"shield":disc?"disc":has("pad")?"pad":"caliper",
+             {0.,side*150.,0.},{0.,side*travel,0.},disc);
+    }
+    if(group=="Headlights"){
+        bool casework=is("Lower lamp housing")||is("Lamp service")||is("Lamp access")||
+                      is("Lamp harness")||is("Lamp socket");
+        double out=has("cover")?210.:has("carrier")?-122.:is("Lower lamp housing")?-247.:
+                   is("Lamp service")?-336.:is("Lamp socket")?-526.:casework?-439.:15.;
+        return item("Headlamp"+end,has("cover")?"lens":has("carrier")?"carrier":casework?"housing":"optic",
+                    {-503.,side*293.,89.},V{-.76,side*.65,0}*out,is("Headlamp carrier")||is("Headlamp cover"));
+    }
+    if(group=="Jambs"&&is("Lamp stay rivet "))return item("Body structure","hardware",V(0.),
+        {0.,side*147.,has("core")?178.:114.},true);
+    if(group=="Tail lamps"&&is("Lamp stay ")){
+        if(has("guide")||has("button"))return item("Rear quarter"+end,"hardware",
+            {169.,side*671.,339.},{0.,side*(has("guide")?98.:171.),0.},true);
+        double k=has("screw")?-292.:has("insert")?-228.:-248.;
+        return item("Rear lamp"+end,"hardware",{477.,side*412.,72.},{has("screw")||has("insert")?0.:k*.62,side*k,0.},true);
+    }
+    if(group=="Tail lamps"&&!is("Liftback"))
+        return item("Rear lamp"+end,has("cover")?"lens":has("carrier")?"carrier":"optic",
+            {477.,side*412.,72.},V{.62,side*.78,0}*(has("cover")?207.:has("carrier")?-163.:15.),
+            is("Outer tail lamp carrier")||is("Outer tail lamp cover"));
+    if(group=="SmartZone"){
+        bool face=name=="SmartZone face",back=name=="Shield cassette",surround=name=="Lower shield surround";
+        bool carrier=back||name=="Sensor tray"||name=="Module retainer";
+        bool screw=has("screw"),boss=has("carrier boss");
+        bool camera=is("Front camera")||is("Pilot optic");
+        double station=back?110.:face?-20.:surround?-92.:has("plaque")?-164.:
+                       name=="Vent vanes"?32.:name=="Sensor tray"?203.:
+                       name=="Sensor cover"?-202.:name=="Sensor seal"?-114.:
+                       name=="Front camera bezel"?-283.:name=="Pilot optic ring"?-354.:
+                       name=="Front camera lens"?-421.:name=="Pilot optic"?-380.:
+                       name=="Module retainer"?446.:screw?531.:boss?338.:
+                       has("socket")?393.:name=="Front radar face"?255.:314.;
+        return item("SmartZone",face?"skin":carrier?"carrier":boss||screw?"hardware":camera?"optic":"insert",
+                    {-861,0,88},{station,0.,surround?-32.:0.},face||back||surround);
+    }
+    if(has("tow eye cap"))return item(front?"Front bumper":"Rear bumper","cover",
+             front?V{-685,0,-83}:V{693,0,-82},{front?-307.:307.,95.,46.},true);
+    if(group=="Front bumper"||name=="Front bumper cover"||name=="Lower front lip"){
+        bool cover=name=="Front bumper cover",lip=name=="Lower front lip"||is("Chin ");
+        bool fog=side&&!is("Outer")&&!is("Inner");
+        double pull=name=="Chin inlet"?121.:name=="Chin inset"?16.:-76.;
+        return item("Front bumper",cover?"skin":lip?"cladding":"insert",{-685,0,-83},
+             {cover?0.:lip?pull:fog?-190.:172.,fog?side*105.:0.,lip?-135.:0.},
+             cover||lip||name=="Lower grille duct"||is("Intake louvre")||is("Fog bezel"));
+    }
+    if(group=="Rear bumper"&&is("Apron ")){
+        const bool fixed=has("ferrule")||has("socket")||has("receiver")||has("liner");
+        const bool arch=has("arch")||has("liner")||has("locator");
+        if(fixed)return item("Body structure","hardware",V(0.),
+            arch?V{0.,side*110.,0.}:V{127.,0.,67.});
+        bool carrier=has("carrier"),jamb=has("jamb"),shoe=has("shoe");
+        V shift=carrier?V{-104.,-44.*side,22.}:arch?V{0.,side*(has("screw")?244.:109.),0.}:
+                jamb?V{has("screw")?211.:86.,-side*54.,73.}:V{97.,0.,shoe?152.:48.};
+        return item("Rear bumper",carrier?"carrier":"hardware",{693,0,-82},shift);
+    }
+    if(group=="Rear bumper"||name=="Rear bumper cover"||name=="Lower rear valance"){
+        bool lip=name=="Lower rear valance",inside=is("Kick ")||has("harness")||has("sleeve")||has("body");
+        return item("Rear bumper",skin?"skin":lip?"cladding":inside?"hardware":"insert",{693,0,-82},
+              {skin?0.:lip?40.:inside?-173.:280.,0.,lip?-119.:inside?-31.:0.},skin||lip);
+    }
+    if(group=="Cladding"){
+        if(has(" arch "))return item((front?"Front arch":"Rear arch")+end,"hardware",
+                  {front?-48.:49.,side*559.,162.},{0.,-109.*side,0.});
+        if(has("flare"))return item((front?"Front arch":"Rear arch")+end,"cladding",
+                  {front?-48.:49.,side*559.,162.},V(0.),true);
+        if(has("rocker ")){
+            bool rail=has("support");
+            return item("Rocker"+end,rail?"reinforcement":"hardware",{0.,side*518.,-110.},
+                        {0.,side*(rail?-133.:-263.),rail?19.:31.});
+        }
+        return item("Rocker"+end,"cladding",{0.,side*518.,-110.},V(0.),true);
+    }
+    if(name=="Nose header"||is("Nose star"))
+        return item("Nose header",skin?"skin":"emblem",{-375,0,397},skin?V(0.):V{-44,0,92},skin);
+    if(group=="Hatch linkage")return item("Hatch drive"+end,"hardware",
+            {213.,side*102.,260.},{0,side*(has("pin")?122.:has("clevis")?178.:0.),has("plunger")?86.:0.});
+    if(group=="Bonnet hardware")return item("Hood linkage"+end,"hardware",
+              {-55.,side*196.,281.},{0.,side*74.,has("upper")?88.:0.});
+    if(group=="Cowl hardware"){
+        bool blade=has("blade"),wash=has("washer"),arm=has("arm")||has("spindle")||is("Wiper upper sleeve")||is("Wiper lower sleeve")||
+             has("boot")||is("Wiper pivot L")||is("Wiper pivot R");
+        return item("Wiper system",blade?"blade":wash?"washer":arm?"arm":"drive",{-123.,0.,224.},
+             {0.,side*21.,blade?173.:wash?42.:has("arm")?84.:arm?0.:has("link")||has("socket")?-99.:-54.});
+    }
+    if(group=="Front compartment"&&(is("Latch ")||is("Hood latch surround"))){
+        bool mount=has("carrier")||has("seat")||has("bridge");
+        bool pin=has("spindle")||has("screw");
+        double lift=has("surround")?145.:has("pocket")?95.:mount?-110.:has("case")?-60.:0.;
+        double across=has("jaw")?-38.:has("pawl")?38.:0.;
+        return item("Hood lock"+end,pin?"fastener":mount?"support":"hardware",
+                    {-206.,side*223.,111.},{has("spindle")?-97.:0.,across*side,has("screw")?168.:lift});
+    }
+    if(group=="Front compartment"){
+        bool tray=name=="Front storage bin",surround=name=="Front compartment surround"||is("Bin shoulder")||is("Bin front");
+        return item("Front compartment",tray?"bin":surround?"surround":"insert",
+                {-110,0,176},V{0.,0.,tray?-162.:surround?77.:is("Deck clip")?145.:has("perimeter")?156.:has("latch")||is("Latch ")?191.:is("Cowl")?210.:0.},
+                tray||surround);
+    }
+    if(group=="Hood fittings")return item("Hood","hardware",{-158,0,724},
+                            {0,side*117.,has("saddle")?-244.:-319.});
+    if(is("Hood"))return item("Hood",skin?"skin":"inner",{-158,0,724},
+                         {0.,0.,skin?145.:-145.},true);
+    if(is("Liftback")||is("Hatch star")||is("Heated rear")||is("Rear glass ")){
+        bool backing=is("Liftback inner")||is("Liftback bottom"),lining=group=="Closure trim",glass=name=="Heated rear glass";
+        bool backlight=is("Heated rear")||is("Rear glass ");
+        return item("Liftback",skin?"skin":backing?"inner":lining?"trim":glass?"glass":backlight?"seal":"lamp",
+                 {437,0,621},skin?V(0.):backing?V{-139,0,-146}:lining?V{-212,0,-336}:backlight?V{72,0,205}:V{194,0,35},
+                 skin||backing||glass||name=="Liftback light bar"||is("Liftback upper light R")||is("Liftback upper light L")||is("Liftback light return ")||is("Liftback light edge "));
+    }
+    if(name=="Roof leading panel")return item(name,"skin",{-114,0,535},V(0.),true);
+    if(name=="Roof header"||is("Roof antenna"))
+        return item("Roof header",skin?"skin":"aerial",{45,0,588},skin?V(0.):V{0,0,has("gasket")?76.:170.},skin);
+    if(is("Front fender")&&skin)return item(name,"skin",{-25,side*723.,360},V(0.),true);
+    if(is("Rear quarter"))return item("Rear quarter"+end,"skin",{169.,side*671.,339},V(0.),true);
+    if(group=="Flap carrier")return item("Charge flap L","hardware",{257,-940,394},{0,has("arm")?221.:has("pad")?128.:73.,0});
+    if(is("Charge flap"))return item("Charge flap L","skin",{257,-940,394},V(0.),true);
+    if(group=="Charging"){
+        bool cover=is("Lower protective")||is("Cap tether"),plug=is("Flap ")||is("Release ");
+        double offset=cover?-247.:has("perimeter")?-159.:is("Inlet bucket")?218.:is("Inlet base")?147.:
+            is("Socket shield")?72.:is("Connector rim")?-69.:is("DC recess")||is("Connector face")?-43.:0.;
+        return item("Charge port L",cover?"cover":plug?"hardware":"insert",
+                    {37,-365,53},{plug?68.:0.,offset,0.});
+    }
+    if(group=="Wheel wells"&&is("Rear pressure "))return item("Rear pressure vent"+end,
+              has("flap")?"cover":"insert",{60.,side*388.,0.},
+              {0.,side*(has("flap")?136.:has("seal")?-52.:has("cage")?-124.:0.),0.});
+    if(group=="Wheel wells"&&is("Rear quarter "))return item("Rear inner quarter"+end,
+              "support",{0.,side*104.,0.},{0.,side*(has("web")?62.:220.),0.},true);
+    if(group=="Wheel wells"&&has("liner")&&has("flap")){
+        bool panel=has("access");
+        return item("Rear liner"+end,panel?"liner":"hardware",{0.,side*245.,75.},
+                 {0.,side*(panel?142.:has("screw")?249.:74.),0.},panel);
+    }
+    if(group=="Wheel wells"&&(has("liner edge ")||has("liner abutment ")))
+        return item((front?"Front liner":"Rear liner")+end,"hardware",
+                    {0.,side*245.,75.},{0.,side*(has("keeper")||has("post")?83.:has("pin")||has("nut")||has("screw")?-126.:-63.),0.});
+    if(group=="Wheel wells"&&has("deflector")){
+        bool hardware=has("screw")||has("retainer")||has("deflector shelf");
+        return item((front?"Front liner":"Rear liner")+end,hardware?"hardware":"guide",
+            {0,side*245.,75.},{has("screw")?140.:has("retainer")?-142.:0.,0.,-151.},!hardware);
+    }
+    if(group=="Wheel wells"&&!has("liner"))return item((front?"Front wheelhouse":"Rear wheelhouse")+end,
+             "support",{0.,side*66.,0.},{0.,side*31.,has("tower")?161.:0.},true);
+    if(group=="Wheel wells")return item((front?"Front liner":"Rear liner")+end,"liner",
+                                         {0,side*245.,75.},V(0.),true);
+    if(group=="Subframes"&&(is("Front Beam receiver ")||is("Front Receiver "))){
+        bool hardware=has(" pin ")||has(" nut ");
+        return item("Front cradle socket"+end,hardware?"fastener":"support",
+            {-102.,292.*side,-248.},{has("flange")?-83.:0.,side*(has(" pin ")?-118.:has(" nut ")?118.:0.),0.},!hardware);
+    }
+    if(group=="Subframes")return item(front?"Front subframe":"Rear subframe","support",
+           {0.,0.,-286.},{0,side*211.,side?35.:-57.},true);
+    if(group=="Cooling")return item("Cooling module",is("Fan ")?"accessory":"cooling",
+        {-289.,0.,-458.},{is("Radiator")?-274.:has("core")?-52.:has("shroud")?104.:
+                          is("Cooling fan")?205.:is("Fan drive")?315.:is("Fan ")?422.:0.,side*103.,0.},!is("Fan "));
+    if(group=="Drivetrain")return item(front?"Front drive":"Rear drive",has("shaft")||side?"shaft":"housing",
+           {front?-148.:128.,0.,-293.},{0,side*153.,has("inverter")?172.:0.},true);
+    if(group=="Suspension")return item((front?"Front suspension":"Rear suspension")+end,
+           has("coil")?"spring":has("damper")?"damper":has("hub")?"hub":"link",
+           {0.,side*287.,-29.},{0,side*(has("hub")?230.:has("upright")?110.:0.),
+                              has("coil")?245.:has("arm")?-142.:0.},true);
+    if(group=="Battery disconnect"){
+        bool pocket=is("Pocket "),base=is("Cradle ")||is("Centre bridge"),top=has(" shroud")||has(" cap");
+        double dz=pocket?(top?482.:457.):base?416.:(top?476.:446.);
+        return item(group,pocket?"pocket":base?"carrier":top?"cover":"equipment",
+                    {0,0,-252},{0.,0.,dz});
+    }
+    if(group=="Battery modules"||group=="Battery thermal"){
+        // The complete pack drops as a unit. The second slider reveals
+        // two separate beds and lifts the individual module closures.
+        bool upper=is("Upper "),lid=has(" lid "),endCap=has(" end ");
+        bool plate=group=="Battery thermal",module=has(" envelope ");
+        double dz=plate?(upper?114.:10.):(lid||endCap||module)?
+            (upper?165.:47.)+(lid?33.:0.):has("riser")?10.:has("crossrail")?-26.:0.;
+        return item(group,plate?"cooling plate":module?"module":lid||endCap?"cover":"support",
+                    {0,0,-252},{0,0,dz});
+    }
+    if(group=="Battery"){
+        bool tray=has("tray")||has("enclosure");
+        // Keep the side plates out of the paths of the lifting modules.
+        // The upper and lower covers are stamped with returns, so the
+        // direction of extraction matters even for a display grouping.
+        double dz=342.;
+        if(tray||has("extrusion")||has("outer lip")||has("side channel")||
+           is("Aft return")||is("Leading return"))dz=-117.;
+        else if(is("Perimeter seal"))dz=0.;
+        else if(is("Forward rim")||is("Forward bridge")||is("Pocket")||
+                is("Spine ridge")||is("Spine top band")||is("Aft reinforcing")||
+                is("Aft top plate")||is("Aft top pad")||is("Aft saddle")||is("Aft upper"))dz=416.;
+        else if(has("arch")||is("Aft inboard")||is("Aft outboard")||is("Aft top patch"))dz=510.;
+        auto role=is("Forward rim head ")?"hardware":tray?"enclosure":"cover";
+        return item("Battery housing",role,{0,0,-252},{0,0,dz},true);
+    }
+    if(group=="Underbody"){
+        bool hardware=has("screw")||has("retainer")||has("keeper")||has("guard inset")||has("collar");
+        return item("Underbody",hardware?"hardware":"undertray",{0,0,-342},
+           {0,side*134.,has("screw")?-262.:has("service")?-176.:has("guard support")?128.:0.},!hardware);
+    }
+    if(is("A pillar applique"))return item("Rear quarter"+end,"trim",{169.,side*671.,339},{-166.,side*128.,162.},true);
+    if(group=="Greenhouse"||group=="Glazing seals"){
+        bool roof=is("Plus");
+        bool glass=group=="Greenhouse"&&!is("Upper sensor");
+        return item(roof?"Panoramic roof":"Windscreen",glass?"glass":"seal",
+                     roof?V{0,0,738}:V{-225,0,464},glass?V{0,0,102}:V(0.),glass);
+    }
+    if(group=="Aperture supports"&&is("Cargo "))return item("Cargo structure","support",V(0.),
+                  {0.,side*198.,has("panel")?82.:-109.},true);
+    if(group=="End supports"&&is("Rear beam "))return item("Rear reinforcement",
+                  has("plate")?"support":"hardware",{368.,0.,0.},
+                  {has("stud")?-138.:has("nut")?236.:has("plate")?55.:161.,side*98.,0.});
+    if(group=="End supports"&&(name=="Rear reinforcement"||is("Rear extension box")))return
+                  item("Rear reinforcement",has("box")?"support":"beam",{368.,0.,0.},{has("box")?162.:349.,0.,0.},true);
+    if(group=="End supports"&&(is("Front lower beam ")||name=="Front lower crossmember")){
+        bool hardware=has(" bolt ")||has(" nut ");
+        double x=has(" bolt ")?-119.:has(" nut ")?180.:has("landing")?47.:
+                 has("tongue")?119.:has("shoe")?-171.:has("crossmember")?-238.:-89.;
+        return item("Front lower beam",hardware?"fastener":side?"support":"beam",
+            {-380.,0.,-376.},{x,30.*side,has("flange")?-79.:0.},!hardware);
+    }
+    if(group=="End supports"&&(is("Front beam ")||is("Front extension ")||
+                              is("Front rail landing ")||is("Front tow eye sleeve "))){
+        bool hardware=has(" bolt ")||has(" nut ")||has(" pin ");
+        double x=has(" bolt ")?-146.:has(" nut ")?242.:has("landing")?156.:
+                 has("foot")?87.:has("sleeve")?-169.:has("cleat")?-107.:0.;
+        double y=has(" pin ")?277.:has("outrigger")?153.:has("side tab")?62.:0.;
+        return item("Front crash box"+end,hardware?"fastener":has("box")?"box":"support",
+            {-478.,310.*side,36.},{x,side*y,has("upper")?105.:has("lower")?-105.:0.},!hardware);
+    }
+    if(group=="End supports")return item(front?"Front rails":"Rear rails",has("reinforcement")?"beam":"support",
+        {front?-150.:150.,0.,0.},{(front?-1.:1.)*(has("reinforcement")?280.:has("box")?141.:0.),side*115.,0.},true);
+    if(group=="Jambs"&&has(" aperture ")){
+        bool rubber=has(" lip ")||has(" seal ");
+        std::string label=(front?"Front opening":"Rear opening")+end;
+        double depth=has(" seal ")?214.:has(" lip ")?110.:has(" flange ")?51.:-54.;
+        return item(label,rubber?"seal":"jamb",{front?-76.:76.,side*365.,0.},{0.,side*depth,0.});
+    }
+    if(group=="Pillar hardware")return item("Body structure","hardware",V(0.),{0.,side*196.,has("spindle")?96.:0.});
+    if(group=="Aperture supports"||group=="Jambs"||group=="Returns")
+        return item("Body structure",group=="Aperture supports"?"support":"jamb",V(0.),
+                      {0.,side*147.,is("Inner roof")?177.:0.},group=="Aperture supports");
+    if(group=="Overhead"){
+        if(is("A pillar"))return item("Cabin headlining","garnish",{0.,0.,-392.},{-70.,side*232.,0.},true);
+        if(is("Rearview")||is("Windscreen sensor shroud"))
+            return item("Rearview mirror","mirror",{-140.,0.,-312.},{has("reflector")?123.:0.,0.,0.});
+        if(is("Visor"))return item("Sun visor"+end,"visor",{0.,side*106.,-498.},{0.,0.,has("lid")?72.:0.});
+        if(is("Headliner"))return item("Cabin headlining","lining",{0.,0.,-392.},{0.,0.,0.},true);
+        return item("Overhead fittings","interior",{0.,0.,-672.});
+    }
+    if(group=="Backrest L"||group=="Backrest R")
+        return item(group,"interior",{-126.,group=="Backrest L"?-404.:404.,278.},{has("load face")?211.:0.,0.,has("head restraint")?136.:0.});
+    if(group=="Rear armrest"||group=="Ski hatch"||group=="Centre restraint")
+        return item(group,"interior",group=="Rear armrest"?V{-421.,0.,150.}:group=="Ski hatch"?V{467.,0.,150.}:V{0.,0.,426.});
+    if(group=="Front seats"&&(is("Post belt ")||is("Latch ")||is("Shoulder slot")||is("Gold webbing")||
+           is("Belt guide")||is("Belt adjuster")||is("Belt end")))
+        return item("Front belt"+end,"interior",{0.,-side*170.,0.},
+                    {has("plate")?-92.:has("bolt")?83.:0.,side*(is("Post belt ")?91.:0.),has("guide")?70.:0.});
+    if(group=="Front seats")return item("Front seat"+end,"interior",V(0.));
+    if(group=="Cockpit"&&(is("Centre display")||name=="Display cradle"||is("Display console shroud"))){
+        const bool fastener=has("screw")||has("sleeve")||has("clip");
+        double layer=has("lens")?157.:has("lower mark")?115.:has("surround")||name=="Centre display"?85.:
+            has("backing")?59.:has(" case screw")?-10.:has(" case")?30.:
+            has(" tray")?9.:has("casting screw")?-53.:has("casting")?-15.:
+            has("sleeve")||has("locator")?-27.:has("shield")?-34.:
+            has("carrier screw")?-98.:has("carrier")?-73.:name=="Display cradle"?-174.:
+            has("clip")||has("key")||has("latch")?-131.:-49.;
+        if(has("shroud"))return item("Centre display","trim",{276.,0.,352.},{0.,0.,-210.});
+        return item("Centre display",fastener?"hardware":has("lens")?"lens":"interior",
+                    {276.,0.,352.},{layer*.974,0.,layer*.225});
+    }
+    if(group=="Cockpit"&&is("Steering ")&&!has("stalk")&&!has("collar")&&!has("column")&&!has("neck")){
+        double lateral=has("left ")?-1.:has("right ")?1.:0.;
+        double forward=has("legend")?154.:has("insignia")?117.:has("switch base")?-18.:
+            has("switch bed")?33.:has("bezel")?68.:lateral?102.:has("carrier")?-102.:
+            has("rim")?-55.:has("centre")?72.:0.;
+        return item("Steering wheel","interior",{366.,-290.,140.},{forward,80.*lateral,forward*.37});
+    }
+    if((group=="Cockpit"||group=="Cabin trim")&&(is("Footwell ")||name=="Upper footwell"||has("lower dash return")))
+        return item("Footwell trim","interior",{184.,0.,-181.},{has("lamp")?51.:0.,side*137.,has("lens")?-92.:has("frame")?-60.:0.});
+    if(group=="Cabin trim"&&(is("Foot mat")||is("Rear mat")||is("Inner mat ")||is("Outer mat "))){
+        bool pin=has("floor pin"),socket=has("socket"),back=has("backing ring"),rear=is("Rear ");
+        return item((rear?"Rear mat":"Front mat")+end,pin||socket||back?"hardware":"interior",
+            {0.,side*355.,224.},{0.,0.,pin?-107.:back?-48.:socket?97.:0.});
+    }
+    if(group=="Cockpit"&&is("Column ")){
+        const bool screw=has("screw")||has("pivot")||has("nut"),socket=has("cup ");
+        const bool clamp=has("clamp"),bearing=has("bearing"),joint=has("fork")||has("cross");
+        const bool shoe=has("hanger")||has("shelf"),boot=has("grommet")||has("diaphragm")||has("wiper");
+        const bool lower=has("lower")||has("rack")||clamp;
+        double dir=has("left")||has("cup A")?-1.:has("right")||has("cup B")?1.:0.;
+        V offset{lower?-222.:joint?10.:has("wheel shaft")?366.:bearing?258.:shoe?34.:109.,
+                 dir*(socket?109.:screw?202.:122.),lower?-145.:0.};
+        if(boot)offset+=V{has("diaphragm")?45.:-115.,0.,151.};
+        if(has("lever")||has("adjuster"))offset.z-=163.;
+        if(has("sliding")||has("intermediate"))offset-=V{103.,has("sliding")?101.:-101.,92.};
+        if(has("shelf"))offset.z+=has("nut")?210.:-110.;
+        if(has("fork"))offset+=has("input")?V{-63.,0.,-43.}:V{79.,0.,64.};
+        return item("Steering column",screw?"hardware":socket||bearing?"bearing":boot?"seal":
+            joint?"joint":shoe?"bracket":"column",{24.,-412.,-312.},offset);
+    }
+    if(group=="Rear seats"||group=="Cockpit"||group=="Centre console"||
+       group=="Cabin trim"||group=="Cargo"||group=="Cabin lining")
+        return item(group,"interior",V(0.));
+    throw std::logic_error("No assembly assigned to "+group+"/"+name);
+}
+Json component(const Part& part,const std::string& id){
+    auto a=classify(part);
+    auto xyz=[](V v){return Json{v.x,v.y,v.z};};
+    Json result={{"component_id",id},{"component",part.name},{"class",part.group},{"finish_role",std::string(appearance::role(part))},
+            {"assembly",a.title},{"assembly_id",fileId(a.title)},{"role",a.role},
+            {"explode_mm",xyz(a.apart)},{"stack_mm",xyz(a.stack)},
+            {"motion_track",links::track(part)},{"evidence",part.basis},{"primary",a.bodyPart},{"individual_stl",true},{"fit_verified",false}};
+    if(auto tile=appearance::tileKey(part);!tile.empty())result["trim_tile"]=tile;
+    return result;
+}
+} // namespace p2

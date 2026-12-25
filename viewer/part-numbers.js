@@ -7,7 +7,7 @@ import catalogue from "../config/part-numbers.json" with {type:"json"};
  * @typedef {Evidence & {name:string, ids?:never, wheel?:never}} AccessoryKit
  */
 export const typeName={oe:"OE reference",manufacturer:"Manufacturer",eurocode:"Eurocode",supplier:"Supplier ID"};
-export const statusName={known:"Known reference",candidate:"Candidate / variant",unknown:"Not identified"};
+export const statusName={known:"Documented",candidate:"Candidate / variant",unknown:"Not identified"};
 export const sources=catalogue.sources;
 export const normalize=value=>value.toUpperCase().replace(/[\s.\u2010-\u2015-]/gu,"");
 const keys=ref=>[ref.number,...ref.aliases||[]].map(normalize);
@@ -35,9 +35,11 @@ export function validateReferences(layers){
 
 /** @param {string} wheel */
 export function references(wheel){
-  const byId=new Map(),byNumber=new Map();
+  const byId=new Map(),byNumber=new Map(),evidenceText=new Map();
   for(const group of entries){
     if(group.wheel&&group.wheel!==wheel)continue;
+    evidenceText.set(group,group.references.flatMap(ref=>
+      [typeName[ref.type],...ref.sources.map(key=>sources[key][0])]).join(" ").toLowerCase());
     for(const id of group.ids||[]){
       if(byId.has(id))throw Error("Duplicate reference target "+id);
       byId.set(id,group);
@@ -48,20 +50,28 @@ export function references(wheel){
     }
   }
   function search(query){
-    const words=query.trim().toLowerCase().split(/\s+/);
+    const words=query.trim().toLowerCase().replace(/\bwindshield\b/g,"windscreen").split(/\s+/);
     const exact=byNumber.get(normalize(query));
-    const matches=(group,text)=>exact?exact.has(group):words.every(w=>text.includes(w));
+    const matches=(group,text)=>exact?exact.has(group):words.every(w=>text.includes(w)||evidenceText.get(group)?.includes(w));
     return {
       accepts:r=>matches(byId.get(r.component_id),r.index),
-      kits:query.trim()?catalogue.kits.filter(g=>matches(g,g.name.toLowerCase())):[]
+      kits:catalogue.kits.filter(g=>matches(g,g.name.toLowerCase()))
     };
   }
-  return {byId,search};
+  // Count installed model IDs once, regardless of how many codes a part has.
+  // A shared number may identify several IDs. Kits have no component ID.
+  function partition(records){
+    const lists={all:records,known:[],candidate:[],unknown:[],kits:catalogue.kits};
+    for(const r of records)lists[status(byId.get(r.component_id))].push(r);
+    return lists;
+  }
+  return {byId,search,partition};
 }
 
 /** @param {Evidence|undefined} group */
 export function status(group){
-  const codes=group?.references.filter(r=>["oe","manufacturer"].includes(r.type))||[];
+  if(!group)return "unknown";
+  const codes=group.references.filter(r=>["oe","manufacturer"].includes(r.type));
   return codes.some(r=>r.status==="known")?"known":codes.length?"candidate":"unknown";
 }
 

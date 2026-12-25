@@ -6,7 +6,7 @@
 
 A full-size C++20 reference model for the US left-hand-drive Long range Dual motor. It starts in Magnesium with Zinc Nappa upholstery and staggered 20-inch Performance wheels.
 
-**[Open the 3D viewer](https://zouvier.github.io/polestar-2/)** · [Download the model and print files](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) · [Dimension drawings](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/dimensions.pdf)
+**[Open the 3D viewer](https://zouvier.github.io/polestar-2/)** · [Download the model and print files](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) · [Dimension drawings](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/dimensions.pdf) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 [![The interactive viewer showing the Polestar 2 from the front left](docs/viewer.png)](https://zouvier.github.io/polestar-2/)
 

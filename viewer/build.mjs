@@ -1,6 +1,7 @@
 // Package only the generated, untransformed P2 triangle layers. No geometry
 // resampling. Each blob is independently decompressible and remains inert
 // until requested. Fail on schema drift instead of silently losing features.
+import {recentChanges} from "./changes.mjs";
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { gzipSync, crc32 } from "node:zlib";
@@ -273,6 +274,7 @@ const bundle=await build({entryPoints:[path.join(here,"inspector.js")],bundle:tr
   format:"iife",target:"es2022",minify:true,write:false,legalComments:"inline"});
 const [head,tail]=source("template.html")
   .replace("connect-src 'none'",singles?"connect-src 'self'":"connect-src 'none'")
+  .replace("<!--CHANGES-->",()=>recentChanges())
   .replace("/*CSS*/",()=>source("style.css")).replace("<!--FIGURE-->",()=>figure)
   .replace("/*PROGRAM*/",()=>"/*! "+source("node_modules/three/LICENSE")+"\n"+source("node_modules/animejs/LICENSE.md")+" */\n"+
     bundle.outputFiles[0].text.replace(/<\/script/gi,"<\\/script")).split("<!--BLOBS-->");

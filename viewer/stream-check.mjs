@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {chromium} from "playwright";
+import {recentChanges} from "./changes.mjs";
 import {references,status} from "./part-numbers.js";
 
 const [url,root="out/P2-v2",dest="output/playwright/stream"]=process.argv.slice(2);
@@ -48,6 +49,11 @@ try{
     const first=await state();
     assert(first.preview&&first.loaded===0&&first.visible<first.components&&first.components===parts.length);
     assert.equal(blocks.length,1);
+    await click("#changes summary");
+    const latest=await el("#changes p").evaluateAll(a=>a.slice(0,-1).map(p=>p.outerHTML).join("\n"));
+    assert.equal(latest,recentChanges());
+    assert.equal(await el("#changes a").last().getAttribute("href"),"https://github.com/zouvier/polestar-2/blob/main/CHANGELOG.md");
+    await shot("changes");await click("#changes summary");
     await click("#roadmap summary");
     for(const term of ["12 V","fuses","sensors","high-voltage","part numbers","diagrams"])assert((await el("#roadmap").innerText()).includes(term));
     await shot("plan");await click("#roadmap summary");

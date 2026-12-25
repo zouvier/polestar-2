@@ -1,4 +1,5 @@
 import { stepFiles } from "./step-files.js";
+import {categories,examples} from "./categories.js";
 import {references,referenceCSV,sources,status,statusName,typeName} from "./part-numbers.js";
 import * as T from "three";
 import {inspectionParts} from "./pair-section.js";
@@ -93,7 +94,7 @@ async function main(){
   const cached=new Map(),materials=new Map();
   const preview=previewIndex(),proxies=new Map();
   let previewData,showingPreview=false;
-  let lookup=new Map(),records=[],epoch=0,shown=[],pageLimit=35,scrollList=0;
+  let lookup=new Map(),records=[],epoch=0,shown=[],scrollList=0;
   const current=()=>lookup.get(s.selected);
   let cutaway=false;
   const survey=surveyTool({view,save,contrast:on=>{cutaway=on;showContext();},active:()=>s.tool==="survey",lookup:id=>lookup.get(id),
@@ -577,7 +578,7 @@ async function main(){
   }
   function home(){
     s.deep=$("full").checked=false;s.axle="front";$("brakes").checked=false;
-    $("cabinGroup").value="";$("assembly").value="";$("search").value="";
+    $("cabinGroup").value="";resetList();
     s.flip=false;s.axis="x";mode("car");
   }
   function resetVisibility(){
@@ -591,64 +592,163 @@ async function main(){
     show("listBox",!current());show("detail",!!current());
     if(current())detail(current());else results();
   }
-  let numbers;
+  const pageSize=35;
+  let numbers,sections,assemblyItems,coverage="all",page=0,scoped=false;
+  const count=n=>n.toLocaleString("en-US");
+  function resetList(query="",filter="all",category="",withinView=false){
+    $("search").value=query;$("assembly").value="";
+    $("category").value=filter!=="kits"&&sections.some(c=>c.key===category)?category:"";
+    coverage=filter||"all";scoped=withinView;page=0;
+    guide(false);
+  }
   function setupCatalogue(){
     records=[...layers.exterior,...layers.cabin,...layers[s.wheel]];
     lookup=new Map(records.map(r=>[r.component_id,r]));
     numbers=references(s.wheel);
-    text("coverage",numbers.byId.size+" of "+records.length.toLocaleString("en-US")+" referenced");
-    const assemblies=new Map(records.map(r=>[r.assembly_id,r.assembly]));
-    const prior=$("assembly").value;
-    $("assembly").replaceChildren(new Option("All assemblies",""));
-    for(const [key,label] of [...assemblies].sort((a,b)=>a[1].localeCompare(b[1],"en"))){
-      $("assembly").add(new Option(label,key));
+    sections=categories(records);page=0;
+    const prior=$("category").value;
+    $("category").replaceChildren(new Option("All categories",""),
+      ...sections.map(c=>new Option(c.label+" · "+count(c.items.length),c.key)));
+    if(sections.some(c=>c.key===prior))$("category").value=prior;
+    if(!$("categoryGuide").hidden)guideRows();
+  }
+  function guideRows(){
+    const q=$("guideQuery").value.trim().toLowerCase(),match=numbers.search(q);
+    const rows=[];
+    for(const c of sections){
+      const items=!q||c.label.toLowerCase().includes(q)?c.items:c.items.filter(match.accepts);
+      if(!items.length)continue;
+      const b=node("button",c.label);
+      b.dataset.category=c.key;
+      b.append(node("b",count(c.items.length)),node("small",examples(items)));
+      b.onclick=()=>chooseCategory(c.key);
+      rows.push(b);
     }
-    if(assemblies.has(prior))$("assembly").value=prior;
+    $("guideRows").replaceChildren(...rows);
+    text("guideCount",rows.length?count(rows.length)+(rows.length===1?" category":" categories")+" · Counts include all parts in each category.":"No categories found. Try a part name like wiper or clear this search.");
+  }
+  function guide(open){
+    show("categoryGuide",open);show("partList",!open);
+    $("browseCategories").setAttribute("aria-expanded",String(open));
+    text("browseCategories",open?"Close guide":"Category guide");
+    if(open){
+      $("guideQuery").value="";guideRows();$("scroll").scrollTop=0;
+      if(!matchMedia("(pointer: coarse)").matches)$("guideQuery").focus({preventScroll:true});
+    }
+  }
+  function chooseCategory(key){
+    $("category").value=key;$("assembly").value="";scoped=false;
+    if(coverage==="kits")coverage="all";
+    const browsing=!$("categoryGuide").hidden;
+    guide(false);changePage(0);
+    if(browsing)$("category").focus({preventScroll:true});
+  }
+  click("browseCategories",()=>guide($("categoryGuide").hidden));
+  $("guideQuery").oninput=guideRows;
+  $("category").onchange=()=>chooseCategory($("category").value);
+  click("resetFilters",()=>{resetList();changePage(0);});
+  function updateAssemblies(items){
+    // Keep the original assembly filter, limited to the chosen section.
+    if(items===assemblyItems)return;
+    assemblyItems=items;
+    const prior=$("assembly").value,groups=new Map(items.map(r=>[r.assembly_id,r.assembly]));
+    $("assembly").replaceChildren(new Option("All assemblies",""),
+      ...[...groups].sort((a,b)=>a[1].localeCompare(b[1],"en")).map(([id,title])=>new Option(title,id)));
+    if(groups.has(prior))$("assembly").value=prior;
   }
   click("refCSV",()=>save(new Blob([referenceCSV(records,numbers,s.wheel)],{type:"text/csv;charset=utf-8"}),"part-references-"+s.wheel+".csv"));
   function evidence(box,group){
     box.replaceChildren();
     if(!group){box.append(node("small","OE / manufacturer · Not identified"));return;}
-    if(group.name)box.append(node("strong",group.name+" · Optional kit only"));
     for(const ref of group.references){
       const line=node("small",typeName[ref.type]+" · "+statusName[ref.status]+" ");
       line.append(node("code",[ref.number,...ref.aliases||[]].join(" / ")));
+      for(const key of ref.sources){
+        const [label,url]=sources[key],link=node("a",label+" ↗");
+        link.href=url;link.target="_blank";link.rel="noopener noreferrer";line.append(link);
+      }
       box.append(line);
     }
     box.append(node("small",group.applicability+" Exact fit unverified. Confirm with an authorized parts or service source."));
-    for(const key of new Set(group.references.flatMap(r=>r.sources))){
-      const [label,url]=sources[key],link=node("a",label+" ↗");
-      link.href=url;link.target="_blank";link.rel="noopener noreferrer";box.append(link);
+  }
+  function kitRow(kit){
+    const row=node("details",undefined,"references"),summary=node("summary",kit.name+" · Optional kit only");
+    summary.append(node("small",kit.references.map(ref=>ref.number).join(" / ")));
+    const box=node("div");
+    evidence(box,kit);row.append(summary,box);
+    return row;
+  }
+  function componentRow(r){
+    const b=node("button",r.component,"result"),group=numbers.byId.get(r.component_id);
+    b.dataset.id=r.component_id;b.title=r.component_id;
+    b.append(node("small",(s.hidden.has(r.component_id)?"Hidden · ":"")+r.assembly+" / "+r.class));
+    b.append(node("code",r.component_id));
+    b.onclick=()=>{scrollList=$("scroll").scrollTop;select(r,true);};
+    if(!group){
+      b.append(node("small","OE / manufacturer · Not identified"));
+      return b;
     }
+    const row=node("article"),box=node("div",undefined,"references");
+    const confidence={known:"Corroborated reference",candidate:"Candidate (unverified)",unknown:"OE / manufacturer · Not identified"};
+    b.append(node("small",confidence[status(group)]+" · Inspect part →","refLabel"));
+    box.id="refs-"+r.component_id;b.setAttribute("aria-describedby",box.id);
+    evidence(box,group);row.append(b,box);
+    return row;
   }
   function results(){
+    const section=sections.find(c=>c.key===$("category").value);
+    let items=section?section.items:records;
+    if(scoped)items=items.filter(r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r)));
+    updateAssemblies(items);
     const query=$("search").value,group=$("assembly").value,match=numbers.search(query);
-    const id=query.trim().toLowerCase();
-    const exactId=lookup.has(id);
-    const list=records.filter(r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r))&&(!group||group===r.assembly_id)&&(exactId?r.component_id===id:match.accepts(r)));
-    const kits=group?[]:match.kits;
-    text("listCount",list.length.toLocaleString("en-US")+(list.length===1?" component":" components")+(kits.length?" · "+kits.length+" optional kit"+(kits.length===1?"":"s"):""));
-    const rows=list.slice(0,pageLimit).map(r=>{
-      const b=node("button",r.component,"result");
-      b.dataset.id=r.component_id;b.title=r.component_id;
-      b.append(node("small",(s.hidden.has(r.component_id)?"Hidden · ":"")+r.assembly+" / "+r.class));
-      const group=numbers.byId.get(r.component_id);
-      b.append(node("code",r.component_id));
-      const summary=group?group.references.map(ref=>typeName[ref.type]+" "+ref.number).join(" · "):"OE / manufacturer";
-      b.append(node("small",summary+" · "+statusName[status(group)],group?"refLabel":""));
-      b.onclick=()=>{scrollList=$("scroll").scrollTop;select(r,true);};
-      return b;
-    });
-    $("results").replaceChildren(...kits.map(kit=>{
-      const box=node("div",undefined,"references");evidence(box,kit);return box;
-    }),...rows);
-    show("more",pageLimit<list.length);
-    if(!list.length&&!kits.length)$("results").append(node("p","No matches. Check the full number, try a shorter name or clear the assembly filter."));
+    if(group)items=items.filter(r=>group===r.assembly_id);
+    const lists=numbers.partition(items);
+    if(!Object.hasOwn(lists,coverage))coverage="all";
+    press("coverage",coverage);
+    for(const b of all("[data-coverage]"))b.querySelector("b").textContent=count(lists[b.dataset.coverage].length);
+    text("coverage",count(lists.known.length+lists.candidate.length)+" of "+count(items.length)+" referenced");
+    $("assembly").disabled=coverage==="kits";
+    $("search").placeholder=coverage==="kits"?"Kit name or number":section?"Search this category":"Part number, name or ID";
+    const id=query.trim().toLowerCase(),exactId=lookup.has(id);
+    const list=coverage==="kits"?[]:lists[coverage].filter(r=>exactId?r.component_id===id:match.accepts(r));
+    const kits=coverage==="kits"||(!section&&!group&&!scoped&&id&&coverage==="all")?match.kits:[];
+    const total=list.length+kits.length;
+    const labels=[];
+    if(list.length||(!kits.length&&coverage!=="kits"))labels.push(count(list.length)+(list.length===1?" component":" components"));
+    if(kits.length||coverage==="kits")labels.push(count(kits.length)+" optional kit"+(kits.length===1?"":"s"));
+    text("listCount",labels.join(" · "));
+    // Only mount the active page. Retain the page while inspecting a result.
+    const pages=Math.ceil(total/pageSize),range=$("pageRange");
+    page=Math.max(0,Math.min(page,pages-1));
+    show("partPages",pages>1);
+    if(pages>1){
+      if(range.dataset.total!==String(total)){
+        range.replaceChildren(...Array.from({length:pages},(_,n)=>
+          new Option(count(n*pageSize+1)+"–"+count(Math.min(total,(n+1)*pageSize)),n)));
+        range.dataset.total=String(total);
+      }
+      range.selectedIndex=page;
+      $("previousPage").disabled=page===0;$("nextPage").disabled=page===pages-1;
+    }
+    const start=page*pageSize,end=start+pageSize;
+    $("results").replaceChildren(...kits.slice(start,end).map(kitRow),
+      ...list.slice(Math.max(0,start-kits.length),Math.max(0,end-kits.length)).map(componentRow));
+    if(!total){
+      const filtered=section||group||scoped||coverage!=="all";
+      const hint=filtered?"Try all categories and reference statuses.":"Try a complete number, a shorter name or the category guide.";
+      $("results").append(node("p","No matches. "+hint));
+      if(filtered){
+        const clear=node("button",id?"Search whole vehicle":"Show all components","wide");
+        clear.onclick=()=>{resetList(query);changePage(0);$("search").focus({preventScroll:true});};
+        $("results").append(clear);
+      }
+    }
   }
   function select(r,fromList=false){
     if(!r)return;
     if(s.collapsed)collapse(false);
     if(s.mode==="battery"&&isPack(r)&&!packVisible(r,s.cut))s.cut=cutFor(r);
+    if(!fromList)guide(false);
     const sameScope=baseScope(r);
     if(!sameScope){s.mode="car";s.compare=false;views();}
     if(s.isolated&&r[s.isolated.field]!==s.isolated.id)s.isolated=null;
@@ -712,8 +812,10 @@ async function main(){
     detail(r);clearPoints();sync(leave?defaultView():null);
   });
   click("back",()=>{
+    const id=s.selected;
     s.selected="";catalogue();retint();sync();$("scroll").scrollTop=scrollList;
-    $("search").focus({preventScroll:true});
+    const row=[...all("#results [data-id]")].find(b=>b.dataset.id===id);
+    (row||$("category")).focus({preventScroll:true});
   });
   click("copyId",async()=>{
     try{await navigator.clipboard.writeText(s.selected);message("Component ID copied");}
@@ -738,8 +840,19 @@ async function main(){
   for(const [id,yaw,pitch] of [["turnLeft",-1,0],["turnRight",1,0],["tiltUp",0,-1],["tiltDown",0,1]]){
     click(id,()=>view.orbit(yaw*Math.PI/8,pitch*Math.PI/12));
   }
-  $("search").oninput=$("assembly").onchange=()=>{pageLimit=35;results();};
-  click("more",()=>{pageLimit+=35;results();});
+  function changePage(n,paging=false){
+    page=n;results();
+    if(paging)$("resultBar").scrollIntoView({block:"start"});
+    else $("scroll").scrollTop=0;
+  }
+  for(const b of all("[data-coverage]"))b.onclick=()=>{
+    coverage=b.dataset.coverage;
+    if(coverage==="kits")resetList($("search").value,"kits");
+    changePage(0);
+  };
+  $("search").oninput=$("assembly").onchange=()=>changePage(0);
+  $("pageRange").onchange=()=>changePage($("pageRange").selectedIndex,true);
+  click("previousPage",()=>changePage(page-1,true));click("nextPage",()=>changePage(page+1,true));
 
 
   function addSlider(host,key,title,max,unit,fn){
@@ -1005,7 +1118,7 @@ async function main(){
       if(s.collapsed)collapse(false);
       actuator.stop();resetVisibility();clearPoints();clearClip();resetSpreads();
       s.compare=false;s.mode="cabin";$("cabinGroup").value="roof-detail";
-      $("assembly").value="";$("search").value="";
+      resetList();
       views();drawer("cabin");await sync();
     },
     update(settings={}){
@@ -1018,7 +1131,7 @@ async function main(){
     async choose(){
       if(s.collapsed)collapse(false);
       returnToVehicle();s.mode="cabin";$("cabinGroup").value="door-inside";
-      $("assembly").value="";$("search").value="";
+      resetList();
       for(const k of closures)follow(k,0);
       views();drawer("cabin");await sync();
     },
@@ -1030,7 +1143,7 @@ async function main(){
   if(hasAir)$("cabinGroup").add(new Option("Air ducts and outlets","air-routes"));
   function showAir(){
     $("cabinGroup").value="air-routes";
-    $("search").value="";$("assembly").value="";
+    resetList();
     mode("cabin");
   }
   click("cabinAir",showAir);
@@ -1038,7 +1151,7 @@ async function main(){
   if(hasDriver)$("cabinGroup").add(new Option("Steering and footwells","driver-detail"));
   function showDriver(lens){
     driverLens=lens;
-    $("cabinGroup").value="driver-detail";$("assembly").value="";$("search").value="";
+    $("cabinGroup").value="driver-detail";resetList();
     mode("cabin");
   }
   for(const b of all("[data-driver]"))b.onclick=()=>showDriver(b.dataset.driver);
@@ -1073,10 +1186,10 @@ async function main(){
     if(driverActive())return showDriver(driverLens);
     if(roof.active())return roof.show();
     if(leaf.active())return leaf.show("whole");
-    if(ducts()){$("assembly").value="";$("search").value="";$("scroll").scrollTop=0;}
+    if(ducts()){resetList();$("scroll").scrollTop=0;}
     sync(ducts()?"ducts":"keep");
   };
-  click("cabinParts",()=>{$("search").value=driverActive()||ducts()||roof?.active()||leaf?.active()?"":$("cabinGroup").value;$("assembly").value="";toggle("parts");});
+  click("cabinParts",()=>{resetList(driverActive()||ducts()||roof?.active()||leaf?.active()?"":$("cabinGroup").value,"all","",true);toggle("parts");});
   click("cabinTop",()=>frame("top"));
   click("cabinPhone",()=>phone());
   function paintView(which){
@@ -1144,7 +1257,7 @@ async function main(){
   click("packTop",()=>frame("top"));click("packBottom",()=>frame("below"));
   click("packAngled",()=>frame(packAngle()));click("packSide",()=>frame("left"));
   click("packParts",()=>{
-    $("search").value="battery";$("assembly").value="";pageLimit=65;toggle("parts");
+    resetList("battery");toggle("parts");
   });
   for(const b of all("[data-mode]"))b.onclick=()=>mode(b.dataset.mode);
   for(const b of all("#tools [data-tool]"))b.onclick=()=>toggle(b.dataset.tool);
@@ -1197,6 +1310,9 @@ async function main(){
   window.addEventListener("keydown",e=>{
     if(e.metaKey||e.altKey||e.ctrlKey||about.open)return;
     if(!$("drawing").hidden){if(e.key==="Escape")paper(false);return;}
+    if(e.key==="Escape"&&s.tool==="parts"&&!$("categoryGuide").hidden){
+      e.preventDefault();guide(false);$("browseCategories").focus();return;
+    }
     if(e.target.matches("input,select,textarea")&&e.key!=="Escape")return;
     switch(e.key.toLowerCase()){
       case "escape":if(s.collapsed)collapse(false);else if(s.tool)drawer("");break;
@@ -1494,8 +1610,8 @@ async function main(){
   if(!preview)await overlay.init();
   function route(){
     if(location.hash==="#parts"||location.hash.startsWith("#parts?")){
-      mode("car");$("assembly").value="";pageLimit=35;
-      $("search").value=new URLSearchParams(location.hash.split("?")[1]).get("q")||"";
+      const params=new URLSearchParams(location.hash.split("?")[1]);
+      mode("car");resetList(params.get("q")||"",params.get("status"),params.get("category")||"");
       drawer("parts");catalogue();return;
     }
     const samples={"#sweep":"sweep","#samples":"samples-door-right","#hood-samples":"samples-hood-right"}[location.hash];

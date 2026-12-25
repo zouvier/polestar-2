@@ -98,11 +98,47 @@
       </section>
       <section id="partsPanel" hidden>
         <div id="listBox">
-          <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Part number, name or ID" aria-label="Find a component by number, name, assembly or ID" autocomplete="off" spellcheck="false"></label>
-          <label class="label" for="assembly">Assembly</label><select id="assembly"></select>
-          <div class="split"><small id="listCount" role="status"></small><button id="restore" class="link">Restore all</button></div>
-          <div id="refTools"><button id="refCSV" class="link">Catalogue CSV</button><small id="coverage"></small></div>
-          <div id="results"></div><button id="more">More components</button>
+          <div class="split" id="categoryBar">
+            <select id="category" aria-label="Category"></select>
+            <button id="browseCategories" class="link" aria-controls="categoryGuide" aria-expanded="false">Category guide</button>
+          </div>
+          <div id="categoryGuide" hidden>
+            <label class="search"><span data-icon="search"></span><input type="search" id="guideQuery" placeholder="Find a category or part" aria-label="Find a category by name or example" autocomplete="off"></label>
+            <p id="guideCount" role="status"></p>
+            <div id="guideRows"></div>
+          </div>
+          <div id="partList">
+            <div class="split">
+              <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Part number, name or ID" aria-label="Find a component by number, name, assembly or ID" autocomplete="off" spellcheck="false"></label>
+              <button id="resetFilters" class="link">Reset filters</button>
+            </div>
+            <div id="refFilters" role="group" aria-label="Part reference coverage">
+              <div class="refGrid">
+                <button data-coverage="all">All components <b></b></button>
+                <button data-coverage="known">Corroborated references <b></b></button>
+                <button data-coverage="candidate">Candidates (unverified) <b></b></button>
+                <button data-coverage="unknown">Unidentified components <b></b></button>
+              </div>
+              <div id="refTools">
+                <small id="coverage"></small>
+                <button data-coverage="kits">Optional kits <b></b></button>
+              </div>
+            </div>
+            <div class="split">
+              <select id="assembly" aria-label="Assembly"></select>
+              <button id="refCSV" class="link" title="Download the complete catalogue">Catalogue CSV</button>
+            </div>
+            <button id="restore" class="link">Restore all</button>
+            <div id="resultBar">
+              <small id="listCount" role="status"></small>
+              <nav id="partPages" aria-label="Component pages" hidden>
+                <button id="previousPage" aria-label="Previous page">‹</button>
+                <select id="pageRange" aria-label="Component range"></select>
+                <button id="nextPage" aria-label="Next page">›</button>
+              </nav>
+            </div>
+            <div id="results"></div>
+          </div>
         </div>
         <div id="detail" hidden>
           <div class="split"><button class="link" data-icon="back" id="back">Catalogue</button><button class="link" id="restoreDetail">Restore all</button></div>

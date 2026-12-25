@@ -107,20 +107,43 @@ input#at{max-width:85px}
 .search span{position:absolute;left:12px;top:11px;color:var(--soft)}
 .search svg{width:17px;height:17px}
 .search input[type=search]{padding-left:37px}
-#assembly,.search+.label{margin-top:10px}
-#listBox .split{margin:10px 0 3px}
+#listBox .split{margin:6px 0 0;gap:8px}
+#listBox .split .link{flex:none}
+#listBox .split .search{flex:1;min-width:0}
+#listBox #categoryBar{margin:0}
+#categoryGuide .search,#refFilters{margin-top:8px}
+#drawer #guideCount{margin:8px 0;font-size:12px}
+#guideRows button{width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 8px;text-align:left;margin-top:5px;padding:10px 11px}
+#guideRows small{grid-column:1/-1;overflow-wrap:anywhere}
+#guideRows b{font-variant-numeric:tabular-nums}
+.refGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#refFilters button{justify-content:space-between;padding:7px 9px;gap:4px;text-align:left;font-size:12px;min-height:42px}
+#drawer #refFilters button[aria-pressed=true]{background:var(--ink);color:white}
+#refFilters b{font-size:14px;font-variant-numeric:tabular-nums}
+#refTools,#resultBar,#partPages{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#refTools{margin:5px 0 8px}
+#refTools button{min-height:34px;gap:8px}
+#coverage,#listCount{font-size:12px;color:var(--soft)}
+#restore:disabled{display:none}
+#resultBar{min-height:42px;margin:3px 0;position:sticky;top:-8px;background:#f8faf9;z-index:1}
+#results button,#results summary,#results a{scroll-margin-top:52px}
+#partPages{gap:2px;min-width:0}
+#partPages button{font-size:20px;padding:0;width:34px;min-height:36px}
+#scroll #pageRange{font-size:12px;width:108px;min-height:36px;padding:5px;border:0;font-variant-numeric:tabular-nums}
 #results{margin:0 -7px}
 #results .result{display:block;min-height:49px;text-align:left;border-top:1px solid #e0e5e6;border-radius:0;width:100%;padding:9px 7px;font-weight:500;overflow-wrap:anywhere}
 .result small{display:block;margin-top:4px;line-height:1.25}
-#refTools{display:flex;align-items:center;justify-content:space-between;margin:-5px 0 4px}
 .references{padding:9px 10px;margin:8px 0;background:#eaf0f1;border-radius:7px;overflow-wrap:anywhere}
-.references strong,.references small,.references a{display:block}
-.references a{color:#285269;text-underline-offset:2px}
-.references small{margin-top:5px;font-size:12px}
+.references small,.references a{display:block}
+.references a{color:#285269;text-underline-offset:2px;width:fit-content;padding:3px 0}
+.references small{font-size:12px;line-height:1.45}
+.references small+small,.references summary+div{margin-top:7px}
+.references summary{font-weight:500;padding:3px 0}
 .result .refLabel{font-size:12px;color:#20546a}
 #results .references{margin:5px 7px}
-#results .result code{display:block;font-size:11px;margin-top:4px}
-#more,.wide{width:100%;margin-top:10px}
+.references code{display:inline-block}
+#results .result code{display:block;font-size:12px;margin-top:4px}
+.wide{width:100%;margin-top:10px}
 #detail .downloads{margin:12px 0 16px;border-top:1px solid #dce1e4;padding-top:6px}
 #detail .downloads p{margin:6px 0;line-height:1.45;font-size:12px}
 #detail #assemblyNote{white-space:pre-line;color:#354957;font-weight:500}
@@ -214,6 +237,7 @@ th{font-weight:500}
   #drawer{top:auto;bottom:calc(var(--bottom) + env(safe-area-inset-bottom));left:8px;right:8px;width:auto;height:var(--sheet)}
   .drawerTitle{padding:4px 9px 4px 15px}
   h2{font-size:17px}
+  #studio.open:has(#partsPanel:not([hidden]) #listBox:not([hidden])){--sheet:clamp(180px,55dvh,min(500px,100dvh - var(--top) - var(--bottom) - 125px))}
   #scroll{padding:12px 16px 18px}
   #scroll select,#scroll input:not([type=range]){font-size:16px}
   #tracks{gap:13px 19px}

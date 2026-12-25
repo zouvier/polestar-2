@@ -32,6 +32,10 @@ The [live viewer](https://zouvier.github.io/polestar-2/) opens with a simplified
 
 Open [Parts](https://zouvier.github.io/polestar-2/#parts) to search by name, internal ID or complete reference. Try [3168 8222](https://zouvier.github.io/polestar-2/#parts?q=3168%208222) for the windscreen or [32134984](https://zouvier.github.io/polestar-2/#parts?q=32134984) for the four candidate Performance wheel caps. Select a result to see its source and applicability, or use **Catalogue CSV** for all components in the selected configuration.
 
+Choose **Category guide** for examples and counts, then browse or search within a category. Try [front wheel candidates](https://zouvier.github.io/polestar-2/#parts?category=Front%20wheels&status=candidate). **Reset filters** restores whole-vehicle search.
+
+Browse [corroborated references](https://zouvier.github.io/polestar-2/#parts?status=known), [candidates (unverified)](https://zouvier.github.io/polestar-2/#parts?status=candidate) or [unidentified components](https://zouvier.github.io/polestar-2/#parts?status=unknown). Counts include each component ID once, even when it has several numbers. [Optional kits](https://zouvier.github.io/polestar-2/#parts?status=kits) are listed separately.
+
 The [reference list](config/part-numbers.json) separates OE and manufacturer numbers, supplier IDs, Eurocodes and optional kits. A known reference documents a number. A candidate depends on the version or needs corroboration. Unidentified parts retain their internal IDs. Neither 3MF identifiers nor fuse positions establish an OE number. Confirm exact vehicle fit with an authoritative parts or service source.
 
 Use a WebGL 2 browser. For offline viewing, download the HTML file and open it locally. Allow time for the initial load on lower-memory devices. The STEP download contains selected subassemblies.

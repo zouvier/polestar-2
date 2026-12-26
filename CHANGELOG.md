@@ -2,6 +2,23 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-26 · [PR #3](https://github.com/zouvier/polestar-2/pull/3)
+
+Reopen a door or revisit a recently viewed assembly without unpacking its parts on every click. The viewer still starts with the small exterior preview.
+
+### Changed
+
+- Keep recently used parts available and release older, unused detail after inactivity or when the tab goes into the background.
+- Frame the car faster by skipping components that are already fully inside the measured view.
+
+### Fixed
+
+- Stop a failed load before it can move the simplified preview or overwrite the error with a progress update.
+
+**Tests.** Checked repeated motion and assembly selection in desktop Chrome and emulated touch, camera framing, wheel changes, interrupted loads, memory cleanup and installed STL bytes.
+
+**Known limitations.** The first whole-car motion still loads full geometry. Revisiting older parts may require unpacking them again. Timing and memory use depend on the device.
+
 ## 2026-12-26 · [PR #2](https://github.com/zouvier/polestar-2/pull/2)
 
 Browse Parts by vehicle area or assembly. Search 77 components by reference, then switch between the part, its assembly and the car.

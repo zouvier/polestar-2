@@ -2,6 +2,23 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-26 · [PR #4](https://github.com/zouvier/polestar-2/pull/4)
+
+Both windshield covers are wider through the middle. The door seams stay visible and the covers remain fixed as the doors open. Search for windshield trim in Parts to inspect either side or download its updated STL.
+
+### Changed
+
+- Reworked the two A-pillar covers and their folded edges. The windscreen, seals, doors and motion paths retain their previous shapes and positions.
+- Added the existing model-use notice and project URL to newly generated GLB and 3MF files.
+
+### Fixed
+
+- Reduced the exposed strip of paint beside both front doors. The model gap to the outer sash at mid-height decreased from 13.4 mm to 2.3 mm. [See the comparison and sources](docs/PILLARS.md).
+
+**Tests.** Compared 5,380 installed STLs. Only the two covers changed. Checked matched views, closed solids, normals, five sections and 68 door positions per side, both browser downloads and export metadata.
+
+**Known limitations.** The cover profiles are estimates. The images do not establish an exact glass contour, factory mounting coordinates or real-world clearance. The v2.0.0 archives retain their original trim.
+
 ## 2026-12-26 · [PR #3](https://github.com/zouvier/polestar-2/pull/3)
 
 Reopen a door or revisit a recently viewed assembly without unpacking its parts on every click. The viewer still starts with the small exterior preview.

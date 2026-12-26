@@ -1,5 +1,16 @@
 // Fixed local SVG glyphs. Button text and aria-labels carry the semantics.
 const glyphs={
+  "part-body":"m2 15 1-3 4-1 4-4h6l4 4 1 1v4h-2m-4 0H9m-4 0H2v-1m7 1a2 2 0 1 1-4 0 2 2 0 1 1 4 0m11 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0M7 11h14m-7-4v4",
+  "part-glass":"M2 16 5 6Q12 4 19 6l3 10q-10-2-20 0ZM5 20l11-9m-8 2 1 2",
+  "part-doors":"M3 11 9 5h11v14H3z M3 11h17m-5 3h2",
+  "part-cabin":"M2 13V8q10-4 20 0v5h-5m-6 0h2M10 14a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-8 0h8m-4 0v4m7-9h4v7h-4z",
+  "part-seats":"M9 6 8 3H5L4 4l1 3h3l1-1Zm-3 2-2 1 3 9 2 1h10l1-3-2-2-7 1-2-6-3-1ZM9 21h10",
+  "part-wheels":"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-7-7v7m-7-2 7 2 7-2m-11 8 4-6 4 6",
+  "part-power":"M3 7h16v11H3zM19 11h2v3h-2M6 7V5h3v2m4 0V5h3v2m-4 2-3 4h4l-3 3",
+  "part-drive":"M3 9h2V6h4l2-2h5v2h3v3h3v6h-3v3H7v-3H5v-1H3ZM10 9v6m3-6v6m3-6v6",
+  "part-other":"m3 7 9-5 9 5-9 5-9-5zm0 5 9 5 9-5M3 17l9 5 9-5",
+  filter:"M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  next:"m9 5 7 7-7 7",
   key:"M14 5a5 5 0 1 1 1 7.9L11 17H8v3H3v-4l8.1-8.1A5 5 0 0 1 14 5ZM17 8h.3",
   lock:"M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3m-4 4v3",
   unlock:"M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0m-4 7v3",
@@ -30,15 +41,16 @@ const glyphs={
   download:"M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6",
   file:"M5 3h9l5 5v13H5zM14 3v6h5M9 14h6m-3-3v6"
 };
-export function icons(){
-  for(const button of document.querySelectorAll("[data-icon]")){
+export function icon(name){
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
     svg.setAttribute("aria-hidden","true");svg.setAttribute("viewBox","0 0 24 24");
     const path=document.createElementNS(svg.namespaceURI,"path");
-    path.setAttribute("d",glyphs[button.dataset.icon]);
+    path.setAttribute("d",glyphs[name]);
     path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");
     path.setAttribute("stroke-width","1.55");path.setAttribute("stroke-linecap","round");
     path.setAttribute("stroke-linejoin","round");
-    svg.append(path);button.prepend(svg);
-  }
+    svg.append(path);return svg;
+}
+export function icons(){
+  for(const button of document.querySelectorAll("[data-icon]"))button.prepend(icon(button.dataset.icon));
 }

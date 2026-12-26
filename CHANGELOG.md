@@ -2,6 +2,28 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-26 · [PR #2](https://github.com/zouvier/polestar-2/pull/2)
+
+Browse Parts by vehicle area or assembly. Search 77 components by reference, then switch between the part, its assembly and the car.
+
+### Added
+
+- Eight vehicle areas cover all 61 categories. The assembly list groups parts that move or fit together.
+- Added references for 70 more stock components, including A-pillar trim, door glass, Performance rims and brake discs. The wiper set and textile mat set appear separately.
+
+### Changed
+
+- One search accepts names, internal IDs and numbers. Filters show counts for the current search. Results show the matching code and its status. Select a part to copy the number or read the source and fit notes.
+- In context, Part only and Assembly show the active 3D view. Results returns to the previous page.
+
+### Fixed
+
+- An old search could hide the category you just picked. A search for a windscreen could put the header ahead of the glass.
+
+**Tests.** Checked desktop Chrome and emulated touch, keyboard navigation, category and assembly counts, search order, reference aliases, alternate wheels, isolation, CSV and a byte-for-byte windscreen STL export.
+
+**Known limitations.** Two stock components have corroborated references and 75 have candidates. The remaining 5,303 have no identified OE or manufacturer number. Four sets are listed separately. Fit remains unverified. No geometry or archived download changed.
+
 ## 2026-12-25 · [PR #1](https://github.com/zouvier/polestar-2/pull/1)
 
 Browse Parts by category, see examples and filter by reference status. Use Reset filters to search the whole vehicle.

@@ -74,7 +74,11 @@
     <div id="toast" role="status" hidden></div>
   </div>
   <aside id="drawer" class="surface" hidden aria-label="Inspection tools">
-    <div class="drawerTitle"><h2 aria-live="polite" id="heading"></h2><button id="trayScreen" hidden aria-pressed="true" aria-label="Centre display" title="Show or hide the centre display">Screen</button><button class="icon" id="closeTool" data-icon="close" aria-label="Close tool"></button></div>
+    <div class="drawerTitle"><h2 aria-live="polite" id="heading"></h2><button id="back" class="link" data-icon="back" hidden>Results</button>
+      <button id="restore" class="link" hidden>Restore all</button>
+      <button id="restoreDetail" class="link" hidden>Restore all</button>
+      <button id="refCSV" data-icon="download" title="Download the complete parts catalogue for this wheel setup" aria-label="Download complete catalogue CSV" hidden>CSV</button>
+      <button id="trayScreen" hidden aria-pressed="true" aria-label="Centre display" title="Show or hide the centre display">Screen</button><button class="icon" id="closeTool" data-icon="close" aria-label="Close tool"></button></div>
     <div id="scroll">
       <section id="paintPanel" hidden>
         <div class="row" id="previewScope">
@@ -103,37 +107,46 @@
       </section>
       <section id="partsPanel" hidden>
         <div id="listBox">
-          <div class="split" id="categoryBar">
-            <select id="category" aria-label="Category"></select>
-            <button id="browseCategories" class="link" aria-controls="categoryGuide" aria-expanded="false">Category guide</button>
+          <div id="findParts">
+            <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Name, number or ID" aria-label="Find parts by name, number, assembly or ID" autocomplete="off" spellcheck="false"></label>
+            <button id="filtersButton" data-icon="filter" aria-expanded="false" aria-controls="refFilters">Filters</button>
           </div>
-          <div id="categoryGuide" hidden>
-            <label class="search"><span data-icon="search"></span><input type="search" id="guideQuery" placeholder="Find a category or part" aria-label="Find a category by name or example" autocomplete="off"></label>
-            <p id="guideCount" role="status"></p>
-            <div id="guideRows"></div>
+          <div id="refFilters" hidden>
+            <div class="split"><h3>Filters</h3><button class="link" id="resetFilters">Clear filters</button></div>
+            <label for="category">Category</label><select id="category"></select>
+            <label for="assembly">Assembly</label><select id="assembly"></select>
+            <div class="split"><h4>Part numbers</h4><small id="coverage"></small></div>
+            <div class="refGrid" role="group" aria-label="Reference status">
+              <button data-coverage="all">All parts <b></b></button>
+              <button data-coverage="numbered">With numbers <b></b></button>
+              <button data-coverage="known">Documented <b></b></button>
+              <button data-coverage="candidate">Candidates <b></b></button>
+              <button data-coverage="unknown">Unidentified <b></b></button>
+              <button data-coverage="kits">Optional kits <b></b></button>
+            </div>
+            <p>Candidates need confirmation. Kits are separate from installed parts.</p>
+            <button id="applyParts" class="wide primary">Show results</button>
           </div>
-          <div id="partList">
-            <div class="split">
-              <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Part number, name or ID" aria-label="Find a component by number, name, assembly or ID" autocomplete="off" spellcheck="false"></label>
-              <button id="resetFilters" class="link">Reset filters</button>
+          <div id="browseParts">
+            <div class="partTabs" role="group" aria-label="Browse parts">
+              <button data-browse="areas">By area</button>
+              <button data-browse="assemblies">By assembly</button>
+              <button data-browse="all">All parts</button>
             </div>
-            <div id="refFilters" role="group" aria-label="Part reference coverage">
-              <div class="refGrid">
-                <button data-coverage="all">All components <b></b></button>
-                <button data-coverage="known">Corroborated references <b></b></button>
-                <button data-coverage="candidate">Candidates (unverified) <b></b></button>
-                <button data-coverage="unknown">Unidentified components <b></b></button>
-              </div>
-              <div id="refTools">
-                <small id="coverage"></small>
-                <button data-coverage="kits">Optional kits <b></b></button>
+            <div id="areaHome">
+              <div id="areaTiles"></div>
+              <div id="partShortcuts">
+                <button id="withNumbers">Parts with numbers <b></b></button>
+                <button id="findKits">Optional kits <b></b></button>
               </div>
             </div>
-            <div class="split">
-              <select id="assembly" aria-label="Assembly"></select>
-              <button id="refCSV" class="link" title="Download the complete catalogue">Catalogue CSV</button>
+            <div id="categoryGuide" hidden>
+              <div class="split"><button id="browseBack" class="link" data-icon="back">All areas</button><strong id="guideTitle"></strong></div>
+              <div id="guideRows"></div>
             </div>
-            <button id="restore" class="link">Restore all</button>
+          </div>
+          <div id="partList" hidden>
+            <div id="activeFilters"></div>
             <div id="resultBar">
               <small id="listCount" role="status"></small>
               <nav id="partPages" aria-label="Component pages" hidden>
@@ -146,20 +159,30 @@
           </div>
         </div>
         <div id="detail" hidden>
-          <div class="split"><button class="link" data-icon="back" id="back">Catalogue</button><button class="link" id="restoreDetail">Restore all</button></div>
           <h3 id="partName"></h3>
-          <div class="idrow"><code id="partId"></code><button class="icon" id="copyId" aria-label="Copy component ID" data-icon="copy"></button></div>
-          <div class="row partActions"><button class="primary" id="isolate">Isolate part</button><button id="isolateAssembly">Assembly</button></div>
-          <div id="partReferences" class="references"></div>
-          <small id="resolution" hidden>Full-detail selection · simplified surroundings</small>
-          <div class="row"><button id="hidePart">Hide part</button><button id="hideAssembly">Hide assembly</button></div>
+          <button id="partAssembly" class="link" title="Browse every part in this assembly"></button>
+          <div class="partTabs" role="group" aria-label="3D view">
+            <button id="inContext">In context</button><button id="isolate">Part only</button><button id="isolateAssembly">Assembly</button>
+          </div>
           <div id="focusControls">
             <label class="slider" for="contextLevel"><span>Surroundings <output for="contextLevel" id="contextRead">28%</output></span>
               <input id="contextLevel" type="range" min="0" max="100" step="1" value="28"></label>
-            <div class="row"><button id="focusPart" data-icon="focus">Frame part</button><button id="contextFit">Frame all</button></div>
-            <div class="row zoomPair"><button id="partMinus" data-icon="minus" aria-label="Zoom out from part"></button><button id="partPlus" data-icon="plus" aria-label="Zoom in on part"></button></div>
+            <div class="row">
+              <button id="focusPart" data-icon="focus">Fit part</button><button id="contextFit">Fit visible</button>
+              <button id="partMinus" data-icon="minus" aria-label="Zoom out from part"></button><button id="partPlus" data-icon="plus" aria-label="Zoom in on part"></button>
+            </div>
           </div>
+          <small id="resolution" hidden>Full-detail selection · simplified surroundings</small>
+          <div id="partReferences" class="references"></div>
+          <div class="idrow"><code id="partId"></code><button class="icon" id="copyId" aria-label="Copy component ID" data-icon="copy"></button></div>
+          <div class="row"><button id="hidePart">Hide part</button><button id="hideAssembly">Hide assembly</button></div>
           <button id="checkPart" class="wide">Check surface</button>
+          <details id="partData">
+            <summary>Dimensions &amp; model details</summary>
+            <h4>Installed bounds · mm</h4><table id="bounds"></table>
+            <dl id="facts"></dl>
+            <p id="evidence"></p>
+          </details>
           <div class="downloads">
             <p class="warning">Unofficial model. No commercial use of model or print files is authorized. See Model notes for rights and safety.</p>
             <button class="wide" id="export" data-icon="download">Part STL</button>
@@ -170,10 +193,6 @@
             <p id="assemblyNote" hidden></p>
             <p>Vehicle mm · Installed position. Poses and cuts are omitted. Verify fit and printability.</p>
           </div>
-          <dl id="facts"></dl>
-          <h4>Installed bounds · mm</h4><table id="bounds"></table>
-          <p id="evidence"></p>
-
         </div>
       </section>
       <section id="batteryPanel" hidden>

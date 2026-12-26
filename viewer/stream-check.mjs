@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {chromium} from "playwright";
 import {recentChanges} from "./changes.mjs";
-import {references,status} from "./part-numbers.js";
+import {references,status,referenceCSV,normalize} from "./part-numbers.js";
 
 const [url,root="out/P2-v2",dest="output/playwright/stream"]=process.argv.slice(2);
 assert(url,"Pass the streamed site URL");
@@ -16,6 +16,28 @@ const caps=parts.filter(r=>r.component_id.includes("-centre-cap-")).map(r=>r.com
 assert.equal(caps.length,4);
 assert(caps.every(id=>!references("square20").byId.has(id)));
 for(const r of parts)assert(["unknown","known","candidate"].includes(status(stock.byId.get(r.component_id))));
+// Replay every published number and alias on every wheel setup, including
+// codes shared across positions. A set must never identify its child meshes.
+for(const wheel of JSON.parse(fs.readFileSync(path.join(root,"reports/wheels.json")))){
+  const refs=references(wheel.id),byNumber=new Map();
+  for(const [id,group] of stock.byId){
+    if(group.wheel&&group.wheel!==wheel.id){assert(!refs.byId.has(id));continue;}
+    for(const ref of group.references)for(const code of [ref.number,...ref.aliases||[]]){
+      const key=normalize(code);
+      if(!byNumber.has(key))byNumber.set(key,new Set());
+      byNumber.get(key).add(id);
+    }
+  }
+  for(const [key,matches] of byNumber){
+    const query=refs.search(key.toLowerCase());
+    assert.deepEqual(new Set(parts.filter(query.accepts).map(r=>r.component_id)),matches,wheel.id+" "+key);
+    assert.equal(query.kits.length,0);
+  }
+  for(const kit of refs.partition([]).kits)for(const ref of kit.references){
+    const query=refs.search(ref.number);
+    assert.equal(query.kits.length,1);assert(!parts.some(query.accepts));
+  }
+}
 const browser=await chromium.launch({channel:"chrome",headless:true});
 try{
  for(const [label,width,height] of [["desktop",1440,900],["phone",390,844]]){
@@ -66,76 +88,114 @@ try{
     const expected=stock.partition(parts);
     assert.equal(new Set([...expected.known,...expected.candidate,...expected.unknown].map(r=>r.component_id)).size,parts.length);
     const totals=Object.fromEntries(Object.entries(expected).map(([k,rows])=>[k,rows.length]));
+    totals.numbered=totals.known+totals.candidate;
+    const filters=async (key,category)=>{
+      await click("#filtersButton");
+      if(category!==undefined)await el("#category").selectOption(category);
+      if(key)await click("[data-coverage="+key+"]");
+      await click("#applyParts");
+    };
+    const reset=async()=>{
+      await el("#search").fill("");await click("#filtersButton");await click("#resetFilters");
+    };
     assert.deepEqual(await counts(),totals);
-    assert.equal((await ids()).length,35);
-    await click("[data-coverage=unknown]");
-    const firstPage=await ids();
-    await click("#nextPage");
-    assert((await ids()).every(id=>!stock.byId.has(id)&&!firstPage.includes(id)));
-    await click("#previousPage");assert.deepEqual(await ids(),firstPage);
-    await el("#pageRange").selectOption({index:Math.ceil(totals.unknown/35)-1});
-    assert.equal((await ids()).length,(totals.unknown-1)%35+1);
-    await find(seal,[seal]);assert.match(await el("#results").innerText(),/Not identified/);
-    await click("#resetFilters");
-    await click("#browseCategories");
-    const guide=await el("#guideRows button").evaluateAll(rows=>rows.map(b=>
-      [b.dataset.category,Number(b.querySelector("b").textContent.replaceAll(",","")),b.querySelector("small").textContent]));
+    assert.equal((await ids()).length,0);
+    const areas=await el("#areaTiles button").evaluateAll(rows=>rows.map(b=>b.dataset.area));
+    assert(areas.includes("glass"));await shot("areas");
+    const guide=[];
+    for(const area of areas){
+      await click('[data-area="'+area+'"]');
+      guide.push(...await el("#guideRows button").evaluateAll(rows=>rows.map(b=>
+        [b.dataset.category,Number(b.querySelector("b").textContent.replaceAll(",","")),b.querySelector("small").textContent])));
+      await click("#browseBack");
+    }
     assert.equal(guide.length,new Set(parts.map(r=>r.class)).size);
+    assert.equal(new Set(guide.map(r=>r[0])).size,guide.length);
     assert.equal(guide.reduce((sum,[,n])=>sum+n,0),parts.length);
     for(const [key,n,example] of guide){
       const items=parts.filter(r=>r.class===key);
-      assert.equal(n,items.length);
-      assert(items.some(r=>example.startsWith(r.component)));
+      assert.equal(n,items.length);assert(items.some(r=>example.startsWith(r.component)));
     }
-    await shot("guide");
-    await el("#guideQuery").fill("windshield");
+    for(const from of ["areas","assemblies"]){
+      await click("[data-browse="+from+"]");await click("[data-browse=all]");
+      assert.equal((await ids()).length,35);
+      assert(!await el("#categoryGuide").isVisible()&&!await el("#areaHome").isVisible());
+      assert(await el("#results button").first().evaluate(b=>{
+        const panel=document.getElementById("scroll").getBoundingClientRect(),row=b.getBoundingClientRect();
+        return row.top>=panel.top&&row.bottom<=panel.bottom;
+      }));
+    }
+    for(const [query,target] of [
+      ["front right door","panels-front-door-r"],["Front door · Left","panels-front-door-l"],["windshield",pane],
+      ["A-pillar appliqué right","glazing-seals-a-pillar-applique-r"],["windshield trim left","glazing-seals-a-pillar-applique-l"],
+      ["right mirror","mirrors-reflector-r"],["front right wheel","front-wheels-front-performance-rim-r"],
+      ["steering wheel","cockpit-steering-rim"],["phone charging pad","centre-console-charging-mat"]
+    ]){
+      await el("#search").fill(query);
+      assert.equal(await el("#results [data-id]").first().getAttribute("data-id"),target,query);
+    }
+    await el("#search").fill("");
+    await click("[data-browse=assemblies]");await el("#search").fill("front right door");
+    assert.equal(await el("#guideRows button").first().getAttribute("data-assembly"),"front-door-r");
+    await el("#search").fill("");await click("[data-browse=all]");
+    await filters("unknown");
+    const firstPage=await ids();
+    await click("#nextPage");assert((await ids()).every(id=>status(stock.byId.get(id))==="unknown"&&!firstPage.includes(id)));
+    await click("#previousPage");assert.deepEqual(await ids(),firstPage);
+    await el("#pageRange").selectOption({index:Math.ceil(totals.unknown/35)-1});
+    assert.equal((await ids()).length,(totals.unknown-1)%35+1);
+    await find(seal,[seal]);await reset();
+    await click("[data-area=glass]");await shot("guide");
     const glass='[data-category="Greenhouse"]';
     assert.match(await el(glass).innerText(),/Windscreen/);
     if(label==="phone")await el(glass).tap();
-    else{await el(glass).press("Enter");assert(await el("#category").evaluate(e=>document.activeElement===e));}
+    else{await el(glass).press("Enter");assert(await el("#search").evaluate(e=>document.activeElement===e));}
     assert.deepEqual(await ids(),parts.filter(r=>r.class==="Greenhouse").map(r=>r.component_id).sort());
     await find("windscreen",parts.filter(r=>r.class==="Greenhouse"&&r.assembly==="Windscreen").map(r=>r.component_id).sort());
-    await click("[data-coverage=known]");
-    assert.deepEqual(await ids(),[pane]);
-    await find("3168 8222",[pane]);
-    for(const term of ["Corroborated","OE reference","Eurocode","Glavista","Pacific Motors","Exact fit unverified"])
-      assert((await el("#results").innerText()).includes(term));
-    await shot("known");
-    await click("#resetFilters");
-    await click("[data-coverage=candidate]");
-    assert.deepEqual(await ids(),expected.candidate.map(r=>r.component_id).sort());
-    assert.match(await el("#results").innerText(),/MANN-FILTER/);
-    await el("#category").selectOption("Front wheels");
+    await filters("known");assert.deepEqual(await ids(),[pane]);
+    await find("3168 8222",[pane]);assert.match(await el("#results").innerText(),/Documented/);
+    await shot("known");await reset();
+    await click("[data-browse=assemblies]");
+    assert.equal(await el("[data-assembly]").count(),new Set(parts.map(r=>r.assembly_id)).size);
+    await click('[data-assembly="front-door-r"]');
+    assert.equal((await ids()).length,35);
+    assert((await ids()).every(id=>parts.find(p=>p.component_id===id).assembly_id==="front-door-r"));
+    await reset();await filters("candidate");
+    const candidates=[];
+    for(let i=0;i<Math.ceil(totals.candidate/35);++i){
+      if(i)await click("#nextPage");
+      candidates.push(...await ids());
+    }
+    assert.deepEqual(candidates.sort(),expected.candidate.map(r=>r.component_id).sort());
+    await filters("candidate","Front wheels");
     await find("3213 4984",caps.filter(id=>id.startsWith("front-")));
     assert.equal((await counts()).candidate,2);
     await shot("front-candidates");
-    await find("31688222",[]);
-    await click("#results .wide");
-    assert.deepEqual(await ids(),[pane]);assert.deepEqual(await counts(),totals);
-    await click("#resetFilters");
-    await click("[data-coverage=kits]");
+    await find("31688222",[]);await click("#results .wide");
+    assert.deepEqual(await ids(),[pane]);assert.equal((await counts()).all,1);
+    await reset();await click("#findKits");
     assert.equal(await el("#results summary").count(),totals.kits);
     assert.deepEqual(await ids(),[]);
     await el("#results summary").first().click();
     assert.match(await el("#results").innerText(),/Polestar · US MY24/);
-    await click("#resetFilters");
-    assert.equal(await el("#search").inputValue(),"");
-    assert.equal(await el("#category").inputValue(),"");
-    assert.equal(await el("#assembly").inputValue(),"");
+    await reset();assert.deepEqual(await counts(),totals);
+    for(const id of ["search","category","assembly"])assert.equal(await el("#"+id).inputValue(),"");
     assert.equal(await el("[data-coverage=all]").getAttribute("aria-pressed"),"true");
-    assert.equal((await state()).loaded,0);
-    assert.equal(blocks.length,1);
+    assert.equal((await state()).loaded,0);assert.equal(blocks.length,1);
     const csv=await download("#refCSV");
     fs.writeFileSync(path.join(dest,label+".csv"),csv);
+    // The viewer groups the catalogue by geometry layer, the assembly report by build order.
+    const rows=value=>value.toString().trimEnd().split("\r\n").sort();
+    assert.deepEqual(rows(csv),rows(referenceCSV(parts,stock,"factory20")));
     for(const q of ["31688222","3168 8222","3168-8222","8849agacmvz","102705",pane])await find(q,[pane]);
     await find("32134984",caps);await shot("shared");
+    assert(await el("#results button").last().evaluate(e=>e.getBoundingClientRect().bottom<=document.getElementById("scroll").getBoundingClientRect().bottom));
     await find("31689535",["centre-console-charging-mat"]);
     for(const [n,end] of [["32341467","Front"],["32341471","Rear"]]){
       await find(n,[]);assert.match(await el("#results").innerText(),new RegExp(end+" mudflap kit"));
     }
     await find("31688223",[]);assert.match(await el("#results").innerText(),/No matches/);
-    await el("#category").selectOption("Bulkhead fittings");
-    await click("[data-coverage=candidate]");
+    await filters("candidate","Bulkhead fittings");
     await find("CUK29010",[filter]);await find("fp 29 010",[filter]);
     assert.equal(blocks.length,1);
     await click('[data-id="'+filter+'"]');
@@ -143,15 +203,21 @@ try{
     assert.match(await el("#partReferences").innerText(),/Candidate/);
     assert.equal(blocks.length,2);assert.equal((await state()).loaded,1);await shot("filter");
     await click("#isolate");assert.equal((await state()).visible,1);await click("#back");
-    await click("#resetFilters");
+    await reset();
     await find(seal,[seal]);await click('[data-id="'+seal+'"]');
     assert.match(await el("#partReferences").innerText(),/Not identified/);await click("#back");
     await find("windscreen frit",["glazing-seals-windscreen-frit"]);
     await find("3168 8222",[pane]);await click('[data-id="'+pane+'"]');
     assert.equal((await state()).selected,pane);
+    await click("#partReferences summary");
     const detail=await el("#partReferences").innerText();
     for(const term of ["OE reference","3168 8222","Eurocode","8849AGACMVZ","Exact fit unverified","Pacific Motors"])assert(detail.includes(term));
-    await shot("pane");await click("#isolate");
+    await click("#partReferences summary");await shot("pane");
+    await click("#isolateAssembly");assert.equal((await state()).visible,parts.filter(p=>p.assembly==="Windscreen").length);
+    assert.equal(await el("#isolateAssembly").getAttribute("aria-pressed"),"true");
+    await click("#inContext");assert.equal((await state()).isolated,null);
+    assert.equal(await el("#inContext").getAttribute("aria-pressed"),"true");
+    await click("#isolate");assert.equal(await el("#isolate").getAttribute("aria-pressed"),"true");
     assert.equal((await state()).visible,1);assert(!(await state()).preview);
     assert.match(await el(".downloads .warning").innerText(),/No commercial use/);
     const bytes=await download("#export");

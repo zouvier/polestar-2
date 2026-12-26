@@ -1,6 +1,7 @@
 import { stepFiles } from "./step-files.js";
-import {categories,examples} from "./categories.js";
-import {references,referenceCSV,sources,status,statusName,typeName} from "./part-numbers.js";
+import {partBrowser} from "./catalogue.js";
+import {displayName} from "./categories.js";
+import {indexPart} from "./part-numbers.js";
 import * as T from "three";
 import {inspectionParts} from "./pair-section.js";
 import {openingInspector} from "./openings.js";
@@ -76,7 +77,7 @@ async function main(){
     for(const r of records){
       r.layer=layer;r.signal=signalSurface(r);r.optic=optic(r);
       r.hiddenStructure=hiddenStructure(layer,r);
-      r.index=[r.component,r.component_id,r.assembly,r.assembly_id,r.class,r.role,src.materials[r.mat].name].join(" ").toLowerCase();
+      indexPart(r,src.materials[r.mat].name);
     }
   }
   const s={mode:"car",pack:"alone",cut:"closed",bay:"",wheel:src.selected,axle:"front",tool:"",selected:"",isolated:null,
@@ -474,7 +475,7 @@ async function main(){
     const mixed=!!s.isolated||!!s.hidden.size;
     stage.toggleAttribute("data-altered",mixed||posed()||expanded()||s.section||s.compare);
     show("visibilityFlag",mixed);
-    text("visibilityFlag",s.isolated?"Isolated ×":s.hidden.size+" hidden ×");
+    text("visibilityFlag",s.isolated?(s.isolated.field==="component_id"?"Part only ×":"Assembly only ×"):s.hidden.size+" hidden ×");
     show("positionFlag",posed()||expanded());text("positionFlag",expanded()?"Spread ×":"Posed ×");
     show("sectionFlag",s.section);
     text("sectionFlag",s.axis.toUpperCase()+" "+s.at+" ×");
@@ -484,6 +485,9 @@ async function main(){
       if(b.disabled)b.title="Reassemble first";else b.removeAttribute("title");
     }
     for(const k of ["restore","restoreDetail"])$(k).disabled=!mixed;
+    const parts=s.tool==="parts",selected=parts&&!!current();
+    show("heading",!selected);show("back",selected);show("refCSV",parts&&!selected);
+    show("restore",parts&&!selected&&mixed);show("restoreDetail",selected&&mixed);
     press("mode",s.compare?"":s.mode);press("tool",s.tool);press("axle",s.axle);
     show("axleBtns",s.mode==="wheel");
     $("brakes").closest("label").hidden=s.mode!=="wheel";
@@ -588,178 +592,43 @@ async function main(){
     s.isolated=null;s.hidden.clear();clearPoints();flags();
     if(s.tool==="parts")catalogue();sync(defaultView());
   }
-  function catalogue(){
-    show("listBox",!current());show("detail",!!current());
-    if(current())detail(current());else results();
-  }
-  const pageSize=35;
-  let numbers,sections,assemblyItems,coverage="all",page=0,scoped=false;
-  const count=n=>n.toLocaleString("en-US");
-  function resetList(query="",filter="all",category="",withinView=false){
-    $("search").value=query;$("assembly").value="";
-    $("category").value=filter!=="kits"&&sections.some(c=>c.key===category)?category:"";
-    coverage=filter||"all";scoped=withinView;page=0;
-    guide(false);
-  }
+  const browser=partBrowser({$,show,text,node,click,press,save,copyText,
+    inView:r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r)),
+    hidden:r=>s.hidden.has(r.component_id),
+    select:r=>{scrollList=$("scroll").scrollTop;select(r,true);}
+  });
+  const resetList=browser.reset;
   function setupCatalogue(){
     records=[...layers.exterior,...layers.cabin,...layers[s.wheel]];
     lookup=new Map(records.map(r=>[r.component_id,r]));
-    numbers=references(s.wheel);
-    sections=categories(records);page=0;
-    const prior=$("category").value;
-    $("category").replaceChildren(new Option("All categories",""),
-      ...sections.map(c=>new Option(c.label+" · "+count(c.items.length),c.key)));
-    if(sections.some(c=>c.key===prior))$("category").value=prior;
-    if(!$("categoryGuide").hidden)guideRows();
+    browser.setup(records,s.wheel);
   }
-  function guideRows(){
-    const q=$("guideQuery").value.trim().toLowerCase(),match=numbers.search(q);
-    const rows=[];
-    for(const c of sections){
-      const items=!q||c.label.toLowerCase().includes(q)?c.items:c.items.filter(match.accepts);
-      if(!items.length)continue;
-      const b=node("button",c.label);
-      b.dataset.category=c.key;
-      b.append(node("b",count(c.items.length)),node("small",examples(items)));
-      b.onclick=()=>chooseCategory(c.key);
-      rows.push(b);
-    }
-    $("guideRows").replaceChildren(...rows);
-    text("guideCount",rows.length?count(rows.length)+(rows.length===1?" category":" categories")+" · Counts include all parts in each category.":"No categories found. Try a part name like wiper or clear this search.");
-  }
-  function guide(open){
-    show("categoryGuide",open);show("partList",!open);
-    $("browseCategories").setAttribute("aria-expanded",String(open));
-    text("browseCategories",open?"Close guide":"Category guide");
-    if(open){
-      $("guideQuery").value="";guideRows();$("scroll").scrollTop=0;
-      if(!matchMedia("(pointer: coarse)").matches)$("guideQuery").focus({preventScroll:true});
-    }
-  }
-  function chooseCategory(key){
-    $("category").value=key;$("assembly").value="";scoped=false;
-    if(coverage==="kits")coverage="all";
-    const browsing=!$("categoryGuide").hidden;
-    guide(false);changePage(0);
-    if(browsing)$("category").focus({preventScroll:true});
-  }
-  click("browseCategories",()=>guide($("categoryGuide").hidden));
-  $("guideQuery").oninput=guideRows;
-  $("category").onchange=()=>chooseCategory($("category").value);
-  click("resetFilters",()=>{resetList();changePage(0);});
-  function updateAssemblies(items){
-    // Keep the original assembly filter, limited to the chosen section.
-    if(items===assemblyItems)return;
-    assemblyItems=items;
-    const prior=$("assembly").value,groups=new Map(items.map(r=>[r.assembly_id,r.assembly]));
-    $("assembly").replaceChildren(new Option("All assemblies",""),
-      ...[...groups].sort((a,b)=>a[1].localeCompare(b[1],"en")).map(([id,title])=>new Option(title,id)));
-    if(groups.has(prior))$("assembly").value=prior;
-  }
-  click("refCSV",()=>save(new Blob([referenceCSV(records,numbers,s.wheel)],{type:"text/csv;charset=utf-8"}),"part-references-"+s.wheel+".csv"));
-  function evidence(box,group){
-    box.replaceChildren();
-    if(!group){box.append(node("small","OE / manufacturer · Not identified"));return;}
-    for(const ref of group.references){
-      const line=node("small",typeName[ref.type]+" · "+statusName[ref.status]+" ");
-      line.append(node("code",[ref.number,...ref.aliases||[]].join(" / ")));
-      for(const key of ref.sources){
-        const [label,url]=sources[key],link=node("a",label+" ↗");
-        link.href=url;link.target="_blank";link.rel="noopener noreferrer";line.append(link);
-      }
-      box.append(line);
-    }
-    box.append(node("small",group.applicability+" Exact fit unverified. Confirm with an authorized parts or service source."));
-  }
-  function kitRow(kit){
-    const row=node("details",undefined,"references"),summary=node("summary",kit.name+" · Optional kit only");
-    summary.append(node("small",kit.references.map(ref=>ref.number).join(" / ")));
-    const box=node("div");
-    evidence(box,kit);row.append(summary,box);
-    return row;
-  }
-  function componentRow(r){
-    const b=node("button",r.component,"result"),group=numbers.byId.get(r.component_id);
-    b.dataset.id=r.component_id;b.title=r.component_id;
-    b.append(node("small",(s.hidden.has(r.component_id)?"Hidden · ":"")+r.assembly+" / "+r.class));
-    b.append(node("code",r.component_id));
-    b.onclick=()=>{scrollList=$("scroll").scrollTop;select(r,true);};
-    if(!group){
-      b.append(node("small","OE / manufacturer · Not identified"));
-      return b;
-    }
-    const row=node("article"),box=node("div",undefined,"references");
-    const confidence={known:"Corroborated reference",candidate:"Candidate (unverified)",unknown:"OE / manufacturer · Not identified"};
-    b.append(node("small",confidence[status(group)]+" · Inspect part →","refLabel"));
-    box.id="refs-"+r.component_id;b.setAttribute("aria-describedby",box.id);
-    evidence(box,group);row.append(b,box);
-    return row;
-  }
-  function results(){
-    const section=sections.find(c=>c.key===$("category").value);
-    let items=section?section.items:records;
-    if(scoped)items=items.filter(r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r)));
-    updateAssemblies(items);
-    const query=$("search").value,group=$("assembly").value,match=numbers.search(query);
-    if(group)items=items.filter(r=>group===r.assembly_id);
-    const lists=numbers.partition(items);
-    if(!Object.hasOwn(lists,coverage))coverage="all";
-    press("coverage",coverage);
-    for(const b of all("[data-coverage]"))b.querySelector("b").textContent=count(lists[b.dataset.coverage].length);
-    text("coverage",count(lists.known.length+lists.candidate.length)+" of "+count(items.length)+" referenced");
-    $("assembly").disabled=coverage==="kits";
-    $("search").placeholder=coverage==="kits"?"Kit name or number":section?"Search this category":"Part number, name or ID";
-    const id=query.trim().toLowerCase(),exactId=lookup.has(id);
-    const list=coverage==="kits"?[]:lists[coverage].filter(r=>exactId?r.component_id===id:match.accepts(r));
-    const kits=coverage==="kits"||(!section&&!group&&!scoped&&id&&coverage==="all")?match.kits:[];
-    const total=list.length+kits.length;
-    const labels=[];
-    if(list.length||(!kits.length&&coverage!=="kits"))labels.push(count(list.length)+(list.length===1?" component":" components"));
-    if(kits.length||coverage==="kits")labels.push(count(kits.length)+" optional kit"+(kits.length===1?"":"s"));
-    text("listCount",labels.join(" · "));
-    // Only mount the active page. Retain the page while inspecting a result.
-    const pages=Math.ceil(total/pageSize),range=$("pageRange");
-    page=Math.max(0,Math.min(page,pages-1));
-    show("partPages",pages>1);
-    if(pages>1){
-      if(range.dataset.total!==String(total)){
-        range.replaceChildren(...Array.from({length:pages},(_,n)=>
-          new Option(count(n*pageSize+1)+"–"+count(Math.min(total,(n+1)*pageSize)),n)));
-        range.dataset.total=String(total);
-      }
-      range.selectedIndex=page;
-      $("previousPage").disabled=page===0;$("nextPage").disabled=page===pages-1;
-    }
-    const start=page*pageSize,end=start+pageSize;
-    $("results").replaceChildren(...kits.slice(start,end).map(kitRow),
-      ...list.slice(Math.max(0,start-kits.length),Math.max(0,end-kits.length)).map(componentRow));
-    if(!total){
-      const filtered=section||group||scoped||coverage!=="all";
-      const hint=filtered?"Try all categories and reference statuses.":"Try a complete number, a shorter name or the category guide.";
-      $("results").append(node("p","No matches. "+hint));
-      if(filtered){
-        const clear=node("button",id?"Search whole vehicle":"Show all components","wide");
-        clear.onclick=()=>{resetList(query);changePage(0);$("search").focus({preventScroll:true});};
-        $("results").append(clear);
-      }
-    }
+  function catalogue(){
+    show("listBox",!current());show("detail",!!current());
+    if(current())detail(current());else browser.render();
   }
   function select(r,fromList=false){
     if(!r)return;
     if(s.collapsed)collapse(false);
     if(s.mode==="battery"&&isPack(r)&&!packVisible(r,s.cut))s.cut=cutFor(r);
-    if(!fromList)guide(false);
+    if(!fromList)scrollList=0;
     const sameScope=baseScope(r);
     if(!sameScope){s.mode="car";s.compare=false;views();}
     if(s.isolated&&r[s.isolated.field]!==s.isolated.id)s.isolated=null;
     s.hidden.delete(r.component_id);s.selected=r.component_id;
     drawer("parts");catalogue();clearPoints();
+    $("partData").open=false;
+    if(fromList)$("back").focus({preventScroll:true});
     sync("selected");
   }
   const stepButtons=stepFiles({$,current,save,message});
   function detail(r){
-    text("partName",r.component);text("partId",r.component_id);
-    evidence($("partReferences"),numbers.byId.get(r.component_id));
+    text("partName",displayName(r.component));text("partId",r.component_id);
+    browser.showReferences(r.component_id);
+    text("partAssembly",displayName(r.assembly)+" · Browse assembly");
+    const mode=s.isolated?.field;
+    for(const [id,active] of [["inContext",!mode],["isolate",mode==="component_id"],["isolateAssembly",mode==="assembly_id"]])
+      $(id).setAttribute("aria-pressed",String(active));
     const assembly=records.filter(a=>a.assembly_id===r.assembly_id).length;
     text("isolateAssembly","Assembly ("+assembly+")");
     $("isolateAssembly").setAttribute("aria-label","Isolate assembly");
@@ -791,6 +660,14 @@ async function main(){
     s.isolated={field,id:r[field]};
     detail(r);sync("keep");
   }
+  click("inContext",()=>{
+    s.hidden.clear();s.isolated=null;clearPoints();detail(current());sync("selected");
+  });
+  click("partAssembly",()=>{
+    const group=current().assembly_id;
+    s.selected="";browser.choose(group,true);catalogue();flags();retint();sync();
+    browser.focusSearch();
+  });
   click("isolate",()=>isolate("component_id"));click("isolateAssembly",()=>isolate("assembly_id"));
   click("hidePart",()=>{
     const r=current();if(!r)return;
@@ -813,17 +690,18 @@ async function main(){
   });
   click("back",()=>{
     const id=s.selected;
-    s.selected="";catalogue();retint();sync();$("scroll").scrollTop=scrollList;
+    s.selected="";catalogue();flags();retint();sync();$("scroll").scrollTop=scrollList;
     const row=[...all("#results [data-id]")].find(b=>b.dataset.id===id);
-    (row||$("category")).focus({preventScroll:true});
+    if(row)row.focus({preventScroll:true});else browser.focusSearch();
   });
-  click("copyId",async()=>{
-    try{await navigator.clipboard.writeText(s.selected);message("Component ID copied");}
+  async function copyText(el,confirmation){
+    try{await navigator.clipboard.writeText(el.textContent);message(confirmation);}
     catch{
-      const selection=getSelection(),r=document.createRange();
-      r.selectNodeContents($("partId"));selection.removeAllRanges();selection.addRange(r);message("ID selected. Use Copy.");
+      const selection=getSelection(),range=document.createRange();
+      range.selectNodeContents(el);selection.removeAllRanges();selection.addRange(range);message("Text selected. Use Copy.");
     }
-  });
+  }
+  click("copyId",()=>copyText($("partId"),"Component ID copied"));
   click("export",async()=>{
     const r=current(),m=cached.get(r)?.mesh;
     if(!m||!r.mm)return;
@@ -840,19 +718,6 @@ async function main(){
   for(const [id,yaw,pitch] of [["turnLeft",-1,0],["turnRight",1,0],["tiltUp",0,-1],["tiltDown",0,1]]){
     click(id,()=>view.orbit(yaw*Math.PI/8,pitch*Math.PI/12));
   }
-  function changePage(n,paging=false){
-    page=n;results();
-    if(paging)$("resultBar").scrollIntoView({block:"start"});
-    else $("scroll").scrollTop=0;
-  }
-  for(const b of all("[data-coverage]"))b.onclick=()=>{
-    coverage=b.dataset.coverage;
-    if(coverage==="kits")resetList($("search").value,"kits");
-    changePage(0);
-  };
-  $("search").oninput=$("assembly").onchange=()=>changePage(0);
-  $("pageRange").onchange=()=>changePage($("pageRange").selectedIndex,true);
-  click("previousPage",()=>changePage(page-1,true));click("nextPage",()=>changePage(page+1,true));
 
 
   function addSlider(host,key,title,max,unit,fn){
@@ -1310,8 +1175,9 @@ async function main(){
   window.addEventListener("keydown",e=>{
     if(e.metaKey||e.altKey||e.ctrlKey||about.open)return;
     if(!$("drawing").hidden){if(e.key==="Escape")paper(false);return;}
-    if(e.key==="Escape"&&s.tool==="parts"&&!$("categoryGuide").hidden){
-      e.preventDefault();guide(false);$("browseCategories").focus();return;
+    if(e.key==="Escape"&&s.tool==="parts"){
+      if(current()){$("back").click();e.preventDefault();return;}
+      if(browser.escape()){e.preventDefault();return;}
     }
     if(e.target.matches("input,select,textarea")&&e.key!=="Escape")return;
     switch(e.key.toLowerCase()){

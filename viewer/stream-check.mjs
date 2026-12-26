@@ -129,7 +129,7 @@ try{
     }
     for(const from of ["areas","assemblies"]){
       await click("[data-browse="+from+"]");await click("[data-browse=all]");
-      assert.equal((await ids()).length,35);
+      assert.deepEqual(await ids(),parts.map(r=>r.component_id).sort());
       assert(!await el("#categoryGuide").isVisible()&&!await el("#areaHome").isVisible());
       assert(await el("#results button").first().evaluate(b=>{
         const panel=document.getElementById("scroll").getBoundingClientRect(),row=b.getBoundingClientRect();
@@ -150,11 +150,15 @@ try{
     assert.equal(await el("#guideRows button").first().getAttribute("data-assembly"),"front-door-r");
     await el("#search").fill("");await click("[data-browse=all]");
     await filters("unknown");
-    const firstPage=await ids();
-    await click("#nextPage");assert((await ids()).every(id=>status(stock.byId.get(id))==="unknown"&&!firstPage.includes(id)));
-    await click("#previousPage");assert.deepEqual(await ids(),firstPage);
-    await el("#pageRange").selectOption({index:Math.ceil(totals.unknown/35)-1});
-    assert.equal((await ids()).length,(totals.unknown-1)%35+1);
+    assert.deepEqual(await ids(),expected.unknown.map(r=>r.component_id).sort());
+    assert.equal(await el("#partPages").count(),0);
+    const last=el("#results [data-id]").last();
+    await last.evaluate(b=>b.scrollIntoView({block:"end"}));
+    await el("#partsTop").waitFor();
+    assert(await last.evaluate(b=>b.getBoundingClientRect().top>=document.getElementById("findParts").getBoundingClientRect().bottom));
+    await shot("scroll-end");
+    if(label==="phone")await el("#partsTop").tap();else await el("#partsTop").press("Enter");
+    assert.equal(await el("#scroll").evaluate(p=>p.scrollTop),0);
     await find(seal,[seal]);await reset();
     await click("[data-area=glass]");await shot("guide");
     const glass='[data-category="Greenhouse"]';
@@ -169,15 +173,9 @@ try{
     await click("[data-browse=assemblies]");
     assert.equal(await el("[data-assembly]").count(),new Set(parts.map(r=>r.assembly_id)).size);
     await click('[data-assembly="front-door-r"]');
-    assert.equal((await ids()).length,35);
-    assert((await ids()).every(id=>parts.find(p=>p.component_id===id).assembly_id==="front-door-r"));
+    assert.deepEqual(await ids(),parts.filter(p=>p.assembly_id==="front-door-r").map(p=>p.component_id).sort());
     await reset();await filters("candidate");
-    const candidates=[];
-    for(let i=0;i<Math.ceil(totals.candidate/35);++i){
-      if(i)await click("#nextPage");
-      candidates.push(...await ids());
-    }
-    assert.deepEqual(candidates.sort(),expected.candidate.map(r=>r.component_id).sort());
+    assert.deepEqual(await ids(),expected.candidate.map(r=>r.component_id).sort());
     await filters("candidate","Front wheels");
     await find("3213 4984",caps.filter(id=>id.startsWith("front-")));
     assert.equal((await counts()).candidate,2);
@@ -250,6 +248,20 @@ try{
       assert((await download("#export")).equals(fs.readFileSync(path.join(root,cover.stl))),id);
       await click("#inContext");await click("#back");
     }
+    // Jump well past the old cutoff, open a row, then return to its exact place.
+    await reset();await click("[data-browse=all]");
+    const middle=el("#results [data-id]").nth(Math.floor(parts.length/2));
+    const before=await middle.evaluate(b=>{
+      b.scrollIntoView({block:"center"});
+      return {id:b.dataset.id,top:b.getBoundingClientRect().top};
+    });
+    if(label==="phone")await middle.tap();else await middle.press("Enter");
+    await wait();assert.equal((await state()).selected,before.id);
+    if(label==="phone")await el("#back").tap();else await el("#back").press("Enter");
+    await wait();
+    assert.equal(await middle.evaluate(b=>b===document.activeElement),true);
+    assert(Math.abs(await middle.evaluate(b=>b.getBoundingClientRect().top)-before.top)<1.1);
+    await shot("scroll-return");
     const door="panels-front-door-l";
     await find(door,[door]);await click('[data-id="'+door+'"]');
     await click("#isolateAssembly");

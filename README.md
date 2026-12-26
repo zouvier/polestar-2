@@ -30,6 +30,8 @@ Treat the results as layout, visual and prototype studies. Never use these estim
 
 The [live viewer](https://zouvier.github.io/polestar-2/) opens with a simplified exterior and visible cabin details. Choose **Load full detail** for the whole car. Selecting a part loads its original mesh. Measurements, cuts and STL exports use full-resolution geometry. The archived v2.0.0 downloads are unchanged.
 
+The first full-car motion loads the original parts. You can then close and reopen doors or revisit assemblies without rebuilding them on every click. The viewer keeps recently used parts in the tab and frees older, unused detail after an idle period or when the tab goes into the background. A later visit may need to unpack some parts again.
+
 Open [Parts](https://zouvier.github.io/polestar-2/#parts) and browse eight vehicle areas, choose **By assembly** to see the complete groups, or use **All parts**. Search by name, internal ID or reference. Try [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim), [3168 8222](https://zouvier.github.io/polestar-2/#parts?q=3168%208222) for the windscreen or [32134984](https://zouvier.github.io/polestar-2/#parts?q=32134984) for the four candidate Performance wheel caps.
 
 Use **Filters** for a category, assembly or reference status. Try [front wheel candidates](https://zouvier.github.io/polestar-2/#parts?category=Front%20wheels&status=candidate). Remove a filter with its × button or use **Clear filters** to keep the search text and widen the scope. **CSV** downloads the complete catalogue for the selected wheel setup.
@@ -126,7 +128,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
 
 Open [localhost](http://127.0.0.1:8000/). The public site serves this layout from the `gh-pages` branch. The `main` branch holds the source. No external model service or API key is required.
 
-To check the streamed Performance configuration, run `node viewer/stream-check.mjs http://127.0.0.1:8000/ review-model` with that server running. The test compares downloaded windscreen STL bytes with the local file.
+To check the streamed Performance configuration, run `node viewer/stream-check.mjs http://127.0.0.1:8000/ review-model` with that server running. The test compares downloaded windscreen STL bytes with the local file and checks assembly reuse. To include whole-car motion, append `output/playwright/stream --motion`. This loads the full vehicle on both screen sizes. Run `node --test viewer/mesh-cache.test.mjs` to exercise eviction and interrupted loads without a browser.
 
 ## Software license
 

@@ -179,20 +179,32 @@ export function viewport(onPick,onMove,onFail){
     // slider leaves the orbit target, zoom and view direction untouched.
     const subjects=focus?(Array.isArray(focus)?focus:[focus]).flatMap(m=>m.userData?.frameLimits||m):
       extra.length?model.children.concat(extra):model.children;
-    const scan=(callback)=>{
+    // Both framing passes take extrema of linear functions of a vertex.
+    // If all eight corners lie inside the extrema already sampled, no point
+    // of this mesh can extend the frame. Never use a corner to set the fit.
+    const scan=(inside,extend)=>{
       for(const mesh of subjects){
         const a=mesh.geometry.getAttribute("position").array,e=mesh.matrix.elements;
-        const k=3*Math.max(1,Math.ceil(a.length/7500));
-        for(let i=0;i<a.length;i+=k){
-          const X=e[0]*a[i]+e[4]*a[i+1]+e[8]*a[i+2]+e[12];
-          const Y=e[1]*a[i]+e[5]*a[i+1]+e[9]*a[i+2]+e[13];
-          const Z=e[2]*a[i]+e[6]*a[i+1]+e[10]*a[i+2]+e[14];
-          callback(x.x*X+x.y*Y+x.z*Z,y.x*X+y.y*Y+y.z*Z,z.x*X+z.y*Y+z.z*Z);
+        const project=(p,q,r,visit)=>{
+          const X=e[0]*p+e[4]*q+e[8]*r+e[12];
+          const Y=e[1]*p+e[5]*q+e[9]*r+e[13];
+          const Z=e[2]*p+e[6]*q+e[10]*r+e[14];
+          return visit(x.x*X+x.y*Y+x.z*Z,y.x*X+y.y*Y+y.z*Z,z.x*X+z.y*Y+z.z*Z);
+        };
+        const box=mesh.geometry.boundingBox;
+        if(box&&a.length>24){
+          const {min,max}=box;
+          let i=0;
+          for(;i<8;++i)if(!project(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z,inside))break;
+          if(i===8)continue;
         }
+        const k=3*Math.max(1,Math.ceil(a.length/7500));
+        for(let i=0;i<a.length;i+=k)project(a[i],a[i+1],a[i+2],extend);
       }
     };
+    const eps=1e-5; // metres, leave a margin around rounded bounds
     let lo=Infinity,hi=-Infinity,b=Infinity,t=-Infinity,near=-Infinity,far=Infinity;
-    scan((u,v,d)=>{
+    scan((u,v,d)=>u>lo+eps&&u<hi-eps&&v>b+eps&&v<t-eps&&d>far+eps&&d<near-eps,(u,v,d)=>{
       lo=Math.min(lo,u);hi=Math.max(hi,u);b=Math.min(b,v);t=Math.max(t,v);
       near=Math.max(near,d);far=Math.min(far,d);
     });
@@ -207,7 +219,8 @@ export function viewport(onPick,onMove,onFail){
       const ySlope=Math.tan(persp.fov*Math.PI/360)*rh;
       const xSlope=ySlope*w/h*rw/rh;
       let l=Infinity,r=-Infinity,bt=Infinity,tp=-Infinity;
-      scan((a,b,c)=>{
+      scan((a,b,c)=>a-(c-d)*xSlope>l+eps&&a+(c-d)*xSlope<r-eps&&
+        b-(c-d)*ySlope>bt+eps&&b+(c-d)*ySlope<tp-eps,(a,b,c)=>{
         l=Math.min(l,a-(c-d)*xSlope);r=Math.max(r,a+(c-d)*xSlope);
         bt=Math.min(bt,b-(c-d)*ySlope);tp=Math.max(tp,b+(c-d)*ySlope);
       });

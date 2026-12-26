@@ -61,8 +61,10 @@ export function player({s,channels,follow,prepare,update,end,explain,onDisplay,r
     const from={...s.channels};
     const job={goals,label,source,complete,progress:0,tween:null,paused:false};
     active=job;s.moving=true;display();
-    await prepare(goals,view,source);
+    const ready=await prepare(goals,view,source);
     if(active!==job||token!==serial)return;
+    // Never animate the previous scene when its replacement failed to load.
+    if(ready===false){active=null;s.moving=false;display();return;}
     start?.();
     if(reduced.matches){stop(true);return;}
     const driver={fraction:0};

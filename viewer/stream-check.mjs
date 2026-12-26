@@ -46,6 +46,17 @@ try{
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",e=>{if(e.type()==="error")errors.push(e.text());});
   page.on("request",r=>{if(r.url().includes("/blocks/"))blocks.push(r.url());});
+  // A cached download can still hide thousands of repeated decompressions.
+  await page.addInitScript(()=>{
+    window.work={inflates:0,overlays:0};
+    window.DecompressionStream=new Proxy(DecompressionStream,{construct(target,args){
+      ++work.inflates;return Reflect.construct(target,args);
+    }});
+    new MutationObserver(changes=>{
+      for(const {target} of changes)if(target.id==="loading"&&!target.hidden)++work.overlays;
+    }).observe(document,{subtree:true,attributes:true,attributeFilter:["hidden"]});
+  });
+  const work=async()=>({blocks:blocks.length,...await page.evaluate(()=>window.work)});
   const el=s=>page.locator(s);
   const wait=async()=>{
     await page.waitForFunction(()=>["false","error"].includes(document.querySelector("#stage")?.dataset.busy),null,{timeout:120000});
@@ -222,7 +233,18 @@ try{
     assert.match(await el(".downloads .warning").innerText(),/No commercial use/);
     const bytes=await download("#export");
     assert(bytes.equals(fs.readFileSync(path.join(root,parts.find(r=>r.component_id===pane).stl))));
-    await click("#back");await find("32134984",caps);await click('[data-id="'+caps[1]+'"]');
+    await click("#back");
+    const door="panels-front-door-l";
+    await find(door,[door]);await click('[data-id="'+door+'"]');
+    await click("#isolateAssembly");
+    const count=(await state()).visible;
+    assert(count>64);
+    const assembly=await work();
+    await click("#inContext");await click("#isolateAssembly");
+    assert.equal((await state()).visible,count);
+    assert.deepEqual(await work(),assembly,"Rebuilt the same door assembly");
+    await click("#inContext");await click("#back");
+    await find("32134984",caps);await click('[data-id="'+caps[1]+'"]');
     assert.equal((await state()).selected,caps[1]);
     await click("[data-mode=car]");
     await click("#paintTool");await click("#paintChoices button[aria-pressed=false] >> nth=0");
@@ -237,6 +259,24 @@ try{
     await click("[data-mode=battery]");assert.equal((await state()).mode,"battery");
     await click("[data-mode=wheel]");assert.equal((await state()).mode,"wheel");
     await click("[data-mode=car]");
+    if(process.argv.includes("--motion")){
+      await click("[data-tool=motion]");
+      const move=async open=>{
+        await click('[data-opening="front-door-l"]');
+        await page.waitForFunction(()=>!p2Inspect().animation);
+        await wait();
+        const end=await page.evaluate(id=>p2Inspect([id]),door);
+        assert.equal(end.channels["front-door-l"],open?67:0);
+        assert.equal(end.preview,!open);
+        assert.equal(end.matrices[door].length,16);
+        return [end.camera,end.target,end.matrices[door]];
+      };
+      const open=await move(true),warm=await work(),shut=await move(false);
+      assert.notDeepEqual(open[2],shut[2]);
+      assert.deepEqual(await move(true),open);
+      assert.deepEqual(await move(false),shut);
+      assert.deepEqual(await work(),warm,"Repeated motion reloaded geometry or displayed progress");
+    }
     await page.goto(new URL("#parts?q=31688222",url).href);
     await el('#results [data-id="'+pane+'"]').waitFor();
     assert.equal(await el("#search").inputValue(),"31688222");
@@ -246,5 +286,27 @@ try{
     console.error(label,errors,await el("#progress").textContent());
     await page.screenshot({path:path.join(dest,"failed.png")});throw e;
   }finally{await page.close();}
+ }
+ if(process.argv.includes("--motion")&&["localhost","127.0.0.1"].includes(new URL(url).hostname)){
+   // Only inject a failure on loopback. A missing block must stop the other
+   // workers and must never send the preview through an exact motion.
+   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   const errors=[];
+   page.on("pageerror",e=>errors.push(e.message));
+   try{
+     await page.goto(url,{waitUntil:"domcontentloaded"});
+     await page.waitForSelector("#stage[data-busy=false]");
+     await page.locator("[data-tool=motion]").tap();
+     await page.route("**/blocks/*.bin",route=>route.fulfill({status:503}),{times:1});
+     await page.locator('[data-opening="front-door-l"]').tap();
+     await page.waitForSelector("#stage[data-busy=error]");
+     await page.waitForFunction(()=>!p2Inspect().animation&&p2Inspect().loaded===0);
+     const result=await page.evaluate(()=>p2Inspect());
+     assert(result.preview);
+     assert.equal(result.channels["front-door-l"],0);
+     assert.match(await page.locator("#progress").textContent(),/Geometry group unavailable/);
+     assert.deepEqual(errors,[]);
+     console.log("Interrupted load stopped without moving the preview");
+   }finally{await page.close();}
  }
 }finally{await browser.close();}

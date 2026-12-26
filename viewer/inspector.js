@@ -1,4 +1,5 @@
 import { stepFiles } from "./step-files.js";
+import {meshCache} from "./mesh-cache.js";
 import {partBrowser} from "./catalogue.js";
 import {displayName} from "./categories.js";
 import {indexPart} from "./part-numbers.js";
@@ -48,11 +49,12 @@ let timer;
 function message(s){
   text("toast",s);show("toast",true);clearTimeout(timer);timer=setTimeout(()=>show("toast",false),3400);
 }
-function fatal(e){
+function fatal(e,retry=false){
   console.error(e);
   $("stage").dataset.busy="error";
   $("loading").querySelector("span").hidden=true;
-  text("progress","Model unavailable. "+e.message+" Use a current WebGL 2 browser with gzip support.");
+  text("progress",retry?e.message+". Try the action again or reload the page.":
+    "Model unavailable. "+e.message+" Use a current WebGL 2 browser with gzip support.");
   show("loading",true);
 }
 function save(blob,name){
@@ -92,14 +94,20 @@ async function main(){
   const overlay=overlays(src,reframe=>{
     if(s.compare){clearPoints();return sync(typeof reframe==="string"?reframe:reframe?"overlay":null);}
   },()=>{if(s.compare){clearPoints();showContext();view.draw();}},save);
-  const cached=new Map(),materials=new Map();
+  const materials=new Map();
+  const compact=matchMedia("(pointer: coarse)").matches||navigator.deviceMemory<=4;
+  const cached=meshCache(async r=>meshFor(r,await geometry(r)),{
+    budget:(compact?64:192)*1024*1024,grace:compact?60000:120000
+  });
+  cached.background(document.hidden);
+  document.addEventListener("visibilitychange",()=>cached.background(document.hidden));
   const preview=previewIndex(),proxies=new Map();
   let previewData,showingPreview=false;
   let lookup=new Map(),records=[],epoch=0,shown=[],scrollList=0;
   const current=()=>lookup.get(s.selected);
   let cutaway=false;
   const survey=surveyTool({view,save,contrast:on=>{cutaway=on;showContext();},active:()=>s.tool==="survey",lookup:id=>lookup.get(id),
-    getMesh:r=>cached.get(r)?.mesh,toParts:r=>select(r),onPins:f=>view.pins(f),
+    getMesh:r=>cached.get(r),toParts:r=>select(r),onPins:f=>view.pins(f),
     async showPart(r){
       if(s.tool!=="survey")return;
       s.selected=r.component_id;
@@ -285,7 +293,7 @@ async function main(){
     }
     const r=current();
     if(r&&(s.tool==="parts"||s.tool==="survey")&&!s.compare&&!s.hidden.has(r.component_id)&&s.isolated?.field!=="component_id"){
-      const target=cached.get(r)?.mesh;
+      const target=cached.get(r);
       if(target&&shown.includes(target)&&shown.length>1){
         view.accent([target],s.tool==="survey"?(cutaway?0:.12):+$("contextLevel").value/100);
         return;
@@ -316,15 +324,6 @@ async function main(){
     const mesh=new T.Mesh(geo,material(r));
     mesh.matrixAutoUpdate=false;mesh.name=r.component_id;mesh.userData.record=r;
     return mesh;
-  }
-  function request(r){
-    let entry=cached.get(r);
-    if(!entry){
-      entry={};cached.set(r,entry);
-      entry.ready=geometry(r).then(geo=>{entry.mesh=meshFor(r,geo);})
-        .catch(e=>{cached.delete(r);throw e;});
-    }
-    return entry.ready;
   }
   function pose(movingOnly=false){
     const poses=(s.compare&&overlay.poses)||poseMatrices(src,s.channels);
@@ -390,7 +389,7 @@ async function main(){
     }else if(kind==="bay"&&s.bay){
       view.frame("keep",view.projection,shown.filter(m=>bay(m.userData.record)===s.bay),.68);
     }else if(kind==="selected"&&s.selected){
-      const m=cached.get(current())?.mesh;
+      const m=cached.get(current());
       if(m&&shown.includes(m))view.frame("keep",view.projection,m,s.isolated?.field==="component_id"?1:.72);
     }else if(kind==="keep")view.frame("keep");
     else view.frame(kind==="overlay"?"angle":kind,orthogonal.has(kind)?"ortho":"persp");
@@ -402,25 +401,32 @@ async function main(){
       s.wheel=src.selected;setupCatalogue();wheelInfo();catalogue();
     }
     const id=++epoch;
+    cached.begin();
     // Preview meshes live separately. A selection replaces only its proxy with
     // the exact component. All cuts, measurements and motion use original data.
     const quick=!!preview&&installed()&&s.wheel===src.selected&&!full()&&
       !["measure","inlet","cargo"].includes(s.tool);
     const chosen=current();
     const needed=records.filter(r=>quick?r===chosen||!!preview.ranges[r.blob]:visible(r));
-    const todo=needed.filter(r=>(!quick||r===chosen)&&!cached.get(r)?.mesh);
+    const exact=quick?(chosen?[chosen]:[]):needed;
+    const todo=exact.filter(r=>!cached.get(r));
     stage.dataset.busy="true";
     show("resolution",false);
     show("quickView",false);
-    if(todo.length||(quick&&!proxies.size)){
-      show("loading",true);
-      text("progress",quick&&!proxies.size?"Loading exterior preview…":"Loading full detail…");
+    // Keep progress for a cold load, without flashing it over short local work.
+    const first=quick&&!proxies.size;
+    let progressTimer;
+    if(first||todo.length){
+      $("loading").querySelector("span").hidden=false;
+      text("progress",first?"Loading exterior preview…":"Loading full detail…");
+      if(first||!shown.length)show("loading",true);
+      else progressTimer=setTimeout(()=>{if(id===epoch)show("loading",true);},150);
     }
     try{
       let next=0,completed=0;
       async function loader(){
         while(next<todo.length&&id===epoch){
-          const r=todo[next++];await request(r);
+          const r=todo[next++];await cached.request(r);
           ++completed;
           if(id===epoch&&completed%36===0)text("progress","Full detail · "+Math.round(100*completed/todo.length)+"%");
         }
@@ -436,7 +442,7 @@ async function main(){
           proxies.set(r,meshFor(r,previewGeometry(r,bytes,preview.ranges[r.blob])));
       }
       showingPreview=quick;
-      shown=needed.map(r=>quick&&r!==chosen?proxies.get(r):cached.get(r).mesh);
+      shown=needed.map(r=>quick&&r!==chosen?proxies.get(r):cached.get(r));
       for(const m of shown)if(screenPart(m.name))m.visible=true;
       if(s.compare&&overlay.selected)shown.push(...overlay.meshes);
       retint();pose();
@@ -444,14 +450,7 @@ async function main(){
       view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent);
       opening?.attach();
       if(!s.compare)view.marker(null);
-      // On return from a large view, free decoded geometry and GPU buffers.
-      // Compressed groups stay reusable during the visit.
-      const trim=quick&&cached.size>64;
-      for(const [r,entry] of cached){
-        if(entry.mesh&&((trim&&r!==chosen)||(r.layer!==s.wheel&&r.layer!=="cabin"&&r.layer!=="exterior"))){
-          entry.mesh.geometry.dispose();cached.delete(r);
-        }
-      }
+      cached.commit(exact,chosen,s.wheel);
       if(s.section)clip(false);
       if(focus)frame(focus);
       flags();
@@ -465,8 +464,16 @@ async function main(){
         (quick?" components. Simplified exterior and cabin context. Select a part to load its full geometry.":" components. Opening, sectioning or removing parts also reveals concealed structure."));
       show("loading",false);
       if(!shown.length)message("No components visible. Use Restore all.");
-      $("export").disabled=!current()?.mm||!cached.get(current())?.mesh;
-    }catch(e){if(id===epoch)fatal(e);}
+      $("export").disabled=!current()?.mm||!cached.get(current());
+    }catch(e){
+      if(id!==epoch)return;
+      ++epoch; // Stop the other loaders before they request another group.
+      cached.abort();
+      if(first)previewData=undefined;
+      fatal(e,shown.length>0);
+      return false;
+    }
+    finally{clearTimeout(progressTimer);}
   }
 
   function flags(){
@@ -637,7 +644,7 @@ async function main(){
     $("focusPart").disabled=s.hidden.has(r.component_id);
     $("focusControls").hidden=s.hidden.has(r.component_id);
     $("contextLevel").closest("label").hidden=s.compare||s.isolated?.field==="component_id";
-    $("export").disabled=!r.mm||!cached.get(r)?.mesh;
+    $("export").disabled=!r.mm||!cached.get(r);
     const rows=[["Assembly",r.assembly],["ID",r.assembly_id],["Type",r.class+" · "+r.role],
       ["Finish",material(r).name],["Triangles",(r.i/3).toLocaleString("en-US")]];
     if(r.motion_track)rows.push(["Track",r.motion_track]);
@@ -703,7 +710,7 @@ async function main(){
   }
   click("copyId",()=>copyText($("partId"),"Component ID copied"));
   click("export",async()=>{
-    const r=current(),m=cached.get(r)?.mesh;
+    const r=current(),m=cached.get(r);
     if(!m||!r.mm)return;
     try{save(await binarySTL(m.geometry,r),r.component_id+".stl");}
     catch(e){message(e.message);}
@@ -1361,7 +1368,7 @@ async function main(){
     }
   });
   inlet=inletPanel({s,src,view,player:()=>actuator,context:showContext,
-    mesh:id=>cached.get(lookup.get(id))?.mesh,
+    mesh:id=>cached.get(lookup.get(id)),
     async choose(value){
       if(s.collapsed)collapse(false);
       keySim.reset();returnToVehicle();resetPoses();
@@ -1399,7 +1406,7 @@ async function main(){
         else if(viewKey==="all")opening.select("all",opening.key);
       }
       const id=epoch+1;
-      await sync();
+      if(await sync()===false)return false;
       if(id!==epoch||!s.moving)return;
       if(opening?.active())opening.frame();
       else if(viewKey){

@@ -2,37 +2,341 @@
   "enclosures": {
     "hood": {
       "label": "Under hood",
-      "source": "https://www.polestar.com/us/manual/polestar-2/2024/article/22c64e4fe887d2dac0a801517ce1fb48/"
+      "source": "https://www.polestar.com/us/manual/polestar-2/2024/article/22c64e4fe887d2dac0a801517ce1fb48/",
+      "unassigned": {
+        "MCase": [32, 33, 34, 36, 39, 40, 43, 44, 45, 51, 52, 53],
+        "Micro": [2, 3, 9, 10, 11, 18, 21, 25, 54]
+      }
     },
     "glove": {
       "label": "Under glove compartment",
-      "source": "https://www.polestar.com/us/manual/polestar-2/2024/article/48dccea5e35bcf02c0a801515cf8b49a/"
+      "source": "https://www.polestar.com/us/manual/polestar-2/2024/article/48dccea5e35bcf02c0a801515cf8b49a/",
+      "unassigned": {
+        "MCase": [8, 57, 58],
+        "Micro": [18, 32, 33, 34, 50, 51, 60, 61, 62, 63, 65, 66, 68, 69, 80, 82, 86, 90, 91]
+      }
     }
   },
   "positions": [
     {
-      "box": "hood", "slot": 1, "function": "Rear tunnel console USB", "amps": 7.5, "type": "Micro",
+      "box": "hood", "slot": 1, "system": "power", "function": "Rear tunnel console USB", "amps": 7.5, "type": "Micro",
       "examples": ["centre-console-rear-port-module", "centre-console-rear-usb-upper", "centre-console-rear-usb-lower"]
     },
     {
-      "box": "hood", "slot": 4, "function": "Cargo 12 V outlet", "amps": 15, "type": "Micro",
-      "optional": true, "examples": []
+      "box": "hood", "slot": 4, "system": "power", "function": "Cargo 12 V outlet", "amps": 15, "type": "Micro", "optional": true,
+      "examples": []
     },
     {
-      "box": "hood", "slot": 19, "function": "Rear lighting", "amps": 10, "type": "Micro",
+      "box": "hood", "slot": 5, "system": "drive", "function": "Motor controller", "amps": 10, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 6, "system": "climate", "function": "Climate coolant valve", "amps": 15, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 7, "system": "climate", "function": "Battery cooling valve", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 8, "system": "climate", "function": "Spoiler and cooler damper controllers", "amps": 10, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 12, "system": "lighting", "function": "Right headlight", "amps": 20, "type": "Micro",
+      "examples": ["headlights-headlamp-cover-r"]
+    },
+    {
+      "box": "hood", "slot": 13, "system": "lighting", "function": "Left headlight", "amps": 20, "type": "Micro",
+      "examples": ["headlights-headlamp-cover-l"]
+    },
+    {
+      "box": "hood", "slot": 14, "system": "safety", "function": "SRS and occupant weight sensor (OWS)", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 15, "system": "drive", "function": "Accelerator pedal sensor", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 16, "system": "drive", "function": "Switched supply for motor, transmission, power steering, central electrics and brakes", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 17, "system": "safety", "function": "Exterior sound controller", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 19, "system": "lighting", "function": "Rear lighting", "amps": 10, "type": "Micro",
       "examples": ["tail-lamps-liftback-light-bar"]
     },
     {
-      "box": "glove", "slot": 12, "function": "Rear lighting", "amps": 15, "type": "Micro",
+      "box": "hood", "slot": 20, "system": "power", "function": "Internal relay coils", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 22, "system": "drive", "function": "Brake pedal sensor", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 23, "system": "power", "function": "Computation module", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 24, "system": "drive", "function": "High-voltage battery", "amps": 5, "type": "Micro",
+      "examples": ["battery-battery-tray"]
+    },
+    {
+      "box": "hood", "slot": 26, "system": "drive", "function": "Motor controller", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 27, "system": "drive", "function": "Onboard charger (OBC)", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 28, "system": "drive", "function": "Front motor converter", "amps": 5, "type": "Micro",
+      "examples": ["drivetrain-front-upper-inverter-cover"]
+    },
+    {
+      "box": "hood", "slot": 29, "system": "safety", "function": "Horn", "amps": 20, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 30, "system": "safety", "function": "Alarm siren", "amps": 5, "type": "Micro", "optional": true,
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 31, "system": "glass", "function": "Windshield wipers", "amps": 30, "type": "MCase",
+      "examples": ["cowl-hardware-wiper-motor-can", "cowl-hardware-wiper-arm-l", "cowl-hardware-wiper-arm-r"]
+    },
+    {
+      "box": "hood", "slot": 35, "system": "drive", "function": "Brake controller", "amps": 30, "type": "MCase",
+      "examples": ["bulkhead-fittings-brake-unit-control-case"]
+    },
+    {
+      "box": "hood", "slot": 38, "system": "lighting", "function": "Headlights", "amps": 30, "type": "MCase",
+      "examples": ["headlights-headlamp-cover-l", "headlights-headlamp-cover-r"]
+    },
+    {
+      "box": "hood", "slot": 41, "system": "access", "function": "Towbar controller", "amps": 25, "type": "MCase", "optional": true,
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 42, "system": "access", "function": "Towbar controller", "amps": 40, "type": "MCase", "optional": true,
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 46, "system": "climate", "function": "Water-cooled condenser", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 47, "system": "climate", "function": "A/C compressor, high-voltage heater, expansion valve controls and monitoring", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 48, "system": "drive", "function": "High-voltage battery controller and motor converter", "amps": 15, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 49, "system": "climate", "function": "High-voltage battery coolant pump", "amps": 20, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 50, "system": "climate", "function": "Drivetrain coolant pump", "amps": 20, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "hood", "slot": 55, "system": "lighting", "function": "Left headlight", "amps": 20, "type": "Micro",
+      "examples": ["headlights-headlamp-cover-l"]
+    },
+    {
+      "box": "hood", "slot": 56, "system": "lighting", "function": "Right headlight", "amps": 20, "type": "Micro",
+      "examples": ["headlights-headlamp-cover-r"]
+    },
+    {
+      "box": "glove", "slot": 1, "system": "media", "function": "Infotainment amplifier", "amps": 40, "type": "MCase (slotted)", "variant": "Certain variants only",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 2, "system": "power", "function": "Central electrics A (sensors, radar and power seats)", "amps": 30, "type": "MCase (slotted)",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 3, "system": "power", "function": "Central electrics B (sensors, radar and power seats)", "amps": 30, "type": "MCase (slotted)",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 4, "system": "climate", "function": "Front climate blower controller", "amps": 40, "type": "MCase (slotted)",
+      "examples": ["bulkhead-fittings-blower-wheel"]
+    },
+    {
+      "box": "glove", "slot": 5, "system": "access", "function": "Power tailgate", "amps": 25, "type": "MCase",
+      "examples": ["hatch-linkage-gate-drive-barrel-l", "hatch-linkage-gate-drive-barrel-r"]
+    },
+    {
+      "box": "glove", "slot": 6, "system": "seats", "function": "Left power seat", "amps": 20, "type": "MCase",
+      "examples": ["front-seats-cushion-motor-l"]
+    },
+    {
+      "box": "glove", "slot": 7, "system": "seats", "function": "Right power seat", "amps": 20, "type": "MCase",
+      "examples": ["front-seats-cushion-motor-r"]
+    },
+    {
+      "box": "glove", "slot": 9, "system": "access", "function": "Right rear door module", "amps": 20, "type": "Micro",
+      "examples": ["door-trim-rear-door-window-switch-1-r"]
+    },
+    {
+      "box": "glove", "slot": 10, "system": "access", "function": "Left rear door module", "amps": 20, "type": "Micro",
+      "examples": ["door-trim-rear-door-window-switch-1-l"]
+    },
+    {
+      "box": "glove", "slot": 11, "system": "access", "function": "Left front door module", "amps": 20, "type": "Micro",
+      "examples": ["door-trim-front-door-window-switch-1-l"]
+    },
+    {
+      "box": "glove", "slot": 12, "system": "lighting", "function": "Rear lighting", "amps": 15, "type": "Micro",
       "examples": ["tail-lamps-liftback-light-bar"]
     },
     {
-      "box": "glove", "slot": 25, "function": "Center display", "amps": 5, "type": "Micro",
+      "box": "glove", "slot": 13, "system": "access", "function": "Right front door module", "amps": 20, "type": "Micro",
+      "examples": ["door-trim-front-door-window-switch-1-r"]
+    },
+    {
+      "box": "glove", "slot": 14, "system": "seats", "function": "Heated rear seat", "amps": 15, "type": "Micro", "optional": true,
+      "examples": ["rear-seats-bench-pad-l", "rear-seats-bench-pad-r"]
+    },
+    {
+      "box": "glove", "slot": 15, "system": "safety", "function": "Rear motor converter and safety module (ASDM)", "amps": 5, "type": "Micro",
+      "examples": ["drivetrain-rear-upper-inverter-cover"]
+    },
+    {
+      "box": "glove", "slot": 16, "system": "power", "function": "Computation module", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 17, "system": "climate", "function": "Sun sensor and road tax transponder", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 19, "system": "climate", "function": "Climate controller", "amps": 7.5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 20, "system": "safety", "function": "Cabin motion detectors", "amps": 5, "type": "Micro", "optional": true,
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 21, "system": "media", "function": "Instrument panel", "amps": 5, "type": "Micro",
+      "examples": ["cockpit-driver-display"]
+    },
+    {
+      "box": "glove", "slot": 22, "system": "media", "function": "Center console keypad", "amps": 5, "type": "Micro",
+      "examples": ["centre-console-hazard-key", "centre-console-windscreen-demister-key", "centre-console-rear-demister-key"]
+    },
+    {
+      "box": "glove", "slot": 23, "system": "seats", "function": "Steering wheel module", "amps": 5, "type": "Micro",
+      "examples": ["cockpit-steering-rim"]
+    },
+    {
+      "box": "glove", "slot": 24, "system": "drive", "function": "Electronic gear selector", "amps": 5, "type": "Micro",
+      "examples": ["centre-console-selector-housing"]
+    },
+    {
+      "box": "glove", "slot": 25, "system": "media", "function": "Center display", "amps": 5, "type": "Micro",
       "examples": ["cockpit-centre-display"]
     },
     {
-      "box": "glove", "slot": 84, "function": "Wireless charging pad", "amps": 5, "type": "Micro",
+      "box": "glove", "slot": 26, "system": "media", "function": "Vehicle connectivity and Connect modules", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 27, "system": "media", "function": "TCAM antenna module", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 28, "system": "power", "function": "Relay coils", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 29, "system": "access", "function": "Hands-free tailgate and Digital Key controller", "amps": 5, "type": "Micro", "optional": true,
+      "examples": ["rear-bumper-kick-sensor-controller"]
+    },
+    {
+      "box": "glove", "slot": 30, "system": "media", "function": "Infotainment controller", "amps": 15, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 31, "system": "power", "function": "OBD-II diagnostic port", "amps": 10, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 40, "system": "glass", "function": "Heated rear window", "amps": 30, "type": "MCase",
+      "examples": ["greenhouse-heated-rear-glass"]
+    },
+    {
+      "box": "glove", "slot": 41, "system": "safety", "function": "Left seat belt tensioner", "amps": 40, "type": "MCase",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 42, "system": "safety", "function": "Right seat belt tensioner", "amps": 40, "type": "MCase",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 52, "system": "climate", "function": "Coolant pump", "amps": 7.5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 53, "system": "seats", "function": "Heated steering wheel", "amps": 15, "type": "Micro", "optional": true,
+      "examples": ["cockpit-steering-rim"]
+    },
+    {
+      "box": "glove", "slot": 54, "system": "climate", "function": "Air particle sensor", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 55, "system": "glass", "function": "Headlight washers", "amps": 25, "type": "MCase",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 56, "system": "glass", "function": "Windshield and rear window washers", "amps": 25, "type": "MCase",
+      "examples": ["cowl-hardware-wiper-washer-jet-l", "cowl-hardware-wiper-washer-jet-r"]
+    },
+    {
+      "box": "glove", "slot": 64, "system": "safety", "function": "Blind spot information (BLIS)", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 67, "system": "safety", "function": "Front radar controller", "amps": 5, "type": "Micro",
+      "examples": ["smartzone-front-radar-case"]
+    },
+    {
+      "box": "glove", "slot": 70, "system": "power", "function": "Special Edition provision", "amps": 5, "type": "Micro", "variant": "Special Edition only",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 71, "system": "safety", "function": "SRS collision module", "amps": 5, "type": "Micro",
+      "examples": []
+    },
+    {
+      "box": "glove", "slot": 81, "system": "safety", "function": "360° parking camera, shifter wake and overhead SRS indicator", "amps": 5, "type": "Micro",
+      "examples": ["rear-bumper-hatch-camera"]
+    },
+    {
+      "box": "glove", "slot": 83, "system": "lighting", "function": "Courtesy lights, mirror dimming, rain and light sensors, rear door and cargo controls, road tax transponder", "amps": 7.5, "type": "Micro",
+      "examples": ["overhead-rearview-reflector", "overhead-master-light-switch"]
+    },
+    {
+      "box": "glove", "slot": 84, "system": "power", "function": "Wireless charging pad", "amps": 5, "type": "Micro",
       "examples": ["centre-console-charging-mat", "centre-console-charging-module-enclosure"]
+    },
+    {
+      "box": "glove", "slot": 85, "system": "safety", "function": "Front camera", "amps": 5, "type": "Micro",
+      "examples": ["smartzone-front-camera-case"]
+    },
+    {
+      "box": "glove", "slot": 87, "system": "power", "function": "USB port", "amps": 5, "type": "Micro",
+      "examples": []
     }
   ]
 }

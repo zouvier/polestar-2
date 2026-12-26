@@ -1795,28 +1795,75 @@ std::vector<BodyPanel> bodyPanelPatches(const Skin& skin){
     return result;
 }
 std::vector<BodyPanel> pillarAppliques(const Skin& skin){
-    // The satin black between the screen and each front door ends at
-    // the header. Fit a narrow overlay to the rail net, retaining both
-    // painted metal and the moving sash beneath its own window trim.
-    const Loft s(skin);
+    // Fixed covers between the windscreen and each moving door sash.
+    // The rail sets the path. Width, crown, fold and depth are estimates
+    // in mm, constrained by the visible reveal and adjacent model parts.
+    const Loft loft(skin);
     Sheet rail;
-    Quarter{s,Aft{s}}.roofEdge(rail);
+    Quarter{loft,Aft{loft}}.roofEdge(rail);
     const auto& surface=rail.faces.front();
     Patch face{"A pillar applique R",{},false};
-    V out=normalize(V{-.29,.78,.82});
+    const V out=normalize(V{-.29,.78,.82});
+    // Work in sections across the windscreen rake. Parameter a runs from
+    // cowl to roof and b from the door edge to the glass edge.
+    const V rise=normalize(V{732.,0.,392.}),across{0.,1.,0.},normal=cross(rise,across);
+    // Cover the stepped setback from the fixed rail to the outer door
+    // reveal. The same taper is taken up by the concealed return.
+    const auto shoulder=[](double s){return 23.*std::exp(-sqr((s-2050.)/165.));};
+    constexpr double depth=1.18;
     constexpr int lengthwise=103,crosswise=24;
     for(int i=0;i<lengthwise;++i){
+        const double a=greville(i,lengthwise);
         auto& row=face.poles.emplace_back();
         for(int j=0;j<crosswise;++j){
-            double a=greville(i,lengthwise),b=greville(j,crosswise);
+            const double b=greville(j,crosswise);
             double u=mix(.52+.022*b,31.46-1.88*b,a);
             double v=mix(.55,13.42,b);
             double roll=std::min({a*88.,b*18.,(1.-a)*106.,(1.-b)*18.});
             V p=surface.at(u,v);
+
+            const double s=dot(p,rise);
+            const double spread=shoulder(s)+12.+6.*ease(a/.165)-9.4*ease((s-1820.)/280.);
+            const double drop=2.*ease((s-1950.)/205.)+2.-5.5*(1.-ease(a/.125));
+            const double heel=ease(a/.22);
+            const double edge=heel*(14.3-4.7*ease((s-2180.)/185.));
+            // The highlight crests just below the largest sash setback.
+            const double shape=.8*shoulder(s+50.);
+            const double crown=4.6+shape;
+            const double lip=shape+9.*ease((s-1670.)/110.)*(1.-ease((s-1760.)/200.));
+            p+=sqr(1.-b)*(across*spread-normal*(drop*(1.-b)))
+              +normal*(heel*(b*crown-lip*std::pow(b,12)))-across*(edge*std::pow(b,6));
             row.push_back(p+out*(1.94+.69*ease(roll)));
         }
+        // Turn the door-side edge back behind the reveal. Keep the opening
+        // separate from the moving sash and the painted hem behind it.
+        const double reach=shoulder(dot(row.front(),rise))+8.
+                         +11.*ease((a-.065)/.055)*(1.-ease((a-.12)/.10))
+                         +24.*ease((a-.46)/.52);
+        const auto tip=row.front();
+        const auto start=1.-ease((a-.075)/.055);
+        Loop turn;
+        for(const auto& d:Poly{{-reach,-9.+3.6*start},{-reach,-6.+1.4*start},{1.-reach,-4.},{4.-reach,-4.},
+                              {-1.1,-4.},{.9,-3.6},{1.3,-2.1},{.9,-.75}})
+            turn.push_back(tip+across*d.x+normal*d.y);
+        row.insert(row.begin(),turn.begin(),turn.end());
     }
-    BodyPanel panel{face.name,closeSheet(face,-out*1.18)};
+    // The return changes the direction of the section. Follow it around the
+    // lip so the nominal sheet depth does not collapse at the shoulder.
+    Patch back=face;
+    const auto count=int(face.poles[0].size());
+    for(int i=0;i<lengthwise;++i)for(int j=0;j<count;++j){
+        const auto along=face.poles[std::min(i+1,lengthwise-1)][j]-face.poles[std::max(i-1,0)][j];
+        const auto& row=face.poles[i];
+        const auto span=row[std::min(j+1,count-1)]-row[std::max(j-1,0)];
+        // At the foot the rows sweep laterally. Keep the folded edge in
+        // the rake section to avoid pinching the inside of the turn.
+        const double taper=ease((i-5.)/9.);
+        const V guide=rise*(1.-taper)+normalize(along)*taper;
+        back.poles[i][j]-=normalize(cross(span,guide))*depth;
+    }
+    back.name+=" inside";
+    BodyPanel panel{face.name,closeSheet(face,back)};
     std::vector<BodyPanel> parts{panel};
     panel.name.back()='L';
     for(auto& patch:panel.faces){

@@ -20,7 +20,7 @@ mkdir -p "$root/reports/tests"
 "$python" -u tools/shoulders.py "$root" --verify-only
 "$python" -u tools/probe-check.py "$root" --app "$app"
 "$python" -u tools/coupon-check.py "$root" --app "$app"
-for check in trim aperture rear-seat cargo front-belt weatherstrip seat-track column axle front-axle wheel-end brake-mount sill lift sash stay chin liner mirror parking wiper lug inflation arch shield front-cover header visor display duct rear-cover beam \
+for check in trim aperture rear-seat cargo front-belt weatherstrip seat-track column axle front-axle wheel-end brake-mount sill lift sash pillar stay chin liner mirror parking wiper lug inflation arch shield front-cover header visor display duct rear-cover beam \
     tower pad selector cabin driver footwell pack disconnect gate catch bonnet pressing damper carrier console door-latch hinge joint door-card reach travel ground installed parts motion; do
     printf '\nChecking %s\n' "$check"
     "$python" -u "tools/$check-check.py" "$root"

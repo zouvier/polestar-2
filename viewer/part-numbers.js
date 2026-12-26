@@ -36,6 +36,7 @@ export function indexPart(r,material){
   r.searchName=withSide(r.component);
   r.searchAssembly=withSide(r.assembly);
   const aliases=[];
+  if(/^Rear quarter [LR]$/.test(r.assembly))aliases.push("rear quarter & roof rail");
   if(r.component==="Steering rim")aliases.push("steering wheel");
   if(r.component.includes("A pillar applique"))aliases.push("a pillar trim","windscreen trim");
   if(r.component.includes("Performance rim"))aliases.push(r.component.split(" ")[0]+" wheel");

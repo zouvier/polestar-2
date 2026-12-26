@@ -60,7 +60,9 @@ export function vehicleAreas(sections){
 }
 
 export function displayName(name){
-  return name.replace(/ ([LR])$/,(_,letter)=>letter==="L"?" · Left":" · Right");
+  // The fixed side assembly extends all the way to the windscreen.
+  return name.replace(/^Rear quarter ([LR])$/,"Rear quarter & roof rail $1")
+    .replace(/ ([LR])$/,(_,letter)=>letter==="L"?" · Left":" · Right");
 }
 
 export function assemblies(items){

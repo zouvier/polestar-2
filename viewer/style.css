@@ -112,47 +112,131 @@ input#at{max-width:85px}
 .search span{position:absolute;left:12px;top:11px;color:var(--soft)}
 .search svg{width:17px;height:17px}
 .search input[type=search]{padding-left:37px}
-#listBox .split{margin:6px 0 0;gap:8px}
-#listBox .split .link{flex:none}
-#listBox .split .search{flex:1;min-width:0}
-#listBox #categoryBar{margin:0}
-#categoryGuide .search,#refFilters{margin-top:8px}
-#drawer #guideCount{margin:8px 0;font-size:12px}
-#guideRows button{width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 8px;text-align:left;margin-top:5px;padding:10px 11px}
-#guideRows small{grid-column:1/-1;overflow-wrap:anywhere}
-#guideRows b{font-variant-numeric:tabular-nums}
+/* Parts. Keep search in place while paging long lists. */
+@media(min-width:901px) and (min-height:621px){
+  #studio:has(#partsPanel:not([hidden])){--panel:clamp(345px,31vw,392px)}
+}
+#drawer:has(#partsPanel:not([hidden])){background:#fbfcfc}
+#drawer:has(#partsPanel:not([hidden])) .drawerTitle{gap:10px}
+#drawer #refCSV{margin-left:auto;background:none;min-height:36px;font-size:12px;padding:5px 7px;color:#385462}
+#refCSV svg{width:16px;height:16px}
+#drawer #back{margin-right:auto;font-size:14px;text-decoration:none;color:var(--ink)}
+#drawer #back svg{width:19px;height:19px}
+#scroll:has(#partsPanel:not([hidden])){--padY:14px;padding-block:var(--padY);scroll-padding-top:68px}
+#partsPanel{container-type:inline-size}
+#findParts{display:flex;gap:7px;position:sticky;top:calc(-1 * var(--padY));background:#fbfcfc;padding:var(--padY) 0 10px;margin-top:calc(-1 * var(--padY));z-index:2}
+#findParts .search{flex:1;min-width:0}
+#findParts .search span{top:50%;transform:translateY(-50%);pointer-events:none}
+#search[type=search]{background:#fff;min-height:44px;padding-right:6px}
+#drawer #filtersButton{border:1px solid #d2dadd;background:transparent;padding:7px 10px;font-size:13px}
+#filtersButton svg{width:17px;height:17px}
+#drawer #filtersButton:is(.filtered,[aria-expanded=true]){background:#e1eaee;color:#153d51;border-color:#98b3bf}
+.partTabs{display:grid;grid-template-columns:1fr 1.24fr 1fr;gap:3px;background:#e9edef;border-radius:10px;padding:4px}
+#drawer .partTabs button{min-height:36px;padding:5px 3px;border-radius:7px;font-size:13px;color:#42535c;background:none}
+#drawer .partTabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #192c3826;color:#15212a}
+#areaTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 11px}
+#drawer #areaTiles button{display:grid;grid-template-columns:1fr auto;align-items:start;gap:3px 6px;padding:12px 13px 11px;text-align:left;border-radius:10px;background:#fff;border:1px solid #dde3e5}
+#areaTiles svg{color:#2c444e;width:26px;height:26px;margin:0 0 6px -1px}
+#areaTiles :is(strong,small){grid-column:1/-1}
+#areaTiles strong{font-size:14px;letter-spacing:-.25px}
+#areaTiles small{font-weight:400}
+#listBox b{font-weight:450;letter-spacing:0;font-size:12px;font-variant-numeric:tabular-nums;color:#52636b}
+#partShortcuts{display:flex;gap:8px}
+#drawer #partShortcuts button{flex:1 1 auto;justify-content:space-between;font-size:12px;padding:8px 10px;min-height:42px;text-align:left}
+#categoryGuide .split{min-height:44px}
+#categoryGuide .split strong{font-size:14px}
+#guideRows button,#results button.result{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 10px;min-height:59px;width:100%;padding:9px 6px;border-top:1px solid #dde3e5;border-radius:0;background:none;text-align:left;overflow-wrap:anywhere}
+#guideRows button strong,#results button.result strong{font-size:14px;line-height:1.3;letter-spacing:-.1px}
+#guideRows button small,#results button.result small{grid-column:1/3;font-weight:400;line-height:1.3}
+#guideRows button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guideRows button svg,#results button.result svg{grid-area:1/3/3/4;color:#71828b;width:16px;height:16px}
+#guideRows button b{justify-self:end}
+#results button.result strong{grid-column:1/3}
+#results button.result .refLabel,#results .refLabel code{color:#1c5468}
+#results button.result .refLabel code{font-weight:550}
+#results>p{margin:16px 0 4px}
+#partList,#browseParts,#refFilters{margin-top:2px}
+#activeFilters{display:flex;flex-wrap:wrap;gap:5px}
+#drawer #activeFilters button{min-height:32px;border-radius:7px;font-size:12px;text-align:left;padding:6px 9px;overflow-wrap:anywhere;color:#20475b;background:#e3edf1}
+#activeFilters svg{width:15px;height:15px}
+#drawer #refFilters h3{font-size:17px}
+#drawer #applyParts{min-height:44px}
+@media(min-height:760px){
+  #drawer #applyParts{position:sticky;bottom:0;box-shadow:0 10px 0 #fbfcfc}
+}
+#refFilters label{display:block;font-weight:500;margin:8px 0 4px}
+#refFilters select{background:#fff}
+#refFilters select+.split{margin:17px 0 7px}
 .refGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#refFilters button{justify-content:space-between;padding:7px 9px;gap:4px;text-align:left;font-size:12px;min-height:42px}
-#drawer #refFilters button[aria-pressed=true]{background:var(--ink);color:white}
-#refFilters b{font-size:14px;font-variant-numeric:tabular-nums}
-#refTools,#resultBar,#partPages{display:flex;align-items:center;justify-content:space-between;gap:4px}
-#refTools{margin:5px 0 8px}
-#refTools button{min-height:34px;gap:8px}
-#coverage,#listCount{font-size:12px;color:var(--soft)}
-#restore:disabled{display:none}
-#resultBar{min-height:42px;margin:3px 0;position:sticky;top:-8px;background:#f8faf9;z-index:1}
-#results button,#results summary,#results a{scroll-margin-top:52px}
+#refFilters .refGrid button{justify-content:space-between;padding:7px 9px;gap:4px;text-align:left;font-size:12px;min-height:43px}
+#refFilters button[aria-pressed=true] b{color:inherit}
+#refFilters p{margin-top:9px;font-size:12px}
+#resultBar,#partPages{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#resultBar{min-height:39px;margin:2px 0}
 #partPages{gap:2px;min-width:0}
-#partPages button{font-size:20px;padding:0;width:34px;min-height:36px}
-#scroll #pageRange{font-size:12px;width:108px;min-height:36px;padding:5px;border:0;font-variant-numeric:tabular-nums}
-#results{margin:0 -7px}
-#results .result{display:block;min-height:49px;text-align:left;border-top:1px solid #e0e5e6;border-radius:0;width:100%;padding:9px 7px;font-weight:500;overflow-wrap:anywhere}
-.result small{display:block;margin-top:4px;line-height:1.25}
-.references{padding:9px 10px;margin:8px 0;background:#eaf0f1;border-radius:7px;overflow-wrap:anywhere}
-.references small,.references a{display:block}
-.references a{color:#285269;text-underline-offset:2px;width:fit-content;padding:3px 0}
+#partPages button{font-size:20px;padding:0;width:36px;min-height:37px}
+#scroll #pageRange{font-size:12px;width:108px;min-height:37px;padding:5px;border:0;font-variant-numeric:tabular-nums}
+#results,#guideRows{margin-inline:-6px}
+#results details{margin-inline:6px}
+.references{padding:11px 12px;margin:12px 0 6px;background:#edf2f3;border-radius:8px;overflow-wrap:anywhere}
+.references small,.references a,#partReferences .numberLine{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:8px}
+#partReferences .numberLine code{font-size:15px;color:var(--ink);font-weight:500}
+#partReferences .numberLine .icon{margin:-5px -4px -5px 0}
+#partReferences .numberLine svg{width:17px}
+#partReferences details{margin-top:6px}
+#partReferences summary{font-size:12px;line-height:1.6;color:#294e5f}
+#partReferences summary+div{border-top:1px solid #d1dade;padding-top:10px}
+.reference code{display:block}
+.references a{color:#285269;text-underline-offset:2px;width:fit-content;padding:4px 0}
 .references small{font-size:12px;line-height:1.45}
-.references small+small,.references summary+div{margin-top:7px}
 .references summary{font-weight:500;padding:3px 0}
-.result .refLabel{font-size:12px;color:#20546a}
-#results .references{margin:5px 7px}
-.references code{display:inline-block}
-#results .result code{display:block;font-size:12px;margin-top:4px}
+.references summary+div,.reference+*{margin-top:9px}
+.reference code{color:var(--ink);font-size:14px;font-weight:500;margin:2px 0}
+#drawer #partAssembly{margin:0 0 7px;text-align:left;text-decoration:none}
+#detail .partTabs{grid-template-columns:1fr 1fr 1.44fr}
+#drawer #detail .partTabs button[aria-pressed=true]{background:#1c2b32;color:#fff}
+#focusControls{margin:12px 0 8px}
+#focusControls .slider{margin-bottom:7px}
+#focusControls .row{gap:5px}
+#focusControls .row button:is(#partMinus,#partPlus){flex:0 0 42px}
+#scroll #detail{margin-top:0}
+#partData{margin:13px 0 0;overflow-wrap:anywhere}
+#partData summary{font-weight:500;padding:7px 0}
+#resolution{display:block;margin-top:6px}
+@media(hover:hover){
+  #drawer #areaTiles button:hover,#drawer #guideRows button:hover,#drawer #refCSV:hover,#drawer #filtersButton:hover,#drawer .partTabs button[aria-pressed=false]:hover{background:#edf3f5;border-color:#a1b6c0}
+}
+@container(max-width:319px){
+  #drawer #areaTiles button{padding:9px 8px}
+  #areaTiles strong,#guideRows strong{font-size:13px}
+  #areaTiles small{font-size:11px}
+  #drawer .partTabs button{font-size:12px}
+  #drawer #filtersButton{font-size:0;gap:0;padding:7px 12px}
+  #drawer #filtersButton svg{width:19px;height:19px}
+  #drawer #focusControls .row button{font-size:12px}
+  #drawer #focusPart svg{display:none}
+  #drawer #partShortcuts button{padding:7px}
+}
+@media(max-width:700px) and (orientation:portrait), (max-width:580px){
+  #scroll:has(#partsPanel:not([hidden])){--padY:10px}
+  #areaTiles{gap:6px;margin:9px 0}
+  #drawer #areaTiles button{grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;padding:8px 9px;min-height:55px}
+  #areaTiles svg{margin:0;width:22px;height:22px;grid-row:1/3}
+  #areaTiles strong{grid-area:1/2;font-size:13px}
+  #areaTiles b{grid-area:2/2;font-size:11px}
+  #areaTiles b::after{content:" parts"}
+  #areaTiles small{display:none}
+  #drawer #focusControls .row button,#partPages button,#drawer .partTabs button,#drawer #activeFilters button{min-height:42px}
+  #partPages button{width:41px}
+  #scroll #pageRange{min-height:42px}
+  #drawer .partTabs button{font-size:12px}
+  #focusControls{margin:8px 0}
+  #resolution{font-size:11px}
+}
 .wide{width:100%;margin-top:10px}
 #detail .downloads{margin:12px 0 16px;border-top:1px solid #dce1e4;padding-top:6px}
 #detail .downloads p{margin:6px 0;line-height:1.45;font-size:12px}
 #detail #assemblyNote{white-space:pre-line;color:#354957;font-weight:500}
-#detail>.split{margin:-7px 0 13px}
 h3{font-size:21px;line-height:1.25;letter-spacing:-.5px;overflow-wrap:anywhere}
 .idrow{gap:5px;margin:4px 0 14px;justify-content:space-between}
 code{font-size:12px;font-family:Menlo,Consolas,monospace;overflow-wrap:anywhere;color:#455760;user-select:all}
@@ -405,14 +489,6 @@ button,input,select{-webkit-tap-highlight-color:transparent}
   #paintPanel .samples button{padding-bottom:4px}
   #paintPanel .samples{gap:3px}
   #scroll #paintPanel>*+*{margin-top:8px}
-  #detail{display:flex;flex-direction:column}
-  #detail[hidden]{display:none}
-  #detail #focusControls{order:-1;display:grid;grid-template-columns:1fr auto;gap:4px 7px;align-items:center;margin:0 0 9px}
-  #detail>.split,#detail>h3,#detail>.idrow{order:-2}
-  #detail .idrow{margin-bottom:5px}
-  #detail #focusControls .slider{grid-column:1/-1}
-  #detail #focusControls .row{margin:0}
-  #detail #focusControls .zoomPair button{width:39px}
 }
 
 /* Same-page controls for the six moving panels, with the original sliders below. */

@@ -10,6 +10,50 @@ export const typeName={oe:"OE reference",manufacturer:"Manufacturer",eurocode:"E
 export const statusName={known:"Documented",candidate:"Candidate / variant",unknown:"Not identified"};
 export const sources=catalogue.sources;
 export const normalize=value=>value.toUpperCase().replace(/[\s.\u2010-\u2015-]/gu,"");
+// Index aliases once. Keep authored IDs and numbers unchanged for links and exports.
+const canonical=text=>text.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"")
+  .replace(/\b(left|right)[- ]hand\b/g,"$1")
+  .replace(/\bwindshield\b/g,"windscreen").replace(/\bcenter\b/g,"centre")
+  .replace(/\btires?\b/g,"tyre").replace(/\bbonnet\b/g,"hood")
+  .replace(/\b(?:tailgate|trunk)\b/g,"liftback").replace(/\bheadlamps?\b/g,"headlight")
+  .replace(/\b(?:floor|foot) mats?\b/g,"foot mat").replace(/\b(?:phone |wireless )?charging (?:pad|mat)\b/g,"charging mat")
+  .replace(/\b(?:hubcaps?|centre caps)\b/g,"centre cap").replace(/\b(?:doors|mirrors|seats|wipers|brakes|wheels|rims|windows|handles|clips|modules|mats|blades|pads|panels|discs|rotors|headlights|lights|fenders)\b/g,m=>m.slice(0,-1))
+  .replace(/[-‐‑–—_·]/g," ").replace(/\s+/g," ").trim();
+
+const withSide=name=>canonical(name.replace(/ ([LR])$/,(_,side)=>side==="L"?" left":" right"));
+function rank(name,phrase,words){
+  if(name===phrase)return 0;
+  const tokens=name.split(" "),complete=words.every(w=>tokens.includes(w));
+  if(complete&&tokens.length===words.length)return 1;
+  if(name.startsWith(phrase+" "))return 2;
+  if(name.includes(phrase))return 3;
+  if(complete)return 4;
+  return 5;
+}
+
+export function indexPart(r,material){
+  const sides=[r.component,r.assembly].map(n=>n.endsWith(" R")?"right":n.endsWith(" L")?"left":"");
+  r.searchName=withSide(r.component);
+  r.searchAssembly=withSide(r.assembly);
+  const aliases=[];
+  if(r.component==="Steering rim")aliases.push("steering wheel");
+  if(r.component.includes("A pillar applique"))aliases.push("a pillar trim","windscreen trim");
+  if(r.component.includes("Performance rim"))aliases.push(r.component.split(" ")[0]+" wheel");
+  if(r.class==="Mirrors"&&r.component.startsWith("Reflector "))aliases.push("mirror","side mirror","mirror glass");
+  if(r.class==="Headlights"&&r.component.startsWith("Lower lamp housing"))aliases.push("headlight");
+  if(r.class==="Cabin trim"&&r.component.startsWith("Rear mat"))aliases.push("rear foot mat");
+  if(r.class==="Cabin trim"&&r.component.startsWith("Foot mat"))aliases.push("front foot mat");
+  if(r.component==="Windscreen")aliases.push("front glass windshield");
+  if(r.component==="Parcel shelf")aliases.push("load cover trunk shelf");
+  if(r.component==="Charging mat")aliases.push("phone wireless charger");
+  if(r.component==="Climate air filter")aliases.push("cabin filter");
+  if(r.class==="Charging"||r.component==="Charge flap L")aliases.push("charge port");
+  if(r.class==="Cargo")aliases.push("trunk");
+  if(r.class==="Brakes"&&r.component.includes("replacement disc"))aliases.push(r.component.split(" ")[0]+" rotor",r.component.split(" ")[0]+" brake disc");
+  if(aliases.length)r.searchAliases=aliases.map(alias=>canonical(alias+" "+sides[0]));
+  r.index=canonical([r.component,r.component_id,r.assembly,r.assembly_id,r.class,r.role,material,...sides,...aliases].join(" "));
+}
+
 const keys=ref=>[ref.number,...ref.aliases||[]].map(normalize);
 const entries=/** @type {(ComponentGroup|AccessoryKit)[]} */([...catalogue.components,...catalogue.kits]);
 
@@ -39,7 +83,7 @@ export function references(wheel){
   for(const group of entries){
     if(group.wheel&&group.wheel!==wheel)continue;
     evidenceText.set(group,group.references.flatMap(ref=>
-      [typeName[ref.type],...ref.sources.map(key=>sources[key][0])]).join(" ").toLowerCase());
+      [typeName[ref.type],...keys(ref),...ref.sources.map(key=>canonical(sources[key][0]))]).join(" ").toLowerCase());
     for(const id of group.ids||[]){
       if(byId.has(id))throw Error("Duplicate reference target "+id);
       byId.set(id,group);
@@ -50,12 +94,32 @@ export function references(wheel){
     }
   }
   function search(query){
-    const words=query.trim().toLowerCase().replace(/\bwindshield\b/g,"windscreen").split(/\s+/);
-    const exact=byNumber.get(normalize(query));
-    const matches=(group,text)=>exact?exact.has(group):words.every(w=>text.includes(w)||evidenceText.get(group)?.includes(w));
+    const phrase=canonical(query),words=phrase.split(" ");
+    const side=words.find(w=>w==="left"||w==="right");
+    const penalty=name=>side&&name.endsWith(side==="right"?" left":" right")?10:0;
+    const number=normalize(query),exact=byNumber.get(number);
+    const prefix=!exact&&number.length>=4&&/\d/.test(number);
+    const matches=(group,text)=>{
+      if(exact)return exact.has(group);
+      const evidence=evidenceText.get(group);
+      if(prefix&&group?.references.some(r=>keys(r).some(key=>key.startsWith(number))))return true;
+      if(words.includes("a")&&words.includes("pillar")&&!text.includes("a pillar"))return false;
+      return words.every(w=>text.includes(w)||evidence?.includes(w));
+    };
     return {
       accepts:r=>matches(byId.get(r.component_id),r.index),
-      kits:catalogue.kits.filter(g=>matches(g,g.name.toLowerCase()))
+      rank:r=>{
+        let score=rank(r.searchName,phrase,words);
+        for(const alias of r.searchAliases||[])score=Math.min(score,rank(alias,phrase,words));
+        return score+penalty(r.searchName);
+      },
+      assemblyRank:g=>{
+        const name=g.items[0].searchAssembly;
+        return rank(name,phrase,words)+penalty(name);
+      },
+      matchingReference:group=>group.references.find(r=>keys(r).includes(number))||
+        group.references.find(r=>prefix&&keys(r).some(key=>key.startsWith(number)))||group.references[0],
+      kits:catalogue.kits.filter(g=>matches(g,canonical(g.name)))
     };
   }
   // Count installed model IDs once, regardless of how many codes a part has.

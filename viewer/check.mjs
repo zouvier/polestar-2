@@ -189,6 +189,7 @@ async function run(viewport,mobile=false){
     await click("back");
     await el("search").fill(door.component_id);await press('[data-id="'+door.component_id+'"]');
     assert.equal(await el("partId").innerText(),door.component_id);
+    await press("#partData summary");
     if(door.native_step){
       const body=await el("facts").innerText();
       assert(body.includes(door.native_step.file)&&body.includes(door.native_step.product));
@@ -224,7 +225,7 @@ async function run(viewport,mobile=false){
       await click("closed");await tool("parts");await click("restoreDetail");
     }
     await click("back");await el("search").fill(door.component);
-    await choose("assembly",door.assembly_id);await press('[data-id="'+door.component_id+'"]');
+    await click("filtersButton");await choose("assembly",door.assembly_id);await click("applyParts");await press('[data-id="'+door.component_id+'"]');
     await tool("motion");
     const steps={};
     for(const [k,c] of Object.entries(channels)){
@@ -325,7 +326,7 @@ async function run(viewport,mobile=false){
         info.assembly={id:door.assembly_id,sha256:entry.sha256,solids:entry.solids};
       }
       const other=parts.find(r=>singles[r.component_id].representation==="faceted"&&!r.native_step);
-      await click("restoreDetail");await click("back");await choose("assembly","");
+      await click("restoreDetail");await click("back");await click("filtersButton");await choose("assembly","");await click("applyParts");
       await el("search").fill(other.component_id);await press('[data-id="'+other.component_id+'"]');
       info.step.push(await checkDownload(other));
       await click("back");await el("search").fill(door.component_id);

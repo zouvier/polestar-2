@@ -6,7 +6,119 @@
     "cap": ["MAMOPARTS · cap", "https://mamoparts.com/en/genuine-polestar-hubcap-for-performance-rim-32134984?c=19609"],
     "carbon": ["MANN-FILTER · carbon", "https://www.mann-filter.com/en/catalog/search-results/product.suffix.html/cuk29010_mann-filter.html"],
     "bio": ["MANN-FILTER · biofunctional", "https://www.mann-filter.com/uk-en/catalogue/search-results/product.suffix.html/fp29010_mann-filter.html"],
-    "manual": ["Polestar · US MY24", "https://www.polestar.com/us/manual/polestar-2/2024/article/03fc7b070649fcccc0a801513f993bc8/"]
+    "manual": ["Polestar · US MY24", "https://www.polestar.com/us/manual/polestar-2/2024/article/03fc7b070649fcccc0a801513f993bc8/"],
+    "rl": ["Brembo · 09.C939.11", "https://www.bremboparts.com/europe/en/catalogue/disc/09-C939-11"],
+    "rr": ["Brembo · 09.C939.21", "https://www.bremboparts.com/europe/en/catalogue/disc/09-C939-21"],
+    "fl": ["MAMOPARTS · front left", "https://mamoparts.com/en/genuine-polestar-2-performance-brake-disc-front-axle-left-internally-ventilated-375x35mm-32301143"],
+    "fr": ["MAMOPARTS · front right", "https://mamoparts.com/en/genuine-polestar-2-performance-brake-disc-front-axle-right-internally-ventilated-375x35mm-32301144"],
+    "bfl": ["Brembo · front left", "https://www.bremboparts.com/america/en/catalogue/disc/09-D841-33"],
+    "bfr": ["Brembo · front right", "https://www.bremboparts.com/europe/en/catalogue/disc/09-D841-43"],
+    "rimF": ["Auto Rim Shop · front", "https://autorimshop.com/products/2024-polestar-polestar-2-20-front-oem-wheel-rim-w95919pb"],
+    "rimR": ["Auto Rim Shop · rear", "https://autorimshop.com/products/2024-polestar-polestar-2-20-rear-oem-wheel-rim-w95920pb"],
+    "vivaF": ["ViVA · front", "https://www.vivaperformance.com/genuine-polestar-4-multi-spoke-black-polished-forged-wheel-20x8-front//"],
+    "vivaR": ["ViVA · rear", "https://www.vivaperformance.com/genuine-polestar-4-multi-spoke-black-polished-forged-wheel-20x9-rear/"],
+    "cab": ["MAMOPARTS · cabin filter", "https://mamoparts.com/en/genuine-volvo-cabin-filter-31497285"],
+    "shelf": ["MAMOPARTS · parcel shelf", "https://mamoparts.com/en/genuine-polestar-2-load-cover-31684334"],
+    "shelf2": ["SKANDIX · load cover", "https://www.skandix.de/en/spare-parts/body/interior-equipment/luggage-compartment/load-cover-charcoal/1107123/"],
+    "textile": ["SKANDIX · textile mats", "https://www.skandix.de/a/1087531/"],
+    "textile2": ["MAMOPARTS · textile mats", "https://mamoparts.com/en/genuine-polestar-2-textile-floor-mat-set-31693058"],
+    "ext31688226mamoparts": ["MAMOPARTS · 31688226", "https://mamoparts.com/en/genuine-polestar-2-side-window-driver-s-door-31688226-fig.-1"],
+    "ext31688226aleto": ["Aleto · 31688226", "https://aletoparts.com/detail/front-left-door-glass-polestar-2-21-25-non-factory-tinted/"],
+    "ext31688227mamoparts": ["MAMOPARTS · 31688227", "https://mamoparts.com/en/genuine-polestar-2-passenger-door-side-window-31688227-fig.-1"],
+    "ext31688227aleto": ["Aleto · 31688227", "https://aletoparts.com/detail/front-right-door-glass-polestar-2-21-25-non-factory-tinted/"],
+    "ext31688228mamoparts": ["MAMOPARTS · 31688228", "https://mamoparts.com/en/genuine-polestar-2-rear-door-side-window-left-31688228-fig.-2"],
+    "ext31688228aleto": ["Aleto · 31688228", "https://aletoparts.com/detail/rear-left-door-glass-polestar-2-21-25-non-factory-tinted/"],
+    "ext31688229mamoparts": ["MAMOPARTS · 31688229", "https://mamoparts.com/en/genuine-polestar-2-rear-door-side-window-right-31688229-fig.-2"],
+    "ext31688229aleto": ["Aleto · 31688229", "https://aletoparts.com/detail/the-rear-right-door-glass-of-the-polestar-2-21-25-is-not-factory-tinted-the-tint-has-peeled-off/"],
+    "ext31688224aleto": ["Aleto · 31688224", "https://aletoparts.com/detail/the-rear-window-of-the-trunk-door-of-the-polestar-2-21-25-is-not-factory-tinted-the-tint-has-peeled-off/"],
+    "ext31688225aleto": ["Aleto · 31688225", "https://aleto.ua/detail/steklo-zadnee-dveri-bagajnika-polestar-2-21--tonirovka/"],
+    "ext31108688aleto": ["Aleto · 31108688", "https://aleto.ua/detail/steklo-panoramnoi-kryshi-polestar-2-21-25/"],
+    "ext31108688auto": ["Auto Recycling Brabant · 31108688", "https://www.autorecyclingbrabant.nl/en/part/polestar/2/panoramic%2Broof/23036905"],
+    "ext32244593mamoparts": ["MAMOPARTS · left glass", "https://mamoparts.com/en/genuine-polestar-mirror-glass-left-outside-mirror-32470272"],
+    "ext32470272skandix": ["SKANDIX · 32470272", "https://www.skandix.de/en/spare-parts/body/mirrors/mirror-glass-outside-mirror-left/1086865/"],
+    "ext32244596mamoparts": ["MAMOPARTS · 32244596", "https://mamoparts.com/en/genuine-polestar-mirror-glass-right-outside-mirror-32244596"],
+    "ext32244596skandix": ["SKANDIX · 32244596", "https://www.skandix.de/en/spare-parts/body/mirrors/mirror-glass-outside-mirror-right/1087020/"],
+    "ext39796902mamoparts": ["MAMOPARTS · 39796902", "https://mamoparts.com/en/genuine-polestar-mirror-cap-left-unpainted-39796902"],
+    "ext39796902skandix": ["SKANDIX · 39796902", "https://www.skandix.de/en/spare-parts/body/mirrors/cover-cap-outside-mirror-left/1086966/"],
+    "ext39796913mamoparts": ["MAMOPARTS · 39796913", "https://mamoparts.com/en/genuine-polestar-mirror-cap-right-unpainted-39796913"],
+    "ext39796913skandix": ["SKANDIX · 39796913", "https://www.skandix.de/a/1086967/"],
+    "ext31672587aleto": ["Aleto · 31672587", "https://aletoparts.com/detail/door-molding-triangle-front-left-polestar-2-21-25-black/"],
+    "ext31672588aleto": ["Aleto · 31672588", "https://aletoparts.com/detail/door-molding-triangle-front-right-polestar-2-21-25-black/"],
+    "ext31672585aleto": ["Aleto · 31672585", "https://aletoparts.com/detail/front-pillar-trim-outer-front-left-polestar-2-21-gloss/"],
+    "ext31672585skandix": ["SKANDIX · 31672585", "https://www.skandix.de/en/spare-parts/body/body-parts/trim-parts/trim-moulding/trim-moulding-glas-windscreen-left-a-pillar/1087571/"],
+    "ext31672586aleto": ["Aleto · 31672586", "https://aletoparts.com/detail/front-pillar-trim-outer-front-right-polestar-2-21-gloss-scratches/"],
+    "ext31672586skandix": ["SKANDIX · 31672586", "https://www.skandix.de/en/spare-parts/body/body-parts/trim-parts/trim-moulding/trim-moulding-glas-windscreen-right-a-pillar/1087572/"],
+    "ext31672580aleto": ["Aleto · 31672580", "https://aletoparts.com/detail/door-trim-side-front-left-polestar-2-21-/"],
+    "ext31672583skandix": ["SKANDIX · B-pillar", "https://www.skandix.de/a/1087626/"],
+    "ext31672581aleto": ["Aleto · 31672581", "https://aletoparts.com/detail/door-trim-side-front-right-polestar-2-21-/"],
+    "ext31672581skandix": ["SKANDIX · 31672581", "https://www.skandix.de/en/spare-parts/body/body-parts/trim-parts/trim-moulding/trim-moulding-door-b-pillar-front-right/1087624/"],
+    "ext31672582aleto": ["Aleto · 31672582", "https://aletoparts.com/detail/door-trim-side-rear-left-polestar-2-21-/"],
+    "ext31672582skandix": ["SKANDIX · 31672582", "https://www.skandix.de/en/spare-parts/body/body-parts/trim-parts/trim-moulding/trim-moulding-door-b-pillar-rear-left/1087625/"],
+    "ext31672583aleto": ["Aleto · 31672583", "https://aletoparts.com/detail/door-trim-side-rear-right-polestar-2-21-/"],
+    "ext31662569aleto": ["Aleto · 31662569", "https://aletoparts.com/detail/door-seal-front-left-polestar-2-21-/"],
+    "ext31662569aletob": ["Aleto · 31662569 (2)", "https://aletoparts.com/detail/door-seal-front-right-polestar-2-21-/"],
+    "ext31662569skandix": ["SKANDIX · 31662569", "https://www.skandix.de/en/spare-parts/body/bootlid-bonnet-doors-sunroof/doors/seals/door-seal-front-for-body-fits-left-and-right/1087510/"],
+    "ext31662570aleto": ["Aleto · 31662570", "https://aletoparts.com/detail/door-seal-rear-left-polestar-2-21-/"],
+    "ext31662570aletob": ["Aleto · 31662570 (2)", "https://aletoparts.com/detail/door-opening-seal-rear-right-polestar-2-21-25-worn/"],
+    "ext31662570skandix": ["SKANDIX · 31662570", "https://www.skandix.de/en/spare-parts/body/bootlid-bonnet-doors-sunroof/doors/seals/door-seal-rear-for-body-fits-left-and-right/1087512/"],
+    "ext31662571aleto": ["Aleto · 31662571", "https://aletoparts.com/detail/front-left-door-seal-polestar-2-21-/"],
+    "ext31662571skandix": ["SKANDIX · 31662571", "https://www.skandix.de/en/spare-parts/body/bootlid-bonnet-doors-sunroof/doors/seals/door-seal-front-for-door-fits-left-and-right/1087509/"],
+    "ext31662572autoparts24": ["Autoparts24 · 31662572", "https://www.autoparts24.at/polestar-polestar/tur-dichtungsgummi-4-turig/1/"],
+    "ext31662572skandix": ["SKANDIX · 31662572", "https://www.skandix.de/en/spare-parts/body/bootlid-bonnet-doors-sunroof/doors/seals/door-seal-rear-for-door-fits-left-and-right/1087511/"],
+    "ext31696260mamoparts": ["MAMOPARTS · 31696260", "https://mamoparts.com/en/genuine-polestar-2-washer-fluid-reservoir-filler-neck-31696260"],
+    "ext31696260aleto": ["Aleto · 31696260", "https://aletoparts.com/detail/polestar-2-21-washer-reservoir-neck-without-cap/"],
+    "ext32237341mamoparts": ["MAMOPARTS · 32237341", "https://mamoparts.com/en/genuine-polestar-2-washer-fluid-reservoir-cap-32237341"],
+    "ext32237341skandix": ["SKANDIX · 32237341", "https://www.skandix.de/en/spare-parts/body/wipers-parts/cleaning-water-system/cap-water-reservoir/1087655/"],
+    "ext39795011painted": ["Painted OEM Parts · 39795011", "https://www.paintedoemparts.com/product-page/painted-2021-2024-polestar-2-front-tow-hook-cover-genuine-oem"],
+    "ext39795011sweden": ["Sweden Parts · 39795011", "https://sweden-parts.pl/schemat/zderzak-przedni-p-033108601300-20900c8af8a588396"],
+    "ext31663659aleto": ["Aleto · 31663659", "https://aletoparts.com/detail/polestar-2-21-25-rear-bumper-tow-hook-cap-structure/"],
+    "ext31663659skandix": ["SKANDIX · 31663659", "https://www.skandix.de/en/spare-parts/body/body-parts/bumpers/cover-towhook/1088241/"],
+    "ext31108736mamoparts": ["MAMOPARTS · 31108736", "https://mamoparts.com/en/genuine-polestar-2-front-left-fender-31108736-fig.-1-31108736"],
+    "ext31108736calibre": ["Calibre · 31108736", "https://www.calibreautoparts.co.uk/products/polestar-2020-2026-primed-front-left-wing-fender"],
+    "ext31108738mamoparts": ["MAMOPARTS · 31108738", "https://mamoparts.com/en/genuine-polestar-2-front-right-fender-31108738-fig.-1-31108738"],
+    "ext31108738calibre": ["Calibre · 31108738", "https://www.calibreautoparts.co.uk/products/polestar-2020-2026-primed-front-right-wing-fender"],
+    "ext31672601aleto": ["Aleto · 31672601", "https://aletoparts.com/detail/front-left-wing-arch-trim-polestar-2-21-25-structure/"],
+    "ext31672601calibre": ["Calibre · 31672601", "https://www.calibreautoparts.co.uk/products/polestar-2-2020-2026-front-left-wheel-arch-trim-moulding"],
+    "ext31672602aleto": ["Aleto · 31672602", "https://aletoparts.com/detail/front-right-wing-arch-trim-polestar-2-21-25-structure/"],
+    "ext31672602calibre": ["Calibre · 31672602", "https://www.calibreautoparts.co.uk/products/polestar-2-2020-2026-front-right-wheel-arch-trim-moulding"],
+    "ext31672603aleto": ["Aleto · 31672603", "https://aletoparts.com/detail/rear-left-wing-arch-trim-polestar-2-21-25-structure/"],
+    "ext31672603calibre": ["Calibre · 31672603", "https://www.calibreautoparts.co.uk/products/polestar-2-2020-2026-rear-left-wheel-arch-trim-moulding"],
+    "ext31672604aleto": ["Aleto · 31672604", "https://aletoparts.com/detail/rear-right-wing-arch-trim-polestar-2-21-25-structure/"],
+    "ext31672604calibre": ["Calibre · 31672604", "https://www.calibreautoparts.co.uk/products/polestar-2-2020-2026-rear-right-wheel-arch-trim-moulding"],
+    "ext31672591pacific": ["Pacific Motors · 31672591", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/left-driver-side-rocker-panel-side-skirt-trim-molding-31672591-polestar-2-2024"],
+    "ext31672646aleto": ["Aleto · 31672646", "https://aletoparts.com/detail/door-trim-lower-front-right-polestar-2-21-/"],
+    "ext31672647aleto": ["Aleto · 31672647", "https://aletoparts.com/detail/door-trim-lower-rear-left-polestar-2-21-/"],
+    "ext31672648aleto": ["Aleto · 31672648", "https://aletoparts.com/detail/door-trim-lower-rear-right-polestar-2-21-/"],
+    "ext31663691aleto": ["Aleto · 31663691", "https://aletoparts.com/detail/polestar-2-charging-port-door-21-/"],
+    "ext31663691skandix": ["SKANDIX · 31663691", "https://www.skandix.de/en/spare-parts/body/body-parts/charging-port/charge-port-door-rear-left/1087621/"],
+    "ext31662574aleto": ["Aleto · 31662574", "https://aletoparts.com/detail/rubber-seal-for-trunk-door-polestar-2-21-/"],
+    "ext32396829skandix": ["SKANDIX · liftback seal", "https://www.skandix.de/en/spare-parts/body/bootlid-bonnet-doors-sunroof/bootlid-hatchdoor/seal-bootlid-complete/1087508/"],
+    "ext32227158aleto": ["Aleto · 32227158", "https://aletoparts.com/detail/left-trunk-door-bumper-polestar-2-21-/"],
+    "ext32227158aletob": ["Aleto · 32227158 (2)", "https://aletoparts.com/detail/trunk-door-bumper-right-polestar-2-21-/"],
+    "ext31693091aleto": ["Aleto · 31693091", "https://aletoparts.com/detail/left-trunk-door-trim-for-polestar-2-21-25-black-scuffed/"],
+    "ext31693092aleto": ["Aleto · 31693092", "https://aletoparts.com/detail/right-trunk-door-trim-for-polestar-2-21-25-black-scuffed/"],
+    "ext32344677aleto": ["Aleto · 32344677", "https://aletoparts.com/detail/lower-trunk-door-trim-polestar-2-21-25-black-backlit-scratches/"],
+    "ext31663680aleto": ["Aleto · 31663680", "https://aletoparts.com/detail/front-bumper-grille-side-left-polestar-2-21-under-fog-lights/"],
+    "ext31663680omega": ["Omega Spare Parts · 31663680", "https://omegaspareparts.com/product/31663680-polestar-2-bumper-fog-light-trim-front-left-lower-gloss-black-2020-2026/"],
+    "ext31663681aleto": ["Aleto · 31663681", "https://aletoparts.com/detail/front-bumper-grille-side-right-polestar-2-21-under-fog-lights/"],
+    "ext31663681ebay": ["eBay UK · 31663681", "https://www.ebay.co.uk/itm/266574733784"],
+    "ext31672645aadum": ["Aadum Autoophug · 31672645", "https://www.aadum-autoophug.dk/pynteliste-doer-polestar-2-21/p/786ea7fd-55be-4943-863c-78b37ca9682b"],
+    "ext31672645avtopro": ["Avto.pro · 31672645", "https://avto.pro/part-31672645-VOLVO-191/"],
+    "ext31672590aleto": ["Aleto · 31672590", "https://aletoparts.com/detail/right-threshold-polestar-2-21-25-structure-worn/"],
+    "ext32216386goparts": ["Go-Parts · 32216386", "https://www.go-parts.com/hl-product.php?sku=AP-0000025615-478850"],
+    "ext32216387aleto": ["Aleto · 32216387", "https://aletoparts.com/detail/door-sill-mount-right-front-part-polestar-2-21-/"],
+    "ext32216387goparts": ["Go-Parts · 32216387", "https://www.go-parts.com/hl-product.php?sku=BMA-015301-69670"],
+    "ext32216384aleto": ["Aleto · 32216384", "https://aletoparts.com/detail/door-sill-mount-left-rear-polestar-2-21-/"],
+    "ext32216385aleto": ["Aleto · 32216385", "https://aletoparts.com/detail/door-sill-mount-right-rear-part-polestar-2-21-/"],
+    "ext40000434aleto": ["Aleto · 40000434", "https://aletoparts.com/detail/door-handle-outer-front-left-polestar-2-21-keyless/"],
+    "ext40000434aletob": ["Aleto · 40000434 (2)", "https://aletoparts.com/detail/door-handle-outer-rear-left-polestar-2-21-keyless/"],
+    "ext40000436finndel": ["Finndel · 40000436", "https://finndel.no/delinfo.aspx?dnr=623609&f=159"],
+    "ext40000436aleto": ["Aleto · 40000436", "https://aletoparts.com/detail/door-handle-outer-rear-right-polestar-2-21-keyless/"],
+    "ext32205759aleto": ["Aleto · 32205759", "https://aletoparts.com/detail/polestar-2-21-tailgate-lock-trim/"],
+    "ext31694461aleto": ["Aleto · 31694461", "https://aletoparts.com/detail/windscreen-wiper-grille-seal-center-polestar-2-21-/"],
+    "ext31694461skandix": ["SKANDIX · 31694461", "https://www.skandix.de/en/spare-parts/body/body-parts/panelling/seal-windshield-cowl-panel-front/1109491/"],
+    "ext32396438mamoparts": ["MAMOPARTS · wipers", "https://mamoparts.com/en/genuine-polestar-2-windshield-wiper-set-front-windshield-32396438"],
+    "ext32396438tms": ["TMS Motor Group · 32396438", "https://www.volvoparts.tmsmotorgroup.co.uk/polestar-2-front-wiper-blade-kit-30188-p.asp"]
   },
   "components": [
     {
@@ -35,10 +147,441 @@
     },
     {
       "ids": ["bulkhead-fittings-climate-air-filter"],
-      "applicability": "Aftermarket alternatives for the 350 kW EV from January 2023. Filter height differs from the reconstruction.",
+      "applicability": "MAMOPARTS lists a CleanZone filter for Polestar 2. MANN lists 350 kW EV alternatives from January 2023. Verify market and equipment. Filter height differs from the reconstruction.",
       "references": [
+        {"type": "oe", "number": "31497285", "status": "candidate", "sources": ["cab"]},
         {"type": "manufacturer", "number": "CUK 29 010", "status": "candidate", "sources": ["carbon"]},
         {"type": "manufacturer", "number": "FP 29 010", "status": "candidate", "sources": ["bio"]}
+      ]
+    },
+    {
+      "ids": ["front-wheels-front-performance-rim-l", "front-wheels-front-performance-rim-r"],
+      "wheel": "factory20",
+      "applicability": "Stock front axle only. Auto Rim Shop lists a MY24 four-split-spoke 8 × 20 rim. ViVA lists the Performance design under its own SKU. Check the marking on the wheel before assuming the two listings match.",
+      "references": [
+        {"type": "oe", "number": "32294897", "status": "candidate", "sources": ["rimF"]},
+        {"type": "supplier", "number": "PO-028001", "status": "candidate", "sources": ["vivaF"]}
+      ]
+    },
+    {
+      "ids": ["rear-wheels-rear-performance-rim-l", "rear-wheels-rear-performance-rim-r"],
+      "wheel": "factory20",
+      "applicability": "Stock rear axle only. Auto Rim Shop lists a MY24 four-split-spoke 9 × 20 rim. ViVA lists the Performance design under its own SKU. Check the marking on the wheel before assuming the two listings match.",
+      "references": [
+        {"type": "oe", "number": "32294898", "status": "candidate", "sources": ["rimR"]},
+        {"type": "supplier", "number": "PO-028002", "status": "candidate", "sources": ["vivaR"]}
+      ]
+    },
+    {
+      "ids": ["brakes-front-replacement-disc-l"],
+      "applicability": "Polestar 2 Performance, front left, 375 × 35 mm. The model uses the corresponding Brembo replacement profile. Each source identifies its own disc. Confirm brake variant and orientation.",
+      "references": [
+        {"type": "oe", "number": "32301143", "status": "candidate", "sources": ["fl"]},
+        {"type": "manufacturer", "number": "09.D841.33", "status": "candidate", "sources": ["bfl"]}
+      ]
+    },
+    {
+      "ids": ["brakes-front-replacement-disc-r"],
+      "applicability": "Polestar 2 Performance, front right, 375 × 35 mm. The model uses the corresponding Brembo replacement profile. Each source identifies its own disc. Confirm brake variant and orientation.",
+      "references": [
+        {"type": "oe", "number": "32301144", "status": "candidate", "sources": ["fr"]},
+        {"type": "manufacturer", "number": "09.D841.43", "status": "candidate", "sources": ["bfr"]}
+      ]
+    },
+    {
+      "ids": ["brakes-rear-replacement-disc-l", "brakes-rear-replacement-disc-r"],
+      "applicability": "Brembo 340 × 20 mm rear disc profiles used in the model. Different variants share this size. MY24 Performance application and original equipment number unconfirmed.",
+      "references": [
+        {"type": "manufacturer", "number": "09.C939.11", "status": "candidate", "sources": ["rl"]},
+        {"type": "manufacturer", "number": "09.C939.21", "status": "candidate", "sources": ["rr"]}
+      ]
+    },
+    {
+      "ids": ["cargo-parcel-shelf"],
+      "applicability": "Polestar 2 charcoal load cover. The supplied shelf includes retaining straps. US MY24 trim and hardware are unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31684334", "status": "candidate", "sources": ["shelf", "shelf2"]}
+      ]
+    },
+    {
+      "ids": ["side-glass-front-door-glass-l"],
+      "applicability": "Polestar 2 from 2021, left front door glass. Check the US MY24 glass marking and tint.",
+      "references": [
+        {"type": "oe", "number": "31688226", "status": "candidate", "sources": ["ext31688226mamoparts", "ext31688226aleto"]}
+      ]
+    },
+    {
+      "ids": ["side-glass-front-door-glass-r"],
+      "applicability": "Polestar 2 from 2021, right front door glass. Check the US MY24 glass marking and tint.",
+      "references": [
+        {"type": "oe", "number": "31688227", "status": "candidate", "sources": ["ext31688227mamoparts", "ext31688227aleto"]}
+      ]
+    },
+    {
+      "ids": ["side-glass-rear-door-glass-l"],
+      "applicability": "Polestar 2 from 2021, left rear door glass. Check the US MY24 glass marking and tint.",
+      "references": [
+        {"type": "oe", "number": "31688228", "status": "candidate", "sources": ["ext31688228mamoparts", "ext31688228aleto"]}
+      ]
+    },
+    {
+      "ids": ["side-glass-rear-door-glass-r"],
+      "applicability": "Polestar 2 from 2021, right rear door glass. Check the US MY24 glass marking and tint.",
+      "references": [
+        {"type": "oe", "number": "31688229", "status": "candidate", "sources": ["ext31688229mamoparts", "ext31688229aleto"]}
+      ]
+    },
+    {
+      "ids": ["greenhouse-heated-rear-glass"],
+      "applicability": "Polestar 2 liftback glass, 2021–25 listings. The first describes added tint and the second tinted glass. Confirm factory tint, heater and US markings.",
+      "references": [
+        {"type": "oe", "number": "31688224", "status": "candidate", "sources": ["ext31688224aleto"]},
+        {"type": "oe", "number": "31688225", "status": "candidate", "sources": ["ext31688225aleto"]}
+      ]
+    },
+    {
+      "ids": ["greenhouse-plus-panoramic-glass"],
+      "applicability": "Polestar 2 panoramic roof glass, 2021–25 listing and a 2021 donor. US MY24 Plus specification unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31108688", "status": "candidate", "sources": ["ext31108688aleto", "ext31108688auto"]}
+      ]
+    },
+    {
+      "ids": ["mirrors-reflector-l"],
+      "applicability": "Polestar 2 from 2021, left glass for left-hand drive, auto-dimming and BLIS. The supplier lists 32244593 as an earlier number. Check the US glass specification.",
+      "references": [
+        {"type": "oe", "number": "32470272", "status": "candidate", "sources": ["ext32244593mamoparts", "ext32470272skandix"]},
+        {"type": "oe", "number": "32244593", "status": "candidate", "sources": ["ext32244593mamoparts"]}
+      ]
+    },
+    {
+      "ids": ["mirrors-reflector-r"],
+      "applicability": "Polestar 2 from 2021, right glass for left-hand drive, auto-dimming and BLIS. Check US curvature and markings.",
+      "references": [
+        {"type": "oe", "number": "32244596", "status": "candidate", "sources": ["ext32244596mamoparts", "ext32244596skandix"]}
+      ]
+    },
+    {
+      "ids": ["mirrors-housing-l"],
+      "applicability": "Polestar 2 from 2021, left paintable mirror cap. Applies only to the upper shell. Check finish.",
+      "references": [
+        {"type": "oe", "number": "39796902", "status": "candidate", "sources": ["ext39796902mamoparts", "ext39796902skandix"]}
+      ]
+    },
+    {
+      "ids": ["mirrors-housing-r"],
+      "applicability": "Polestar 2 from 2021, right paintable mirror cap per SKANDIX. The other listing has a conflicting side field. Confirm side and finish.",
+      "references": [
+        {"type": "oe", "number": "39796913", "status": "candidate", "sources": ["ext39796913mamoparts", "ext39796913skandix"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-front-door-mirror-triangle-l"],
+      "applicability": "Polestar 2 left front door mirror triangle in gloss black. Listed for 2021–25 on a 2022 donor.",
+      "references": [
+        {"type": "oe", "number": "31672587", "status": "candidate", "sources": ["ext31672587aleto"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-front-door-mirror-triangle-r"],
+      "applicability": "Polestar 2 right front door mirror triangle in gloss black. Listed for 2021–25 on a 2022 donor.",
+      "references": [
+        {"type": "oe", "number": "31672588", "status": "candidate", "sources": ["ext31672588aleto"]}
+      ]
+    },
+    {
+      "ids": ["glazing-seals-a-pillar-applique-l"],
+      "applicability": "Polestar 2 left exterior A-pillar trim beside the windshield. 2021–25 catalog, 2022 donor. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672585", "status": "candidate", "sources": ["ext31672585aleto", "ext31672585skandix"]}
+      ]
+    },
+    {
+      "ids": ["glazing-seals-a-pillar-applique-r"],
+      "applicability": "Polestar 2 right exterior A-pillar trim beside the windshield. 2021–25 catalog, 2022 donor. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672586", "status": "candidate", "sources": ["ext31672586aleto", "ext31672586skandix"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-front-door-b-post-applique-l"],
+      "applicability": "Polestar 2 front left door B-pillar trim. 2021–25 catalog, 2022 donor. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672580", "status": "candidate", "sources": ["ext31672580aleto", "ext31672583skandix"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-front-door-b-post-applique-r"],
+      "applicability": "Polestar 2 front right door B-pillar trim. 2021–25 catalog, 2022 donor. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672581", "status": "candidate", "sources": ["ext31672581aleto", "ext31672581skandix"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-rear-door-b-post-applique-l"],
+      "applicability": "Polestar 2 rear left door B-pillar trim. 2021–25 catalog, 2022 donor. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672582", "status": "candidate", "sources": ["ext31672582aleto", "ext31672582skandix"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-rear-door-b-post-applique-r"],
+      "applicability": "Polestar 2 rear right door B-pillar trim. 2021–25 catalog, 2022 donor. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672583", "status": "candidate", "sources": ["ext31672583aleto", "ext31672583skandix"]}
+      ]
+    },
+    {
+      "ids": ["jambs-front-aperture-seal-l", "jambs-front-aperture-seal-r"],
+      "applicability": "Polestar 2 front opening seal fixed to the body, either side. Listed for 2021–25.",
+      "references": [
+        {"type": "oe", "number": "31662569", "status": "candidate", "sources": ["ext31662569aleto", "ext31662569aletob", "ext31662569skandix"]}
+      ]
+    },
+    {
+      "ids": ["jambs-rear-aperture-seal-l", "jambs-rear-aperture-seal-r"],
+      "applicability": "Polestar 2 rear opening seal fixed to the body, either side. Listed for 2021–25.",
+      "references": [
+        {"type": "oe", "number": "31662570", "status": "candidate", "sources": ["ext31662570aleto", "ext31662570aletob", "ext31662570skandix"]}
+      ]
+    },
+    {
+      "ids": ["door-seals-front-door-weatherstrip-l", "door-seals-front-door-weatherstrip-r"],
+      "applicability": "Polestar 2 front seal mounted on the moving door. Listed for 2021–25. SKANDIX specifies both sides.",
+      "references": [
+        {"type": "oe", "number": "31662571", "status": "candidate", "sources": ["ext31662571aleto", "ext31662571skandix"]}
+      ]
+    },
+    {
+      "ids": ["door-seals-rear-door-weatherstrip-l", "door-seals-rear-door-weatherstrip-r"],
+      "applicability": "Polestar 2 rear seal mounted on the moving door. A 2024 listing shows the left side. SKANDIX specifies both sides.",
+      "references": [
+        {"type": "oe", "number": "31662572", "status": "candidate", "sources": ["ext31662572autoparts24", "ext31662572skandix"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-filler-neck"],
+      "applicability": "Polestar 2 from 2021, washer reservoir filler neck. Length and US specification unverified.",
+      "references": [
+        {"type": "oe", "number": "31696260", "status": "candidate", "sources": ["ext31696260mamoparts", "ext31696260aleto"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-blue-washer-cap"],
+      "applicability": "Polestar 2 from 2021, washer fluid reservoir cap. Check neck style.",
+      "references": [
+        {"type": "oe", "number": "32237341", "status": "candidate", "sources": ["ext32237341mamoparts", "ext32237341skandix"]}
+      ]
+    },
+    {
+      "ids": ["front-bumper-front-tow-eye-cap-r"],
+      "applicability": "Polestar 2 front tow-eye cover. Both the 2024–26 bumper diagram and a 2021–24 supplier list this paintable lid. Check finish.",
+      "references": [
+        {"type": "oe", "number": "39795011", "status": "known", "sources": ["ext39795011painted", "ext39795011sweden"]}
+      ]
+    },
+    {
+      "ids": ["rear-bumper-rear-tow-eye-cap-r"],
+      "applicability": "Polestar 2 rear bumper tow-eye cap, textured version listed for 2021–25. Check bumper trim.",
+      "references": [
+        {"type": "oe", "number": "31663659", "status": "candidate", "sources": ["ext31663659aleto", "ext31663659skandix"]}
+      ]
+    },
+    {
+      "ids": ["panels-front-fender-l"],
+      "applicability": "Polestar 2 unpainted left front fender. Catalogs include 2024. Verify market and finish.",
+      "references": [
+        {"type": "oe", "number": "31108736", "status": "candidate", "sources": ["ext31108736mamoparts", "ext31108736calibre"]}
+      ]
+    },
+    {
+      "ids": ["panels-front-fender-r"],
+      "applicability": "Polestar 2 unpainted right front fender. Catalogs include 2024. Verify market and finish.",
+      "references": [
+        {"type": "oe", "number": "31108738", "status": "candidate", "sources": ["ext31108738mamoparts", "ext31108738calibre"]}
+      ]
+    },
+    {
+      "ids": ["cladding-front-wheel-flare-l"],
+      "applicability": "Polestar 2 textured left front wheel arch trim. The 2021–25 and 2020–26 listings include MY24. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672601", "status": "candidate", "sources": ["ext31672601aleto", "ext31672601calibre"]}
+      ]
+    },
+    {
+      "ids": ["cladding-front-wheel-flare-r"],
+      "applicability": "Polestar 2 textured right front wheel arch trim. The 2021–25 and 2020–26 listings include MY24. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672602", "status": "candidate", "sources": ["ext31672602aleto", "ext31672602calibre"]}
+      ]
+    },
+    {
+      "ids": ["cladding-rear-wheel-flare-l"],
+      "applicability": "Polestar 2 textured left rear wheel arch trim. The 2021–25 and 2020–26 listings include MY24. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672603", "status": "candidate", "sources": ["ext31672603aleto", "ext31672603calibre"]}
+      ]
+    },
+    {
+      "ids": ["cladding-rear-wheel-flare-r"],
+      "applicability": "Polestar 2 textured right rear wheel arch trim. The 2021–25 and 2020–26 listings include MY24. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31672604", "status": "candidate", "sources": ["ext31672604aleto", "ext31672604calibre"]}
+      ]
+    },
+    {
+      "ids": ["cladding-lower-sill-l"],
+      "applicability": "Polestar 2 left rocker trim, black. A 2024 donor lists this number on the removed cover. Check the molded marking and trim variant.",
+      "references": [
+        {"type": "oe", "number": "31672591", "status": "candidate", "sources": ["ext31672591pacific"]}
+      ]
+    },
+    {
+      "ids": ["cladding-front-door-cladding-r"],
+      "applicability": "Polestar 2 front right textured lower door trim. Listed for 2021–25 on a 2022 donor.",
+      "references": [
+        {"type": "oe", "number": "31672646", "status": "candidate", "sources": ["ext31672646aleto"]}
+      ]
+    },
+    {
+      "ids": ["cladding-rear-door-cladding-l"],
+      "applicability": "Polestar 2 rear left textured lower door trim. Listed for 2021–25 on a 2022 donor.",
+      "references": [
+        {"type": "oe", "number": "31672647", "status": "candidate", "sources": ["ext31672647aleto"]}
+      ]
+    },
+    {
+      "ids": ["cladding-rear-door-cladding-r"],
+      "applicability": "Polestar 2 rear right textured lower door trim. Listed for 2021–25 on a 2022 donor.",
+      "references": [
+        {"type": "oe", "number": "31672648", "status": "candidate", "sources": ["ext31672648aleto"]}
+      ]
+    },
+    {
+      "ids": ["panels-charge-flap-l"],
+      "applicability": "Polestar 2 left rear charge door, cataloged for 2021–25. Check the US exterior flap and finish. No inlet or hinge reference.",
+      "references": [
+        {"type": "oe", "number": "31663691", "status": "candidate", "sources": ["ext31663691aleto", "ext31663691skandix"]}
+      ]
+    },
+    {
+      "ids": ["jambs-tailgate-opening-seal"],
+      "applicability": "Polestar 2 liftback opening seal. A 2021–25 listing uses 31662574. SKANDIX cross-references it to 32396829. Check revision.",
+      "references": [
+        {"type": "oe", "number": "31662574", "status": "candidate", "sources": ["ext31662574aleto", "ext32396829skandix"]},
+        {"type": "oe", "number": "32396829", "status": "candidate", "sources": ["ext32396829skandix"]}
+      ]
+    },
+    {
+      "ids": ["jambs-tailgate-rubber-stop-l", "jambs-tailgate-rubber-stop-r"],
+      "applicability": "Polestar 2 liftback buffer listed for both sides in 2021–25. Confirm mounting location.",
+      "references": [
+        {"type": "oe", "number": "32227158", "status": "candidate", "sources": ["ext32227158aleto", "ext32227158aletob"]}
+      ]
+    },
+    {
+      "ids": ["closure-trim-liftback-side-window-trim-l"],
+      "applicability": "Polestar 2 black left liftback side trim, 2021–25 listing on a 2021 donor. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31693091", "status": "candidate", "sources": ["ext31693091aleto"]}
+      ]
+    },
+    {
+      "ids": ["closure-trim-liftback-side-window-trim-r"],
+      "applicability": "Polestar 2 black right liftback side trim, 2021–25 listing on a 2021 donor. Check finish.",
+      "references": [
+        {"type": "oe", "number": "31693092", "status": "candidate", "sources": ["ext31693092aleto"]}
+      ]
+    },
+    {
+      "ids": ["closure-trim-liftback-trim-panel"],
+      "applicability": "Polestar 2 lower liftback trim panel, black backlit version. Cataloged for 2021–25 on a 2022 donor. Check lighting and trim.",
+      "references": [
+        {"type": "oe", "number": "32344677", "status": "candidate", "sources": ["ext32344677aleto"]}
+      ]
+    },
+    {
+      "ids": ["front-bumper-fog-bezel-l"],
+      "applicability": "Polestar 2 lower left front bumper trim around the fog light. Listed in gloss black through 2026. Check US bumper and finish.",
+      "references": [
+        {"type": "oe", "number": "31663680", "status": "candidate", "sources": ["ext31663680aleto", "ext31663680omega"]}
+      ]
+    },
+    {
+      "ids": ["front-bumper-fog-bezel-r"],
+      "applicability": "Polestar 2 lower right front bumper trim around the fog light. Listed for 2021–25. Check US bumper and finish.",
+      "references": [
+        {"type": "oe", "number": "31663681", "status": "candidate", "sources": ["ext31663681aleto", "ext31663681ebay"]}
+      ]
+    },
+    {
+      "ids": ["cladding-front-door-cladding-l"],
+      "applicability": "Polestar 2 left front lower door trim. The original listing is for a 2022 donor. Check US MY24 profile and finish.",
+      "references": [
+        {"type": "oe", "number": "31672645", "status": "candidate", "sources": ["ext31672645aadum", "ext31672645avtopro"]}
+      ]
+    },
+    {
+      "ids": ["cladding-lower-sill-r"],
+      "applicability": "Polestar 2 right textured sill trim. Listed for 2021–25 on a 2022 donor. US MY24 revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31672590", "status": "candidate", "sources": ["ext31672590aleto"]}
+      ]
+    },
+    {
+      "ids": ["cladding-front-rocker-support-l"],
+      "applicability": "Polestar 2 left forward rocker molding support. Listed for 2021–25. Verify the carrier and fastening pattern.",
+      "references": [
+        {"type": "oe", "number": "32216386", "status": "candidate", "sources": ["ext32216386goparts"]}
+      ]
+    },
+    {
+      "ids": ["cladding-front-rocker-support-r"],
+      "applicability": "Polestar 2 right forward sill trim support. Listed for 2021–25. Verify the carrier and fastening pattern.",
+      "references": [
+        {"type": "oe", "number": "32216387", "status": "candidate", "sources": ["ext32216387aleto", "ext32216387goparts"]}
+      ]
+    },
+    {
+      "ids": ["cladding-rear-rocker-support-l"],
+      "applicability": "Polestar 2 left rear sill trim support. Listed for 2021–25 on a 2022 donor. Verify the carrier and fastening pattern.",
+      "references": [
+        {"type": "oe", "number": "32216384", "status": "candidate", "sources": ["ext32216384aleto"]}
+      ]
+    },
+    {
+      "ids": ["cladding-rear-rocker-support-r"],
+      "applicability": "Polestar 2 right rear sill trim support. Listed for 2021–25 on a 2022 donor. Verify the carrier and fastening pattern.",
+      "references": [
+        {"type": "oe", "number": "32216385", "status": "candidate", "sources": ["ext32216385aleto"]}
+      ]
+    },
+    {
+      "ids": ["handles-front-door-pull-l", "handles-rear-door-pull-l"],
+      "applicability": "Polestar 2 left exterior pull, front and rear. 2021–25 listings show keyless handles with backlighting. Check finish and US equipment.",
+      "references": [
+        {"type": "oe", "number": "40000434", "status": "candidate", "sources": ["ext40000434aleto", "ext40000434aletob"]}
+      ]
+    },
+    {
+      "ids": ["handles-front-door-pull-r", "handles-rear-door-pull-r"],
+      "applicability": "Polestar 2 right exterior pull. A 2024 donor supports the front. A 2021–25 listing supports the keyless, backlit rear. Check finish and US equipment.",
+      "references": [
+        {"type": "oe", "number": "40000436", "status": "candidate", "sources": ["ext40000436finndel", "ext40000436aleto"]}
+      ]
+    },
+    {
+      "ids": ["closure-trim-liftback-lock-cover"],
+      "applicability": "Polestar 2 liftback lock trim cover, listed for 2021–25. Confirm cover style.",
+      "references": [
+        {"type": "oe", "number": "32205759", "status": "candidate", "sources": ["ext32205759aleto"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-cowl-bead"],
+      "applicability": "Polestar 2 central seal at the front edge of the wiper cowl, listed for 2021–25. Confirm position and profile.",
+      "references": [
+        {"type": "oe", "number": "31694461", "status": "candidate", "sources": ["ext31694461aleto", "ext31694461skandix"]}
       ]
     }
   ],
@@ -46,12 +589,31 @@
     {
       "name": "Front mudflap kit",
       "applicability": "Optional front accessory in the US MY24 manual. Installation on this car is unconfirmed.",
-      "references": [{"type": "oe", "number": "32341467", "status": "known", "sources": ["manual"]}]
+      "references": [
+        {"type": "oe", "number": "32341467", "status": "known", "sources": ["manual"]}
+      ]
     },
     {
       "name": "Rear mudflap kit",
       "applicability": "Optional rear accessory in the US MY24 manual. Installation on this car is unconfirmed.",
-      "references": [{"type": "oe", "number": "32341471", "status": "known", "sources": ["manual"]}]
+      "references": [
+        {"type": "oe", "number": "32341471", "status": "known", "sources": ["manual"]}
+      ]
+    },
+    {
+      "name": "Textile floor mat set",
+      "applicability": "Polestar 2 front and rear textile mats. Check steering side and trim. The set number does not identify individual mats, pins or sockets.",
+      "references": [
+        {"type": "oe", "number": "31693058", "status": "candidate", "sources": ["textile", "textile2"]}
+      ]
+    },
+    {
+      "name": "Front wiper blade set",
+      "applicability": "Polestar 2 from 2021, left-hand drive. MAMOPARTS lists 32237342 as an earlier set number. Covers the blade set only.",
+      "references": [
+        {"type": "oe", "number": "32396438", "status": "candidate", "sources": ["ext32396438mamoparts", "ext32396438tms"]},
+        {"type": "oe", "number": "32237342", "status": "candidate", "sources": ["ext32396438mamoparts"]}
+      ]
     }
   ]
 }

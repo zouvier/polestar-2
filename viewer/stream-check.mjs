@@ -234,6 +234,18 @@ try{
     const bytes=await download("#export");
     assert(bytes.equals(fs.readFileSync(path.join(root,parts.find(r=>r.component_id===pane).stl))));
     await click("#back");
+    const covers=["l","r"].map(side=>"glazing-seals-a-pillar-applique-"+side);
+    await find("windshield trim",covers);
+    for(const id of covers){
+      const cover=parts.find(r=>r.component_id===id);
+      assert(!cover.motion_track);
+      await click('[data-id="'+id+'"]');
+      await click("#isolate");
+      assert.equal((await state()).visible,1);
+      assert.equal((await state()).selected,id);
+      assert((await download("#export")).equals(fs.readFileSync(path.join(root,cover.stl))),id);
+      await click("#inContext");await click("#back");
+    }
     const door="panels-front-door-l";
     await find(door,[door]);await click('[data-id="'+door+'"]');
     await click("#isolateAssembly");
@@ -265,14 +277,16 @@ try{
         await click('[data-opening="front-door-l"]');
         await page.waitForFunction(()=>!p2Inspect().animation);
         await wait();
-        const end=await page.evaluate(id=>p2Inspect([id]),door);
+        const end=await page.evaluate(ids=>p2Inspect(ids),[door,...covers]);
         assert.equal(end.channels["front-door-l"],open?67:0);
         assert.equal(end.preview,!open);
         assert.equal(end.matrices[door].length,16);
-        return [end.camera,end.target,end.matrices[door]];
+        return [end.camera,end.target,end.matrices[door],...covers.map(id=>end.matrices[id])];
       };
       const open=await move(true),warm=await work(),shut=await move(false);
       assert.notDeepEqual(open[2],shut[2]);
+      for(const matrix of open.slice(3))assert.equal(matrix.length,16);
+      assert.deepEqual(open.slice(3),shut.slice(3),"The fixed pillars moved with the door");
       assert.deepEqual(await move(true),open);
       assert.deepEqual(await move(false),shut);
       assert.deepEqual(await work(),warm,"Repeated motion reloaded geometry or displayed progress");

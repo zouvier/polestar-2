@@ -13,6 +13,11 @@
 
 namespace p2 {
 namespace {
+constexpr char modelNotice[]=
+    "Unofficial digital twin. For non-commercial education and prototype evaluation only. "
+    "Physical fit unverified. No asset license granted.";
+constexpr char projectURL[]="https://github.com/zouvier/polestar-2";
+
 static_assert(std::endian::native==std::endian::little);
 static_assert(sizeof(float)==4&&sizeof(uint32_t)==4);
 struct Bytes:std::vector<uint8_t> {
@@ -258,7 +263,8 @@ void write3mf(const fs::path& file,const Solid& s,double scale,bool gauge){
     xml<<std::setprecision(17)<<R"(<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
 <metadata name="Title">)"<<name<<R"(</metadata>
-<metadata name="Description">Reconstructed shapes, not for part fitment. Scale factor )"<<scale<<R"(.</metadata>
+<metadata name="Description">Reconstructed shapes, not for part fitment. Scale factor )"
+       <<scale<<". "<<modelNotice<<" "<<projectURL<<R"(</metadata>
 <resources><object id="1" type="model" name=")"<<name<<R"("><mesh><vertices>
 )";
     meshXML(xml,m,scale);
@@ -273,7 +279,7 @@ void writeAssembly3mf(const fs::path& file,const Model& model,double scale){
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
 <metadata name="Title">P2 MY24 PPP | separate components</metadata>
 <metadata name="Description">Reconstructed vehicle in a shared coordinate system. Physical fit unverified. Scale )"
-       <<scale<<R"(.</metadata>
+       <<scale<<". "<<modelNotice<<" "<<projectURL<<R"(</metadata>
 <resources>
 <basematerials id="1">
 )";
@@ -316,6 +322,8 @@ void writeAssembly3mf(const fs::path& file,const Model& model,double scale){
 void writeGlb(const fs::path& file,const Model& model,const Json& inspection) {
     Json doc={{"asset",{{"version","2.0"},{"generator","P2 reference | C++20"}}},{"scene",0},
               {"extras",{{"source_units","mm"},{"units","metre"},{"fit_verified",false},{"axes","source(X,Y,Z) to glTF(X,Z,-Y)"}}}};
+    doc["extras"]["model_use"]=modelNotice;
+    doc["extras"]["project_url"]=projectURL;
     if(!inspection.is_null())doc["extras"]["p2_inspection"]=inspection;
     for(auto k:{"scenes","nodes","meshes","bufferViews","accessors","materials"})doc[k]=Json::array();
     Bytes bin;

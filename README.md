@@ -32,6 +32,8 @@ The [live viewer](https://zouvier.github.io/polestar-2/) opens with a simplified
 
 The first full-car motion loads the original parts. You can then close and reopen doors or revisit assemblies without rebuilding them on every click. The viewer keeps recently used parts in the tab and frees older, unused detail after an idle period or when the tab goes into the background. A later visit may need to unpack some parts again.
 
+The [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) has a wider middle on both sides. Get the updated STLs from the viewer. The v2.0.0 archives contain the earlier shape. [Compare the two versions and see the clearance checks](docs/PILLARS.md).
+
 Open [Parts](https://zouvier.github.io/polestar-2/#parts) and browse eight vehicle areas, choose **By assembly** to see the complete groups, or use **All parts**. Search by name, internal ID or reference. Try [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim), [3168 8222](https://zouvier.github.io/polestar-2/#parts?q=3168%208222) for the windscreen or [32134984](https://zouvier.github.io/polestar-2/#parts?q=32134984) for the four candidate Performance wheel caps.
 
 Use **Filters** for a category, assembly or reference status. Try [front wheel candidates](https://zouvier.github.io/polestar-2/#parts?category=Front%20wheels&status=candidate). Remove a filter with its × button or use **Clear filters** to keep the search text and widen the scope. **CSV** downloads the complete catalogue for the selected wheel setup.

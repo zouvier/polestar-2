@@ -2,7 +2,13 @@
 
 The [online viewer](https://zouvier.github.io/polestar-2/) and [downloads](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) describe an independent reconstruction. All checks below compare digital representations. Physical interfaces and safe fit require measurements on the actual vehicle.
 
-## Stock assembly
+## Windshield trim revision
+
+The [updated covers](PILLARS.md) preserve all 5,380 stock component IDs. The rebuilt stock GLB has 23,521,526 triangles and SHA-256 `970aaffc12c962723299202e1b473fa0963832e43017f3386163e0016fbefc20`. The validator reported zero errors and warnings for the vehicle, exterior, cabin and all four wheel layers. See `reports/pillar-check.json` in a newly verified build for section and door clearance checks.
+
+Newly generated GLB and 3MF files carry a short [model-use notice](MODEL-USE.txt) and project URL. Import or re-export tools can discard metadata. The original release files below remain unchanged.
+
+## v2.0.0 stock assembly
 
 The stock GLB has 5,380 separate meshes and 23,452,108 triangles. Its SHA-256 digest is `ab5713b8bb25804f03aed2833384660015b87efc712db42a96cae1695e430acf`. The [reference pack](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-reference.zip) includes the following records.
 

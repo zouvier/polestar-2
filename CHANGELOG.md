@@ -9,6 +9,7 @@ Both windshield covers are wider through the middle. The door seams stay visible
 ### Changed
 
 - Reworked the two A-pillar covers and their folded edges. The windscreen, seals, doors and motion paths retain their previous shapes and positions.
+- Picking a cover in Parts starts on its side of the car. Its assembly label now includes the roof rail.
 - Added the existing model-use notice and project URL to newly generated GLB and 3MF files.
 
 ### Fixed

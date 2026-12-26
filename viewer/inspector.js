@@ -388,9 +388,10 @@ async function main(){
       view.frame(kind,"persp",shown.filter(m=>isPack(m.userData.record)),.71);
     }else if(kind==="bay"&&s.bay){
       view.frame("keep",view.projection,shown.filter(m=>bay(m.userData.record)===s.bay),.68);
-    }else if(kind==="selected"&&s.selected){
+    }else if((kind==="selected"||kind==="pillar")&&s.selected){
       const m=cached.get(current());
-      if(m&&shown.includes(m))view.frame("keep",view.projection,m,s.isolated?.field==="component_id"?1:.72);
+      const angle=kind==="pillar"?[-6.35,2.4,s.selected.endsWith("-l")?7.7:-7.7]:"keep";
+      if(m&&shown.includes(m))view.frame(angle,view.projection,m,s.isolated?.field==="component_id"?1:.72);
     }else if(kind==="keep")view.frame("keep");
     else view.frame(kind==="overlay"?"angle":kind,orthogonal.has(kind)?"ortho":"persp");
   }
@@ -643,7 +644,10 @@ async function main(){
     drawer("parts");catalogue();clearPoints();
     $("partData").open=false;
     if(fromList)$("back").focus({preventScroll:true});
-    sync("selected");
+    // Approach the thin trim from outside on a list pick. Keep the user's
+    // orbit on scene picks, refocus and return from isolation.
+    const pillar=fromList&&s.mode==="car"&&/^glazing-seals-a-pillar-applique-[lr]$/.test(s.selected);
+    sync(pillar?"pillar":"selected");
   }
   const stepButtons=stepFiles({$,current,save,message});
   function detail(r){

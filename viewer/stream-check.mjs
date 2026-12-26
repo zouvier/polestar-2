@@ -240,6 +240,10 @@ try{
       const cover=parts.find(r=>r.component_id===id);
       assert(!cover.motion_track);
       await click('[data-id="'+id+'"]');
+      const picked=await state();
+      const lateral=picked.camera[1]-picked.target[1];
+      assert(id.endsWith("-l")?lateral<0:lateral>0,"Wrong viewing side for "+id);
+      assert.match(await el("#partAssembly").innerText(),/roof rail/i);
       await click("#isolate");
       assert.equal((await state()).visible,1);
       assert.equal((await state()).selected,id);

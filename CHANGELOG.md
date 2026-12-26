@@ -2,6 +2,15 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-26 · [PR #8](https://github.com/zouvier/polestar-2/pull/8)
+
+Parts now scrolls through every match in one list. Search and filters stay in reach, Top jumps to the beginning, and Results returns to the row you opened.
+
+### Changed
+
+- Removed range selectors and page buttons for the full car, individual assemblies and filtered searches. Kept category browsing, keyboard focus and CSV download.
+- Tested all 5,380 stock IDs in the list, returned to deep selections by touch and keyboard, and checked the offline viewer, fuse examples, wheel options and STL output. Phone checks use browser emulation. No geometry changed.
+
 ## 2026-12-26 · [PR #7](https://github.com/zouvier/polestar-2/pull/7)
 
 Search all 80 assigned US 2024 fuse positions in Parts and filter by box or system. Try H6 AGM for the 12 V battery dimensions, or choose Battery for the 3D traction pack.

@@ -13,7 +13,7 @@ Reopen a door or revisit a recently viewed assembly without unpacking its parts 
 
 ### Fixed
 
-- Stop a failed load before it can move the simplified preview or overwrite the error with a progress update.
+- Stop a failed load before it can move the simplified preview or overwrite the error with a progress update. Restore the previous detail and isolation controls for retry.
 
 **Tests.** Checked repeated motion and assembly selection in desktop Chrome and emulated touch, camera framing, wheel changes, interrupted loads, memory cleanup and installed STL bytes.
 

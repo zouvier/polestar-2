@@ -297,16 +297,36 @@ try{
      await page.goto(url,{waitUntil:"domcontentloaded"});
      await page.waitForSelector("#stage[data-busy=false]");
      await page.locator("[data-tool=motion]").tap();
-     await page.route("**/blocks/*.bin",route=>route.fulfill({status:503}),{times:1});
-     await page.locator('[data-opening="front-door-l"]').tap();
-     await page.waitForSelector("#stage[data-busy=error]");
+     const fail=async selector=>{
+       await page.route("**/blocks/*.bin",route=>route.fulfill({status:503}),{times:1});
+       await page.locator(selector).tap();
+       await page.waitForSelector("#stage[data-busy=error]");
+       assert.match(await page.locator("#progress").textContent(),/Geometry group unavailable/);
+     };
+     await fail('[data-opening="front-door-l"]');
      await page.waitForFunction(()=>!p2Inspect().animation&&p2Inspect().loaded===0);
      const result=await page.evaluate(()=>p2Inspect());
      assert(result.preview);
      assert.equal(result.channels["front-door-l"],0);
-     assert.match(await page.locator("#progress").textContent(),/Geometry group unavailable/);
+     await page.locator("#closeTool").tap();
+     await fail("#quickView");
+     assert(await page.locator("#quickView").isVisible());
+     assert(!await page.locator("#full").isChecked());
+     await page.locator("[data-tool=parts]").tap();
+     await page.locator("#search").fill("panels-front-door-l");
+     await page.locator('[data-id="panels-front-door-l"]').tap();
+     await page.waitForSelector("#stage[data-busy=false]");
+     await page.locator("#isolate").tap();
+     await page.waitForFunction(()=>p2Inspect().visible===1);
+     await fail("#isolateAssembly");
+     assert.equal(await page.locator("#isolate").getAttribute("aria-pressed"),"true");
+     assert.equal(await page.locator("#isolateAssembly").getAttribute("aria-pressed"),"false");
+     assert.equal(await page.evaluate(()=>p2Inspect().isolated.field),"component_id");
+     await page.locator("#isolateAssembly").tap();
+     await page.waitForFunction(()=>p2Inspect().visible>64);
+     assert.equal(await page.locator("#isolateAssembly").getAttribute("aria-pressed"),"true");
      assert.deepEqual(errors,[]);
-     console.log("Interrupted load stopped without moving the preview");
+     console.log("Failed loads leave motion stopped and controls ready to retry");
    }finally{await page.close();}
  }
 }finally{await browser.close();}

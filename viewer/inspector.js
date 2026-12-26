@@ -102,7 +102,7 @@ async function main(){
   cached.background(document.hidden);
   document.addEventListener("visibilitychange",()=>cached.background(document.hidden));
   const preview=previewIndex(),proxies=new Map();
-  let previewData,showingPreview=false;
+  let previewData,showingPreview=false,displayed;
   let lookup=new Map(),records=[],epoch=0,shown=[],scrollList=0;
   const current=()=>lookup.get(s.selected);
   let cutaway=false;
@@ -394,6 +394,18 @@ async function main(){
     }else if(kind==="keep")view.frame("keep");
     else view.frame(kind==="overlay"?"angle":kind,orthogonal.has(kind)?"ortho":"persp");
   }
+  function restoreDetailControls(){
+    if(!displayed)return;
+    const {deep,mode,wheel,selected,isolated,hidden}=displayed;
+    $("full").checked=s.deep=deep;
+    show("quickView",showingPreview);
+    show("resolution",showingPreview&&!!selected);
+    if(mode!==s.mode)return;
+    s.selected=selected;s.isolated=isolated;s.hidden=new Set(hidden);
+    if(wheel!==s.wheel){s.wheel=wheel;setupCatalogue();wheelInfo();}
+    if(s.tool==="parts")catalogue();
+    flags();
+  }
   async function sync(focus=null){
     clearInspection();trial?.hide();
     // A saved study always belongs to the bundle's as-generated wheel layer.
@@ -448,6 +460,10 @@ async function main(){
       retint();pose();
       const tiresPresent=layers[s.wheel].every(r=>r.role!=="tyre"||!s.hidden.has(r.component_id));
       view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent);
+      // Keep the controls tied to the last scene that actually made it to
+      // the screen, even if several newer requests supersede one another.
+      displayed={deep:s.deep,mode:s.mode,wheel:s.wheel,selected:s.selected,
+        isolated:s.isolated,hidden:new Set(s.hidden)};
       opening?.attach();
       if(!s.compare)view.marker(null);
       cached.commit(exact,chosen,s.wheel);
@@ -470,6 +486,7 @@ async function main(){
       ++epoch; // Stop the other loaders before they request another group.
       cached.abort();
       if(first)previewData=undefined;
+      restoreDetailControls();
       fatal(e,shown.length>0);
       return false;
     }

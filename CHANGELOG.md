@@ -2,6 +2,15 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-26 · [PR #9](https://github.com/zouvier/polestar-2/pull/9)
+
+Welcome lights now plays the white front lights and red rear sweep together without changing your angle or zoom. Use Front and Rear when you want to switch views.
+
+### Changed
+
+- Added dusk illumination to the plate and selected ceiling and footwell lenses. Timing and brightness are illustrative. Door handles and cargo illumination are outside this demonstration.
+- Checked the rendered lights from both ends, camera position, replay, reduced motion, lock, unlock and hazards in desktop and touch browser tests.
+
 ## 2026-12-26 · [PR #8](https://github.com/zouvier/polestar-2/pull/8)
 
 Parts now scrolls through every match in one list. Search and filters stay in reach, Top jumps to the beginning, and Results returns to the row you opened.

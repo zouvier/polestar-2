@@ -15,6 +15,9 @@ export function optic(record){
     if(label==="Daytime light guide"||label==="LED comb")return "daytime";
     if(label==="Projector eye"||label==="Low beam reflector")return "low";
   }
+  if(record.class==="Rear bumper"&&label==="Plate light lens")return "plate";
+  if((record.class==="Overhead"&&["Reading light","Rear ceiling lens"].includes(label))||
+     (record.class==="Cockpit"&&label==="Footwell lamp lens"))return "interior";
   return "";
 }
 
@@ -31,7 +34,7 @@ const run={
 // These shader settings illustrate an earlier lighting sequence. The
 // spot velocity and delay have no quantitative photometric significance.
 export function lights(view){
-  const progress={value:1.},evening={value:0.};
+  const progress={value:1.},evening={value:0.},welcome={value:0.};
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let pulse=null,to=1,timeout=0,night=false;
   const $=id=>document.getElementById(id);
@@ -42,6 +45,7 @@ export function lights(view){
     mat.onBeforeCompile=shader=>{
       shader.uniforms.p2Light=progress;
       shader.uniforms.p2Evening=evening;
+      shader.uniforms.p2Welcome=welcome;
       const label="#include <begin_vertex>";
       shader.vertexShader="varying vec3 p2Point;\n"+shader.vertexShader.replace(label,label+"\np2Point=position;");
       const tail=`
@@ -53,14 +57,20 @@ export function lights(view){
           ${kind==="echo"?"0.28":"1.0"} * beam * vec3(4.1,.022,.019);
       `;
       const head=`
-        float beam = smoothstep(.0,.3,p2Light);
+        float beam = smoothstep(.015,.84,p2Light);
         ${kind==="low"?
           "outgoingLight += p2Evening*beam*vec3(2.8,3.05,3.45);":
           "outgoingLight = outgoingLight*mix(.27,.84,beam) + beam*vec3(1.52,1.66,1.82);"}
       `;
+      // Only light the actual lenses. The same finishes also occur on trim.
+      const auxiliary=`
+        float beam = p2Welcome*smoothstep(.04,.64,p2Light);
+        outgoingLight += beam*${kind==="plate"?"p2Evening*vec3(2.1,2.25,2.55)":"vec3(1.9,1.58,1.12)"};
+      `;
+      const effect=front?head:kind==="interior"||kind==="plate"?auxiliary:tail;
       const mark="#include <opaque_fragment>";
-      shader.fragmentShader="varying vec3 p2Point;\nuniform float p2Light,p2Evening;\n"+
-        shader.fragmentShader.replace(mark,(front?head:tail)+mark);
+      shader.fragmentShader="varying vec3 p2Point;\nuniform float p2Light,p2Evening,p2Welcome;\n"+
+        shader.fragmentShader.replace(mark,effect+mark);
     };
   }
   function fill(v){
@@ -73,6 +83,7 @@ export function lights(view){
   }
   function sweep(on,wait=0){
     stop();to=on?1:0;
+    if(on)welcome.value=1;
     if(reduced.matches){fill(to);return;}
     const start=on?0:progress.value;
     fill(start);
@@ -92,13 +103,16 @@ export function lights(view){
     sweep(!locked,locked?160:820);
     if(!locked)timeout=setTimeout(()=>sweep(false),120000);
   }
+  function leave(){
+    welcome.value=0;eveningMode(false);
+  }
   function reset(){
-    stop();to=1;fill(1);eveningMode(false);
+    stop();to=1;leave();fill(1);
   }
   $("dusk").onclick=()=>eveningMode(!night);
   reduced.addEventListener("change",()=>{
     if(reduced.matches&&pulse){pulse.cancel();pulse=null;fill(to);}
   });
-  return {decorate,sweep,lock,reset,eveningMode,
+  return {decorate,sweep,lock,reset,leave,eveningMode,
     stats:()=>({night,progress:progress.value,playing:!!pulse,target:to})};
 }

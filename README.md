@@ -52,6 +52,8 @@ Browse [parts with numbers](https://zouvier.github.io/polestar-2/#parts?status=n
 
 The [reference list](config/part-numbers.json) separates OE and manufacturer numbers, supplier IDs, Eurocodes and optional kits. A known reference documents a number. A candidate depends on the version or needs corroboration. Unidentified parts retain their internal IDs. Neither 3MF identifiers nor fuse positions establish an OE number. Confirm exact vehicle fit with an authoritative parts or service source.
 
+The [US 2024 manual](https://www.polestar.com/us/manual/polestar-2/2024/article/b73395681f54a7d0c0a8015113c70838/) describes welcome lighting in daylight and darkness. The replay uses dusk and keeps the current camera. It illustrates the front guides and headlights, rear sweep, plate and selected cabin lamps. Timing and brightness are illustrative. Door handle and cargo lighting, the full vehicle timer logic and wiring are outside this demo.
+
 Use a WebGL 2 browser. For offline viewing, download the HTML file and open it locally. Allow time for the initial load on lower-memory devices. The STEP download contains selected subassemblies.
 
 | View | What to try |
@@ -59,7 +61,7 @@ Use a WebGL 2 browser. For offline viewing, download the HTML file and open it l
 | [Vehicle](https://zouvier.github.io/polestar-2/) | Drag to orbit. Pinch or scroll to zoom. Use the arrows, ±, or the on-screen controls. Select a part to focus, then change context opacity to see where it sits. Press F to frame. |
 | [Motion](https://zouvier.github.io/polestar-2/#motion) | Open the hood, hatch and doors. Pause, reverse, or move a slider. Inspect a hinge, strut or the first 3.5° of [latch release](https://zouvier.github.io/polestar-2/#latch). |
 | [Liftback](https://zouvier.github.io/polestar-2/#trunk) | Follow the [powered support](https://zouvier.github.io/polestar-2/#drive) at the roof and the [lock](https://zouvier.github.io/polestar-2/#catch) moving past its [striker](https://zouvier.github.io/polestar-2/#receiver) at the sill. |
-| [Key and lamps](https://zouvier.github.io/polestar-2/#key) | Try lock, unlock, tailgate and panic. The red triangle runs the hazards independently. This is a local simulation. |
+| [Key and lamps](https://zouvier.github.io/polestar-2/#key) | Try lock, unlock, tailgate and panic. Replay [Welcome lights](https://zouvier.github.io/polestar-2/#lights) at both ends from your current angle. The red triangle runs the hazards independently. |
 | [Finishes](https://zouvier.github.io/polestar-2/#colors) | Try six exterior colors or choose a custom color. Change the [seat trim](https://zouvier.github.io/polestar-2/#seats). The three finishes share a common seat shape. |
 | [Battery](https://zouvier.github.io/polestar-2/#battery) | Place the case in the car, lift the cover and inspect the [module layout](https://zouvier.github.io/polestar-2/#modules), [plates](https://zouvier.github.io/polestar-2/#plates) [disconnect housing](https://zouvier.github.io/polestar-2/#disconnect) and [its recess](https://zouvier.github.io/polestar-2/#pocket). Layout and appearance only. |
 | [Charging tray](https://zouvier.github.io/polestar-2/#phone) | Use Side and slide each test block down toward the dash. Show the gap or first contact. Check [USB covers](https://zouvier.github.io/polestar-2/#usb), [charger](https://zouvier.github.io/polestar-2/#charger) and [shifter sleeves](https://zouvier.github.io/polestar-2/#selector). |

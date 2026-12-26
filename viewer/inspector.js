@@ -527,7 +527,7 @@ async function main(){
     if(s.tool==="inlet"&&tool!=="inlet")inlet?.leave();
     if(s.tool==="survey"&&tool!=="survey")survey.leave();
     if(s.tool==="motion"&&tool!=="motion")opening?.select("all",opening.key);
-    if(s.tool==="key"&&tool!=="key")lamps.eveningMode(false);
+    if(s.tool==="key"&&tool!=="key")lamps.leave();
     if(s.tool!==tool&&!["motion","key"].includes(tool))actuator?.stop();
     if(s.tool==="measure"&&tool!=="measure")clearPoints();
     const previous=s.tool;
@@ -1472,9 +1472,8 @@ async function main(){
   });
   function lampDemo(){
     lamps.eveningMode(true);
-    frame("rear");
     lamps.sweep(true);
-    text("response","Welcome lights · illustrative red sequence. Try Lock, then Unlock to compare it with the amber confirmation flashes.");
+    text("response","Welcome lights · White headlights and a red rear sweep. Orbit to look around, or choose Front or Rear.");
   }
   click("lightFront",()=>frame("front"));
   click("lightRear",()=>frame("rear"));
@@ -1532,8 +1531,10 @@ async function main(){
     if(location.hash==="#survey")return openSurvey(true);
     if(location.hash==="#key")return seeCar();
     if(location.hash==="#lights"){
+      // A fresh link needs an initial view. An in-car replay keeps the camera.
+      const keep=displayed?.mode==="car"&&!s.compare&&!s.isolated&&!expanded();
       returnToVehicle();drawer("key");
-      return sync("rear").then(()=>{if(s.tool==="key"&&s.mode==="car")lampDemo();});
+      return sync(keep?null:"angle").then(()=>{if(s.tool==="key"&&s.mode==="car")lampDemo();});
     }
     const mechanism={"#upper":"upper","#lower":"lower","#latch":"latch","#stay":"check","#hinge":"upper","#strut":"spring","#hood-lock":"wire","#hood-lock-r":"wireR","#hood-socket":"keepers","#hood-socket-r":"keepersR","#drive":"drive","#catch":"catch","#receiver":"receiver"}[location.hash];
     const inspection=mechanism?(["spring","wire","wireR","keepers","keepersR"].includes(mechanism)?"hood":["drive","catch","receiver"].includes(mechanism)?"liftback":"front-door-l"):{"#hood":"hood","#trunk":"liftback","#door":"front-door-l","#travel":"liftback"}[location.hash];

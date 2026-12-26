@@ -99,7 +99,7 @@ export function viewport(onPick,onMove,onFail){
   controls.maxZoom=500;controls.zoomSpeed=1.37;controls.screenSpacePanning=true;
   const caster=new T.Raycaster(),plane=new T.Plane();
   scene.traverse(obj=>{if(obj.isLight)obj.layers.enable(1);});
-  let accents=[],strength=1,gesture=false,settle=0,aimPadding=1;
+  let accents=[],strength=1,gestureUntil=0,aimPadding=1;
   function accent(meshes,opacity){
     for(const mesh of accents)mesh.layers.set(0);
     accents=opacity<1?meshes:[];
@@ -108,8 +108,8 @@ export function viewport(onPick,onMove,onFail){
     draw();
   }
   function rapid(){
-    gesture=true;clearTimeout(settle);
-    settle=setTimeout(()=>{gesture=false;draw();},185);
+    // The interaction flag is diagnostic only. An idle camera needs no redraw.
+    gestureUntil=performance.now()+185;
   }
   let camera=persp,w=1,h=1,tick=0,floor=false,focused=null,locked=false,manual=false,projection="persp",lastDir=directions.angle;
   let activeView="angle",clip=false,frameCount=0;
@@ -131,7 +131,7 @@ export function viewport(onPick,onMove,onFail){
       // Bring up a low studio fill only when looking up at dark shields.
       const elevation=(controls.target.y-camera.position.y)/Math.max(.0001,controls.target.distanceTo(camera.position));
       floorLight.intensity=11*T.MathUtils.smoothstep(elevation,.10,.97);
-      light.draw(scene,camera,strength,gesture);
+      light.draw(scene,camera,strength);
       const arrow=$("orbitCar");
       if(arrow){
         const v=direction();
@@ -352,7 +352,7 @@ export function viewport(onPick,onMove,onFail){
     marker(mesh){marker=mesh?mesh.geometry.boundingBox.getCenter(vec()):null;draw();},
     get underneath(){return camera.position.y<-.05;},get view(){return activeView;},get projection(){return projection;},
     stats(){return {...light.counts(),
-      frameCount,strength,accents:accents.length,interactive:gesture,view:activeView,projection,clip,plane:clip?plane.normal.toArray().concat(plane.constant):null,
+      frameCount,strength,accents:accents.length,interactive:performance.now()<gestureUntil,view:activeView,projection,clip,plane:clip?plane.normal.toArray().concat(plane.constant):null,
       target:mm(controls.target),camera:mm(camera.position)};}
   };
 }

@@ -61,7 +61,7 @@
     </div>
     <details id="roadmap">
       <summary>Coming next <span>Electrical mapping</span></summary>
-      <p>Planned work starts with 12 V power, fuses, wiring harnesses, the high-voltage layout, charging, motors and sensors.</p>
+      <p>Planned work includes more 12 V fuses, wiring harnesses, the high-voltage layout, charging, motors and sensors.</p>
       <p>More verified part numbers, mechanical, interior and exterior refinements, interactive diagrams and more customization and export options are also planned.</p>
     </details>
     <details id="changes">
@@ -108,7 +108,7 @@
       <section id="partsPanel" hidden>
         <div id="listBox">
           <div id="findParts">
-            <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Name, number or ID" aria-label="Find parts by name, number, assembly or ID" autocomplete="off" spellcheck="false"></label>
+            <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Name, number or ID" aria-label="Find parts by name, number, assembly or ID, or search fuse references" autocomplete="off" spellcheck="false"></label>
             <button id="filtersButton" data-icon="filter" aria-expanded="false" aria-controls="refFilters">Filters</button>
           </div>
           <div id="refFilters" hidden>
@@ -136,8 +136,9 @@
             <div id="areaHome">
               <div id="areaTiles"></div>
               <div id="partShortcuts">
-                <button id="withNumbers">Parts with numbers <b></b></button>
+                <button id="withNumbers">With numbers <b></b></button>
                 <button id="findKits">Optional kits <b></b></button>
+                <button id="findFuses">12 V fuses <b></b></button>
               </div>
             </div>
             <div id="categoryGuide" hidden>
@@ -155,6 +156,7 @@
                 <button id="nextPage" aria-label="Next page">›</button>
               </nav>
             </div>
+            <div id="fuseMatches" hidden></div>
             <div id="results"></div>
           </div>
         </div>
@@ -175,6 +177,10 @@
           <small id="resolution" hidden>Full-detail selection · simplified surroundings</small>
           <div id="partReferences" class="references"></div>
           <div class="idrow"><code id="partId"></code><button class="icon" id="copyId" aria-label="Copy component ID" data-icon="copy"></button></div>
+          <details id="partFuses" hidden>
+            <summary>12 V fuse references · Visual context only</summary>
+            <div></div>
+          </details>
           <div class="row"><button id="hidePart">Hide part</button><button id="hideAssembly">Hide assembly</button></div>
           <button id="checkPart" class="wide">Check surface</button>
           <details id="partData">

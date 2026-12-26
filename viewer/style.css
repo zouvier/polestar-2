@@ -141,8 +141,8 @@ input#at{max-width:85px}
 #areaTiles strong{font-size:14px;letter-spacing:-.25px}
 #areaTiles small{font-weight:400}
 #listBox b{font-weight:450;letter-spacing:0;font-size:12px;font-variant-numeric:tabular-nums;color:#52636b}
-#partShortcuts{display:flex;gap:8px}
-#drawer #partShortcuts button{flex:1 1 auto;justify-content:space-between;font-size:12px;padding:8px 10px;min-height:42px;text-align:left}
+#partShortcuts{display:grid;grid-template-columns:1.25fr 1.1fr 1fr;gap:6px}
+#drawer #partShortcuts button{justify-content:space-between;gap:4px;font-size:12px;padding:7px;min-height:42px;text-align:left}
 #categoryGuide .split{min-height:44px}
 #categoryGuide .split strong{font-size:14px}
 #guideRows button,#results button.result{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 10px;min-height:59px;width:100%;padding:9px 6px;border-top:1px solid #dde3e5;border-radius:0;background:none;text-align:left;overflow-wrap:anywhere}
@@ -155,6 +155,19 @@ input#at{max-width:85px}
 #results button.result .refLabel,#results .refLabel code{color:#1c5468}
 #results button.result .refLabel code{font-weight:550}
 #results>p{margin:16px 0 4px}
+#fuseMatches{margin-bottom:14px}
+.fuseRows{background:#edf2f3;border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums}
+.fuseRows small{display:block;font-size:12px;line-height:1.4;color:#465b65}
+.fuseRows [data-fuse]{display:grid;grid-template-columns:1fr auto;gap:2px 6px;border-top:1px solid #cfdce0;padding:9px 0;line-height:1.35}
+.fuseRows [data-fuse]:first-of-type{margin-top:8px}
+.fuseRows [data-fuse] small{color:#764507}
+.fuseRows a,.fuseRows [data-fuse] small{grid-column:1/-1}
+.fuseRows a{color:#23556c;text-underline-offset:3px;width:fit-content;padding:4px 0}
+#fuseMatches h4{margin:14px 0 7px}
+#drawer #fuseMatches button{width:100%;justify-content:space-between;min-height:42px;padding:7px 12px;margin-bottom:5px;font-size:13px}
+#fuseMatches button svg{width:16px}
+#partFuses{margin-top:8px}
+#partFuses summary{color:#285269;font-size:13px;padding:8px 0}
 #partList,#browseParts,#refFilters{margin-top:2px}
 #activeFilters{display:flex;flex-wrap:wrap;gap:5px}
 #drawer #activeFilters button{min-height:32px;border-radius:7px;font-size:12px;text-align:left;padding:6px 9px;overflow-wrap:anywhere;color:#20475b;background:#e3edf1}
@@ -215,7 +228,6 @@ input#at{max-width:85px}
   #drawer #filtersButton svg{width:19px;height:19px}
   #drawer #focusControls .row button{font-size:12px}
   #drawer #focusPart svg{display:none}
-  #drawer #partShortcuts button{padding:7px}
 }
 @media(max-width:700px) and (orientation:portrait), (max-width:580px){
   #scroll:has(#partsPanel:not([hidden])){--padY:10px}

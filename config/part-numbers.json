@@ -3,6 +3,9 @@
     "glavista": ["Glavista", "https://www.glavista.com/en/windscreen-polestar-polestar-2-5dr-2020-8849agacmvz"],
     "donor": ["Pacific Motors · MY24", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/local-pickup-only-front-windshield-window-glass-oem-31688222-polestar-2-2024"],
     "mat": ["MAMOPARTS · mat", "https://mamoparts.com/en/polestar-2-rubber-mat-charging-tray-cover-31689535"],
+    "matDonor": ["Aleto · 2021 tray cover", "https://aleto.ua/detail/nakladka-centralnoi-konsoli-pod-besprovodnuyu-zaryadku-polestar-2-21-25/"],
+    "rearUSB": ["SKANDIX · Volvo rear USB-C", "https://www.skandix.de/en/spare-parts/electrics/audio-communication/usb-port-usb-c-rear-tunnel-console/1094741/"],
+    "rearUSBDonor": ["eBay UK · 2024 Polestar 2 donor listing", "https://www.ebay.co.uk/itm/168678433014"],
     "cap": ["MAMOPARTS · cap", "https://mamoparts.com/en/genuine-polestar-hubcap-for-performance-rim-32134984?c=19609"],
     "carbon": ["MANN-FILTER · carbon", "https://www.mann-filter.com/en/catalog/search-results/product.suffix.html/cuk29010_mann-filter.html"],
     "bio": ["MANN-FILTER · biofunctional", "https://www.mann-filter.com/uk-en/catalogue/search-results/product.suffix.html/fp29010_mann-filter.html"],
@@ -131,10 +134,17 @@
       ]
     },
     {
-      "ids": ["centre-console-charging-mat"],
-      "applicability": "Supplier lists the removable charging tray mat for Polestar 2 from 2021. Check console variant.",
+      "ids": ["centre-console-rear-port-module"],
+      "applicability": "Rear tunnel console USB-C module only. The model shows its outer body. SKANDIX lists Volvo Car Corporation as manufacturer/importer and restricts Polestar 2 by model year and variant. A 2024 donor listing supports the number. US Pilot, Plus and Performance fit unconfirmed. Individual sockets and cover remain unidentified.",
       "references": [
-        {"type": "oe", "number": "31689535", "status": "candidate", "sources": ["mat"]}
+        {"type": "oe", "number": "32371568", "status": "candidate", "sources": ["rearUSB", "rearUSBDonor"]}
+      ]
+    },
+    {
+      "ids": ["centre-console-charging-mat"],
+      "applicability": "Removable rubber mat only. MAMOPARTS lists Polestar Performance AB as manufacturer/importer for Polestar 2 from 2021. A 2021 donor supports the cover number. US MY24 console variant unconfirmed. Excludes the charger electronics.",
+      "references": [
+        {"type": "oe", "number": "31689535", "status": "candidate", "sources": ["mat", "matDonor"]}
       ]
     },
     {

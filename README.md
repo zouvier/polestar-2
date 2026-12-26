@@ -38,7 +38,13 @@ Open [Parts](https://zouvier.github.io/polestar-2/#parts) and browse eight vehic
 
 Use **Filters** for a category, assembly or reference status. Try [front wheel candidates](https://zouvier.github.io/polestar-2/#parts?category=Front%20wheels&status=candidate). Remove a filter with its × button or use **Clear filters** to keep the search text and widen the scope. **CSV** downloads the complete catalogue for the selected wheel setup.
 
+Choose [12 V fuses](https://zouvier.github.io/polestar-2/#parts?q=fuses) under **By area** or search the whole car for [rear lighting](https://zouvier.github.io/polestar-2/#parts?q=rear%20lighting), `hood 19` or `glove 25`. Select a 3D example and choose **Part only** to inspect its shape.
+
+The [six positions](config/fuses.json) come from the US 2024 manual tables [under the hood](https://www.polestar.com/us/manual/polestar-2/2024/article/22c64e4fe887d2dac0a801517ce1fb48/) and [under the glove compartment](https://www.polestar.com/us/manual/polestar-2/2024/article/48dccea5e35bcf02c0a801515cf8b49a/). Equipment varies. The optional cargo outlet remains unconfirmed. The two rear lighting entries share a label. Their relationship and connections to individual lamps are unknown. Examples provide visual context only. The viewer supplies no wiring or service instructions.
+
 Select a result to compare **In context**, **Part only** and **Assembly**. Adjust **Surroundings** to see how the part sits in the vehicle. **Sources & fit** lists the evidence behind each number. **Results** takes you back to the same page. Use **Restore all** to clear isolation and hidden components.
+
+Try [3237 1568](https://zouvier.github.io/polestar-2/#parts?q=3237%201568) for the rear USB-C module. [Polestar](https://www.polestar.com/us/manual/polestar-2/2024/article/f53ed53efc018abec0a801512e560e84/) documents the two rear ports. [SKANDIX](https://www.skandix.de/en/spare-parts/electrics/audio-communication/usb-port-usb-c-rear-tunnel-console/1094741/) and a [2024 donor listing](https://www.ebay.co.uk/itm/168678433014) support the candidate module number. Model year and equipment restrictions apply. The upper and lower sockets have separate model IDs and no identified individual numbers.
 
 Browse [parts with numbers](https://zouvier.github.io/polestar-2/#parts?status=numbered), [corroborated references](https://zouvier.github.io/polestar-2/#parts?status=known), [candidates (unverified)](https://zouvier.github.io/polestar-2/#parts?status=candidate) or [unidentified components](https://zouvier.github.io/polestar-2/#parts?status=unknown). Counts include each component ID once, even when it has several numbers. [Optional kits](https://zouvier.github.io/polestar-2/#parts?status=kits) are listed separately.
 

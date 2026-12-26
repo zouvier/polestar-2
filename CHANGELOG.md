@@ -2,6 +2,23 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-26 · [PR #6](https://github.com/zouvier/polestar-2/pull/6)
+
+Choose 12 V fuses in Parts to explore six US 2024 manual entries. Search for rear lighting to compare both listings, or try 3237 1568 for the rear USB-C module.
+
+### Added
+
+- Each [fuse reference](config/fuses.json) links to its manual table and keeps its enclosure, slot, function, rating and type. Seven existing parts provide visual examples.
+- Added candidate 32371568 for the rear port module. The [stock catalogue](config/part-numbers.json) now has 78 referenced components. The individual sockets remain unidentified.
+
+### Changed
+
+- Clarified the evidence for the removable charging mat and kept its number separate from the electronics.
+
+**Tests.** Checked duplicate labels, slot identity, optional equipment, number variants and filter counts. Compared seven isolated parts and their STL downloads with the model on desktop and in touch emulation.
+
+**Known limitations.** The manual covers multiple equipment options. The cargo outlet and exact USB module fit are unconfirmed. The entries establish no wiring, circuit relationships or service procedures. The v2.0.0 downloads are unchanged.
+
 ## 2026-12-26 · [PR #4](https://github.com/zouvier/polestar-2/pull/4)
 
 Both windshield covers are wider through the middle. The door seams stay visible and the covers remain fixed as the doors open. Search for windshield trim in Parts to inspect either side or download its updated STL.

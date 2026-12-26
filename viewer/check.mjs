@@ -304,7 +304,9 @@ async function run(viewport,mobile=false){
       await el("stepFile").filter({hasText:"Download part STEP"}).waitFor({state:"visible"});
       async function checkDownload(row){
         const item=singles[row.component_id];
-        assert((await el("facts").innerText()).includes(item.file));
+        // A new selection collapses the details opened for the previous part.
+        if(!(await el("facts").isVisible()))await press("#partData summary");
+        assert((await el("facts").innerText()).includes(item.file),"Missing STEP path for "+row.component_id);
         const when=page.waitForEvent("download");await click("stepFile");
         const saved=await when;
         assert.equal(saved.suggestedFilename(),row.component_id+".step");

@@ -12,6 +12,7 @@ export const sources=catalogue.sources;
 export const normalize=value=>value.toUpperCase().replace(/[\s.\u2010-\u2015-]/gu,"");
 // Index aliases once. Keep authored IDs and numbers unchanged for links and exports.
 const canonical=text=>text.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"")
+  .replace(/\b12[ -]?(?:volt|v)\b/g,"12v")
   .replace(/\b(left|right)[- ]hand\b/g,"$1")
   .replace(/\bwindshield\b/g,"windscreen").replace(/\bcenter\b/g,"centre")
   .replace(/\btires?\b/g,"tyre").replace(/\bbonnet\b/g,"hood")

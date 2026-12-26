@@ -61,7 +61,7 @@
     </div>
     <details id="roadmap">
       <summary>Coming next <span>Electrical mapping</span></summary>
-      <p>Planned work includes more 12 V fuses, wiring harnesses, the high-voltage layout, charging, motors and sensors.</p>
+      <p>The US 2024 guide to 12 V fuses is in Parts. Next up are wiring harnesses, the high-voltage layout, charging, motors and sensors.</p>
       <p>More verified part numbers, mechanical, interior and exterior refinements, interactive diagrams and more customization and export options are also planned.</p>
     </details>
     <details id="changes">
@@ -108,7 +108,7 @@
       <section id="partsPanel" hidden>
         <div id="listBox">
           <div id="findParts">
-            <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Name, number or ID" aria-label="Find parts by name, number, assembly or ID, or search fuse references" autocomplete="off" spellcheck="false"></label>
+            <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Name, number or ID" aria-label="Find parts by name, number, assembly or ID, or search 12 V battery and fuse references" autocomplete="off" spellcheck="false"></label>
             <button id="filtersButton" data-icon="filter" aria-expanded="false" aria-controls="refFilters">Filters</button>
           </div>
           <div id="refFilters" hidden>
@@ -138,7 +138,7 @@
               <div id="partShortcuts">
                 <button id="withNumbers">With numbers <b></b></button>
                 <button id="findKits">Optional kits <b></b></button>
-                <button id="findFuses">12 V fuses <b></b></button>
+                <button id="findFuses" aria-label="Electrical · 12 V battery and fuses">12 V fuses <b></b></button>
               </div>
             </div>
             <div id="categoryGuide" hidden>
@@ -156,6 +156,48 @@
                 <button id="nextPage" aria-label="Next page">›</button>
               </nav>
             </div>
+            <div id="powerTools" hidden>
+              <div class="row partTabs" role="group" aria-label="US 2024 electrical references">
+                <button id="allFuses">12 V fuses</button>
+                <button id="auxBattery">12 V battery</button>
+              </div>
+              <div class="row" id="fuseScope" hidden>
+                <select id="fuseBox" aria-label="Fuse box">
+                  <option value="">Both boxes</option>
+                  <option value="hood">Under hood</option>
+                  <option value="glove">Glove box</option>
+                </select>
+                <select id="fuseSystem" aria-label="Filter fuses by system"><option value="">All systems</option></select>
+              </div>
+            </div>
+            <section id="auxReference" hidden aria-label="12 V battery reference">
+              <small>Polestar 2 · US 2024 · Manual reference</small>
+              <div class="split"><h3>H6 AGM</h3><strong>12 V · 70 Ah · 760 A CCA (EN)</strong></div>
+              <figure>
+                <svg viewBox="0 0 280 198" aria-hidden="true">
+                  <g stroke="#537180" stroke-width="1" stroke-linejoin="round">
+                    <path d="M41 51l144-33 52 37-144 33z" fill="#f5f9fa"/>
+                    <path d="M41 51l52 37v103l-52-37z" fill="#abc0c9"/>
+                    <path d="M93 88l144-33v103l-144 33z" fill="#d6e3e8"/>
+                    <path d="M41 44l144-33 M41 40v8 M185 7v8 M192 14l52 37 M189 17l6-6 M241 54l6-6 M246 55v103 M242 55h8 M242 158h8" fill="none"/>
+                  </g>
+                  <g fill="#243f4c" font-size="14" text-anchor="middle">
+                    <text transform="translate(112 22) rotate(-12.9)">277.70</text>
+                    <text transform="translate(222 27) rotate(35.4)">174.40</text>
+                    <text transform="translate(263 107) rotate(-90)">188.50</text>
+                  </g>
+                </svg>
+                <figcaption>Nominal envelope · L × W × H<br><strong>277.70 × 174.40 × 188.50 mm</strong></figcaption>
+              </figure>
+              <p>The traction pack powers the motors and normally keeps the 12 V battery charged. The 12 V battery supplies most of the car’s other electrical equipment.</p>
+              <p>Only the outer dimensions are documented here. The case position, terminals, mounts and replacement number are unverified.</p>
+              <p>Polestar shows the external charging points under the left front panel. Their location does not establish the case position.</p>
+              <div class="split">
+                <a href="https://www.polestar.com/us/manual/polestar-2/2024/article/308b0a98bfc63e62c0a8015172fd2960/" target="_blank" rel="noopener noreferrer">Battery specs ↗</a>
+                <a href="https://www.polestar.com/us/manual/polestar-2/2024/article/d6c009b8516746fec0a80151776e5bdf/" target="_blank" rel="noopener noreferrer">Charging points ↗</a>
+              </div>
+              <button class="wide" id="viewTraction">View 78 kWh traction pack in 3D</button>
+            </section>
             <div id="fuseMatches" hidden></div>
             <div id="results"></div>
           </div>
@@ -233,6 +275,7 @@
           <p id="bayWarning" class="warning">All 27 envelopes use an estimated height of 80 mm. The center cover joint is raised over positions 05–08. Actual heights are unknown.</p>
         </div>
         <button class="wide" id="packInlet">See charge port</button>
+        <button class="wide" id="packAux">12 V battery &amp; fuse guide</button>
         <button id="packParts" class="wide" data-icon="parts">Browse battery parts</button>
         <p id="packNote">The raised spine follows the center console. The rear section sits under the rear seat.</p>
         <p>US dual motor study. The 27 positions follow an earlier pack. No measured internal dimensions or service information.</p>

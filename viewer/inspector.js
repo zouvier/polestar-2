@@ -723,8 +723,11 @@ async function main(){
   click("back",()=>{
     const id=s.selected;
     s.selected="";catalogue();flags();retint();sync();$("scroll").scrollTop=scrollList;
-    const row=fromExample?$("fuseMatches").querySelector('[data-example="'+id+'"]'):
+    const origin=typeof fromExample==="string"?fromExample:"";
+    const row=fromExample?$("fuseMatches").querySelector('[data-example="'+id+'"][data-origin="'+origin+'"]'):
       [...all("#results [data-id]")].find(b=>b.dataset.id===id);
+    const fold=row?.closest("details");
+    if(fold){fold.open=true;$("scroll").scrollTop=scrollList;}
     fromExample=false;
     if(row)row.focus({preventScroll:true});else browser.focusSearch();
   });
@@ -1155,6 +1158,8 @@ async function main(){
   });
   click("packTop",()=>frame("top"));click("packBottom",()=>frame("below"));
   click("packAngled",()=>frame(packAngle()));click("packSide",()=>frame("left"));
+  click("viewTraction",()=>mode("battery"));
+  click("packAux",()=>{mode("car");resetList("12 V battery");toggle("parts");});
   click("packParts",()=>{
     resetList("battery");toggle("parts");
   });

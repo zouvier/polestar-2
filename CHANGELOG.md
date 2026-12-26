@@ -2,6 +2,23 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-26 · [PR #7](https://github.com/zouvier/polestar-2/pull/7)
+
+Search all 80 assigned US 2024 fuse positions in Parts and filter by box or system. Try H6 AGM for the 12 V battery dimensions, or choose Battery for the 3D traction pack.
+
+### Added
+
+- Linked the [fuse index](config/fuses.json) to the [hood](https://www.polestar.com/us/manual/polestar-2/2024/article/22c64e4fe887d2dac0a801517ce1fb48/) and [glove compartment](https://www.polestar.com/us/manual/polestar-2/2024/article/48dccea5e35bcf02c0a801515cf8b49a/) tables. The 43 positions without a listed function have no inferred rating or use.
+- Added a [12 V battery reference](https://www.polestar.com/us/manual/polestar-2/2024/article/308b0a98bfc63e62c0a8015172fd2960/) and visual examples for 36 fuse entries. Installation, wiring, mounting and physical fit remain unverified.
+
+### Fixed
+
+- Kept 12 V battery searches separate from numbered traction components. Returning from an example restores the exact slot even when several entries share one part.
+
+### Checked
+
+- Compared both tables and checked lookup, filters, navigation, motion and individual exports in Chrome on desktop and an emulated phone. No changes to geometry or release downloads.
+
 ## 2026-12-26 · [PR #6](https://github.com/zouvier/polestar-2/pull/6)
 
 Choose 12 V fuses in Parts to explore six US 2024 manual entries. Search for rear lighting to compare both listings, or try 3237 1568 for the rear USB-C module.

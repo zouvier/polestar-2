@@ -155,10 +155,31 @@ input#at{max-width:85px}
 #results button.result .refLabel,#results .refLabel code{color:#1c5468}
 #results button.result .refLabel code{font-weight:550}
 #results>p{margin:16px 0 4px}
+#drawer #powerTools .partTabs{display:grid;grid-template-columns:1fr 1fr;margin:0 0 8px}
+#drawer #powerTools button{min-height:40px}
+#fuseScope{margin-bottom:10px}
+#drawer #fuseScope select{min-height:42px;padding-left:8px}
+#auxReference{font-variant-numeric:tabular-nums;margin:14px 0}
+#auxReference small{color:var(--soft)}
+#auxReference .split{gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+#auxReference .split strong{font-size:12px}
+#auxReference figure{display:flex;flex-direction:column;align-items:center;margin:12px 0;padding:7px 9px 12px;background:#edf2f3;border-radius:9px}
+#auxReference svg{width:100%;max-width:212px}
+#auxReference figcaption{text-align:center;font-size:12px;color:#42535c}
+#auxReference figcaption strong{font-size:14px;color:var(--ink)}
+#auxReference a{color:#23556c;text-underline-offset:3px;padding:10px 0}
+#auxReference p+p{margin-top:7px}
 #fuseMatches{margin-bottom:14px}
+#fuseMatches details{grid-column:1/-1}
+#fuseMatches summary{padding:11px 0;font-weight:500;font-size:12px;color:#285269}
+#drawer .fuseRows details button{background:#fff;text-align:left}
+.emptySlots{margin-top:6px}
+.fuseRows>a{display:block}
 .fuseRows{background:#edf2f3;border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums}
 .fuseRows small{display:block;font-size:12px;line-height:1.4;color:#465b65}
-.fuseRows [data-fuse]{display:grid;grid-template-columns:1fr auto;gap:2px 6px;border-top:1px solid #cfdce0;padding:9px 0;line-height:1.35}
+.fuseRows [data-fuse]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;border-top:1px solid #cfdce0;padding:9px 0;line-height:1.35}
+.fuseRows [data-fuse] strong{overflow-wrap:anywhere}
+.fuseRows [data-fuse] span{text-align:right;max-width:112px}
 .fuseRows [data-fuse]:first-of-type{margin-top:8px}
 .fuseRows [data-fuse] small{color:#764507}
 .fuseRows a,.fuseRows [data-fuse] small{grid-column:1/-1}
@@ -231,6 +252,7 @@ input#at{max-width:85px}
 }
 @media(max-width:700px) and (orientation:portrait), (max-width:580px){
   #scroll:has(#partsPanel:not([hidden])){--padY:10px}
+  #auxReference svg{max-width:172px}
   #areaTiles{gap:6px;margin:9px 0}
   #drawer #areaTiles button{grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;padding:8px 9px;min-height:55px}
   #areaTiles svg{margin:0;width:22px;height:22px;grid-row:1/3}

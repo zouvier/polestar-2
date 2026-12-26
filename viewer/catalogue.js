@@ -1,5 +1,6 @@
 import {assemblies,categories,displayName,examples,vehicleAreas} from "./categories.js";
 import {references,referenceCSV,sources,statusName,typeName} from "./part-numbers.js";
+import {fuses,fuseRows,searchFuses} from "./fuses.js";
 import {icon} from "./icons.js";
 
 const count=n=>n.toLocaleString("en-US");
@@ -38,7 +39,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
 
   function setup(items,config){
     records=items;wheel=config;page=0;previousItems=null;
-    ids=new Set(items.map(r=>r.component_id));
+    ids=new Map(items.map(r=>[r.component_id,r]));
     numbers=references(wheel);
     sections=categories(items);
     areas=vehicleAreas(sections);
@@ -59,6 +60,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const lists=numbers.partition(records);
     $("withNumbers").querySelector("b").textContent=count(lists.known.length+lists.candidate.length);
     $("findKits").querySelector("b").textContent=count(lists.kits.length);
+    $("findFuses").querySelector("b").textContent=count(fuses.length);
   }
   function sectionItems(){
     let items=sections.find(c=>c.key===category.value)?.items||records;
@@ -179,6 +181,22 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
       $("previousPage").disabled=page===0;$("nextPage").disabled=page===pages-1;
     }
   }
+  function showFuses(rows){
+    const panel=$("fuseMatches");
+    panel.hidden=!rows.length;
+    panel.replaceChildren();
+    if(!rows.length)return;
+    panel.append(fuseRows(rows,node));
+    // Repeated functions can have the same visual example. Only deduplicate
+    // the navigation buttons, never the positions or their ratings.
+    const examples=new Set(rows.flatMap(r=>r.examples));
+    if(examples.size)panel.append(node("h4","3D examples · Visual context only"));
+    for(const id of examples){
+      const r=ids.get(id),b=node("button",displayName(r.component));
+      b.dataset.example=id;b.append(icon("next"));b.onclick=()=>select(r,true);
+      panel.append(b);
+    }
+  }
   function render(){
     let items=sectionItems();
     updateAssemblies(items);
@@ -193,6 +211,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     press("browse",tab);
     search.placeholder=byAssembly&&!expanded?"Assembly or part name":coverage==="kits"?"Kit name or number":category.value?"Search this category":assembly.value?"Search this assembly":"Name, number or ID";
     if(browsing&&!expanded){
+      showFuses([]);
       guide(query);$("results").replaceChildren();filterPanel(numbers.partition(items),0);
       return;
     }
@@ -210,15 +229,18 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const kits=coverage==="kits"||(!filtered&&query)?match.kits:[];
     const total=list.length+kits.length;
     filterPanel(lists,total);
+    pagination(total);
+    const rows=filtered||expanded||exact||page?[]:searchFuses(query);
+    showFuses(rows);
     const labels=[];
-    if(list.length||(!kits.length&&coverage!=="kits"))labels.push(count(list.length)+(list.length===1?" part":" parts"));
+    if(rows.length)labels.push(count(rows.length)+" fuse reference"+(rows.length===1?"":"s"));
+    if(list.length||(!rows.length&&!kits.length&&coverage!=="kits"))labels.push(count(list.length)+(list.length===1?" part":" parts"));
     if(kits.length||coverage==="kits")labels.push(count(kits.length)+" optional kit"+(kits.length===1?"":"s"));
     text("listCount",labels.join(" · "));
-    pagination(total);
     const start=page*pageSize,end=start+pageSize;
     $("results").replaceChildren(...kits.slice(start,end).map(kitRow),
       ...list.slice(Math.max(0,start-kits.length),Math.max(0,end-kits.length)).map(r=>componentRow(r,match)));
-    if(!total){
+    if(!total&&!rows.length){
       const hint=filtered?"Try the whole vehicle.":"Try a shorter name or check the part number.";
       const clear=node("button",filtered&&query?"Search whole vehicle":"Browse all areas","wide");
       clear.onclick=()=>{reset(filtered?query:"");refresh();focus(search);};
@@ -260,6 +282,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   click("browseBack",backToAreas);
   click("withNumbers",()=>{filter("numbered");focus(search);});
   click("findKits",()=>{filter("kits");focus(search);});
+  click("findFuses",()=>{reset("fuses");refresh();focus(search);if(document.activeElement===search)search.select();});
   for(const b of document.querySelectorAll("[data-browse]"))b.onclick=()=>browse(b.dataset.browse);
   for(const b of document.querySelectorAll("[data-coverage]"))b.onclick=()=>filter(b.dataset.coverage);
   category.onchange=()=>{assembly.value="";area=null;scoped=false;page=0;render();};
@@ -267,7 +290,8 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   search.oninput=()=>{expanded=false;refresh();};
   search.onkeydown=e=>{
     if(e.key==="Enter"&&!e.isComposing){
-      const result=$("partList").hidden?$("guideRows").querySelector("button"):$("results").querySelector("button,summary");
+      const result=$("partList").hidden?$("guideRows").querySelector("button"):
+        $("results").querySelector("button,summary")||$("fuseMatches").querySelector("button")||$("fuseMatches").querySelector("a");
       if(result){e.preventDefault();result.focus();}
     }
   };
@@ -275,6 +299,12 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   click("previousPage",()=>refresh(page-1));click("nextPage",()=>refresh(page+1));
   click("refCSV",()=>save(new Blob([referenceCSV(records,numbers,wheel)],{type:"text/csv;charset=utf-8"}),"part-references-"+wheel+".csv"));
   function showReferences(id){
+    const context=$("partFuses"),rows=fuses.filter(r=>r.examples.includes(id));
+    context.hidden=!rows.length;
+    if(context.dataset.component!==id){
+      context.dataset.component=id;context.open=false;
+      context.querySelector("div").replaceChildren(...(rows.length?[fuseRows(rows,node)]:[]));
+    }
     const box=$("partReferences"),group=numbers.byId.get(id);
     if(!group)return evidence(box,null,node);
     const ref=numbers.search(search.value).matchingReference(group);

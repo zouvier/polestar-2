@@ -388,9 +388,12 @@ async function main(){
       view.frame(kind,"persp",shown.filter(m=>isPack(m.userData.record)),.71);
     }else if(kind==="bay"&&s.bay){
       view.frame("keep",view.projection,shown.filter(m=>bay(m.userData.record)===s.bay),.68);
-    }else if((kind==="selected"||kind==="pillar")&&s.selected){
+    }else if(["selected","pillar","example"].includes(kind)&&s.selected){
       const m=cached.get(current());
-      const angle=kind==="pillar"?[-6.35,2.4,s.selected.endsWith("-l")?7.7:-7.7]:"keep";
+      let angle=kind==="pillar"?[-6.35,2.4,s.selected.endsWith("-l")?7.7:-7.7]:"keep";
+      // Look at the rear-facing ports, screen and light bar from behind.
+      // The phone tray is easiest to read from above.
+      if(kind==="example")angle=s.selected.startsWith("centre-console-charging-")?"phone":[1,.23,.34];
       if(m&&shown.includes(m))view.frame(angle,view.projection,m,s.isolated?.field==="component_id"?1:.72);
     }else if(kind==="keep")view.frame("keep");
     else view.frame(kind==="overlay"?"angle":kind,orthogonal.has(kind)?"ortho":"persp");
@@ -617,10 +620,11 @@ async function main(){
     s.isolated=null;s.hidden.clear();clearPoints();flags();
     if(s.tool==="parts")catalogue();sync(defaultView());
   }
+  let fromExample=false;
   const browser=partBrowser({$,show,text,node,click,press,save,copyText,
     inView:r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r)),
     hidden:r=>s.hidden.has(r.component_id),
-    select:r=>{scrollList=$("scroll").scrollTop;select(r,true);}
+    select:(r,example=false)=>{scrollList=$("scroll").scrollTop;fromExample=example;select(r,true);}
   });
   const resetList=browser.reset;
   function setupCatalogue(){
@@ -636,7 +640,7 @@ async function main(){
     if(!r)return;
     if(s.collapsed)collapse(false);
     if(s.mode==="battery"&&isPack(r)&&!packVisible(r,s.cut))s.cut=cutFor(r);
-    if(!fromList)scrollList=0;
+    if(!fromList){scrollList=0;fromExample=false;}
     const sameScope=baseScope(r);
     if(!sameScope){s.mode="car";s.compare=false;views();}
     if(s.isolated&&r[s.isolated.field]!==s.isolated.id)s.isolated=null;
@@ -647,7 +651,7 @@ async function main(){
     // Approach the thin trim from outside on a list pick. Keep the user's
     // orbit on scene picks, refocus and return from isolation.
     const pillar=fromList&&s.mode==="car"&&/^glazing-seals-a-pillar-applique-[lr]$/.test(s.selected);
-    sync(pillar?"pillar":"selected");
+    sync(pillar?"pillar":fromList&&fromExample?"example":"selected");
   }
   const stepButtons=stepFiles({$,current,save,message});
   function detail(r){
@@ -719,7 +723,9 @@ async function main(){
   click("back",()=>{
     const id=s.selected;
     s.selected="";catalogue();flags();retint();sync();$("scroll").scrollTop=scrollList;
-    const row=[...all("#results [data-id]")].find(b=>b.dataset.id===id);
+    const row=fromExample?$("fuseMatches").querySelector('[data-example="'+id+'"]'):
+      [...all("#results [data-id]")].find(b=>b.dataset.id===id);
+    fromExample=false;
     if(row)row.focus({preventScroll:true});else browser.focusSearch();
   });
   async function copyText(el,confirmation){

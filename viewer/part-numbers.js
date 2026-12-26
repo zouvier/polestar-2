@@ -47,6 +47,7 @@ export function indexPart(r,material){
   if(r.component==="Windscreen")aliases.push("front glass windshield");
   if(r.component==="Parcel shelf")aliases.push("load cover trunk shelf");
   if(r.component==="Charging mat")aliases.push("phone wireless charger");
+  if(r.component_id==="centre-console-rear-port-module")aliases.push("rear tunnel console USB-C module");
   if(r.component==="Climate air filter")aliases.push("cabin filter");
   if(r.class==="Charging"||r.component==="Charge flap L")aliases.push("charge port");
   if(r.class==="Cargo")aliases.push("trunk");

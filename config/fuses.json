@@ -1,0 +1,38 @@
+{
+  "enclosures": {
+    "hood": {
+      "label": "Under hood",
+      "source": "https://www.polestar.com/us/manual/polestar-2/2024/article/22c64e4fe887d2dac0a801517ce1fb48/"
+    },
+    "glove": {
+      "label": "Under glove compartment",
+      "source": "https://www.polestar.com/us/manual/polestar-2/2024/article/48dccea5e35bcf02c0a801515cf8b49a/"
+    }
+  },
+  "positions": [
+    {
+      "box": "hood", "slot": 1, "function": "Rear tunnel console USB", "amps": 7.5, "type": "Micro",
+      "examples": ["centre-console-rear-port-module", "centre-console-rear-usb-upper", "centre-console-rear-usb-lower"]
+    },
+    {
+      "box": "hood", "slot": 4, "function": "Cargo 12 V outlet", "amps": 15, "type": "Micro",
+      "optional": true, "examples": []
+    },
+    {
+      "box": "hood", "slot": 19, "function": "Rear lighting", "amps": 10, "type": "Micro",
+      "examples": ["tail-lamps-liftback-light-bar"]
+    },
+    {
+      "box": "glove", "slot": 12, "function": "Rear lighting", "amps": 15, "type": "Micro",
+      "examples": ["tail-lamps-liftback-light-bar"]
+    },
+    {
+      "box": "glove", "slot": 25, "function": "Center display", "amps": 5, "type": "Micro",
+      "examples": ["cockpit-centre-display"]
+    },
+    {
+      "box": "glove", "slot": 84, "function": "Wireless charging pad", "amps": 5, "type": "Micro",
+      "examples": ["centre-console-charging-mat", "centre-console-charging-module-enclosure"]
+    }
+  ]
+}

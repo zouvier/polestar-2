@@ -2,6 +2,15 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-26 · [PR #10](https://github.com/zouvier/polestar-2/pull/10)
+
+The car keeps the same shading while you rotate, pan or zoom. The windscreen, seats and body no longer change brightness when you stop dragging.
+
+### Fixed
+
+- Keep contact shadows and color processing consistent through camera movement. Retain the existing fallback for unsupported graphics hardware.
+- Check every rendered frame during desktop and touch rotation and zoom. Reflections still respond to the viewing angle.
+
 ## 2026-12-26 · [PR #9](https://github.com/zouvier/polestar-2/pull/9)
 
 Welcome lights now plays the white front lights and red rear sweep together without changing your angle or zoom. Use Front and Rear when you want to switch views.

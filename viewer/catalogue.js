@@ -4,7 +4,6 @@ import {auxiliaryMatch,blankRows,fuses,fuseKey,fuseRows,isOverview,searchFuses,s
 import {icon} from "./icons.js";
 
 const count=n=>n.toLocaleString("en-US");
-const pageSize=35;
 const statuses={all:"All parts",numbered:"With numbers",known:"Documented",candidate:"Candidates",unknown:"Unidentified",kits:"Optional kits"};
 const shortType={oe:"OE",manufacturer:"Manufacturer",supplier:"Supplier",eurocode:"Eurocode"};
 
@@ -31,16 +30,22 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   const box=$("fuseBox"),system=$("fuseSystem");
   for(const [key,label] of Object.entries(systems))system.add(new Option(label,key));
   let records,wheel,numbers,sections,areas,groups,ids,area;
-  let tab="areas",coverage="all",scoped=false,page=0,expanded=false,previousItems;
+  let tab="areas",coverage="all",scoped=false,expanded=false,previousItems;
   const focus=el=>{
     // Tapping a category must not raise a virtual keyboard over its results.
     if(el===search&&matchMedia("(pointer: coarse)").matches)return;
     el?.focus({preventScroll:true});
   };
   const top=()=>{scroll.scrollTop=0;};
+  const jump=$("partsTop");
+  scroll.addEventListener("scroll",()=>{
+    const visible=!$("refCSV").hidden&&scroll.scrollTop>scroll.clientHeight;
+    if(jump.hidden===visible)jump.hidden=!visible;
+  });
+  click("partsTop",()=>{top();focus(search);});
 
   function setup(items,config){
-    records=items;wheel=config;page=0;previousItems=null;
+    records=items;wheel=config;previousItems=null;
     ids=new Map(items.map(r=>[r.component_id,r]));
     numbers=references(wheel);
     sections=categories(items);
@@ -81,7 +86,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     box.value=system.value="";
     coverage=Object.hasOwn(statuses,filter)?filter:"all";
     category.value=coverage!=="kits"&&sections.some(c=>c.key===key)?key:"";
-    assembly.value="";scoped=withinView;page=0;expanded=false;area=null;tab="areas";
+    assembly.value="";scoped=withinView;expanded=false;area=null;tab="areas";
   }
   function browse(next="areas"){
     reset();tab=next;render();top();
@@ -126,7 +131,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const b=node("button",undefined,"result"),group=numbers.byId.get(r.component_id);
     b.dataset.id=r.component_id;b.title=r.component_id;
     const name=displayName(r.component);
-    b.append(node("strong",(hidden(r)?"Hidden · ":"")+name),icon("next"));
+    b.append(node("strong",(hidden(r)?"Hidden · ":"")+name));
     if(group){
       const ref=match.matchingReference(group);
       const confidence=ref.status==="candidate"?"Candidate · unverified":"Documented";
@@ -169,20 +174,6 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     $("filtersButton").classList.toggle("filtered",fields.length>0);
     $("activeFilters").replaceChildren(...fields);
     return fields.length>0;
-  }
-  function pagination(total){
-    const pages=Math.ceil(total/pageSize),range=$("pageRange");
-    page=Math.max(0,Math.min(page,pages-1));
-    show("partPages",pages>1);
-    if(pages>1){
-      if(range.dataset.total!==String(total)){
-        range.replaceChildren(...Array.from({length:pages},(_,n)=>
-          new Option(count(n*pageSize+1)+"–"+count(Math.min(total,(n+1)*pageSize)),n)));
-        range.dataset.total=String(total);
-      }
-      range.selectedIndex=page;
-      $("previousPage").disabled=page===0;$("nextPage").disabled=page===pages-1;
-    }
   }
   function appendExamples(panel,idsToShow,origin=""){
     for(const id of new Set(idsToShow)){
@@ -262,15 +253,14 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const kits=coverage==="kits"||(!filtered&&query)?match.kits:[];
     const total=list.length+kits.length;
     filterPanel(lists,total);
-    pagination(total);
+    // Filters need counts only. Leave the full list out of the hidden panel.
+    if(expanded)return;
     const labels=[];
-    const hasReference=electrical(filtered||expanded||exact||page?"":query,labels);
+    const hasReference=electrical(filtered||exact?"":query,labels);
     if(list.length||(!hasReference&&!kits.length&&coverage!=="kits"))labels.push(count(list.length)+(list.length===1?" part":" parts"));
     if(kits.length||coverage==="kits")labels.push(count(kits.length)+" optional kit"+(kits.length===1?"":"s"));
     text("listCount",labels.join(" · "));
-    const start=page*pageSize,end=start+pageSize;
-    $("results").replaceChildren(...kits.slice(start,end).map(kitRow),
-      ...list.slice(Math.max(0,start-kits.length),Math.max(0,end-kits.length)).map(r=>componentRow(r,match)));
+    $("results").replaceChildren(...kits.map(kitRow),...list.map(r=>componentRow(r,match)));
     if(!total&&!hasReference){
       const hint=filtered?"Try the whole vehicle.":"Try a shorter name or check the part number.";
       const clear=node("button",filtered&&query?"Search whole vehicle":"Browse all areas","wide");
@@ -279,7 +269,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     }
   }
 
-  function refresh(n=0){page=n;render();top();}
+  function refresh(){render();top();}
   function toggleFilters(open){
     expanded=open;render();top();
     focus(open?$("resetFilters"):$("filtersButton"));
@@ -287,7 +277,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   function filter(key){
     if(key==="kits"){area=null;category.value=assembly.value="";scoped=false;tab="areas";}
     coverage=key;
-    if(expanded){page=0;render();}
+    if(expanded)render();
     else refresh();
   }
   function backToAreas(){
@@ -319,8 +309,8 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   click("findFuses",()=>{reset("fuses");refresh();focus(search);if(document.activeElement===search)search.select();});
   for(const b of document.querySelectorAll("[data-browse]"))b.onclick=()=>browse(b.dataset.browse);
   for(const b of document.querySelectorAll("[data-coverage]"))b.onclick=()=>filter(b.dataset.coverage);
-  category.onchange=()=>{assembly.value="";area=null;scoped=false;page=0;render();};
-  assembly.onchange=()=>{page=0;render();};
+  category.onchange=()=>{assembly.value="";area=null;scoped=false;render();};
+  assembly.onchange=render;
   search.oninput=()=>{expanded=false;box.value=system.value="";refresh();};
   search.onkeydown=e=>{
     if(e.key==="Enter"&&!e.isComposing){
@@ -330,8 +320,6 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
       if(result){e.preventDefault();result.focus();}
     }
   };
-  $("pageRange").onchange=()=>refresh($("pageRange").selectedIndex);
-  click("previousPage",()=>refresh(page-1));click("nextPage",()=>refresh(page+1));
   click("refCSV",()=>save(new Blob([referenceCSV(records,numbers,wheel)],{type:"text/csv;charset=utf-8"}),"part-references-"+wheel+".csv"));
   function showReferences(id){
     const context=$("partFuses"),rows=fuses.filter(r=>r.examples.includes(id));

@@ -77,6 +77,7 @@
     <div class="drawerTitle"><h2 aria-live="polite" id="heading"></h2><button id="back" class="link" data-icon="back" hidden>Results</button>
       <button id="restore" class="link" hidden>Restore all</button>
       <button id="restoreDetail" class="link" hidden>Restore all</button>
+      <button id="partsTop" data-icon="up" aria-label="Back to the top of Parts" hidden>Top</button>
       <button id="refCSV" data-icon="download" title="Download the complete parts catalogue for this wheel setup" aria-label="Download complete catalogue CSV" hidden>CSV</button>
       <button id="trayScreen" hidden aria-pressed="true" aria-label="Centre display" title="Show or hide the centre display">Screen</button><button class="icon" id="closeTool" data-icon="close" aria-label="Close tool"></button></div>
     <div id="scroll">
@@ -148,14 +149,7 @@
           </div>
           <div id="partList" hidden>
             <div id="activeFilters"></div>
-            <div id="resultBar">
-              <small id="listCount" role="status"></small>
-              <nav id="partPages" aria-label="Component pages" hidden>
-                <button id="previousPage" aria-label="Previous page">‹</button>
-                <select id="pageRange" aria-label="Component range"></select>
-                <button id="nextPage" aria-label="Next page">›</button>
-              </nav>
-            </div>
+            <small id="listCount" role="status"></small>
             <div id="powerTools" hidden>
               <div class="row partTabs" role="group" aria-label="US 2024 electrical references">
                 <button id="allFuses">12 V fuses</button>

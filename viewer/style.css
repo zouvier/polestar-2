@@ -112,19 +112,21 @@ input#at{max-width:85px}
 .search span{position:absolute;left:12px;top:11px;color:var(--soft)}
 .search svg{width:17px;height:17px}
 .search input[type=search]{padding-left:37px}
-/* Parts. Keep search in place while paging long lists. */
+/* Parts. Keep search in place while scrolling long lists. */
 @media(min-width:901px) and (min-height:621px){
   #studio:has(#partsPanel:not([hidden])){--panel:clamp(345px,31vw,392px)}
 }
 #drawer:has(#partsPanel:not([hidden])){background:#fbfcfc}
 #drawer:has(#partsPanel:not([hidden])) .drawerTitle{gap:10px}
-#drawer #refCSV{margin-left:auto;background:none;min-height:36px;font-size:12px;padding:5px 7px;color:#385462}
-#refCSV svg{width:16px;height:16px}
+#drawer #partsTop,#drawer #refCSV{background:none;min-height:36px;font-size:12px;padding:5px 7px;color:#385462}
+#partsTop:has(+#refCSV[hidden]){display:none}
+#drawer #partsTop,#drawer #partsTop[hidden]+#refCSV{margin-left:auto}
+#partsTop svg,#refCSV svg{width:16px;height:16px}
 #drawer #back{margin-right:auto;font-size:14px;text-decoration:none;color:var(--ink)}
 #drawer #back svg{width:19px;height:19px}
 #scroll:has(#partsPanel:not([hidden])){--padY:14px;padding-block:var(--padY);scroll-padding-top:68px}
 #partsPanel{container-type:inline-size}
-#findParts{display:flex;gap:7px;position:sticky;top:calc(-1 * var(--padY));background:#fbfcfc;padding:var(--padY) 0 10px;margin-top:calc(-1 * var(--padY));z-index:2}
+#findParts{display:flex;gap:7px;position:sticky;top:calc(-1 * var(--padY));background:#fbfcfc;padding:var(--padY) 6px 10px;margin:calc(-1 * var(--padY)) -6px 0;z-index:2}
 #findParts .search{flex:1;min-width:0}
 #findParts .search span{top:50%;transform:translateY(-50%);pointer-events:none}
 #search[type=search]{background:#fff;min-height:44px;padding-right:6px}
@@ -149,9 +151,10 @@ input#at{max-width:85px}
 #guideRows button strong,#results button.result strong{font-size:14px;line-height:1.3;letter-spacing:-.1px}
 #guideRows button small,#results button.result small{grid-column:1/3;font-weight:400;line-height:1.3}
 #guideRows button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#guideRows button svg,#results button.result svg{grid-area:1/3/3/4;color:#71828b;width:16px;height:16px}
+#guideRows button svg{grid-area:1/3/3/4;color:#71828b;width:16px;height:16px}
 #guideRows button b{justify-self:end}
 #results button.result strong{grid-column:1/3}
+#results button.result::after{content:"";grid-area:1/3/3/4;width:6px;height:6px;border:solid #71828b;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-inline:4px 6px}
 #results button.result .refLabel,#results .refLabel code{color:#1c5468}
 #results button.result .refLabel code{font-weight:550}
 #results>p{margin:16px 0 4px}
@@ -205,11 +208,7 @@ input#at{max-width:85px}
 #refFilters .refGrid button{justify-content:space-between;padding:7px 9px;gap:4px;text-align:left;font-size:12px;min-height:43px}
 #refFilters button[aria-pressed=true] b{color:inherit}
 #refFilters p{margin-top:9px;font-size:12px}
-#resultBar,#partPages{display:flex;align-items:center;justify-content:space-between;gap:4px}
-#resultBar{min-height:39px;margin:2px 0}
-#partPages{gap:2px;min-width:0}
-#partPages button{font-size:20px;padding:0;width:36px;min-height:37px}
-#scroll #pageRange{font-size:12px;width:108px;min-height:37px;padding:5px;border:0;font-variant-numeric:tabular-nums}
+#listCount{display:block;padding:10px 0 8px}
 #results,#guideRows{margin-inline:-6px}
 #results details{margin-inline:6px}
 .references{padding:11px 12px;margin:12px 0 6px;background:#edf2f3;border-radius:8px;overflow-wrap:anywhere}
@@ -238,7 +237,7 @@ input#at{max-width:85px}
 #partData summary{font-weight:500;padding:7px 0}
 #resolution{display:block;margin-top:6px}
 @media(hover:hover){
-  #drawer #areaTiles button:hover,#drawer #guideRows button:hover,#drawer #refCSV:hover,#drawer #filtersButton:hover,#drawer .partTabs button[aria-pressed=false]:hover{background:#edf3f5;border-color:#a1b6c0}
+  #drawer #areaTiles button:hover,#drawer #guideRows button:hover,#drawer #partsTop:hover,#drawer #refCSV:hover,#drawer #filtersButton:hover,#drawer .partTabs button[aria-pressed=false]:hover{background:#edf3f5;border-color:#a1b6c0}
 }
 @container(max-width:319px){
   #drawer #areaTiles button{padding:9px 8px}
@@ -260,9 +259,7 @@ input#at{max-width:85px}
   #areaTiles b{grid-area:2/2;font-size:11px}
   #areaTiles b::after{content:" parts"}
   #areaTiles small{display:none}
-  #drawer #focusControls .row button,#partPages button,#drawer .partTabs button,#drawer #activeFilters button{min-height:42px}
-  #partPages button{width:41px}
-  #scroll #pageRange{min-height:42px}
+  #drawer #focusControls .row button,#drawer .partTabs button,#drawer #activeFilters button{min-height:42px}
   #drawer .partTabs button{font-size:12px}
   #focusControls{margin:8px 0}
   #resolution{font-size:11px}

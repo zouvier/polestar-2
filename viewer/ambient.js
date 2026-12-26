@@ -92,9 +92,10 @@ export function ambient(renderer) {
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1);
   scene.add(panel);
   let counts={};
-  function draw(model,view,strength=1,interactive=false){
+  function draw(model,view,strength=1){
     renderer.getDrawingBufferSize(size);
-    const ready=enabled&&!interactive&&size.x*size.y<=3600000;
+    // Keep both the colour pipeline and contact shadows stable through a drag or zoom.
+    const ready=enabled&&size.x*size.y<=3600000;
     const ghost=strength<1;
     if(ready){
       if(!target){

@@ -61,7 +61,38 @@ try{
       assert.equal(blocks.length,requests);
     };
     await page.goto(url,{waitUntil:"domcontentloaded"});await quiet();
-    await click("keyTool");await click("turnLeft");await click(phone?"orbitIn":"zoomIn");await quiet();
+    // Inspect each presented frame. Comparing only settled screenshots misses
+    // a change in the colour pipeline in the middle of a drag or zoom.
+    const start=await state();
+    await page.evaluate(()=>{
+      window.framesDuringOrbit=[];
+      window.orbitWatch=new MutationObserver(()=>framesDuringOrbit.push(p2Inspect().ambient));
+      orbitWatch.observe(document.querySelector("#stage"),{attributes:true,attributeFilter:["data-frames"]});
+    });
+    const rect=await page.locator("#car").boundingBox();
+    const point=x=>({x:rect.x+rect.width*x,y:rect.y+rect.height*.5});
+    if(phone){
+      const session=await page.context().newCDPSession(page);
+      for(const [type,x] of [["touchStart",.40],["touchMove",.45],["touchMove",.51],["touchEnd",0]]){
+        await session.send("Input.dispatchTouchEvent",{type,touchPoints:x?[point(x)]:[]});
+      }
+      await session.detach();
+    }else{
+      const {x,y}=point(.40);
+      await page.mouse.move(x,y);await page.mouse.down();
+      await page.mouse.move(point(.51).x,y,{steps:4});await page.mouse.up();
+    }
+    await quiet();
+    const turned=await state();
+    assert.notDeepEqual(turned.camera,start.camera);
+    await click(phone?"orbitIn":"zoomIn");await quiet();
+    await page.waitForFunction(()=>!p2Inspect().interactive);
+    const zoomed=await state();
+    assert.notDeepEqual(zoomed.camera,turned.camera);
+    const frames=await page.evaluate(()=>{orbitWatch.disconnect();return framesDuringOrbit;});
+    assert(frames.length>=2&&frames.every(value=>value===start.ambient),"Shading changed during orbit or zoom");
+    console.log(label,"orbit / zoom",frames.length,"frames, ambient",start.ambient);
+    await click("keyTool");await click("turnLeft");await quiet();
     await play();await image("oblique");
     await play();
     const before=await camera();

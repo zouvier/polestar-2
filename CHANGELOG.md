@@ -4,7 +4,7 @@ Entries are newest first. Dates use UTC. Viewer updates can ship independently o
 
 ## 2026-12-27 · [PR #21](https://github.com/zouvier/polestar-2/pull/21)
 
-In Diagrams, search for 32208554. Open each drawing to see where the same brace fits around two different coolant pumps in the model.
+In Diagrams, search for 32208554. Open each drawing to see where the same brace fits around two different coolant pumps in the model. If a wheel change fails, the retry message leaves the selected part in view.
 
 ### Changed
 

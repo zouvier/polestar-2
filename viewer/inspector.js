@@ -54,8 +54,8 @@ function fatal(e,retry=false){
   console.error(e);
   $("stage").dataset.busy="error";
   $("loading").querySelector("span").hidden=true;
-  text("progress",retry?e.message+". Try the action again or reload the page.":
-    "Model unavailable. "+e.message+" Use a current WebGL 2 browser with gzip support.");
+  if(retry)$("progress").replaceChildren(node("strong",e.message+".")," Try the action again.");
+  else text("progress","Model unavailable. "+e.message+" Use a current WebGL 2 browser with gzip support.");
   show("loading",true);
 }
 function save(blob,name){

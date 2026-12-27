@@ -33,6 +33,7 @@
 #include "p2/pulls.hpp"
 #include "p2/model.hpp"
 #include "p2/openings.hpp"
+#include "parking.hpp"
 #include "p2/front_floor.hpp"
 #include "shield_fittings.hpp"
 #include "front_axle.hpp"
@@ -1451,7 +1452,13 @@ Json writeCad(const fs::path& out,const Skin& skin,const Setup& s,const Model* s
         for(const auto& p:insertPatches(skin)){
             Mat mat=p.name=="Rear diffuser"?Sill:(p.name.starts_with("Intake")?Graphite:Black);
             if(p.name.starts_with("Chin "))detailHost(component(p,p.name=="Chin inlet"?WheelWell:Black),inserts);
-            else inserts.push_back(component(p,mat));
+            else if(p.name.starts_with("Fog bezel ")){
+                auto item=component(p,mat);
+                auto h=assist::cornerBore(p.faces.front(),p.name.ends_with(" L"));
+                gp_Ax2 axis(pt(h.origin-h.axis*h.halfLength),gp_Dir(h.axis.x,h.axis.y,h.axis.z));
+                item.shape=cut(item.shape,BRepPrimAPI_MakeCylinder(axis,h.radius,2.*h.halfLength).Shape());
+                inserts.push_back(std::move(item));
+            }else inserts.push_back(component(p,mat));
         }
         addSet("inserts.step","P2 | bumper inserts",inserts);
         Items compartments;

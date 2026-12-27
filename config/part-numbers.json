@@ -2809,7 +2809,7 @@
         "rear-bumper-rear-outboard-sensor-plug-l",
         "rear-bumper-rear-outboard-sensor-plug-r"
       ],
-      "applicability": "Polestar 2 MY24 E400V36. Three-pole parking sensor loom housing. Journal page 95 identifies all twelve positions. Eight plug shells modeled. Excludes contacts, wires and sensor. US Performance fit unverified.",
+      "applicability": "Polestar 2 MY24 E400V36. Three-pole parking sensor loom housing. SJ 1001860P page 95 shows twelve sensor positions. This candidate covers only the two front side and six rear plug shells. The four lower front plugs have no assigned number. Excludes contacts, wires and sensor. US Performance fit unverified.",
       "references": [
         {"type": "oe", "number": "31682642", "status": "candidate", "sources": ["wiring13_e25", "wiring13_journal"]}
       ]

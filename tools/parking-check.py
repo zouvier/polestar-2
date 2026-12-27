@@ -1,4 +1,4 @@
-"""Check the six rear sensor stacks, loom and reflector seats from the emitted GLB."""
+"""Check parking looms, lower front seats, rear sensor stacks and reflector seats in the GLB."""
 import argparse
 import json
 from pathlib import Path
@@ -16,10 +16,114 @@ def ray(solid, start, end):
     return np.array([hit.distance for hit in solid.ray_cast(start, end)])*np.linalg.norm(end-start)
 
 
+def check_looms(bodies):
+    """Check each new branch against both ends and each saddle against its host."""
+    front, rear = "front-bumper-", "rear-bumper-rear-"
+    cross = front+"parking-loom-crossover"
+    bridge = rear+"parking-harness-bridge"
+    cover = "panels-front-bumper-cover"
+    low = "cladding-lower-rear-valance"
+    gaps = []
+
+    def adjacent(a, b):
+        gap = bodies[a].min_gap(bodies[b], 2.)
+        require(.05 < gap < 1., (a, b, gap))
+        gaps.append(dict(part=a, counterpart=b, gap_mm=gap))
+
+    def saddle(clip, cable, host):
+        adjacent(clip, cable)
+        adjacent(clip, host)
+
+    saddle(front+"parking-loom-centre-saddle", cross, cover)
+    saddle(rear+"parking-harness-centre-saddle", bridge, low)
+    takeoff = rear+"parking-harness-takeoff"
+    tail = rear+"parking-harness-tail"
+    adjacent(bridge, takeoff)
+    adjacent(takeoff, tail)
+    adjacent(tail, tail+"-cap")
+    for side in ("-l", "-r"):
+        junction = front+"parking-loom-junction"+side
+        adjacent(cross, junction)
+        adjacent(junction, cover)
+        for name in ("inner", "corner"):
+            stem = front+name+"-parking-"
+            stack = [stem+part+side for part in ("socket", "plug", "boot", "lead")]
+            for a, b in zip(stack, stack[1:]+[junction]):
+                adjacent(a, b)
+        extension = front+"flank-parking-extension"+side
+        ferrule = front+"flank-parking-ferrule"+side
+        flank = front+"front-flank-sensor-harness"+side
+        adjacent(junction, extension)
+        adjacent(extension, ferrule)
+        adjacent(ferrule, flank)
+        adjacent(extension, flank)
+        saddle(front+"inner-parking-duct-saddle"+side, front+"inner-parking-lead"+side,
+               front+"lower-grille-duct")
+        for location in ("inner", "outer"):
+            saddle(front+"parking-loom-"+location+"-saddle"+side, cross, cover)
+            saddle(rear+"parking-harness-"+location+"-saddle"+side, bridge,
+                   low if location == "inner" else "panels-rear-bumper-cover")
+        sleeve = rear+"parking-harness-shoulder-sleeve"+side
+        adjacent(sleeve, bridge)
+        adjacent(sleeve, rear+"side-harness"+side)
+    return gaps
+
+
+def check_front_seats(bodies):
+    """Probe the lower seats along the outward axis in vehicle mm.
+
+    Rounded reference points from the model. Use the same datum on both sides
+    and test each intervening wall separately, including the corner bezel.
+    """
+    rows = []
+    for side, sign in (("l", -1.), ("r", 1.)):
+        def key(name):
+            return "front-bumper-"+name+"-"+side
+
+        for name, point, axis, radius, face, supports in [
+            ("inner", [26.6698, 356., 397.9], [-.946522, .124416, -.297686],
+             6.25, "inner-parking-sensor", ["inner-sensor-carrier"]),
+            ("corner", [148.7624, 646.415, 405.7], [-.752740, .641617, -.147341],
+             7., "corner-sensor", ["corner-sensor-ring", "fog-bezel"]),
+        ]:
+            origin = np.array(point)*[1., sign, 1.]
+            n = unit(axis)*[1., sign, 1.]
+            u = unit(np.cross([0., 0., 1.], n))
+            v = np.cross(n, u)
+            socket = key(name+"-parking-socket")
+
+            def hits(part, offset):
+                p = origin+offset
+                return ray(bodies[part], p-10.*n, p+10.*n)-10.
+
+            tip = hits(socket, 0.)
+            disc = hits(key(face), 0.)
+            require(len(tip) == 1 and len(disc) == 2 and .1 < disc[0]-tip[0] < 1.,
+                    (socket, "axial gap", tip, disc))
+            layers = []
+            for host in map(key, supports):
+                gap = bodies[host].min_gap(bodies[socket], 2.)
+                require(.2 < gap < .6, (host, socket, gap))
+                depths = []
+                for a in (np.arange(32)+.33)*np.pi/16:
+                    r = np.cos(a)*u+np.sin(a)*v
+                    require(not len(hits(host, (radius-.15)*r)), (host, a, "blocked bore"))
+                    wall = hits(host, (radius+.15)*r)
+                    require(len(wall) == 2 and 1. < wall[1]-wall[0] < 5. and tip[0] > wall[0],
+                            (host, a, "seat", wall, tip))
+                    depths.append(wall)
+                layers.append(dict(host=host, minimum_gap_mm=gap,
+                                   inner_lip_range_mm=[min(d[0] for d in depths), max(d[0] for d in depths)],
+                                   outer_lip_range_mm=[min(d[1] for d in depths), max(d[1] for d in depths)]))
+            rows.append(dict(socket=socket, face=key(face), origin_mm=origin.tolist(), axis=n.tolist(),
+                             radius_mm=radius, tip_mm=tip[0], face_back_mm=disc[0], supports=layers))
+    return rows
+
+
 def inspect(root):
     file = root/"vehicle.glb"
     models = {m.id: m for m in glb(file) if m.id.startswith(
-        ("rear-bumper-", "panels-rear-bumper-cover", "cladding-lower-rear-valance",
+        ("front-bumper-", "panels-front-bumper-cover", "rear-bumper-", "panels-rear-bumper-cover", "cladding-lower-rear-valance",
          "end-supports-rear-reinforcement"))}
     bodies = {k: v.solid() for k, v in models.items()}
     low = bodies["cladding-lower-rear-valance"]
@@ -135,6 +239,7 @@ def inspect(root):
 
     return dict(vehicle_sha256=sha256(file), fit_verified=False,
                 scope="Static digital interfaces only. No certification of mounts, electronics or sensing zones.",
+                front_seats=check_front_seats(bodies), loom_interfaces=check_looms(bodies),
                 bores=len(rows), radial_samples_per_bore=32, sensors=rows,
                 reflector_windows=ref, harness=harness)
 
@@ -148,4 +253,5 @@ if __name__ == "__main__":
     dest = args.out or args.root/"reports/parking-check.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(data, indent=2)+"\n")
-    print(data["bores"], "sensor bores,", len(data["reflector_windows"]), "reflector windows")
+    print(len(data["front_seats"]), "lower front seats,", data["bores"], "rear bores,",
+          len(data["loom_interfaces"]), "loom interfaces,", len(data["reflector_windows"]), "reflector windows")

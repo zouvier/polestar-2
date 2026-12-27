@@ -26,7 +26,126 @@ constexpr double pitch=3.82;
 V dock(const Plane& f,double delta=0.){
     return f.at({0.,boot-delta},lead);
 }
+// Optional front layout (SJ 1001860P, PDF p. 95, printed 94/146).
+// The wiring sheet gives connectivity only. GR-472677 distinguishes a
+// transverse inner outlet from the return on the corner unit. GR-473410
+// suggests a cross-car run with side drops, without locating the joints.
+// All routing, sizes and restraints below are illustrative estimates.
+constexpr V flankApproach{308.,794.1,543.},flankEnd{299.,782.1,541.6};
 } // namespace
+void frontLeads(Model& m,const openings::Hole& in,const openings::Hole& out){
+    using Frame=manifold::mat3x4;
+    const V Z{0.,0.,1.};
+    constexpr double branch=3.4,trunk=4.52;
+    const std::string basis="Illustrative front parking loom. Estimated route, sockets and dimensions. "
+                            "SJ 1001860P p. 95 shows six optional sensor positions. No pinout, part assignment or fit verification.";
+    auto pair=[&](const std::string& tag,Mat mat,const Solid& s){
+        m.both("Front bumper",tag,mat,s,Print::Skip,basis);
+    };
+    auto cyl=[](double r,double a,double b){
+        return Solid::Cylinder(b-a,r,r,{40}).Translate({0.,0.,a});
+    };
+    // Local +Z follows the cable. Reuse the flank mouth and tongue
+    // sections, with blind recesses and no inferred terminals.
+    auto outletSet=[&](const std::string& name,Solid foot,Frame frame,V offset){
+        auto post=[](double w,double h,double r,double a,double b){
+            return rectPost(0.,0.,w,h,r,a,b);
+        };
+        auto shell=post(18.6,10.46,4.85,-13.43,0.)-post(15.93,7.9,3.75,-10.52,1.);
+        auto plug=post(15.27,7.16,3.32,-9.,1.)+post(19.42,12.73,4.15,.51,6.8)
+                 +post(11.2,8.4,4.,6.5,9.1).Translate(offset);
+        auto relief=cyl(4.4,9.52,15.9)+cyl(5.05,9.7,11.2)+cyl(4.8,12.4,13.65);
+        pair(name+" parking socket",Black,foot+shell.Transform(frame));
+        pair(name+" parking plug",Graphite,plug.Transform(frame));
+        pair(name+" parking boot",Sill,relief.Translate(offset).Transform(frame));
+        return frame[3]+frame[2]*16.36+frame[0]*offset.x+frame[1]*offset.y;
+    };
+    // A stepped barrel is integral with each socket. The shoulder
+    // remains behind the support. The nose passes through it and
+    // stops just shy of the existing sensor face. All sizes estimated.
+    auto barrel=[](const openings::Hole& hole,double r,double back,double seat,double tip){
+        double land=hole.radius-.45;
+        return roundBody({{0.,-back},{r,-back},{r,-seat},{land,-seat},
+                          {land,-tip-.3},{land-.3,-tip},{0.,-tip}},40);
+    };
+    Plane inner{in.origin,in.axis};
+    auto h=normalize(cross(inner.u,Z));
+    V neck=inner.origin+h*17.3-Z*.6;
+    Frame across{h,Z,inner.u,neck+inner.u*17.45};
+    auto foot=barrel(in,6.85,10.1,5.94,2.06).Transform(inner.matrix());
+    auto web=rectPost(-5.,.3,11.6,8.1,1.8,-21.,-13.2).Transform(across);
+    // Dogleg at the boot to pass between the carrier and the Y399 rib.
+    auto a=outletSet("Inner",foot+web,across,{-4.8,-1.95,0.});
+    Plane corner{out.origin,out.axis};
+    auto axis=-corner.normal;
+    Frame back{corner.v,corner.u,axis,corner.origin+axis*32.6+corner.u*17.45};
+    auto base=barrel(out,8.45,22.5,7.18,.56)+cyl(10.43,-20.3,-10.2)
+             +rectPost(7.5,0.,18.4,15.6,2.2,-21.7,-16.8);
+    auto b=outletSet("Corner",base.Transform(corner.matrix()),back,V{0.});
+
+    // One branch sleeve per side. These are mechanical envelopes only.
+    // No splice positions or body-side feed location have been established.
+    V j{212.,673.,480.},u=normalize(V{1.,1.,0.}),w=cross(u,Z);
+    Frame split{u,Z,w,j};
+    auto hub=rectPost(0.,0.,40.,20.,5.,-8.,8.);
+    auto bore=[&](double r,double lo,double hi){return cyl(r+.47,lo,hi);};
+    hub=hub-bore(trunk,-21.,-13.).Rotate(0.,90.)
+           -bore(branch,13.,21.).Rotate(0.,90.);
+    for(double x:{-8.,8.})hub=hub-bore(branch,2.,12.).Rotate(90.).Translate({x,0.,0.});
+    auto stem=rectPost(0.,0.,9.,5.,1.5,-31.,-6.);
+    auto pad=rectPost(0.,0.,19.,14.,2.8,-32.25,-30.25);
+    pair("Parking loom junction",Graphite,(hub+stem+pad).Transform(split));
+
+    auto arm=[&](const std::string& tag,const Loop& points){
+        pair(tag,Seal,tube(openSpline(points,8),branch,16));
+    };
+    auto i=j-u*8.,c=j+u*8.;
+    // Follow the carrier, clear the top louvre and turn through the
+    // open gap between the aft duct lip and the radiator inlet chute.
+    arm("Inner parking lead",{a,a+inner.u*4.,{43.35,399.,395.35},{45.,407.,395.4},{50.,419.,395.4},
+        {62.,428.,394.5},{79.,434.,394.},{97.,440.,394.},{115.,446.,394.},
+        {132.,455.,380.7},{149.,470.,381.95},{160.5,488.,381.65},{172.,496.25,380.1},
+        {182.8,498.35,381.35},{195.6,510.,385.},{198.2,528.5,390.},{194.,560.,399.},
+        {184.,595.,407.},{186.,625.,422.},{197.8,651.5,433.5},i-Z*29.4,i-Z*15.2,i-Z*2.49});
+    arm("Corner parking lead",{b,b+axis*10.,{220.7,607.7,415.},{248.9,613.5,420.},
+        {261.3,642.4,427.1},{235.6,675.,431.2},c-Z*31.2,c-Z*14.,c-Z*2.49});
+    const V end=flankEnd,d=normalize(end-flankApproach);
+    arm("Flank parking extension",{end+d*.48,end+d*5.,{291.1,773.3,540.9},{280.2,767.8,540.},
+        {263.,756.,535.},{259.6,734.9,518.},{256.1,717.3,499.6},{244.4,705.4,486.},
+        j+u*35.,j+u*23.,j+u*13.49});
+    Plane seam{end,d};
+    pair("Flank parking ferrule",Graphite,(cyl(5.08,-5.,5.)-cyl(4.08,-6.,6.)).Transform(seam.matrix()));
+
+    // Drop below the reinforcement ends. One continuous tube across Y0.
+    Loop span{{45.,14.,529.},{45.,48.,529.},{46.,124.,531.},
+        {51.52,240.,522.},{55.,280.,522.},{58.48,320.,522.},{60.,357.,494.},
+        {61.,397.,464.},{65.,428.,458.},
+        {73.575,465.,460.},{82.,490.,460.},{90.425,515.,460.},
+        {94.,545.,455.},{98.,565.,444.},{108.,585.,438.},{119.,601.,439.},
+        {137.,614.,445.},{160.,625.,467.},j-u*50.,j-u*30.,j-u*13.49};
+    Loop crossCar;
+    for(auto p=span.rbegin();p!=span.rend();++p)crossCar.push_back(mirrorY(*p));
+    crossCar.insert(crossCar.end(),span.begin(),span.end());
+    m.add("Front bumper","Parking loom crossover",Seal,tube(openSpline(crossCar,8),trunk,18),
+          Print::Skip,basis);
+    // Open cable saddles. Standoffs follow section depths measured
+    // from the centreline to the cover return or duct wall.
+    auto guide=[&](V o,V along,double r,double reach,double slope=0.,V up={0.,0.,1.}){
+        V t=normalize(along);
+        auto ring=cyl(r+2.2,-5.,5.)-bore(r,-6.,6.)-box({-r-2.,0.,0.},{6.,1.6*r,12.});
+        auto post=box({(r+reach)/2.,0.,0.},{reach-r-1.8,4.,9.});
+        auto land=rectPost(0.,0.,15.,13.,2.8,reach-2.,reach).Rotate(0.,90.);
+        if(slope!=0.)land=land.Warp([=](V& p){p.x-=slope*p.y;});
+        return (ring+post+land).Transform(Frame{cross(up,t),up,t,o});
+    };
+    m.add("Front bumper","Parking loom centre saddle",Sill,guide({45.,0.,529.},{0.,1.,0.},trunk,35.35,.41),
+          Print::Skip,basis);
+    pair("Parking loom inner saddle",Sill,guide({55.,280.,522.},{.087,1.,0.},trunk,36.8,.23));
+    pair("Parking loom outer saddle",Sill,guide({82.,490.,460.},{.337,1.,0.},trunk,29.3));
+    // Turn this guide onto the duct ceiling behind the inner carrier.
+    pair("Inner parking duct saddle",Sill,
+         guide({97.,440.,394.},{3.,1.,0.},branch,9.35,0.,normalize(V{1.,-3.,0.})));
+}
 void parking(Model& model,const openings::Sensor& feature,const Solid& cover){
     const auto& name=feature.name;
     const bool front=name.starts_with("Front flank ");
@@ -103,8 +222,7 @@ void parking(Model& model,const openings::Sensor& feature,const Solid& cover){
     }
     add("gland",Seal,gland);
     if(front){
-        // Only the local lead past the first harness restraint.
-        // The rest of the network and handed splits are unresolved.
+        // Preserve the original short lead, saddle and end plane.
         const double side=f.origin.y>0.?1.:-1.;
         Loop path{dock(f,.67),dock(f,3.),dock(f,8.)};
         // Estimated U saddle on a fitted pad, on the inside of the
@@ -126,15 +244,19 @@ void parking(Model& model,const openings::Sensor& feature,const Solid& cover){
         path.push_back({376.,side*846.,524.});
         path.push_back({362.,side*843.6,539.});
         for(double t:{10.,5.,0.,-5.,-10.})path.push_back(seat.at({0.,t},depth));
-        for(auto p:Loop{{328.,816.,543.},{318.,804.2,543.},{308.,794.1,543.},
-                        {299.,782.1,541.6}}){
+        for(auto p:Loop{{328.,816.,543.},{318.,804.2,543.},flankApproach,flankEnd}){
             p.y*=side;path.push_back(p);
         }
         model.add("Front bumper","Front flank sensor harness"+name.substr(name.size()-2),Seal,
                   tube(openSpline(path,6),3.4,16),Print::Skip,
-                  "Approximate side branch to upper corner clip. Trunk and concealed connections omitted.");
+                  "Illustrative side branch to the parking loom ferrule. Estimated geometry and route.");
     }
 }
+} // namespace p2::assist
+
+#include "rear_parking_loom.hpp"
+
+namespace p2::assist {
 void rearLeads(Model& m){
     // The loom bridges the two sensor rows. Origins below are the
     // projections of these axes on the reference mouldings. Keep them
@@ -183,5 +305,6 @@ void rearLeads(Model& m){
               Graphite,side>0.?grip:mirror(grip),Print::Skip,
               "Two-path restraint in the harness study. Junction geometry and precise location unknown.");
     }
+    rear_parking_loom::append(m);
 }
 } // namespace p2::assist

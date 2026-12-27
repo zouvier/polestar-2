@@ -2,6 +2,18 @@
 
 The [online viewer](https://zouvier.github.io/polestar-2/) and [downloads](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) describe an independent reconstruction. All checks below compare digital representations. Physical interfaces and safe fit require measurements on the actual vehicle.
 
+## Parking sensor harnesses
+
+The stock assembly gains 41 parts, 30 at the front and 11 at the rear. Four existing lower front sensor faces now have sockets behind them. The socket barrels sit in bores cut through the inner carriers or the corner rings and fog bezels. The corner seat and its native STEP bezel use the same bore axis. The additional leads, plugs and supports are modeled as separate meshes. The original v2.0.0 downloads are unchanged.
+
+[SJ 1001860P, PDF p. 95](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=95) (printed 94/146, 4J1 Parking Assistance FAP) shows the optional PAS_3_G3 layout. Each bumper has two inner, two outer and two side sensors. The four lower front device links select the individual faces. The other eight show one face each as a group example. The labels `Front_Bumper` and `Rear_Bumper` identify harness groups with 34 and 23 related parts. The controller 4/184 and connections 94/512 (body) and 94/541 (floor) have no 3D links. The rear cap marks the end of the estimated branch. The diagram gives no coordinates for it.
+
+The [front](https://sweden-parts.pl/schemat/wiazka-przewodow-zderzak-przedni-p-033103703300-30900c8af8a3ebf06) and [rear](https://sweden-parts.pl/schemat/wiazka-przewodow-zderzak-tylny-p-033103706200-20900c8af8a3ec277) harness drawings (GR-473410 and GR-474394) each identify the complete harness at position 1. The 11 front and nine rear numbers remain separate alternatives. The [front](https://sweden-parts.pl/schemat/wspomaganie-parkowania-przod-p-033103608000-10900c8af88f062ce) and [rear](https://sweden-parts.pl/schemat/wspomaganie-parkowania-tyl-p-033103606600-10900c8af88f062cf) sensor drawings (GR-472677 and GR-472678) guide placement and outlet orientation. Only the front side pair and six rear plugs carry the [candidate housing reference 31682642](https://sweden-parts.pl/schemat/obudowy-i-zaciski-7-1-8-999-p-033103703144-20900c8af89176fd6). The four lower front plugs remain unidentified.
+
+Routes, junctions, clips, socket shapes and hole sizes are estimates. The drawings do not establish fitted equipment, pin assignments, splice positions or the location of either vehicle connection. Use these shapes for orientation only. Check real interfaces and tolerances separately before printing any prototype.
+
+Run `python tools/parking-check.py review-model` on a generated set. The check probes each of the four front seats at 32 angles, checks the six rear sensor stacks and measures gaps at 59 harness interfaces. In `reports/parking-check.json` the lower front depths are signed distances in millimeters from the model datum along the outward axis. A positive gap in this static model cannot establish clip retention or service clearance.
+
 ## Door trim and lamp revision
 
 The [new panel joints](PANEL-JOINTS.md) preserve all 5,380 stock component IDs and the existing motion tracks. The stock GLB has 23,545,030 triangles and SHA-256 `06e5be640b73a67ea288a9ea0cbb69c50b071bbcf443bddff6761b5e5db164a1`. Compared with the windshield revision, 25 parts changed shape and six more changed only in baked shading.
@@ -26,13 +38,13 @@ The [diagram index](../config/assemblies.json) records 4,139 printed numbers acr
 There are two ways from a drawing to the car.
 
 - A number links to a model part only where the part reference cites the same drawing and code. On the factory wheels, 603 distinct numbers make 1,327 links to 1,057 components across 665 drawing and number combinations. A repeated code cannot locate a specific occurrence on its own. The viewer shows the confidence of the individual reference.
-- A drawing can also show a related assembly, a nearby part or a different configuration as context. These shortcuts never assign a number. Ten drawings have no reliable 3D location. Where a circuit is relevant, the PDF links use the same page numbers as the wiring index.
+- A drawing can also show a related assembly, a nearby part or a different configuration as context. The 912 shortcuts reach 659 distinct parts. These shortcuts never assign a number. Ten drawings have no reliable 3D location. Where a circuit is relevant, the PDF links use the same page numbers as the wiring index.
 
 Check the index with `node --test viewer/*.test.mjs`. Run `node viewer/assembly-check.mjs http://127.0.0.1:8000/ review-model` against the matching streamed build, or pass the file URL of its standalone document instead of the HTTP URL. The browser check covers desktop and phone, a left glass run and its return path, a shared fastener, a complete bumper harness, an unavailable location, option groups, copying and reuse of loaded geometry. The checker blocks requests to external hosts.
 
 ## Wiring lookup
 
-The [drawing list](../config/wiring.json) uses PDF page numbers for links and preserves printed sheet numbers for search. The [fuse cross-reference](../config/fuse-links.json) lists the two distribution diagrams separately. The US manual remains the source for ratings. A device can appear on several drawings. A 3D link may identify a component or its larger assembly. See [SJ 1001860P, p. 1](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=1) for the limits of the interim diagrams.
+The [drawing list](../config/wiring.json) uses PDF page numbers for links and preserves printed sheet numbers for search. The [fuse cross-reference](../config/fuse-links.json) lists the two distribution diagrams separately. The US manual remains the source for ratings. The 58 system drawings contain 227 rows with 150 distinct keys. Their 295 links reach 234 parts. Of those parts, 28 have individual links and 206 are group examples. The 54 context rows have no model links. A device can appear on several drawings. A 3D link may identify a component or its larger assembly. See [SJ 1001860P, p. 1](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=1) for the limits of the interim diagrams.
 
 Run `node --test viewer/*.test.mjs` and `node viewer/wiring-check.mjs http://127.0.0.1:8000/ review-model` against a local build. For the standalone viewer, replace the URL with the file URL of `Open model.html`. The browser checks verify PDF targets, search, selection and return navigation. They do not validate installed wiring, pinouts or repair procedures.
 
@@ -40,7 +52,7 @@ Run `node --test viewer/*.test.mjs` and `node viewer/wiring-check.mjs http://127
 
 The [MY24 E400V36 catalogue](https://sweden-parts.pl/schematy/polestar-2/?rok=2024&silnik=E400V36) is an index of possible applications. Equipment, market and production changes matter even within this selection. Each result links to its own evidence. A drawing that identifies a complete unit does not prove the number of a smaller piece.
 
-On factory20, the 5,380 component IDs include 2 documented matches, 368 candidates and 690 possible matches. The remaining 4,320 have no applicable OE or manufacturer match. Kits and separate references stay outside that count. Across the catalogue, 3,005 distinct normalized strings include alternate spellings and non-OE identifiers.
+On factory20, the 5,421 component IDs include 2 documented matches, 368 candidates and 690 possible matches. The remaining 4,361 have no applicable OE or manufacturer match. Kits and separate references stay outside that count. Across the catalogue, 3,005 distinct normalized strings include alternate spellings and non-OE identifiers.
 
 `viewer/stream-check.mjs` compares the records and confidence level against every exported factory component and checks aliases and wheel choices. For groups with multiple references, the strongest applicable OE or manufacturer evidence sets the search filter. Each number retains its own status in the details and export. Compare the model CSV with the same build of the viewer. The release files on v2.0.0 retain the earlier catalogue.
 

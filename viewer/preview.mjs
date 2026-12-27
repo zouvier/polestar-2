@@ -80,7 +80,66 @@ function fixSlivers(indices,p,n,minCos=0){
   }
 }
 
-function simplifyPart(r,geo){
+// Split normals can share a point. Count each directed edge once on
+// welded positions and require a reverse edge, then count V - E + F.
+function closedEuler(indices,p){
+  const points=new Map(),edges=new Set(),v=new Uint32Array(p.length/3);
+  for(const i of indices){
+    if(v[i])continue;
+    const key=p.subarray(3*i,3*i+3).join();
+    if(!points.has(key))points.set(key,points.size+1);
+    v[i]=points.get(key);
+  }
+  const stride=points.size+1;
+  for(let i=0;i<indices.length;i++){
+    const a=v[indices[i]],b=v[indices[i%3===2?i-2:i+1]],edge=a*stride+b;
+    if(a===b||edges.has(edge))return NaN;
+    edges.add(edge);
+  }
+  for(const edge of edges){
+    const a=Math.floor(edge/stride),b=edge%stride;
+    if(!edges.has(b*stride+a))return NaN;
+  }
+  return points.size-edges.size/2+indices.length/3;
+}
+
+// Even with all the first pass vertices locked, another reduction can
+// change distant diagonals. Transfer only the patches touching a turn.
+// At a shared directed edge, visit the same side in the other reduction.
+// Else cross within this one. Weld for adjacency only, keeping split normals.
+function refineTurns(coarse,fine,grid,turn,precise){
+  const weld=simplify.generatePositionRemap(grid,3);
+  const edge=(a,b)=>weld[a]*weld.length+weld[b];
+  const meshes=[coarse,fine],owners=[new Map(),new Map()],todo=[];
+  const seen=meshes.map(ix=>new Uint8Array(ix.length/3));
+  for(const [s,ix] of meshes.entries())for(let i=0;i<ix.length;i+=3){
+    for(let k=0;k<3;k++)owners[s].set(edge(ix[i+k],ix[i+(k+1)%3]),i);
+    if(s&&ix.subarray(i,i+3).some(v=>turn[v]))todo.push([s,i]);
+  }
+  while(todo.length){
+    const [s,i]=todo.pop(),ix=meshes[s];
+    assert(i!==undefined,"Open roof return");
+    if(seen[s][i/3])continue;
+    seen[s][i/3]=1;
+    for(let k=0;k<3;k++){
+      const a=ix[i+k],b=ix[i+(k+1)%3],next=owners[1-s].get(edge(a,b));
+      if(next!==undefined)todo.push([1-s,next]);
+      else todo.push([s,owners[s].get(edge(b,a))]);
+    }
+  }
+  const result=[];
+  for(const [s,ix] of meshes.entries())for(let i=0;i<ix.length;i+=3){
+    if(seen[s][i/3]===s)result.push(ix[i],ix[i+1],ix[i+2]);
+  }
+  // Restore the same position on both sides of every normal split.
+  for(let i=0;i<turn.length;i++)if(turn[i])turn[weld[i]]=1;
+  for(let i=0;i<turn.length;i++)if(turn[weld[i]])precise.push(i);
+  return Uint32Array.from(result);
+}
+
+const backlight="glazing-seals-heated-rear-glass-seal";
+const rearInner=/^aperture-supports-c-pillar-inner-[lr]$/;
+function simplifyPart(r,geo,extended,precise,foot){
   const {position,normal}=geo.attributes,id=r.component_id;
   // These tiny letters are modelled in relief. Collapsing their faces
   // mixes the ink and substrate, which makes the door label unreadable.
@@ -102,8 +161,13 @@ function simplifyPart(r,geo){
     const k=i%3;
     return r.min[k]+packed(r,k,x)/65535*(r.max[k]-r.min[k]);
   });
-  const simplifyTo=(p,w,flags,locks=null,budget=target)=>simplify.simplifyWithAttributes(geo.index.array,p,3,
-    normal.array,3,Array.isArray(w)?w:[w,w,w],locks,budget,wheel||bright||seal ? .0012 : .004,[...flags,"ErrorAbsolute"])[0];
+  const inner=extended&&rearInner.test(id),rubber=foot&&id===backlight;
+  // The moving seal and its backing share a shallow sightline. Keep
+  // the same exposed pressing filter with a tighter error limit (m).
+  const tolerance=rubber ? .00025 : foot&&id===pressing ? .0004 :
+    wheel||bright||seal ? .0012 : inner ? .0005 : .004;
+  const simplifyTo=(p,w,flags,locks=null,budget=target,limit=tolerance)=>simplify.simplifyWithAttributes(geo.index.array,p,3,
+    normal.array,3,Array.isArray(w)?w:[w,w,w],locks,budget,limit,[...flags,"ErrorAbsolute"])[0];
   // Preserve split normals, especially where a shallow lip rolls away.
   if(panel||trim||seal){
     // The windscreen bead needs long, narrow triangles along the lip.
@@ -141,18 +205,63 @@ function simplifyPart(r,geo){
       if(revised<error){best=retry;error=revised;}
     }
     if(header||rearCut||/^panels-front-fender-[lr]$/.test(id))fixSlivers(best,grid,normals);
+    // At the rear opening, keep the steep walls of the folded header
+    // and the rolled inboard edge of the rail. Grid coordinates in metres.
+    const roof=id==="panels-roof-header";
+    if(extended&&(roof||/^panels-rear-quarter-and-roof-rail-[lr]$/.test(id))){
+      locks.fill(0);
+      for(const i of best)locks[i]=1;
+      const turn=new Uint8Array(position.count);
+      for(let a=0;a<grid.length;a+=3){
+        const x=grid[a],y=Math.abs(grid[a+2]),z=grid[a+1];
+        if(roof ? x<3.44&&y>.608&&z>1.345&&Math.abs(normal.array[a])>.88 :
+          Math.abs(x-3.44)<.005&&y<.618&&z>1.372)turn[a/3]=locks[a/3]=1;
+      }
+      const fine=simplifyTo(grid,weight,flags,locks);
+      fixSlivers(fine,grid,normals,.1);
+      const result=refineTurns(best,fine,grid,turn,precise);
+      for(const i of precise)grid.set(position.array.subarray(3*i,3*i+3),3*i);
+      fixSlivers(result,grid,normals);
+      return result;
+    }
     return best;
+  }
+  if(rubber){
+    // The moving strip folds back at both lower corners. Preserve the
+    // side walls and the corner section, including both normal splits.
+    const locks=new Uint8Array(position.count);
+    for(let a=0;a<grid.length;a+=3){
+      if(Math.abs(grid[a+2])<=.55)continue;
+      if(grid[a]>4.14||Math.abs(normal.array[a+2])>.5)locks[a/3]=1;
+      precise.push(a/3);
+      grid.set(position.array.subarray(a,a+3),a);
+    }
+    const strip=simplifyTo(grid,.002,[],locks);
+    fixSlivers(strip,grid,normal.array.map(v=>Math.round(127*v)/127),.3);
+    return strip;
   }
   // Only the upper outboard flanges are visible through the closed joints.
   // Retain actual outward-facing pressing triangles with consistent normals.
   if(id===pressing){
-    const shell=simplifyTo(position.array,.02,["Permissive"]),strip=[];
+    const shell=simplifyTo(foot?grid:position.array,.02,["Permissive"]),strip=[];
+    const normals=foot?normal.array.map(v=>Math.round(127*v)/127):normal.array;
     for(let j=0;j<shell.length;j+=3){
       const face=shell.subarray(j,j+3);
       if(face.some(i=>grid[3*i+1]>1&&Math.abs(grid[3*i+2])>.35)&&
-         face.some(i=>normal.array[3*i+1]>0)&&!deviationArea(face,grid,normal.array,null,.3))strip.push(...face);
+         face.some(i=>normal.array[3*i+1]>0)&&!deviationArea(face,grid,normals,null,.3))strip.push(...face);
     }
     return Uint32Array.from(strip);
+  }
+  if(inner){
+    // Keep both faces of the inboard shoulder at the top of each
+    // C-pillar. A tighter error limit keeps the thin walls apart.
+    const locks=new Uint8Array(position.count);
+    for(let a=0;a<grid.length;a+=3){
+      if(grid[a]>3.4&&grid[a+1]>1.25&&Math.abs(grid[a+2])<.58)locks[a/3]=1;
+    }
+    const post=simplifyTo(grid,.002,[],locks);
+    fixSlivers(post,grid,normal.array.map(v=>Math.round(127*v)/127),.3);
+    return post;
   }
   const fast=simplifyTo(position.array,.002,["Permissive"]);
   if(id===roofSeal){
@@ -201,6 +310,19 @@ function simplifyPart(r,geo){
     const retry=simplifyTo(grid,.002,["Permissive"],locks,budget);
     if(retry.length<=budget&&!deviationArea(retry,grid,normals))return retry;
   }
+  // Screw recesses, clip shoulders and bored sheets can fold or close
+  // a hole well below the area threshold. Check the actual display grid.
+  if(/-(?:heel-clip|plate-[^-]+-screw)-|-(?:plate-carrier|receiver-tray)$/.test(id)){
+    const normals=normal.array.map(v=>Math.round(127*v)/127);
+    const shell=closedEuler(geo.index.array,position.array);
+    if(Number.isFinite(shell)&&(deviationArea(fast,grid,normals,null,.01)||closedEuler(fast,grid)!==shell)){
+      // Request 0.75 mm absolute error with split normals. Retain at most
+      // one fifth of the original faces and add at most 512 to the fast pass.
+      const retry=simplifyTo(grid,.002,["Regularize"],null,target,.00075);
+      if(retry.length&&retry.length<=Math.min(r.i/5,fast.length+3*512)&&
+         !deviationArea(retry,grid,normals,null,.1)&&closedEuler(retry,grid)===shell)return retry;
+    }
+  }
   const error=deviationArea(fast,grid,normal.array);
   if(error<500)return fast;
   // Try preserving seams on thin parts. Bound the per-part increase to
@@ -223,13 +345,17 @@ function shortenDeltas(indices){
 
 export async function buildPreview(src,read){
   await simplify.ready;
+  // The longer header flares beyond 613 mm on both hands.
+  const extended=src.layers.exterior.some(r=>r.component_id==="panels-roof-header"&&Math.min(-r.min[2],r.max[2])>.613);
+  // The stepped lower foot extends outboard of both conventional corners.
+  const foot=src.layers.exterior.some(r=>r.component_id===backlight&&Math.min(-r.min[2],r.max[2])>.636);
   const ranges={},chunks=[];
   let offset=0,triangles=0;
   for(const layer of ["exterior","cabin",src.selected])for(const r of src.layers[layer]){
     if(!include(layer,r)||ranges[r.blob])continue;
     const geo=decodeGeometry(r,gunzipSync(read(r.blob)));
     const {position,normal,color,uv}=geo.attributes;
-    const indices=simplifyPart(r,geo);
+    const precise=[],indices=simplifyPart(r,geo,extended,precise,foot);
     // Local vertex remap keeps original split normals, UVs and baked shading.
     const [remap,count]=simplify.compactMesh(indices);
     assert(count>0&&count<=65535&&indices.length%3===0,r.component_id);
@@ -247,11 +373,24 @@ export async function buildPreview(src,read){
     }
     ranges[r.blob]=[offset,count,indices.length];
     triangles+=indices.length/3;
-    if(r.component_id===roofSeal||r.component_id===leftPost)shortenDeltas(indices);
+    if(r.component_id===roofSeal||r.component_id===leftPost||(foot&&r.component_id===backlight)||
+      (extended&&(r.component_id==="panels-roof-header"||rearInner.test(r.component_id))))shortenDeltas(indices);
     const packedIndex=packIndices(indices),restored=unpackIndices(packedIndex);
     assert(indices.every((v,i)=>v<count&&v===restored[i]),r.component_id);
     for(const field of [tex,pos,packedIndex,norm,colors]){
       chunks.push(Buffer.from(field.buffer));offset+=field.byteLength;
+    }
+    // A 16-bit transverse step can mask the reveal between the folds.
+    // Keep the normal block layout and append the original coordinates
+    // only at these turns. Older ranges have no fourth entry.
+    if(precise.length){
+      const keep=precise.filter(i=>remap[i]<count).sort((a,b)=>remap[a]-remap[b]);
+      const points=new Float32Array(3*keep.length),ids=Uint16Array.from(keep,i=>remap[i]);
+      keep.forEach((v,i)=>points.set(position.array.subarray(3*v,3*v+3),3*i));
+      ranges[r.blob].push(keep.length);
+      const align=(4-offset%4)%4;
+      chunks.push(Buffer.alloc(align),Buffer.from(points.buffer),Buffer.from(ids.buffer));
+      offset+=align+points.byteLength+ids.byteLength;
     }
     const pad=(4-offset%4)%4;
     chunks.push(Buffer.alloc(pad));offset+=pad;

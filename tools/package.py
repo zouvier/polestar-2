@@ -159,7 +159,8 @@ def release(base):
 
 
 def source():
-    src = [Path(p) for p in ("README.md", "LICENSE", "CMakeLists.txt", ".gitignore")]
+    roots = ("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "CMakeLists.txt", ".gitignore")
+    src = [Path(p) for p in roots]
     for folder in ("config", "docs", "examples", "include", "src", "tests", "tools", "viewer"):
         src.extend(files(Path(folder)))
     return {f.as_posix(): f for f in src}
@@ -193,7 +194,9 @@ def archive(dest, name, contents, create):
         raise ValueError(filename)
     hashes = manifest(contents)
     if create and not filename.exists():
-        with ZipFile(temp, "x", compression=ZIP_DEFLATED, compresslevel=5, allowZip64=True) as arc:
+        with ZipFile(
+            temp, "x", compression=ZIP_DEFLATED, compresslevel=5, allowZip64=True, strict_timestamps=False
+        ) as arc:
             arc.writestr(name + "/" + SEAL, hashes)
             for key, item in sorted(contents.items()):
                 member = name + "/" + key

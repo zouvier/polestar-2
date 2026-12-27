@@ -268,6 +268,34 @@ Loop panoramaBead(V p,V extension,double depth) {
     }
     return profile;
 }
+// Estimated free section of the moving rear window seal, in body mm.
+// The visible bead stays seated. Its shank carries a rounded foot below
+// the glass edge and folded sheet where the inner pressing runs out.
+void rearGlassFoot(Loop& profile,V p,V extension,bool side){
+    const double weight=side?ease((p.x-3878.)/20.)*ease((4176.-p.x)/6.9):0.;
+    if(weight==0.)return;
+    if(profile.size()!=16)throw std::logic_error("Unexpected backlight seal section");
+    const double in=ease((p.x-3945.)/22.);
+    const double out=ease((p.x-3894.)/13.)*(1.-.98*ease((p.x-4167.)/3.));
+    const double hand=std::copysign(1.,p.y);
+    const double rake=.08*ease((p.x-4141.)/29.);
+    auto point=[&](double outward,double down){
+        const double x=2.45*extension.x+rake*(down-6.25);
+        return p+V{x,hand*outward,-down-.44*x};
+    };
+    // Follow the taper in the hem. Leave the outer end clear as the
+    // window and seal lift away from the pressing together.
+    const double width=5.84-.70*ease((p.x-3958.)/162.)-.15*ease((3958.-p.x)/60.)
+        +.07*ease((p.x-4133.)/32.);
+    const double left=1.60-4.65*in,right=3.35+(width-3.35+.18*extension.x)*out;
+    // Keep both shoulders of the original rounded rectangle. Only
+    // the six samples between them swing down into the return.
+    const std::array<V,6> foot{
+        point(1.6,15.35),point(left,15.98),point(left+.17,17.60),
+        point(right-.17,17.60),point(right,15.98),point(3.28,15.35)};
+    for(size_t j=0;j<foot.size();++j)
+        profile[9+j]+=(foot[j]-profile[9+j])*weight;
+}
 void gasket(Model& m,const Patch& panel,const GlassNet& net){
     std::vector<Loop> rings;
     // Short chords around the swept rear corners keep the inside of
@@ -325,6 +353,7 @@ void gasket(Model& m,const Patch& panel,const GlassNet& net){
                 profile[j]+=(p+V{0.,i==1?q.x:-q.x,q.y}-profile[j])*w;
             }
         }
+        if(net.name==backlight.name)rearGlassFoot(profile,p,extension,i==1||i==3);
         rings.push_back(profile);
     }
     m.add("Glazing seals",net.name+" seal",Seal,loftRings(rings,false));

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {gzipSync,gunzipSync} from "node:zlib";
-import {BoxGeometry,Mesh,MeshBasicMaterial,Raycaster,TorusGeometry,Vector3} from "three";
+import {BoxGeometry,ExtrudeGeometry,LatheGeometry,Mesh,MeshBasicMaterial,Path,Raycaster,
+  Shape,TorusGeometry,Vector2,Vector3} from "three";
 import {mergeVertices} from "three/addons/utils/BufferGeometryUtils.js";
 import {buildPreview} from "./preview.mjs";
 import {previewGeometry} from "./geometry.js";
@@ -96,3 +97,95 @@ test("a short glass-side return at the left post keeps its clear edge",async()=>
   }
   assert(geo.index.count<lip.index.count);
 });
+
+test("sparse preview positions preserve old ranges, indices and split normals",()=>{
+  const r={min:[0,0,0],max:[1,1,1]};
+  // Three vertices and two corrections. Nine normal bytes require padding.
+  const bytes=new Uint8Array(64);
+  new Uint16Array(bytes.buffer,0,9).set([0,0,0,65535,0,0,0,65535,0]);
+  new Uint16Array(bytes.buffer,18,3).set([0,1,2]);
+  new Int8Array(bytes.buffer,24,9).set([0,0,127,0,0,127,0,0,127]);
+  const values=new Float32Array(bytes.buffer,36,6),ids=new Uint16Array(bytes.buffer,60,2);
+  values.set([0,0,.000001,0,1,.000002]);
+  ids.set([0,2]);
+  const unpack=()=>previewGeometry(r,bytes,[0,3,3,2]);
+  const old=previewGeometry(r,bytes,[0,3,3]),geo=unpack();
+  assert.deepEqual(old.index.array,geo.index.array);
+  assert.deepEqual(old.attributes.normal.array,geo.attributes.normal.array);
+  assert.deepEqual(Array.from(geo.attributes.position.array),[0,0,values[2],1,0,0,0,1,values[5]]);
+  assert.equal(old.attributes.position.getZ(0),0);
+  assert.throws(()=>previewGeometry(r,bytes,[0,3,3,4]),/position count/);
+  for(const i of [0,3]){
+    ids[1]=i;
+    assert.throws(unpack,/preview vertex/);
+  }
+  ids[1]=2;values[0]=NaN;
+  assert.throws(unpack,/preview coordinate/);
+});
+
+// Test the decoded shell, including seams where one point has several normals.
+function checkShell(geo,source,euler){
+  const {position,normal}=geo.attributes,ix=geo.index.array;
+  assert(ix.length>0&&ix.length<=source.index.count/5);
+  const points=new Set(),edges=new Map();
+  for(let i=0;i<ix.length;i+=3){
+    const face=ix.subarray(i,i+3),sum=new Vector3();
+    const p=Array.from(face,v=>new Vector3().fromBufferAttribute(position,v));
+    for(const v of face)sum.add(new Vector3().fromBufferAttribute(normal,v));
+    const names=p.map(v=>v.toArray().join());
+    for(let k=0;k<3;k++){
+      const a=names[k],b=names[(k+1)%3];
+      points.add(a);
+      assert(!edges.has(a+"/"+b),"Repeated directed edge");
+      edges.set(a+"/"+b,b+"/"+a);
+    }
+    assert(p[1].sub(p[0]).cross(p[2].sub(p[0])).dot(sum)>0,"Invalid face");
+  }
+  for(const opposite of edges.values())assert(edges.has(opposite),"Missing reverse edge");
+  assert.equal(points.size-edges.size/2+ix.length/3,euler);
+}
+
+for(const [id,steps] of [["sample-plate-side-screw-a",64],["sample-heel-clip-b",80]]){
+  test(id+" preserves a narrow shoulder and central bore",async()=>{
+    const section=[[2,-3],[6,-3],[6,-2],[3,-2],[3,1],[6,1],[6,2],[2,2],[2,-3]];
+    const ring=new LatheGeometry(section.map(([x,y])=>new Vector2(x/1000,y/1000)),steps);
+    const source=mergeVertices(ring.translate(.1,.5,.7).deleteAttribute("uv"),1e-7);
+    const geo=await reduce(id,source);
+    checkShell(geo,source,0);
+    const mesh=new Mesh(geo,new MeshBasicMaterial());
+    for(const y of [-.0025,0,.0015]){
+      const ray=new Raycaster(new Vector3(.11,.5+y,.7001),new Vector3(-1,0,0));
+      const [hit]=ray.intersectObject(mesh);
+      assert(hit&&Math.abs(hit.point.x-(y ? .106 : .103))<.001);
+    }
+  });
+}
+
+for(const [id,depth] of [["sample-plate-carrier",1.5],["sample-receiver-tray",2.5]]){
+  test(id+" keeps two open holes and a closed rim",async()=>{
+    // Two through-holes in a thin sheet. Smooth the bores and split the rim.
+    const shape=new Shape();
+    shape.moveTo(-42,-16);shape.lineTo(-42,16);
+    shape.lineTo(42,16);shape.lineTo(42,-16);shape.closePath();
+    for(const x of [-34,34]){
+      const hole=new Path();
+      hole.absarc(x,0,2.8,0,2*Math.PI);
+      shape.holes.push(hole);
+    }
+    const sheet=new ExtrudeGeometry(shape,{depth,curveSegments:48,bevelEnabled:false});
+    const {position,normal}=sheet.attributes;
+    for(let i=0;i<position.count;i++){
+      const x=position.getX(i),y=position.getY(i);
+      if(Math.abs(normal.getZ(i))>.5||Math.abs(x)>=42||Math.abs(y)>=16)continue;
+      normal.setXYZ(i,(Math.sign(x)*34-x)/2.8,-y/2.8,0);
+    }
+    sheet.scale(.001,.001,.001).translate(1,.9,.1);
+    const source=mergeVertices(sheet.deleteAttribute("uv"),1e-7),geo=await reduce(id,source);
+    checkShell(geo,source,-2);
+    const mesh=new Mesh(geo,new MeshBasicMaterial());
+    for(const x of [.966,1.034])for(const offset of [.001,.0035]){
+      const ray=new Raycaster(new Vector3(x,.9+offset,.11),new Vector3(0,0,-1));
+      assert.equal(ray.intersectObject(mesh).length,offset<.0028?0:1);
+    }
+  });
+}

@@ -20,6 +20,30 @@ def local(d,y,h):return np.array([3086.5,y,652.])+along*d+up*h
 def frame(pose,p):return pose[:3,:3]@p+pose[:3,3]
 
 
+def keyed_foot(at,pin,foot,hand):
+    # Keep all original 515.5 rays. Check the +X key, pocket and +Z
+    # entry explicitly, including intact bore sectors on the other side.
+    def expect(key,station,direction,radius):
+        centre=local(0,hand*station,0)
+        reach=radius+.24
+        hits=at(key,0).ray_cast(centre,centre+direction*reach)
+        actual=[h.distance*reach for h in hits]
+        require(len(actual)==1 and abs(actual[0]-radius)<.065,
+                f"Joint {key} at Y {hand*station}, radius {actual} versus {radius}")
+    for a in np.arange(16)*(np.pi/8)+.071:
+        direction=np.cos(a)*up+np.sin(a)*along
+        x,_,z=direction
+        # The fixed directions avoid the radiused corners. In the keyed
+        # sector the flat tip is at X +7.8, the slot end at Z +8.35.
+        tip=x>0 and abs(7.8*z)<.95*x
+        pocket=min(x,z)*8.35 > -1.8
+        gate=z>0 and abs(8.35*x)<1.45*z
+        expect(pin,515.5,direction,7.8/x if tip else 5.9)
+        expect(foot,515.5,direction,8.35 if pocket else 6.4)
+        expect(pin,518.5,direction,5.9)
+        expect(foot,518.5,direction,8.35/z if gate else 6.4)
+
+
 def radial(at,fold):
     # Measure both endpoints of each radial comparison on the actual GLB
     # and demand stock, sleeve and pin are present in the same transverse slice.
@@ -47,7 +71,12 @@ def radial(at,fold):
             k=p+'backrest-'+('common-pin' if j=='divider' else 'outboard-pin'+suffix)
             for step in (0,fold):
                 circle(j,local(0,y,0),(up,along),[(k,0,[5.9]),(t+j+'-pivot-sleeve'+suffix,step,[6.4,8.83]),(t+'backrest-carrier'+suffix,step,[9.15])])
-        circle('foot',local(0,s*515.5,0),(up,along),[(p+'backrest-outboard-pin'+suffix,0,[5.9]),(p+'backrest-side-foot'+suffix,0,[6.4])])
+        pin=p+'backrest-outboard-pin'+suffix
+        foot=p+'backrest-side-foot'+suffix
+        # Both round lands remain inside the receiver. The stock 515.5
+        # section now crosses a keyed shaft and a quarter-turn recess.
+        circle('foot',local(0,s*512.,0),(up,along),[(pin,0,[5.9]),(foot,0,[6.4])])
+        keyed_foot(at,pin,foot,s)
         circle('striker',local(43.,s*520.,312.),(up,along),[(p+'rear-catch-pin'+suffix,0,[5.3]),(p+'rear-catch-pocket'+suffix,0,[5.8])])
         a='backrest-r-armrest-pin'+suffix
         b='backrest-r-through-load-pin'+suffix

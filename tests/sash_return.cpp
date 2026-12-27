@@ -80,6 +80,50 @@ void check(const Model& model,bool front,bool right){
     require(challenge.Status()==Solid::Error::NoError&&challenge.Volume()>1.,track+" missed offset pane");
     std::cout<<track<<" guide, waist and pane checks passed\n";
 }
+
+// Check the actual outline of each moving trim independently. The
+// estimated reveal is the projected X width. Check 3D clearance separately.
+void checkReveal(const Model& model,bool right){
+    std::string hand=right?" R":" L";
+    auto part=[&](std::string name)->const Solid&{
+        for(auto& p:model.parts)if(p.name==name+hand)return p.solid;
+        throw std::runtime_error("Missing "+name+hand);
+    };
+    auto& front=part("Front door B post applique");
+    auto& rear=part("Rear door B post applique");
+    auto& a=part("Front door sash outer pressing");
+    auto& b=part("Rear door sash outer pressing");
+    auto split=[&](double z,const Solid& lead,const Solid& trail,double limit){
+        auto hit=[&](const Solid& s,double x){
+            return !s.RayCast({x,right?860.:-860.,z},{x,right?620.:-620.,z}).empty();
+        };
+        auto edge=[&](const Solid& s,bool leading){
+            double datum=2480.+.23*(z-1006.);
+            double lo=datum-12.,hi=datum+12.;
+            require(hit(s,lo)==leading&&hit(s,hi)!=leading,"Missing post edge"+hand);
+            for(int i=0;i<16;++i){
+                double x=(lo+hi)*.5;
+                if(hit(s,x)==leading)lo=x;
+                else hi=x;
+            }
+            return (lo+hi)*.5;
+        };
+        double x=edge(lead,true),y=edge(trail,false);
+        require(y-x>2.20&&y-x<limit,"Post reveal"+hand+" at "+std::to_string(z));
+        for(double t:{.1,.5,.9}){
+            double u=mix(x,y,t);
+            require(!hit(a,u)&&!hit(b,u),"Exposed post pressing"+hand);
+        }
+        return (x+y)*.5;
+    };
+    double bottom=split(1040.,front,rear,2.30);
+    for(int z=1050;z<1340;z+=10)split(z,front,rear,2.30);
+    double rise=split(1340.,front,rear,2.30)-bottom;
+    require(rise>69.5&&rise<71.,"Post rake"+hand);
+    split(1034.,front,part("Rear door belt moulding"),2.40);
+    split(1355.,part("Front door header reveal strip"),part("Rear door header reveal strip"),2.55);
+    require(front.MinGap(rear,3.)>2.,"Crowded post trims"+hand);
+}
 } // namespace
 
 int main()try{
@@ -87,5 +131,6 @@ int main()try{
     p2::addDoorSashes(model,p2::buildSkin());
     p2::addDoorCards(model);
     for(bool right:{false,true})for(bool front:{true,false})check(model,front,right);
+    for(bool right:{false,true})checkReveal(model,right);
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}

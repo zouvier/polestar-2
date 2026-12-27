@@ -42,7 +42,7 @@
 #include "p2/mouldings.hpp"
 #include "p2/cooling.hpp"
 #include "mount_fasteners.hpp"
-#include "wheel_speed_seats.hpp"
+#include "pickup_leads.hpp"
 #include "release_light.hpp"
 #include "moulded_cad.hpp"
 #include "p2/shocks.hpp"
@@ -683,8 +683,14 @@ Items pullFasteners(){
     }
     return result;
 }
+struct PlugTools : mounts::NativeTools {
+    static Body tongue(const Poly& side){
+        return {Tools::roundedPlate(pack_design::fillet(side,.18),-2.18,2.18,.12).solid};
+    }
+};
 Items pickupHardware(const Setup& setup){
     Items result;
+    Items plugs;
     auto screw=recessed(pickup::screwProfile());
     for(auto axle:{setup.front,setup.rear}){
         pickup::Seat seat{axle};
@@ -719,7 +725,36 @@ Items pickupHardware(const Setup& setup){
         expect(0.,-8.56,22.,TopAbs_IN);
         matched(result,seat.prefix()+"sensor",place(probe,{}),Sensor);
         matched(result,seat.prefix()+"sensor screw",place(screw,pickup::screwSeat()),Chrome);
+
+        // The same installed frame, keeper and jacket stations as the mesh.
+        auto housing=pickup::lead::Plug<PlugTools>::housing(axle.isFront);
+        auto rings=pickup::lead::jacket({axle.isFront});
+        // Keep the straight neck prismatic where it intersects the shell.
+        // The remaining ruled spans share the second ring as their cap.
+        BRepBuilderAPI_MakePolygon neck;
+        for(auto p:rings.front())neck.Add(pt(p));
+        neck.Close();
+        gp_Vec axis(pt(rings[0][0]),pt(rings[1][0]));
+        auto cap=BRepBuilderAPI_MakeFace(neck.Wire()).Face();
+        mounts::NativeBody root{BRepPrimAPI_MakePrism(cap,axis).Shape()};
+        rings.erase(rings.begin());
+        mounts::NativeBody boot{ruledLoft(rings)};
+        auto plug=(housing+root+boot).finish();
+        // Reject a lost hook, sealed recess or missing cut end even when
+        // the remainder is a valid solid.
+        BRepClass3d_SolidClassifier mate(plug);
+        auto section=[&](V p,TopAbs_State state){
+            mate.Perform(pt(p),1.e-6);
+            if(mate.State()!=state)throw std::runtime_error("Incorrect wheel speed plug section");
+        };
+        section({0.,-8.21,20.09},TopAbs_IN);
+        section({0.,-8.21,20.38},TopAbs_OUT);
+        for(double x:{-2.64,2.64})section({x,0.,20.},TopAbs_OUT);
+        const auto& last=rings.back();
+        section(.5*(last.front()+last[last.size()/2]),TopAbs_ON);
+        matched(plugs,seat.prefix()+pickup::lead::label,place(plug,{}),Black);
     }
+    result.insert(result.end(),plugs.begin(),plugs.end());
     return result;
 }
 struct LoomTools : mounts::NativeTools {

@@ -85,14 +85,26 @@ void loadArea(Model& m){
         "Underfloor insert. Nominal shelf dimensions from later Polestar diagram. Installed location and moulding depth provisional");
     // Leave room for the individual backrests and the through-load
     // door. A separate short transition joins the lower cargo deck.
-    add("Seatback transition",Fabric,sectionPrism(roundCorners({{3159.,581.},{3198.5,615.},{3358.,615.},
+    auto ramp=sectionPrism(roundCorners({{3159.,581.},{3198.5,615.},{3358.,615.},
         {3367.,666.},{3230.,682.},{3222.,675.},{3203.,679.},{3192.,674.},
-        {3185.,662.},{3185.,643.},{3181.,625.},{3173.,605.},{3161.,589.}},3.),-492.,492.));
+        {3185.,662.},{3185.,643.},{3181.,625.},{3173.,605.},{3161.,589.}},3.),-492.,492.);
+    // Relieve each run on the same axis, stopping before the central split.
+    auto p=seat::carpetLine;
+    auto groove=[&](double y0,double y1){return cylinderY(1.90,y0,y1,p.x,p.z,72);};
+    add("Seatback transition",Fabric,ramp-groove(-491.,-120.)-groove(-116.,491.));
     // A separate return over each split covers the change of level.
     // Its width, section and path approximate the soft carpet in photos.
     for(int side:{-1,1}){
         bool left=side<0;
-        auto strip=roundedPlate(rect(-55.,left?-491.:-116.,0.,left?-120.:491.,3.),-2.4,2.4,1.8);
+        double y0=left?-491.:-116.,y1=left?-120.:491.;
+        auto strip=roundedPlate(rect(-55.,y0,0.,y1,3.),-2.4,2.4,1.8);
+        // Taper the shoulders of the return within the existing radius.
+        // Keep the crease tip, the upper carpet surface and the free end.
+        strip=strip.Warp([](V& q){
+            double tail=clamp((q.x+1.8)/1.8);
+            double flank=clamp((std::abs(q.z)-.6)/.7);
+            q.x-=.22*tail*flank;
+        });
         // Relief under the lower lip of the through-load door. This
         // section must leave room for the independently moving door.
         if(!left)strip=strip-prism(rect(-62.,-65.5,-12.,103.5,4.),-5.,10.);

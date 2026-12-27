@@ -15,6 +15,8 @@ inline constexpr LidSeat lidSeats[]={{"upper forward",1029.,763.5,910.,946.44,.1
 
 // Outer skin only. t runs aft and h runs across the inboard half patch.
 double crownDraw(V p,double t,double h);
+// Shared shoulder drop on the moving lid in vehicle coordinates.
+double shoulderDraw(double x,double y);
 
 // Relief depths and apertures estimated from detached panels. X is aft.
 void press(std::vector<Patch>& webs,const std::function<double(double,double)>& crown);

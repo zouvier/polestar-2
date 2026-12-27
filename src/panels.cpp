@@ -1120,6 +1120,21 @@ struct Fore {
             p.z-=bonnet::crownDraw(p,t,h);
             return p;
         },true);
+        // The crown and outer strip share a longitudinal join. Use a
+        // centred slope at the two tightly spaced poles on either side
+        // to carry the draw through the join before closing the sheet.
+        auto draw=[](V p){return bonnet::shoulderDraw(p.x,std::abs(p.y));};
+        for(size_t i=0;i<cover.faces.size();++i)for(auto& row:cover.faces[i].poles){
+            const bool wing=i>=2;
+            const auto seam=wing?row.front():row.back();
+            for(size_t j=0;j<row.size();++j){
+                auto& p=row[j];
+                const auto distance=wing?j:row.size()-1-j;
+                double z=draw(p);
+                if(distance==1||distance==2)z=draw(seam)+.5*(z-draw(seam*2.-p));
+                p.z-=z;
+            }
+        }
         dest.push_back(cover.close("Hood"));
     }
     // The lamp sweeps inboard over the arch. Use the same shoulder
@@ -1716,18 +1731,25 @@ struct Aft {
                key(start)!=key(bridge.faces[1].poles.back().front()))continue;
             for(auto& r:rows){
                 const V edge=r.front();
-                const double lap=ease((edge.x-start.x)/3.)*ease((3404.-edge.x)/20.);
+                // Finish the side lap at the actual turn into the aft wall.
+                // Keep the common end section intact at both corners.
+                const double rail=ease((3404.-edge.x)/20.);
+                const double turn=ease((edge.x-3393.)/12.)*ease((rows.back().front().x-edge.x)/4.25);
+                const double lap=ease((edge.x-start.x)/3.)*std::max(rail,turn);
                 if(lap==0.)continue;
                 if(r.size()!=6)throw std::logic_error("Unexpected roof return profile");
                 const double hand=std::copysign(1.,edge.y);
                 auto set=[&](int i,double y,double down){
                     r[i]=blend(r[i],edge+V{0.,hand*y,-down},lap);
                 };
-                const double reach=9.0-4.5*ease((edge.x-3330.)/29.);
-                set(1,-1.25,12.65);
-                set(2,reach,11.45);
-                set(3,reach,13.45);
-                set(4,-1.,13.45);
+                // Dip under the rail as its plan curve opens out. The
+                // estimated section gains the same reach and drop in mm.
+                const double dip=3.5*ease((edge.x-3393.)/20.);
+                const double reach=9.0-4.5*ease((edge.x-3330.)/29.)+dip;
+                set(1,-1.25,12.65+dip);
+                set(2,reach,11.45+dip);
+                set(3,reach,13.45+dip);
+                set(4,-1.,13.45+dip);
             }
         }
         // Estimated fixed gutter. Subdivide the existing cubic wall sections
@@ -1767,13 +1789,21 @@ struct Aft {
                 double drop=ease((y-585.)/15.);
                 // Lower the hem as it turns under the outer lid corner.
                 // Extra reach alone crowds the lid midway through opening.
-                double z=1354.2+4.8*fork-6.0*corner-28.*drop;
-                double span=mix(4.5,24.75-4.25*fork-2.*corner+44.*drop,ease((609.5-y)/8.5));
-                double fan=std::copysign(7.5*ease((y-574.)/22.)*ease((612.-y)/11.),e.y);
+                double z=1354.2+4.8*fork-6.0*corner-27.*drop;
+                // Extend only the low outer end of the landing. Keep the
+                // shorter inboard shoulder below the moving inner pressing
+                // and taper back into the shared return at the side rail.
+                const double landing=44.*drop+57.*ease((y-592.)/8.);
+                double span=mix(4.5,24.75-4.25*fork-2.*corner+landing,ease((609.5-y)/8.5));
+                double fan=std::copysign(12.5*ease((y-574.)/22.)*ease((612.-y)/11.),e.y);
+                const double shoulder=4.*ease((y-578.)/11.)*ease((600.-y)/10.);
                 double end=ease((y-596.)/12.);
                 double g=.85+1.1*drop;
                 auto set=[&](int i,double x,double h,double flare=0.){
                     double relief=ease(i/2.)*ease((7.-i)/4.);
+                    // Lower just the nose beside the moving pressing.
+                    // Leave room at the root for the fixed pocket return.
+                    h-=shoulder*ease((i-6.)/2.)*ease((14.-i)/2.);
                     r[i]=blend(r[i],V{e.x+x+2.*end*relief,r[i].y+flare*fan,h},w);
                 };
                 // Roll away from the swept leading edge, relieve both hinge

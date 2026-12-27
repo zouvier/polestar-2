@@ -1627,7 +1627,7 @@
     "relation": "location",
     "near": ["suspension-front-upright-l", "suspension-front-bearing-envelope-l", "suspension-front-upright-r", "suspension-front-bearing-envelope-r"],
     "wiring": [67],
-    "note": "Each front upright has a modeled seat, sensor and separate screw. Sensor and screw axes are unmeasured. Leads and encoders are missing. Page 67 distinguishes left and right. Fit is unverified. Item 1 is a candidate. Side assignments are inferred. Item 2 is a possible screw.",
+    "note": "Each front upright has a modeled seat, sensor and separate screw. Sensor and screw axes are unmeasured. The separate plug and short lead section are estimates. Twin bands mark the cut. No encoder or onward harness is modeled. Termination, pinout and fit are unverified. Item 1 is a candidate for both sides. Item 2 is a possible screw. The parts drawing does not distinguish sides. Page 67 links 7/31 (left) and 7/32 (right) to the sensors only.",
     "targets": {
       "1": {
         "32279594": ["suspension-front-wheel-speed-sensor-l", "suspension-front-wheel-speed-sensor-r"]
@@ -1643,7 +1643,7 @@
     "relation": "location",
     "near": ["suspension-rear-upright-l", "suspension-rear-bearing-envelope-l", "suspension-rear-upright-r", "suspension-rear-bearing-envelope-r"],
     "wiring": [67],
-    "note": "Each rear upright has a modeled seat, sensor and separate screw. Sensor and screw axes are unmeasured. Leads and encoders are missing. FC19 lists 31362355 through chassis 416943 and 32424276 from 416944. The upright changes at the same break. Factory, chassis and fit are unconfirmed. Both candidates use the same model pair. Item 2 is a possible screw.",
+    "note": "Each rear upright has a modeled seat, sensor and separate screw. Sensor and screw axes are unmeasured. The separate plug and short lead section are estimates. Twin bands mark the cut. No encoder or onward harness is modeled. Termination and pinout are unverified. FC19 lists 31362355 through chassis 416943 and 32424276 from 416944. The upright changes at the same break. Factory, chassis and fit are unconfirmed. Both item 1 candidates use the same model pair. Item 2 is a possible screw. The parts drawing does not distinguish sides. Page 67 links 7/56 (left) and 7/57 (right) to the sensors only.",
     "targets": {
       "1": {
         "31362355": ["suspension-rear-wheel-speed-sensor-l", "suspension-rear-wheel-speed-sensor-r"],

@@ -4,16 +4,39 @@ Use the full car to locate the part. Base a mating part on measurements of **tha
 
 ## Quick field check
 
-1. Print the Letter sheets for the [lower door and hood](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/print-at-100-percent.pdf) and [both door creases](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/door-creases.pdf) at actual size. Check the 100 mm line and each 180 mm span. Alternatively, slice the flat `gauge.3mf` in each folder at 100%. All four strips are 4 mm thick. Check the printed length, thickness and flatness with a known reference.
+**Use the four strips on the right side only.** Face the curved edge toward the panel. A printed strip has no built-in spacer. The offsets below describe placement in the digital model.
+
+1. For v2.0.0, print the Letter sheets for the [lower door and hood](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/print-at-100-percent.pdf) and [both door creases](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/door-creases.pdf) at actual size. Check the 100 mm line and each 180 mm span. For the local model, use the flat `gauge.3mf` in each matching folder at 100%. All four strips are 4 mm thick. Check the printed length, thickness and flatness with a known reference.
 2. Use a stationary car on level ground. Record load, tire pressure and size, ride position, steering angle, reference height and side. Protect the surface. Allow for any protective film or measurement fixture. Do not force, tape permanently or drive with the gauges attached.
 3. Hold the lower door gauge across the **right front door**, 1,040 mm aft of the front axle, in a vertical plane perpendicular to the longitudinal axis. Its ends are 465 and 645 mm above the nominal ground. The bevel points up.
 4. The hood gauge crosses the **right half of the hood** above the front axle. Its ends are 400 and 580 mm from the vehicle centerline. The bevel points toward the right fender.
 5. Check the creases on the right at X2060 (1,200 mm aft of the front axle) and X2990 (605 mm ahead of the rear axle). Hold both strips vertically, bevel up. The front spans Z811–991 and the rear Z853–1033. Start with each strip clear of the panel. Align to the height marks before bringing it in.
 6. Photograph the orientation, mark first contact, measure gaps along the edge and repeat the placement. Do not rock the gauge until it fits. Agreement along one strip cannot validate adjacent surfaces, material thickness, hidden clips or loading.
 
+### Read the gauge offsets
+
 In a [local build](../README.md#generate-the-viewer-and-verify-the-set), look under `gauges/` for `door-right`, `hood-right`, `front-crease` and `rear-crease`. Each folder includes a flat print, DXF, `gauge-in-place-mm.stl` at model coordinates and `profile.json` with the transform and samples. A STEP-enabled build also writes `gauge-in-place.step`.
 
-Each edge follows the outermost projection across the full 4 mm strip. The profile includes the limiting points and diagnostic rays on three planes. Sample spacing is at most 0.50 mm on the lower door and hood and 0.25 mm on the creases. The installed copies have numerical offsets of 0.06 mm and 0.08 mm respectively. The flat prints keep the same profile. These offsets provide no allowance for shrinkage, paint, adhesive or real fitting clearance.
+The [examples](../tools/examples.sh) follow the outermost panel triangles across the full 4 mm width. The three planes in the profile are diagnostic. Sample spacing is at most 0.50 mm on the lower door and hood and 0.25 mm on the creases. The installed files already include the requested stand-off. Apply the transform only to the flat copy.
+
+The table compares the same positioned STL strip against two versions of each panel in the [local model](VERIFICATION.md#two-bench-checks-at-full-size). Gaps run outward along **+Y** on the right doors and **+Z** on the hood. These are estimated minima in millimeters along that axis. The shortest 3D distance and the gap along a surface normal can differ.
+
+| Right side | Requested stand-off | Exported panel STL | Smooth STEP face |
+| --- | ---: | ---: | ---: |
+| Lower front door | 0.06 | 0.06150 | 0.0539 |
+| Front crease | 0.08 | 0.08148 | 0.0590 |
+| Rear crease | 0.08 | 0.08148 | 0.0684 |
+| Hood | 0.06 | 0.06150 | 0.0440 |
+
+All four meet the request on the exported mesh. **All four fall short on the smooth panels**, although the gaps stay positive. On the original triangulated panel before export simplification, the rear crease also fell short at about 0.07918 mm. These digital checks establish no manufacturing tolerance. Material grade, print shrinkage, paint thickness and actual fit remain unverified.
+
+Do not mirror the strips. Mirroring the rear crease onto the left panel STL gave about 0.07891 mm along −Y, below 0.08 mm. No left strip is supplied. The left door edge sample below serves a different purpose.
+
+### Compare the left door edges
+
+Open `parts/door-gap-proof/both-edges-mm.3mf` as one assembly at 100%. Keep both left door skins in their relative positions. Automatic centering of each piece would destroy the gap. The [generator](../src/catalogue.cpp) crops a 150 × 110 × 100 mm region. The two STLs share the sample frame. Use `mid-height.dxf` for the section at local Z 50 mm.
+
+In `origin.json`, `vehicle_point_equals_print_point_plus_mm` gives the offset back to the car. Add (2,370, −940, 697) mm to a sample point. The mid-height section therefore lies at vehicle Z 747 mm. The [checked build](VERIFICATION.md#stock-assembly-and-display-print) reports a minimum 3D separation of about 2.220 mm over both crops. The section and the [visible seam gauge](../tools/SEAMS.md) can give different values. The open space is intentional and carries no manufacturing tolerance.
 
 ## A measurement brief for a part or scan shop
 
@@ -35,9 +58,9 @@ All C++ survey commands expect **millimeters**. X starts at the front extremity 
 | Front mounting-face centers | 860 | 851 inferred | 345 estimated |
 | Rear mounting-face centers | 3,595 | 853.5 inferred | 345 estimated |
 
-These nominal anchors are for placement. They are not a measured car coordinate system. When comparing two vehicles, establish independent common datums away from the feature under test. Using the tested holes to define registration can conceal movement.
+These nominal anchors are for placement. The vehicle coordinate system remains unmeasured. When comparing two vehicles, establish independent common datums away from the feature under test. Using the tested holes to define registration can conceal movement.
 
-The GLB stores meters in the order (X, Z, −Y). To recover vehicle millimeters from a GLB position `(x, y, z)`, use `(1000x, −1000z, 1000y)`. The component STL and assembly 3MF already use the installed millimeter frame. Use the original pose for comparisons. **Explode** changes only the display.
+The GLB stores meters in the order (X, Z, −Y). To recover vehicle millimeters from a GLB position `(x, y, z)`, use `(1000x, −1000z, 1000y)`. The full component STLs and `parts/P2-assembled-mm.3mf` already use the installed millimeter frame. Cropped samples and print beds have their own transforms. Use the original pose for comparisons. **Explode** changes only the display.
 
 ## C++ workflow
 
@@ -68,7 +91,7 @@ build/p2 gauge --view right --station 1900 --start 465 --end 645 \
   --scan private/registered/registered-mm.stl --out private/door-scan-gauge
 ```
 
-For `compare` choose `front`, `rear`, `left`, `right`, `top` or `bottom` in the **car** frame. The default probes the installed assembly. To isolate the right front door, add `--bundle review-model --part panels-front-door-r`. For a mixed survey, append `component_id` to the CSV header and supply the part ID on every row. Specify the part when a ray meets more than one component. Use `--envelope` only to study the initial styling surface. Positive means the observation lies farther outward. A missed ray stays null. The results include signed mean, RMS, absolute 95th percentile and worst absolute distance. Nearly tangent rays can magnify small surface differences. Hidden geometry needs its own survey.
+For `compare` choose `front`, `rear`, `left`, `right`, `top` or `bottom` in the **car** frame. The default probes the installed assembly. To isolate the right front door, add `--bundle review-model --part panels-front-door-r`. For a mixed survey, append `component_id` to the CSV header and supply the part ID on every row. Specify the part when a ray meets more than one component. Use `--envelope` only to study the initial styling surface. For [surface comparisons](../src/survey.cpp), a positive `delta_mm` means the observation lies farther outward. On the left that means a more negative Y. A missed ray stays null. The results include signed mean, RMS, absolute 95th percentile and worst absolute distance. Nearly tangent rays can magnify small surface differences. Hidden geometry needs its own survey.
 
 The gauge command accepts an optional registered scan. Without one it samples the selected parts or the full installed car. Prefer one named part for placement checks. It uses the following axes.
 
@@ -117,7 +140,7 @@ build/p2 panel-patch --bundle review-model --part panels-front-door-r --view rig
 
 The [v2.0.0 examples](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-reference.zip) surround the lower door and hood gauges on the earlier model. For a local build, see `surface-examples/door-right` and `surface-examples/hood-right`. Use a fresh destination for every conversion.
 
-In the checked examples, the door grid had 8,281 points and the hood grid had 1,369. The largest depth differences from the panel triangles were about 0.0124 mm and 0.0339 mm, respectively. These figures measure the conversion of the model to a grid.
+In the local examples, the 2 mm door grid had 8,281 points and the 5 mm hood grid had 1,369. In `deviation.json`, the signed error is interpolated grid depth minus triangle depth along Y for the door or Z for the hood. The largest absolute differences were about 0.0124 mm and 0.0339 mm, respectively. These figures measure the conversion of the model to a grid before STEP export.
 
 ### Compare a pair of printed surfaces
 
@@ -132,7 +155,14 @@ build/p2 coupon --bundle review-model --part panels-front-door-r --view right \
   --region config/regions/door-right.json --out trial-door-coupon
 ```
 
-1. Check the source ID, view and region in `coupon.json`. Each pair has seven files. The two `*-in-place-mm.stl` files preserve the model coordinates.
+To check the hood separately, use its own view and crop.
+
+```sh
+build/p2 coupon --bundle review-model --part panels-hood --view top \
+  --region config/regions/hood-right.json --out trial-hood-coupon
+```
+
+1. Check the source ID, view and region in `coupon.json`. Each pair has seven files. Check `bed_to_vehicle` separately for each half. The two `*-in-place-mm.stl` files preserve the model coordinates.
 2. Use `positive.3mf` and `negative.3mf` or their matching flat STLs. Print each separately at 100% with the curved surface up. The negative has two underside dots. Flip it around local X and align the first dots at the same corner.
 3. Compare the assembled height with `mated_height_mm`. The example heights round to 24.955 mm for the door and 56.125 mm for the hood. Record rocking, gaps, warp and process settings. Use the pair only on the bench with a prototype. Keep it off the vehicle. Printer bias, material behavior and scan error remain separate unknowns.
 
@@ -147,6 +177,6 @@ build/p2 compare-mounts \
   --out private/change.json
 ```
 
-Use the same feature ID on corresponding holes. Differences are candidate minus baseline. Compare center shifts, axial and lateral components, diameter changes and normal angles. Check the independent center-to-center distances for every matched pair. Those spacings survive rigid translations and rotations. Matching spacings alone cannot rule out reflection or a moved pattern. Inspect unmatched features and any change in access or panel curvature. At most 256 matched features are compared per region.
+Use the same feature ID on corresponding holes. Differences are candidate minus baseline. The [mount comparison](../src/survey.cpp) projects the center shift onto the baseline normal for `axial_delta_mm`. A positive value follows that normal. The lateral distance is unsigned. Check diameter changes and both normal angles. Check the independent center-to-center distances for every matched pair. Those spacings survive rigid translations and rotations. Matching spacings alone cannot rule out reflection or a moved pattern. Inspect unmatched features and any change in access or panel curvature. At most 256 matched features are compared per region.
 
 `compare-mounts` returns status 2 if no features match. `compare` returns 2 if no rays hit or if any ray misses an installed selection. In both cases, inspect the report for missing data. A successful run reports differences. Physical fit remains unverified.

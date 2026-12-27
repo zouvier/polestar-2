@@ -136,7 +136,10 @@ test("wheel speed sensors use the four unsuffixed brake references, one per corn
   assert.deepEqual(numbers("ABS wheel speed sensors","Brakes & steering"),[67]);
   const {note}=find("sheet 63")[0];
   assert.match(note,/four estimated pickups/i);
-  assert.match(note,/V331.*pinout.*fit.*unverified/);
+  assert.match(note,/separate estimated plug and short lead section\. Twin bands mark the cut/);
+  assert.match(note,/No encoder or onward harness is modeled/);
+  assert.match(note,/V331.*FC19.*termination.*pinout.*fit.*unverified/);
+  assert.doesNotMatch(note,/no sensor wiring/i);
   for(const [id,axle,side] of [
     ["7/31","front","Left"],["7/32","front","Right"],["7/56","rear","Left"],["7/57","rear","Right"]
   ]){
@@ -145,7 +148,7 @@ test("wheel speed sensors use the four unsuffixed brake references, one per corn
     assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>[s.page,s.printed,d.label,d.relationship,d.parts])),
       [[67,"63/146",side+" "+axle+" wheel speed sensor (ABS)","component",[key]]]);
     assert.deepEqual(relatedDrawings(key).map(s=>s.page),[67]);
-    for(const name of ["wheel-speed-sensor-screw","upright","bearing-envelope"])
+    for(const name of ["wheel-speed-plug-and-lead-section","wheel-speed-sensor-screw","upright","bearing-envelope"])
       assert.deepEqual(relatedDrawings(prefix+name+suffix),[]);
     for(const variant of [".1",".2"])assert.deepEqual(numbers(id+variant),[]);
   }

@@ -215,8 +215,8 @@ test("only the four pocket lights represent the possible PD03 lamp body",()=>{
   }
 });
 
-test("ABS location notes distinguish modeled pickups from missing leads",()=>{
-  for(const axle of ["Front","Rear"]){
+test("ABS location notes limit each estimated lead to the marked cut",()=>{
+  for(const [axle,left,right] of [["Front","7/31","7/32"],["Rear","7/56","7/57"]]){
     const t=diagram(axle+" ABS wheel speed sensors");
     assert.equal(t.relation,"location");
     assert.deepEqual(t.wiring,[67]);
@@ -224,9 +224,18 @@ test("ABS location notes distinguish modeled pickups from missing leads",()=>{
     assert.deepEqual(t.near,["l","r"].flatMap(s=>[base+"upright-"+s,base+"bearing-envelope-"+s]));
     assert.match(t.note,/modeled seat, sensor and separate screw/);
     assert.match(t.note,/axes are unmeasured/);
-    assert.match(t.note,/Leads and encoders are missing/);
-    assert.doesNotMatch(t.note,/sensors, leads and mounts are missing|lack meshes/i);
+    assert.match(t.note,/separate plug and short lead section are estimates\. Twin bands mark the cut/);
+    assert.match(t.note,/No encoder or onward harness is modeled\. Termination.*pinout.*unverified/);
+    assert.match(t.note,/parts drawing does not distinguish sides/);
+    assert(t.note.includes(`Page 67 links ${left} (left) and ${right} (right) to the sensors only`));
+    assert.doesNotMatch(t.note,/leads and encoders are missing|sensors, leads and mounts are missing|lack meshes/i);
+    for(const side of ["l","r"]){
+      const plug=base+"wheel-speed-plug-and-lead-section-"+side;
+      assert(!stock.has(plug));
+      assert.deepEqual(links.related(plug),[]);
+    }
   }
+  assert.equal(links.links(diagram("Sensor connector housings"),"8688180"),undefined);
   assert.match(diagram("Rear ABS wheel speed sensors").note,/FC19.*416944.*Factory, chassis and fit are unconfirmed/);
 });
 

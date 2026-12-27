@@ -5,6 +5,7 @@ import path from "node:path";
 import {gunzipSync} from "node:zlib";
 import {DoubleSide,Mesh,MeshBasicMaterial,Raycaster,Vector3} from "three";
 import {previewGeometry,world} from "./geometry.js";
+import {checkRearSeams} from "./rear-seam-check.mjs";
 import {chromium} from "playwright";
 import {recentChanges} from "./changes.mjs";
 import {references,status,referenceCSV,normalize} from "./part-numbers.js";
@@ -76,6 +77,8 @@ function checkPreviewSeams(html,block){
     geo.dispose();
     mesh.material.dispose();
   }
+
+  checkRearSeams(parts,layers.exterior,preview,bytes);
 
   // Neither full-detail edge crosses these screen_post lines of sight.
   // A long chord at the corner can hit the glass or trim before the bead.

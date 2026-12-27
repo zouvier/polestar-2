@@ -1,6 +1,7 @@
 import {assemblies,categories,displayName,examples,vehicleAreas} from "./categories.js";
 import {references,referenceCSV,sources,statusName,typeName} from "./part-numbers.js";
-import {auxiliaryMatch,blankRows,fuses,fuseKey,fuseRows,isOverview,searchFuses,systems,unassigned,unassignedMatches} from "./fuses.js";
+import {auxiliaryMatch,blankRows,fuses,fuseKey,isOverview,searchFuses,systems,unassigned,unassignedMatches} from "./fuses.js";
+import {linkedFuses,wiringPanel} from "./wiring-panel.js";
 import {icon} from "./icons.js";
 
 const count=n=>n.toLocaleString("en-US");
@@ -48,17 +49,19 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     if(el===search&&matchMedia("(pointer: coarse)").matches)return;
     el?.focus({preventScroll:true});
   };
+  const wiring=wiringPanel({$,node,select,focus});
   const top=()=>{scroll.scrollTop=0;};
   const jump=$("partsTop");
   scroll.addEventListener("scroll",()=>{
     const visible=!$("refCSV").hidden&&scroll.scrollTop>scroll.clientHeight;
     if(jump.hidden===visible)jump.hidden=!visible;
   });
-  click("partsTop",()=>{top();focus(search);});
+  click("partsTop",()=>{top();if(wiring.active())wiring.focusSearch();else focus(search);});
 
   function setup(items,config){
     records=items;wheel=config;previousItems=null;
     ids=new Map(items.map(r=>[r.component_id,r]));
+    wiring.setup(ids);
     numbers=references(wheel);
     sections=categories(items);
     areas=vehicleAreas(sections);
@@ -93,6 +96,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     if(groups.some(g=>g.key===prior))assembly.value=prior;
   }
   function reset(query="",filter="all",key="",withinView=false){
+    wiring.reset();
     search.value=query;
     box.value=system.value="";
     // Preserve existing #parts?status=kits links when entering the combined list.
@@ -215,19 +219,14 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     panel.replaceChildren();panel.hidden=!rows.length&&!blank.length&&!index;
     if(rows.length||index)labels.push(count(rows.length)+" fuse reference"+(rows.length===1?"":"s"));
     if(rows.length){
-      // Keep short queries one tap from the model. In the complete index,
-      // place each example beside its slot and preserve the origin on Back.
-      const grouped=rows.length>3;
-      panel.append(fuseRows(rows,node,grouped?(item,r)=>{
-        const detail=node("details");
-        detail.append(node("summary","3D examples · Visual context only"));
+      // Keep the examples with their own slot even when the same function
+      // is listed in both boxes. Short searches still take a single tap.
+      panel.append(linkedFuses(rows,node,(item,r)=>{
+        const grouped=rows.length>3;
+        const detail=node(grouped?"details":"div",undefined,"fuseExamples");
+        detail.append(node(grouped?"summary":"h4","3D examples · Visual context only"));
         appendExamples(detail,r.examples,fuseKey(r));item.append(detail);
-      }:null));
-      if(!grouped){
-        const idsToShow=rows.flatMap(r=>r.examples);
-        if(idsToShow.length)panel.append(node("h4","3D examples · Visual context only"));
-        appendExamples(panel,idsToShow);
-      }
+      }));
     }else if(index)panel.append(node("p","No entries for this combination. Try both boxes or all systems."));
     if(blank.length){
       labels.push(count(blank.length)+" unassigned");
@@ -242,6 +241,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     return aux||!panel.hidden;
   }
   function render(){
+    if(wiring.active())return;
     let items=sectionItems();
     updateAssemblies(items);
     if(assembly.value)items=groups.find(g=>g.key===assembly.value).items;
@@ -332,6 +332,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     if(key)focus(document.querySelector('[data-area="'+key+'"]'));
   }
   function escape(){
+    if(wiring.active())return wiring.escape();
     if(expanded)toggleFilters(false);
     else if(search.value){search.value="";refresh();focus(search);}
     else if(category.value||assembly.value||scoped||coverage!=="all"){reset();refresh();focus(search);}
@@ -372,11 +373,12 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   };
   click("refCSV",()=>save(new Blob([referenceCSV(records,numbers,wheel)],{type:"text/csv;charset=utf-8"}),"part-references-"+wheel+".csv"));
   function showReferences(id){
+    wiring.inspector(id);
     const context=$("partFuses"),rows=fuses.filter(r=>r.examples.includes(id));
     context.hidden=!rows.length;
     if(context.dataset.component!==id){
       context.dataset.component=id;context.open=false;
-      context.querySelector("div").replaceChildren(...(rows.length?[fuseRows(rows,node)]:[]));
+      context.querySelector("div").replaceChildren(...(rows.length?[linkedFuses(rows,node)]:[]));
     }
     const box=$("partReferences"),group=numbers.byId.get(id);
     const ref=group&&numbers.search(search.value).matchingReference(group);
@@ -400,5 +402,5 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     evidence(body,group,node,possible?box:null);
     box.append(details);
   }
-  return {setup,reset,render,escape,choose,showReferences,focusSearch:()=>focus(search)};
+  return {setup,reset,render,escape,choose,showReferences,wiring,focusSearch:()=>focus(search)};
 }

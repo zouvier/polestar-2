@@ -52,7 +52,7 @@ try{
         const item=el('#fuseMatches [data-fuse="'+fuseKey(r)+'"]');
         assert.equal(await item.locator("span").innerText(),r.amps+" A · "+r.type);
         assert.equal(await item.locator("strong").innerText(),r.function);
-        assert.match(await item.locator("a").getAttribute("href"),/^https:\/\/www.polestar.com\/us\/manual\/polestar-2\/2024\/article\//);
+        assert.match(await item.locator(":scope > a").getAttribute("href"),/^https:\/\/www.polestar.com\/us\/manual\/polestar-2\/2024\/article\//);
       }
       assert.equal(await el("#fuseMatches .emptySlots a").count(),unassigned.length);
       assert.equal(await el("#fuseMatches [data-fuse] small").filter({hasText:"Workshop replacement only"}).count(),fuses.filter(r=>r.type.startsWith("MCase")).length);

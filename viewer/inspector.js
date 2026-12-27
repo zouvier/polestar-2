@@ -627,6 +627,12 @@ async function main(){
     select:(r,example=false)=>{scrollList=$("scroll").scrollTop;fromExample=example;select(r,true);}
   });
   const resetList=browser.reset;
+  click("roadmapWiring",()=>{
+    $("roadmap").open=false;
+    drawer("parts");
+    if(current())$("back").click();else catalogue();
+    browser.wiring.open();
+  });
   function setupCatalogue(){
     records=[...layers.exterior,...layers.cabin,...layers[s.wheel]];
     lookup=new Map(records.map(r=>[r.component_id,r]));
@@ -723,6 +729,7 @@ async function main(){
   click("back",()=>{
     const id=s.selected;
     s.selected="";catalogue();flags();retint();sync();$("scroll").scrollTop=scrollList;
+    if(browser.wiring.resume()){fromExample=false;return;}
     const origin=typeof fromExample==="string"?fromExample:"";
     const row=fromExample?$("fuseMatches").querySelector('[data-example="'+id+'"][data-origin="'+origin+'"]'):
       [...all("#results [data-id]")].find(b=>b.dataset.id===id);
@@ -1513,6 +1520,10 @@ async function main(){
   setupCatalogue();wheelInfo();views();flags();clearPoints();
   if(!preview)await overlay.init();
   function route(){
+    if(location.hash==="#wiring"||location.hash.startsWith("#wiring?")){
+      mode("car");resetList();drawer("parts");catalogue();
+      browser.wiring.open(null,new URLSearchParams(location.hash.split("?")[1]).get("q")||"");return;
+    }
     if(location.hash==="#parts"||location.hash.startsWith("#parts?")){
       const params=new URLSearchParams(location.hash.split("?")[1]);
       mode("car");resetList(params.get("q")||"",params.get("status"),params.get("category")||"");

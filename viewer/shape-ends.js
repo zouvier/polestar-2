@@ -1,7 +1,7 @@
 // Styling estimates for the assembled view. Work in mm, with x aft,
 // z up and y the distance from the centreline on either side. Apply the
 // same deformation to a pressing and everything seated in it.
-const nose=/^(?:panels-(?:hood|nose-header|front-bumper-cover)$|badges-nose-|closure-structure-hood-|cladding-lower-front-lip$|smartzone-|headlights-(?!lower-lamp-housing|lamp-service|lamp-access|lamp-harness)|front-bumper-(?:fog-|air-curtain-|corner-(?:optic|sensor)|projector-|(?:lower|upper)-(?:fog|vane)|front-tow-eye|lower-grille-|chin-|intake-louvre-))/;
+const nose=/^(?:panels-(?:hood|nose-header|front-bumper-cover)$|badges-nose-|closure-structure-hood-|front-compartment-lamp-access-shield-[lr]$|cladding-lower-front-lip$|smartzone-|headlights-(?!lower-lamp-housing|lamp-service|lamp-access|lamp-harness)|front-bumper-(?:fog-|air-curtain-|corner-(?:optic|sensor)|projector-|(?:lower|upper)-(?:fog|vane)|front-tow-eye|lower-grille-|chin-|intake-louvre-))/;
 const tail=/^(?:panels-(?:liftback|rear-bumper-cover)$|badges-hatch-|closure-structure-liftback-|cladding-lower-rear-valance$|rear-bumper-(?:rear-(?:reflex|tow-eye|outboard-sensor-(?:face|ring)|inboard-sensor-(?:face|ring))|plate-|hatch-camera|rear-camera|reflex-|reflector-)|tail-lamps-(?!lamp-stay|liftback-high-stop|outer-tail-lamp-carrier))/;
 const shaped=new WeakSet();
 

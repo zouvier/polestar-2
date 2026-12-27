@@ -13,6 +13,7 @@ function slope(t,span){
 export function shapeProfile(record,geometry){
   if(fixed.has(record.class)||record.max?.[1]<=.71||record.max?.[0]<=.3)return false;
   const dash=record.class==="Cockpit";
+  const fin=record.component_id==="body-roof-antenna";
   if(dash&&(record.min?.[0]>=1.51||record.max?.[1]<=.95))return false;
   const {position:p,normal:n}=geometry.attributes;
   let changed=false;
@@ -62,8 +63,17 @@ export function shapeProfile(record,geometry){
     // authored split normals as well as normalized preview bytes.
     const h=n.getY(i)/(1-fy);
     const nz=(n.getZ(i)+fz*h)/(1-inset);
-    const ny=(h+z*iy*nz)/(1-wy*drop-weight*dy);
-    const nx=n.getX(i)+fx*h+(weight*dx+wx*drop)*ny+z*ix*nz;
+    let ny=(h+z*iy*nz)/(1-wy*drop-weight*dy);
+    let nx=n.getX(i)+fx*h+(weight*dx+wx*drop)*ny+z*ix*nz;
+    if(fin){
+      // Sweep the blade aft above a plane following the roof pitch.
+      // The root and its seal stay fixed below the transition.
+      const blade=(height-1.419+.21*(x-3.27))/.040;
+      const shear=.028*slope(blade,.040);
+      p.setX(i,x+.028*ramp(blade));
+      nx/=1+.21*shear;
+      ny-=shear*nx;
+    }
     const len=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
     n.setXYZ(i,nx/len,ny/len,nz/len);
     changed=true;

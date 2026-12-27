@@ -28,6 +28,10 @@ The [first dismantled driver frame](https://www.ebay.com/itm/377331320882) and [
 
 In `include/p2/seat_tracks.hpp` the model hole rows are X1815 and X2241. The rail pairs sit at signed Y174 and Y584. The 216 mm study stroke is a manual packaging choice. The front seat and rear fold are coupled in the viewer to avoid model interference. A rear fold limits the front seat on that side to 40 percent of the trial travel. A slide farther aft returns that backrest upright. This rule describes the inspection tool.
 
+Search **Parts** for `32260827 left` or `32260827 right`. Position 17 on the [left power seat base](https://sweden-parts.pl/schemat/zawieszenie-siedzenia-regulacja-elektryczna-lh-p-033108502700-10900c8af89022010) and [right power seat base](https://sweden-parts.pl/schemat/zawieszenie-siedzenia-regulacja-elektryczna-rh-p-033108502750-10900c8af8902d419) links to the corresponding **Plinth**. The number is a candidate for the pressed cushion tray only. The extension pan, wire mat and clip are separate.
+
+Each tray moves with its seat above the fixed tracks. On each [inner front lift pin](../tests/lift_stop.cpp), a flange sits between the inner lift rail and cross tube. With both held in alignment, the centered pin has 0.15 mm of travel each way before the flange meets a stop. The other six pins lack that flange. None of the eight pins has an assigned number. The model does not establish rail retention, access for removal or powered lift motion.
+
 ## Console cross-checks
 
 Polestar’s [2024 US tunnel console](https://www.polestar.com/us/manual/polestar-2/2024/article/0374e67e682c294bc0a8015118e53a90/) places a removable holder below the sliding armrest. Follow the manual’s warning about the alarm sensor under the holder. The model omits that sensor and its keep-out volume. The [open US 2024 unit](https://cdn.pacificmotors.com/parts/286931955435/front-center-console-armrest-assembly-w-vents-charcoal-oem-polestar-2-2024-8.jpg), [closed view](https://cdn.pacificmotors.com/parts/286931955435/front-center-console-armrest-assembly-w-vents-charcoal-oem-polestar-2-2024-4.jpg) and [selector](https://cdn.pacificmotors.com/parts/306598125625/transmission-shifter-gear-selector-lever-switch-w-trim-32335832-polestar-2-2024-5.jpg) constrain orientation, opening order and proportions.
@@ -186,6 +190,12 @@ The assumed divider is at Y−118, the armrest at Y+10 and the hatch at Y+19. Th
 
 `.venv/bin/python tools/rear-seat-check.py review-model` probes 194 nominal radii along 16 rays per slice in the exported GLB, checks the opening in three configurations and runs 32 gauge trials in total. The keyed openings add 128 ray checks across both sides. The radius count and `peak_delta_mm` cover only circular sections. Negative controls include leaving the headrest down, closing the hatch and enlarging the cup probes. The moving case checks rigid poses. Real webbing, foam and cup fingers can deform. No part here should be used as a template for a seat, belt, child restraint or passenger safety component.
 
+### Cargo floor section
+
+In the local cargo view, choose **Plan · divider closed** and **Save 1:1 DXF**. The viewer saves `p2-cargo-floor.dxf` at the named pose regardless of slider positions. The floor cut at Z = 658.25 mm includes a small outline of the [rear parking loom](VERIFICATION.md#parking-sensor-harnesses) near the left side. Search **Parts** for `cargo-rear-floor-loom-branch`. The branch stays on the body as the hatch, divider and seats move.
+
+The [section check](../tools/cargo-check.py) compares `references/cargo/floor.dxf` with the installed GLB. The plan has 29 closed outlines. One loop with 52 edges belongs to the branch. The three side cuts each have 47 outlines. The four floor loom parts belong to **Cargo** in the exterior layer. The cabin layer alone omits them.
+
 ## Interior door panels and moving glass
 
 In **Diagrams**, search `32334084`. Position 2 isolates the right front rocker on this left-hand-drive model. Position 4 isolates the two rear rockers. The cap, foot and inlay on each door move together. See [the switch groups and device links](VERIFICATION.md#related-assembly-views) for their limits.
@@ -196,7 +206,7 @@ Compare the [2024 driver panel](https://pacificmotors.com/parts/polestar/polesta
 
 To follow the left rear opener, search **Wiring** for `10/243` and select the light. It travels with the door. The rear pocket light on the same drawing is `10/311`. [Compare both sides](VERIFICATION.md#rear-door-lights). The [opener check](../tests/release_light.cpp) tests the seat in the cup. A straight approach meets the lever. The installed pose alone cannot establish how the lamp attaches.
 
-For the lock, search **Parts** for `door-hardware-rear-door-lock-loom-lead-l`. Follow the estimated branch from the plug toward the carrier. [The plug, keeper, lead and feed clip](STRUCTURE.md#striker-latch-and-release) are separate model parts. The continuation into the vehicle remains unknown.
+To follow the left rear lock lead, search **Parts** for `door-hardware-rear-door-lock-loom-lead-l`, then `door-hardware-rear-door-carrier-jacket-l`. The [jacket and three saddles](STRUCTURE.md#striker-latch-and-release) move with the door. The jacket ends on the carrier. The crossing to the body is unknown.
 
 `tools/door-card-check.py` reads the installed GLB. It compares both sets of animation keys and bounds pane travel against the cards at all 1,001 indexed positions per door. For each interval it subtracts the largest displacement of a box corner from the gap at an anchor position. If that does not establish separation it splits the interval. Displacing a service cover toward a pane provides a deliberate failed fit. The test does not account for flex, window rattle, loaded seals or tolerance stack-up.
 

@@ -446,12 +446,12 @@ void rearElectrics(Model& m){
 // Local plate coordinates. Use the four existing raised lands of the
 // H carrier. Only its two centre studs go through the bumper. Keep the
 // slot adjustment in the plate independent of the smaller screw pilot.
-Solid plateSeat(Solid bar,P centre){
-    auto land=prism(rect(centre.x-12.8,centre.y-7.6,centre.x+12.8,centre.y+7.6,2.4),3.,10.);
+Solid plateSeat(Solid bar,P centre,double face){
+    auto land=prism(rect(centre.x-12.8,centre.y-7.6,centre.x+12.8,centre.y+7.6,2.4),3.,face-3.);
     // Smooth tapered entrance and exit. The represented shank is
     // radius 2.9. No thread geometry or physical grip is implied.
     auto bore=revolved({{0.,1.},{3.53,1.},{3.53,2.},{3.20,2.42},
-                        {3.20,12.5},{3.60,13.},{3.60,14.},{0.,14.}},56).Rotate(90.);
+                        {3.20,face-.5},{3.60,face},{3.60,14.},{0.,14.}},56).Rotate(90.);
     return (bar+land)-bore.Translate({centre.x,centre.y,0.});
 }
 // The US carrier is a separate H-shaped metal part. Derive the
@@ -466,38 +466,52 @@ void rearPlate(Model& m){
     auto post=[](double radius,double start,double end,P pos){
         return Solid::Cylinder(end-start,radius,radius,{40}).Translate({pos.x,pos.y,start});
     };
-    auto screw=[&](P pos,double base,double reach){
-        auto part=revolved({{0.,-reach},{2.53,-reach},{2.9,-reach+.7},{2.9,0.},
-                    {5.5,0.},{5.5,1.65},{4.6,2.9},{2.97,3.5},{0.,3.5}},36).Rotate(90.);
+    // An integral low flange leaves the drive and crown unchanged.
+    // Use the original profile on the separate light cassette.
+    auto screw=[&](P pos,double base,double reach,double flange=0.){
+        Poly profile{{0.,-reach},{2.53,-reach},{2.9,-reach+.7},{2.9,0.}};
+        if(flange>0.)profile.insert(profile.end(),{{flange,0.},{flange,.75},{flange-.22,1.},{5.5,1.}});
+        else profile.push_back({5.5,0.});
+        profile.insert(profile.end(),{{5.5,1.65},{4.6,2.9},{2.97,3.5},{0.,3.5}});
+        auto part=revolved(profile,36).Rotate(90.);
         Poly key;
         for(int i=0;i<48;i++)key.push_back(polar(2.2+.33*std::cos(i*pi/4.),i*pi/24.));
         return (part-prism(key,1.28,3.)).Translate({pos.x,pos.y,base});
     };
+    // Estimated opposing lands. Leave a small numerical gap between
+    // independently exported faces, including both sides of the fascia.
+    constexpr double gap=.02,back=13.3,front=14.6;
     auto carrier=prism(rect(-101.4,-9.6,101.4,9.6,2.5),2.,2.9);
-    auto blank=roundedPlate(rect(-152.4,-76.2,152.4,76.2,7.2),13.3,14.6,.38);
+    auto blank=roundedPlate(rect(-152.4,-76.2,152.4,76.2,7.2),back,front,.38);
     auto bead=prism(rect(-149.,-72.8,149.,72.8,5.),14.4,.77)
               -prism(rect(-147.1,-70.9,147.1,70.9,4.),14.,2.);
-    blank=blank+bead;
     for(double side:{-1.,1.}){
         double u=88.9*side;
         auto bar=prism(rect(u-12.8,-70.,u+12.8,70.,2.),2.,2.9);
-        bar=bar-post(3.8,0.,6.,{u,0.});
+        // Local foot on the H bar. The only body holes are at V=0.
+        bar=bar+post(8.,gap,3.,{u,0.});
         for(double v:{-29.,-21.,17.,25.})bar=bar-post(2.9,0.,6.,{u,v});
         for(double sign:{-1.,1.}){
             P c{u,63.5*sign};
-            bar=plateSeat(bar,c);
+            bar=plateSeat(bar,c,back-gap);
+            // Scallop only the added bead. Keep the original slot and
+            // web clear for the flange at the limits of its adjustment.
+            bead=bead-prism(rect(u-11.4,c.y-8.6,u+11.4,c.y+8.6,7.3,12),14.,2.);
             blank=blank-prism(rect(u-6.9,c.y-4.1,u+6.9,c.y+4.1,3.1),12.,5.);
             local(std::string("Plate ")+(sign>0?"upper":"lower")+" screw"+(side>0?" R":" L"),
-                    Graphite,screw(c,15.,14.));
+                    Graphite,screw(c,front+gap,13.6,7.2));
         }
         carrier=(carrier+bar)-post(3.8,0.,6.,{u,0.});
         auto sign=side>0?" R":" L";
-        local(std::string("Plate carrier stud")+sign,Brake,screw({u,0.},5.46,18.));
-        local(std::string("Plate carrier socket")+sign,Black,
-                post(8.,-13.8,-5.6,{u,0.})-post(3.55,-15.,-4.,{u,0.}));
+        local(std::string("Plate carrier stud")+sign,Brake,screw({u,0.},4.9+gap,18.,6.6));
+        // A smooth pilot locates the separate backing socket in the
+        // existing opening. Expansion, threads and retention are unknown.
+        constexpr double shoulder=-3.8-gap;
+        auto socket=post(8.,-13.8,shoulder,{u,0.})+post(4.4,shoulder-.5,-.45,{u,0.});
+        local(std::string("Plate carrier socket")+sign,Black,socket-post(3.2,-15.,0.,{u,0.}));
     }
     local("Plate carrier",Chrome,carrier);
-    local("Plate insert",Graphite,blank);
+    local("Plate insert",Graphite,blank+bead);
     at=openings::reversing();
     auto bar=prism(rect(-111.,-16.4,175.,16.4,4.9),3.6,3.5)
               +prism(rect(-104.,-10.4,168.,10.4,3.),-18.,23.);

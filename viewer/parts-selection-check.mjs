@@ -9,26 +9,43 @@ const [url,dest="output/playwright/parts-selection"]=process.argv.slice(2),entry
 assert(entry.protocol==="http:"&&["localhost","127.0.0.1"].includes(entry.hostname));
 fs.mkdirSync(dest,{recursive:true});
 const bolt="window-lifts-rear-door-lift-plate-bolt-12-r",loom="centre-console-loom-rear-switch-tail";
+const socket="cargo-rear-floor-loom-socket";
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{channel:"chrome"})});
 try{
-  for(const [width,height,query,id,input,change] of [
+  for(const [width,height,query,id,input,change,mode] of [
     [320,568,"30622725",bolt,"touch"],[390,844,"lift plate bolt",bolt,"touch"],
     [1440,900,"30622725",bolt,"keyboard"],[1440,900,"lift plate bolt",bolt,"mouse"],
     [320,568,"centre-console-loom",loom,"touch"],
-    [320,568,"30622725",bolt,"touch","scroll"],[390,844,"30622725",bolt,"touch","replace"]
+    [320,568,"30622725",bolt,"touch","scroll"],[390,844,"30622725",bolt,"touch","replace"],
+    [1440,900,"95",socket,"keyboard"],[320,568,"95",socket,"touch"],
+    [568,320,"94/541",socket,"touch"],[390,844,"95",socket,"touch","scroll"],
+    [390,844,"95",socket,"touch","replace"],
+    [1440,900,"95",socket,"keyboard",null,"battery"],[320,568,"95",socket,"touch",null,"battery"],
+    [568,320,"95",socket,"touch",null,"wheel"],[390,844,"95",socket,"touch",null,"cabin"],
+    [1440,900,"30622725",bolt,"keyboard",null,"battery"],[320,568,"lift plate bolt",bolt,"touch",null,"wheel"]
   ]){
     const touch=input==="touch",errors=[],blocks=[];
     const page=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,serviceWorkers:"block"});
     page.setDefaultTimeout(30000);
-    const el=s=>page.locator(s),button=el('#results [data-id="'+id+'"]');
+    const el=s=>page.locator(s),wiring=id===socket;
+    const button=el(wiring?'#wiringResults [data-page="95"] [data-device="94/541"] [data-model="'+id+'"]':
+      '#results [data-id="'+id+'"]');
     const ready=()=>el("#stage[data-busy=false]").waitFor({timeout:90000});
-    const hash="#parts?q="+encodeURIComponent(query);
+    const hash=mode?"":(wiring?"#wiring":"#parts")+"?q="+encodeURIComponent(query);
+    const scene=()=>page.evaluate(id=>{
+      const s=p2Inspect([id]),stage=document.getElementById("stage").dataset;
+      const values=q=>[...document.querySelectorAll(q)].map(b=>b.dataset.mode||b.dataset.view);
+      return {mode:s.mode,ready:stage.ready,revision:stage.revision,pressed:values("#modes [aria-pressed=true]"),
+        views:values("#views [data-view]"),selected:s.selected,mesh:!!s.matrices[id],loaded:s.loaded,visible:s.visible,
+        wheel:s.wheel,preview:s.preview,isolated:s.isolated,hidden:s.hidden,camera:s.camera,target:s.target};
+    },id);
     const sample=()=>button.evaluate(b=>{
       const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
       const field=id=>document.getElementById(id);
       return {x,y,top:field("scroll").scrollTop,focus:document.activeElement===b,
-        hit:b.contains(document.elementFromPoint(x,y)),query:field("search").value,
+        hit:b.contains(document.elementFromPoint(x,y)),query:field(b.closest("#wiringPanel")?"wiringQuery":"search").value,
+        open:[...field("wiringResults").querySelectorAll("details[open]")].map(d=>d.dataset.page),
         hash:location.hash,history:history.length,selected:p2Inspect().selected,status:b.dataset.status};
     });
     const pick=({x,y})=>touch?page.touchscreen.tap(x,y):
@@ -46,6 +63,18 @@ try{
     });
     try{
       await page.goto(new URL(hash,entry).href);await ready();
+      if(mode){
+        // Load the preview first so only the selected part needs a new group.
+        const activate=s=>touch?el(s).tap():el(s).click();
+        await activate('#modes [data-mode="'+mode+'"]');await ready();
+        await activate('[data-tool="parts"]');
+        if(wiring)await activate("#wiringShortcut");
+        await el(wiring?"#wiringQuery":"#search").fill(query);
+      }
+      const prior=await scene();
+      assert.deepEqual(prior.pressed,[mode||"car"]);
+      assert.equal(prior.mode,mode||"car");assert.equal(prior.ready,prior.mode+"-factory20");
+      if(mode)assert(!prior.preview&&prior.loaded>0&&!prior.mesh);
       await button.evaluate((b,keyboard)=>{
         b.scrollIntoView({block:"center",behavior:"instant"});
         if(keyboard)b.focus({preventScroll:true});
@@ -53,12 +82,14 @@ try{
       const before=await sample(),start=blocks.length;
       assert(before.hit&&before.top>0);
       assert.equal(before.query,query);assert.equal(before.hash,hash);
+      if(wiring)assert.deepEqual(before.open,["95"]);
       if(id===bolt)assert.equal(before.status,"possible");
       const returned=async()=>{
         // No locator click, focus or scroll before measuring the return.
         const row=await sample();
         assert(row.focus&&row.hit&&Math.abs(row.top-before.top)<=1,JSON.stringify({before,row}));
         assert(Math.abs(row.y-before.y)<=1);
+        assert.deepEqual(row.open,before.open);
         for(const k of ["hash","query","history","status","selected"])assert.equal(row[k],before[k],k);
         return row;
       };
@@ -83,37 +114,46 @@ try{
           assert.equal(row.top,top);assert(!row.focus&&!row.selected);
         }else{
           await el("#back").tap();await ready();
-          await el("#search").fill("3168 8222");
-          await el('#results [data-id="greenhouse-windscreen"]').tap();await ready();
+          const search=el(wiring?"#wiringQuery":"#search"),next=wiring?"7/56":"3168 8222";
+          const other=wiring?"suspension-rear-wheel-speed-sensor-l":"greenhouse-windscreen";
+          await search.fill(next);
+          await el(wiring?'[data-device="7/56"] [data-model="'+other+'"]':'#results [data-id="'+other+'"]').tap();await ready();
           const loaded=await page.evaluate(()=>p2Inspect().loaded);
           gate.resolve();
           await page.waitForFunction(n=>p2Inspect().loaded<n,loaded);
-          assert.equal(await page.evaluate(()=>p2Inspect().selected),"greenhouse-windscreen");
+          assert.equal(await page.evaluate(()=>p2Inspect().selected),other);
           assert.equal(await el("#stage").getAttribute("data-busy"),"false");
-          assert.equal(await el("#search").inputValue(),"3168 8222");
+          assert.equal(await search.inputValue(),next);
           assert(await el("#back").evaluate(b=>document.activeElement===b));
         }
         assert.equal(blocks.filter(([,status])=>status===503).length,1);
         assert.deepEqual(errors,[]);
-        const moved=await page.evaluate(()=>({
+        const moved=await page.evaluate(wiring=>({
           selected:p2Inspect().selected,top:document.getElementById("scroll").scrollTop,
-          focus:document.activeElement.id||document.activeElement.tagName,query:document.getElementById("search").value
-        }));
+          focus:document.activeElement.id||document.activeElement.tagName,query:document.getElementById(wiring?"wiringQuery":"search").value
+        }),wiring);
         console.log(JSON.stringify({width,height,input,id,change,before,moved,blocks,errors}));
         continue;
       }
       await el("#stage[data-busy=error]").waitFor();
       const failed=await returned();
+      assert(await el('#loading[role="status"]').isVisible());
       assert.match(await el("#progress").innerText(),/Geometry group unavailable.*Try the action again/);
       assert.equal(blocks.length,start+1);
       assert.equal(blocks.at(-1)[1],503);
-      assert(await page.evaluate(()=>p2Inspect().preview&&!p2Inspect().selected&&!p2Inspect().loaded));
-      if(width===320)await page.screenshot({path:path.join(dest,id+".png")});
+      assert.deepEqual(await scene(),prior);
+      assert(await el("#detail").isHidden()&&await el("#back").isHidden());
+      if(!mode)assert(await page.evaluate(()=>p2Inspect().preview&&!p2Inspect().selected&&!p2Inspect().loaded));
+      if(width===320)await page.screenshot({path:path.join(dest,(mode?mode+"-":"")+id+".png")});
       injecting=false;
       await pick(before);await ready();
       assert.equal(await el("#partId").textContent(),id);
       const selected=await page.evaluate(()=>p2Inspect().selected);
       assert.equal(selected,id);
+      const done=await scene();
+      assert(done.mesh&&done.mode==="car"&&done.ready==="car-factory20"&&done.revision!==prior.revision);
+      assert.deepEqual(done.pressed,["car"]);
+      assert(await el("#loading").isHidden());
       assert(await el("#back").evaluate(b=>document.activeElement===b));
       assert.deepEqual(blocks.slice(start+1),[[blocks[start][0],200]]);
       if(id===bolt)assert.equal(await el("#partReferences .numberLine").innerText(),"30622725\nOE · Possible match");
@@ -126,7 +166,7 @@ try{
       await ready();
       const back=await returned();
       assert.deepEqual(errors,[]);
-      console.log(JSON.stringify({width,height,input,id,before,failed,selected,back,blocks,errors,
+      console.log(JSON.stringify({width,height,input,id,mode,before,failed,selected,back,blocks,errors,
         stl:file.suggestedFilename(),bytes:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex")}));
     }finally{await page.close();}
   }

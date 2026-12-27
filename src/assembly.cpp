@@ -1,6 +1,7 @@
 #include "p2/appearance.hpp"
 #include "p2/assembly.hpp"
 #include "p2/linkages.hpp"
+#include "p2/openings.hpp"
 #include "p2/rolling.hpp"
 #include "cockpit_frame.hpp"
 #include "display.hpp"
@@ -72,6 +73,17 @@ static int fanScrewHand(const Part& part){
     return 0;
 }
 
+// Only the seven estimated 94/512 pieces withdraw as one latched unit.
+// Their selection groups and component names remain independent.
+static bool frontParkingJoint(const Part& part){
+    const auto& n=part.name;
+    if(part.group=="Front bumper")
+        return n=="Parking transfer takeoff"||n=="Parking transfer lead"||n=="Parking transfer shell";
+    return part.group=="End supports"&&
+        (n=="Front extension parking holder L"||n=="Front extension parking guide L"||
+         n=="Front extension parking socket L"||n=="Front extension parking lead L");
+}
+
 Assignment classify(const Part& part){
     const auto& name=part.name;const auto& group=part.group;
     auto is=[&](std::string_view head){return name.starts_with(head);};
@@ -83,6 +95,11 @@ Assignment classify(const Part& part){
     auto item=[](std::string title,std::string role,V apart,V stack=V(0.),bool body=false){
         return Assignment{std::move(title),std::move(role),apart,stack,body};
     };
+    if(frontParkingJoint(part)){
+        bool body=group=="End supports";
+        return item(body?"Front crash box L":"Front bumper",body?"support":"insert",
+                    {-570.,0.,-83.},{-15.,0.,0.},body);
+    }
     if(group=="Roof hardware"||has(" roof carrier doubler ")){
         bool insert=group=="Roof hardware";
         return item(std::string(front?"Front":"Rear")+" roof receivers"+end,insert?"insert":"support",
@@ -160,6 +177,10 @@ Assignment classify(const Part& part){
             }
             return item("Front door mirror"+end,role,{-210.,side*1310.,400.},spread,is("Housing"));
         }
+        // Lift the unassigned carrier run and its saddles off the cover
+        // as a unit. The boot parts at its existing flat cut.
+        if(group=="Door hardware"&&(has(" door carrier jacket ")||has(" door carrier saddle ")))
+            return item(title,"hardware",away,front?V{9.,-242.*side,148.}:V{-6.,-240.*side,358.});
         // The lock feed boot lifts off the carrier face on a bias.
         // The exposed length and its plug stay on the latch hardware.
         if(group=="Door hardware"&&has("lock loom feed clip"))
@@ -297,6 +318,16 @@ Assignment classify(const Part& part){
         return item("Front bumper",cover?"skin":lip?"cladding":"insert",{-685,0,-83},
              {cover?0.:lip?pull:fog?-190.:172.,fog?side*105.:0.,lip?-135.:0.},
              cover||lip||name=="Lower grille duct"||is("Intake louvre")||is("Fog bezel"));
+    }
+    if(group=="Rear bumper"&&(is("Plate carrier")||name=="Plate insert"||
+                               is("Plate lower screw")||is("Plate upper screw"))){
+        // Separate on the plate normal relative to the moving valance.
+        // Keep the sockets behind it and both screw layers ahead of
+        // their seats. These are display offsets, not service travel.
+        double pull=is("Plate carrier socket")?-92.:name=="Plate carrier"?328.:
+                    is("Plate carrier stud")?368.:name=="Plate insert"?412.:462.;
+        return item("Rear bumper","insert",{693,0,-82},
+                    V{40.,0.,-119.}+pull*openings::plate().normal);
     }
     if(group=="Rear bumper"&&is("Apron ")){
         const bool fixed=has("ferrule")||has("socket")||has("receiver")||has("liner");
@@ -602,6 +633,10 @@ Assignment classify(const Part& part){
         return item("Steering column",screw?"hardware":socket||bearing?"bearing":boot?"seal":
             joint?"joint":shoe?"bracket":"column",{24.,-412.,-312.},offset);
     }
+    // The four captive parts ride the existing cargo back tie panel.
+    if(group=="Cargo"&&(name=="Rear floor loom socket"||name=="Rear floor loom grommet"||
+                         name=="Rear floor loom branch"||name=="Rear floor loom edge clip"))
+        return item(group,"interior",V(0.),{0.,0.,82.});
     if(group=="Rear seats"||group=="Cockpit"||group=="Centre console"||
        group=="Cabin trim"||group=="Cargo"||group=="Cabin lining")
         return item(group,"interior",V(0.));
@@ -637,11 +672,42 @@ Json component(const Part& part,const std::string& id){
             {"assembly",a.title},{"assembly_id",fileId(a.title)},{"role",a.role},
             {"explode_mm",xyz(a.apart)},{"stack_mm",xyz(a.stack)},
             {"motion_track",links::track(part)},{"evidence",part.basis},{"primary",a.bodyPart},{"individual_stl",true},{"fit_verified",false}};
+    if(part.group=="Rear bumper"&&part.name.starts_with("Plate carrier socket ")){
+        // Clear the bore before turning up behind the valance. Following
+        // the descending valance throughout would cross the rear beam
+        // at intermediate settings of the independent spacing slider.
+        result["spread_path_mm"]={{"rate",{0.,100.}},{"knots",Json::array({
+            {0.,0.,0.,0.},{6.,0.,0.,0.},{100.,51.,0.,190.}
+        })}};
+    }
+    if(frontParkingJoint(part)){
+        // Sum of slider percentages. First unlock both J hooks, then
+        // drop out of the crossover trough and below the lower cleat.
+        // Keep both leads seated. Display only, not a service procedure.
+        result["spread_path_mm"]={{"rate",{100.,100.}},{"knots",Json::array({
+            {0.,0.,0.,0.},{.35,2.9,-1.3,0.},{.95,3.25,-1.4,-9.},
+            {4.5,12.,2.,-37.},{14.,29.,4.,-60.},{30.,38.,0.,-64.},{200.,38.,0.,-64.}
+        })}};
+    }
     if(part.group=="Drivetrain"&&part.name.starts_with("Front drive coolant pump ")){
         // The complete carrier first withdraws along both screw axes.
         // Only then turn below the shelf, inboard of the brake hose.
         result["spread_path_mm"]={{"rate",{0.,100.}},{"knots",Json::array({
             {0.,0.,0.,0.},{10.,0.,-25.,0.},{100.,-7.,-99.,-49.}
+        })}};
+    }
+    if(part.group=="Door hardware"&&
+       (part.name.starts_with("Rear door carrier jacket ")||part.name.starts_with("Rear door carrier saddle "))){
+        // Display only. Leave the aft web low, rise clear of the carrier,
+        // then bias forward past the waist return before crossing the seat.
+        // Store corrections to the linear stack, in vehicle coordinates.
+        auto stop=[&](double w,double x,double y,double z){
+            auto offset=V{x,part.name.ends_with(" L")?-y:y,z}-a.stack*(w/100.);
+            return Json::array({w,offset.x,offset.y,offset.z});
+        };
+        result["spread_path_mm"]={{"rate",{0.,100.}},{"knots",Json::array({
+            stop(0.,0.,0.,0.),stop(36.,5.,-89.,50.),stop(43.5,19.,-107.,183.),
+            stop(48.,-10.,-114.,224.),stop(54.,-6.,-130.,358.),stop(100.,-6.,-240.,358.)
         })}};
     }
     if(int hand=fanScrewHand(part)){
@@ -665,6 +731,21 @@ Json component(const Part& part,const std::string& id){
             stop(0.,V(0.)),stop(3.,{-5.,-1.,-8.5}),stop(12.,{-15.,2.,-14.}),
             stop(55.,{-25.,25.,-10.}),stop(70.,boot?V{12.,24.,-28.}:V{-22.,28.,-30.}),
             stop(100.,boot?V{50.,29.,-65.}:V{25.,-5.,-15.})
+        })}};
+    }
+    if(part.group=="Rear bumper"&&(part.name=="Rear parking harness tail"||
+                                   part.name=="Rear parking harness tail cap")){
+        // Inspect the two-ended tail as a single rigid unit. First clear
+        // the split guide, then clear the socket key before changing
+        // direction. Assembly spacing always adds pure axial withdrawal.
+        const auto aft=normalize(a.apart);
+        auto stop=[&](double percent,V travel){
+            const auto v=travel-a.stack*(percent/100.);
+            return Json{percent,v.x,v.y,v.z};
+        };
+        result["spread_path_mm"]={{"rate",{0.,100.}},{"knots",Json::array({
+            stop(0.,V(0.)),stop(7.,.07*(V{0.,0.,82.}+46.*aft)),
+            stop(10.,V{0.,0.,8.2}+12.*aft),stop(100.,{30.,0.,-18.})
         })}};
     }
     if(auto tile=appearance::tileKey(part);!tile.empty())result["trim_tile"]=tile;

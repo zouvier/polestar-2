@@ -127,8 +127,8 @@ add_test(NAME print_archive_contract COMMAND p2_print_archive)
 foreach(fixture IN ITEMS tray_seats tray_sides lamp_seats fan_seats tray_edge pull_seats door_loom
     antenna_seat liftback_gutter gate_foot screen_return sash_return rear_strap
     blade_roots tray_draws screen_post paint_return hood_roll
-    door_wall rear_cushion pickup_guide display_posts socket_seats release_light display_path steering_tip
-    heel_pocket heel_web heel_interchange
+    door_wall rear_cushion lift_stop pickup_guide display_posts socket_seats release_light display_path steering_tip
+    heel_pocket heel_web heel_interchange rear_parking_transition
     expansion_tank pack_pumps drive_pump charge_slide drive_outputs rear_roll rear_receiver)
   add_executable(p2_${fixture} tests/${fixture}.cpp)
   target_link_libraries(p2_${fixture} PRIVATE p2core)

@@ -139,9 +139,21 @@ void carrier(Set& parts,bool outside){
         perch.z.extrude(rect(-31.,-6.6,29.,6.6,3.),-13.8,-11.1);
         perch.y.bore(axis(7.75,-9.,9.),{},48);
         auto& stud=member(parts,name+"lift pin",Brake,hub).y;
-        stud.turn({{0.,-9.5},{8.55,-9.5},{9.5,-8.8},{9.5,-7.6},{6.75,-7.6},
-                   {6.75,32.},{5.75,33.},{0.,33.}},56);
-        if(outside)for(auto& p:stud.add.front().outline)p.y*=-1.;
+        if(!outside&&!back){
+            // Estimated inner front pivot. A single thrust flange fits in the
+            // existing 1 mm gap between the rail and the open tube. Fit the
+            // pilot to the tube before sliding the rail over the short end.
+            // Both rails must stay registered. No surveyed hardware or load data.
+            // Keep the raised journal inside the rail throughout axial float.
+            stud.turn({{0.,-5.25},{5.7,-5.25},{6.4,-4.55},{6.4,12.50},
+                       {7.35,12.70},{7.35,14.},{6.4,14.20},{6.4,16.15},
+                       {8.8,16.15},{8.9,16.25},{8.9,16.75},{8.8,16.85},
+                       {6.4,16.85},{6.4,30.},{5.65,30.75},{0.,30.75}},56);
+        }else{
+            stud.turn({{0.,-9.5},{8.55,-9.5},{9.5,-8.8},{9.5,-7.6},{6.75,-7.6},
+                       {6.75,32.},{5.75,33.},{0.,33.}},56);
+            if(outside)for(auto& p:stud.add.front().outline)p.y*=-1.;
+        }
     }
     auto& arm=member(parts,side+"lift rail",Alloy,{0.,y,0.});
     arm.y.extrude(roundCorners({{1803.,400.},{1832.,396.},{1862.,394.},{1884.,383.},
@@ -341,6 +353,8 @@ void install(Model& m){
     for(auto& p:components())
         m.both("Front seats",p.label,p.finish,
                profile::fromAxes(p.x,p.y,p.z,p.label).Transform(p.frame),Print::Skip,
-               "Inferred front track from a gridded donor and underside views. No surveyed seats or anchor locations");
+               p.label=="Inner front lift pin" ?
+                   "Estimated flange between lift rail and tube. Assumes aligned rails. No measured fit or strength" :
+                   "Inferred front track from a gridded donor and underside views. No surveyed seats or anchor locations");
 }
 } // namespace p2::tracks

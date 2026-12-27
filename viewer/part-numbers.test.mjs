@@ -171,6 +171,34 @@ test("damper and hub fasteners keep their different evidence and limitations",()
   assert.match(bearing.applicability,/16 positions.*41.*55/);
 });
 
+test("the cushion pan title, plinth name and OE number identify the same two trays",()=>{
+  const trays=["L","R"].map(hand=>indexed("front-seats-plinth-"+hand.toLowerCase(),"Plinth "+hand,"Front seat "+hand));
+  const adjacent=[indexed("front-seats-extension-bed-l","Extension bed L","Front seat L"),
+    indexed("front-seats-seat-adjustment-panel-r","Seat adjustment panel R","Front seat R"),
+    indexed("door-trim-front-door-pocket-plinth-r","Front door pocket plinth R","Front door R")];
+  const title="Front seat cushion pan";
+  for(const query of [title,"FRONT-SEAT CUSHION PAN","cush pan","front seat cush pan","plinth 3226-0827","32260827 "+title]){
+    const match=stock.search(query);
+    assert.deepEqual([...trays,...adjacent].filter(match.accepts),trays,query);
+    assert.deepEqual([...match.kits,...match.standalone],[],query);
+  }
+  for(const tray of trays){
+    const side=tray.searchSide,hand=side[0].toUpperCase();
+    for(const query of [tray.component,displayName(tray.component),title+" "+side,hand+" "+title,
+      "front seat plinth "+hand,"32260827 "+hand,side+"-hand 3226 0827","cush pan "+side]){
+      assert.deepEqual(trays.filter(stock.search(query).accepts),[tray],query);
+    }
+    assert(stock.search("seat cushion pa").accepts(tray));
+    assert.equal(stock.search(title+" "+side).rank(tray),0);
+  }
+  for(const query of ["l","r","plinth"])assert.deepEqual(trays.filter(stock.search(query).accepts),trays);
+  assert(stock.search("front door pocket plinth right").accepts(adjacent[2]));
+  for(const query of ["seat pan clip","cushion panel","rear cushion pan","pan 32206587","32206519 cushion",
+    "32260827 extension","32260827 wire mat","32260827 left right","plinth L R","32260827 NG04"]){
+    assert.deepEqual(trays.filter(stock.search(query).accepts),[],query);
+  }
+});
+
 test("door pocket lamp title and number keep the door and side filters",()=>{
   const items=[];
   for(const end of ["Front","Rear"])for(const side of ["L","R"]){

@@ -1,5 +1,8 @@
 #pragma once
 #include "p2/surface.hpp"
+#include "p2/rear_wall.hpp"
+#include <algorithm>
+#include <stdexcept>
 
 namespace p2::assist::rear_parking_loom {
 // Rear bumper study in the closed model. One complete harness callout in
@@ -66,8 +69,6 @@ inline Solid shoulderSaddle(){
     return saddle(32.98,-.012,.46).Transform({u,t,cross(u,t),centre});
 }
 
-// The offset lead ends at a blank study cap. The diagram does not locate
-// the actual body interface. No socket, conductors or module are inferred.
 inline Solid takeoff(){
     auto collar=cylinderY(7.6,-13.,13.,0.,0.,48);
     auto foot=revolved({{0.,0.},{7.15,0.},{7.15,9.8},{6.38,10.6},{6.38,12.},
@@ -77,21 +78,150 @@ inline Solid takeoff(){
     return ((collar+foot)-cylinderY(5.06,-14.,14.,0.,0.,44)-mouth).Translate({spineX,tapY,spineZ});
 }
 
-constexpr V tip{4494.,-512.,663.};
-inline Loop tailPoles(){
-    // Vehicle left is a study choice from an inside view of the detached
-    // bumper. Hold the initial and final poles coaxial with the two seats.
-    return {{spineX,tapY,spineZ+7.84},{spineX,tapY,594.},{spineX,tapY,604.},
-        {spineX,tapY,616.},{4507.,-443.,634.},{4502.,-454.,649.},
-        {4497.,-470.,660.},{tip.x,-488.,tip.z},{tip.x,-498.,tip.z},{tip.x,-505.,tip.z},tip};
-}
+// Estimated removable rear-to-floor junction. The catalogue names both
+// housings under 94/541. Neither that entry nor SJ 1001860P p. 95 locates
+// them. The left wing, exit direction and dimensions are packaging choices.
+// Local +X runs aft along the model bumper separation vector, +Y is right.
+struct Transition {
+    // The datum sits inside the slot. Sleeve only the wire crossing.
+    // The ends of the existing long opening remain open.
+    const V entry{4363.5,-605.,677.8};
+    const V aft=normalize(V{693.,0.,-82.}),right{0.,1.,0.},up=cross(aft,right);
+    V at(double t) const {return entry+aft*t;}
+    Solid place(const Solid& part) const {return part.Transform({aft,right,up,entry});}
 
-inline Solid blank(){
-    return revolved({{0.,-10.6},{6.7,-10.6},{7.5,-9.8},{7.5,4.4},{7.,4.9},
-        {6.16,4.9},{6.16,6.3},{6.83,6.6},{6.83,7.8},{6.16,8.1},{6.16,9.35},
-        {6.76,9.65},{6.76,10.75},{6.16,11.05},{6.16,12.5},{5.81,12.85},
-        {5.06,12.85},{5.06,-.68},{0.,-.68}},40).Translate(tip);
-}
+    // Leave the foot and bridge collar in place. Open only the aft
+    // side of the blind jacket guide, retaining its seat and side walls.
+    // During display separation the lead lifts out through this slot.
+    const V tap{spineX,tapY,spineZ};
+    Solid guide() const {
+        return takeoff()-box(tap+V{5.,0.,14.2},{10.,10.08,14.});
+    }
+
+    // Vertical at the guide, then tangent across to the left and
+    // back along the shell axis. No conductor or terminal model.
+    Loop tailPath() const {
+        constexpr double rad=52.,b=74.;
+        const double t=(tap.x-entry.x)/aft.x;
+        const V bend=at(t);
+        Loop p{tap+7.84*vertical,{tap.x,tapY,bend.z-rad}};
+        if(bend.z-rad<tap.z+19.||tapY-entry.y<rad+b||t-b<53.1)
+            throw std::logic_error("Insufficient room for rear loom bends");
+        for(int i=1;i<=26;++i){
+            double u=i*pi/52.;
+            p.push_back({bend.x,tapY-rad*(1.-std::cos(u)),bend.z-rad+rad*std::sin(u)});
+        }
+        for(int i=0;i<=46;++i){
+            double u=i*pi/92.;
+            p.push_back(at(t-b+b*std::cos(u))+right*(b*(1.-std::sin(u))));
+        }
+        p.push_back(at(53.1));
+        return p;
+    }
+    Loop floorPath() const {
+        constexpr double r=34.;
+        const double sweep=pi/2.+std::atan2(-aft.z,aft.x);
+        Loop p{at(27.35)};
+        const V start=at(-13.),centre=start-up*r;
+        for(int i=0;i<=30;++i){
+            double u=i*sweep/30.;
+            p.push_back(centre+(up*std::cos(u)-aft*std::sin(u))*r);
+        }
+        p.push_back({p.back().x,entry.y,559.});
+        return p;
+    }
+    // Axial stations refer to the same plane on the two mating shells.
+    static Solid extrude(Poly yz,double a,double b){
+        return prism(yz,a,b-a).Transform({{0,1,0},{0,0,1},{1,0,0},{0,0,0}});
+    }
+    static Solid shell(double w,double h,double r,double a,double b){
+        return extrude(rect(-w,-h,w,h,r,8),a,b);
+    }
+    static Solid neck(double r,double a,double b){
+        return Solid::Cylinder(b-a,r,r,{48}).Rotate(0.,90.,0.).Translate({a,0.,0.});
+    }
+    static Solid key(double a,double b,double gap){
+        return shell(11.5+gap,7.2+gap,3.+gap,a,b)
+             +extrude(rect(-7.3-gap,6.,-3.4+gap,8.85+gap,.75+gap,5),a,b);
+    }
+    Solid cap() const {
+        // Preserve the tail-cap identity as the bumper half. The lip
+        // stops against the socket mouth, with an open, hollow tongue.
+        auto grip=shell(14.9,10.6,3.8,43.4,56.)+neck(6.95,55.,67.);
+        return place((grip+key(32.25,44.,0.))-shell(9.6,5.35,1.7,31.,45.6)
+                     -neck(4.98,52.55,68.));
+    }
+    static Solid stem(double gap,double a,double b){
+        return neck(7.25+gap,a,b)+extrude(rect(-2.-gap,6.,2.+gap,8.45+gap,.65+gap,5),a,b);
+    }
+    Solid socket() const {
+        // Captive neck has two shoulders and an anti-rotation flat key.
+        auto land=neck(9.15,9.7,12.4)+stem(0.,11.8,22.6)+neck(9.15,22.,30.);
+        return place((land+shell(15.,11.55,4.,29.45,43.))-key(31.7,44.,.45)
+                     -neck(4.98,9.,27.9));
+    }
+    // Both the local grommet and the lower clip fit the same panel. Its
+    // outer face increases monotonically in Y along the rows and in Z
+    // across them here. Match the 118 x 24 wing slot in rear::piercings.
+    static void conform(const Patch& face,V& p){
+        double u0=0.,u1=face.spansU(),v0=0.,v1=face.spansV();
+        for(int i=0;i<23;++i){
+            double u=(u0+u1)/2.;
+            (face.at(u,0.).y<p.y?u0:u1)=u;
+        }
+        for(int i=0;i<21;++i){
+            double v=(v0+v1)/2.;
+            (face.at(u0,v).z<p.z?v0:v1)=v;
+        }
+        p.x+=face.at(u0,v0).x;
+    }
+    static Patch panel(){
+        auto wall=rear::wall();
+        auto host=std::find_if(wall.begin(),wall.end(),[](const auto& p){
+            return p.name=="Cargo back tie panel";
+        });
+        if(host==wall.end())throw std::logic_error("Rear loom requires cargo back tie panel");
+        return host->faces.at(0);
+    }
+    Solid edgeClip(const Patch& face) const {
+        // The installed jacket descends to the hem at the cargo floor.
+        // Use the space between the two pressings for the bottom return.
+        const double cx=floorPath().back().x;
+        auto frame=[](double lo,double hi,double bot,double top){
+            return box({(lo+hi)*.5,0.,(bot+top)*.5},{hi-lo,10.,top-bot});
+        };
+        auto foot=frame(-5.3,-3.05,559.,572.)+frame(.8,3.05,559.,572.)
+                 +frame(-5.3,3.05,559.,560.5);
+        auto grip=foot.RefineToLength(1.).Warp([&](V& q){
+            q.y+=entry.y;
+            conform(face,q);
+        });
+        auto ring=(Solid::Cylinder(10.,7.05,7.05,{48})
+                  -Solid::Cylinder(12.,5.02,5.02,{48}).Translate({0.,0.,-1.})
+                  -box({-6.,0.,5.},{6.,6.4,14.})).Translate({cx,entry.y,563.});
+        auto web=box({.5,entry.y,567.},{1.,5.,3.5}).RefineToLength(1.).Warp([&](V& q){
+            double f=q.x;
+            q.x=-4.2;
+            conform(face,q);
+            q.x=(cx+5.9)*(1.-f)+q.x*f;
+        });
+        return grip+web+ring;
+    }
+    Solid grommet(const Patch& face) const {
+        const double ey=entry.y,width=12.;
+        auto follow=[&](V& q){conform(face,q);};
+        auto flange=rect(ey-width,662.,ey+width,692.,5.,10);
+        auto waist=rect(ey-width+.6,665.5,ey+width-.6,688.5,3.,10);
+        auto boot=(extrude(flange,-5.8,-2.95)+extrude(waist,-4.,2.)+
+                   extrude(flange,.7,3.6)).RefineToLength(3.).Warp(follow);
+        // The collar blends into the flexible outer lip. The neck
+        // socket has a through passage and a recessed shoulder at each end.
+        auto boss=neck(10.64,-3.,21.55);
+        return (boot+place(boss))-place(neck(5.02,-24.,22.))
+            -place(neck(9.62,9.2,12.85))-place(stem(.45,12.,23.))
+            -place(neck(9.62,21.55,36.));
+    }
+};
 
 inline void append(Model& m){
     const Shoulder f;
@@ -101,7 +231,7 @@ inline void append(Model& m){
                                "GR-474394 covers the assembly. Routing, mounts and vehicle connection unverified.";
         if(pair)m.both("Rear bumper",label,finish,part,Print::Skip,note);
         else m.add("Rear bumper",label,finish,part,Print::Skip,
-                   name=="tail cap"?note+" The blank cap marks the end of the study. Connector 94/541 is unlocated.":note);
+                   name=="tail cap"?note+" Estimated left bumper shell at 94/541. No terminal model.":note);
     };
     add("bridge",Seal,tube(openSpline(bridgePoles(f),10),radius,20));
     add("shoulder sleeve",Graphite,f.sleeve(),true);
@@ -109,8 +239,17 @@ inline void append(Model& m){
     add("centre saddle",Sill,inner.Translate({spineX,0.,spineZ}));
     add("inner saddle",Sill,inner.Translate({spineX,250.,spineZ}),true);
     add("outer saddle",Sill,shoulderSaddle(),true);
-    add("takeoff",Graphite,takeoff());
-    add("tail",Seal,tube(openSpline(tailPoles(),8),radius,20));
-    add("tail cap",Graphite,blank());
+    const Transition link;
+    const auto face=Transition::panel();
+    add("takeoff",Graphite,link.guide());
+    add("tail",Seal,tube(link.tailPath(),radius,24));
+    add("tail cap",Graphite,link.cap());
+    const std::string basis="Estimated 94/541 floor-side packaging at the left tie panel. "
+                            "Display axis, location, shell, support and route unverified. "
+                            "Short branch to the lower panel hem at the floor. No terminal, pinout or equipment assignment.";
+    m.add("Cargo","Rear floor loom socket",NeutralPlastic,link.socket(),Print::Skip,basis);
+    m.add("Cargo","Rear floor loom grommet",Seal,link.grommet(face),Print::Skip,basis);
+    m.add("Cargo","Rear floor loom branch",Seal,tube(link.floorPath(),radius,24),Print::Skip,basis);
+    m.add("Cargo","Rear floor loom edge clip",Sill,link.edgeClip(face),Print::Skip,basis);
 }
 } // namespace p2::assist::rear_parking_loom

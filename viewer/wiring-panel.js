@@ -63,7 +63,7 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
       button.onclick=()=>{
         if(!results.contains(button))return;
         selection={button,id,page,device:d.id,query:query.value,system:system.value,offset:offset(button)};
-        select(part);
+        select(part,false,button);
       };
       row.append(button);
     }
@@ -135,6 +135,14 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
     else closeFinder();
     return true;
   }
+  // A failed pick consumes its Back target. Never substitute another copy
+  // of the same part after a search or a wheel change rebuilt the rows.
+  function failedPick(button){
+    if(selection?.button!==button)return false;
+    const prior=selection;
+    selection=null;
+    return query.value===prior.query&&system.value===prior.system&&button.closest("details")?.open;
+  }
   function resume(){
     if(!active())return false;
     const button=selection?.button;
@@ -189,5 +197,5 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
       details.append(browse);box.append(details);
     }else box.append(node("small","No wiring drawing linked"),browse);
   }
-  return {setup,active,open,escape,focusSearch,resume,inspector};
+  return {setup,active,open,escape,focusSearch,failedPick,resume,inspector};
 }

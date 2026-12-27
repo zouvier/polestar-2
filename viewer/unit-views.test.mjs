@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
+import axleTables from "../config/assemblies.json" with {type:"json"};
 import catalogue from "../config/part-numbers.json" with {type:"json"};
 import {drawingReferences,findAssemblies} from "./assembly-index.js";
 import {references,status} from "./part-numbers.js";
@@ -67,11 +68,54 @@ for(const hand of ["l","r"]){
 model("front-door-l","Door trim","cabinside","front-door-l",["window-switch-2","window-switch-3",
   "window-switch-4","window-inhibit","memory-m"].map(p=>"door-trim-front-door-"+p+"-l"));
 const passenger=windowFace("front-door-r"),rear=[...windowFace("rear-door-l"),...windowFace("rear-door-r")];
+const audio=["switch-base","switch-bed","voice","voice-legend","display-mode","display-mode-legend",
+  "next","next-legend","previous","previous-legend","volume-up","volume-up-legend","volume-down",
+  "volume-down-legend","confirm","confirm-legend"].map(n=>"cockpit-steering-right-"+n);
+model("steering-wheel","Cockpit","interior","",[...audio,...["rim","spoke-carrier","left-switch-base",
+  "left-switch-bed","left-cruise","left-cruise-legend","left-control-bezel","right-control-bezel"]
+  .map(n=>"cockpit-steering-"+n)]);
 const positions=[
+  ["32266081","1",audio,"rear"],
   ["31688645","16",vents("left"),"rear"],["31688646","17",vents("right"),"rear"],
   ["32451697","11",keys,"front"],["31688415","5",stays,"high"],["32350222","1",controls,"switchgear"],
   ["32334084","2",passenger,"switchgear"],["32334084","4",rear,"switchgear"]
 ];
+
+// Real axle groups include other pieces with the same role and assembly.
+// Model both sides here, even when only one is on the selected drawing.
+const axleIDs=(axle,side,names,drive=false)=>names.map(n=>(drive?"drivetrain-":"suspension-")+axle+"-"+n+"-"+side);
+const shaftParts=(axle,h)=>axleIDs(axle,h,["inboard-boot","outboard-boot","halfshaft","joint-shank"],true);
+const armParts=h=>axleIDs("front",h,["wishbone-arm","ball-joint-carrier","ball-joint-stem","ball-joint-gaiter"]);
+const both=["l","r"];
+const leadBush=both.flatMap(h=>axleIDs("front",h,["wishbone-leading-liner","wishbone-leading-bush","wishbone-leading-sleeve"]));
+const springBush=both.flatMap(h=>axleIDs("rear",h,["lower-pivot-bush","lower-pivot-sleeve"]));
+const bearingParts=axle=>both.flatMap(h=>axleIDs(axle,h,["wheel-hub-proxy","bearing-envelope"]));
+for(const axle of ["front","rear"])for(const h of both){
+  const sus=axle+"-suspension-"+h,body=axle+"-drive";
+  const ids=names=>axleIDs(axle,h,names);
+  model(body,"Drivetrain","shaft","",[...shaftParts(axle,h),
+    ...axleIDs(axle,h,["axle-bolt","axle-washer","output-collar","reduction-cover"],true)]);
+  model(body,"Drivetrain","housing","",["drivetrain-"+axle+"-output-lip-"+(h==="l"?"left":"right")+"-insert"]);
+  model(sus,"Suspension","hub","",ids(["wheel-hub-proxy"]));
+  model(sus,"Suspension","link","",ids(["bearing-envelope","upright","upright-register-low-aft","wheel-speed-sensor"]));
+  if(axle==="front"){
+    model(sus,"Suspension","link","",[...armParts(h),...leadBush.filter(id=>id.endsWith("-"+h)),
+      ...ids(["ball-joint-1-pin","ball-joint-1-nut","wishbone-leading-pin","wishbone-leading-nut",
+        "wishbone-aft-liner","wishbone-aft-bush","wishbone-aft-sleeve","wishbone-aft-pin","upright-clamp-bolt","thrust-bearing"])]);
+  }else{
+    model(sus,"Suspension","link","",ids(["lower-pivot-bush","lower-pivot-sleeve","lower-pivot-pin","lower-pivot-nut",
+      "lower-spring-arm","spring-fork-bush","spring-fork-sleeve","toe-inner-bush","camber-outer-bush","blade-outer-cover"]));
+  }
+}
+const axleRows=[
+  ["36003706","10",shaftParts("front","l"),"left"],["36003707","7",shaftParts("front","r"),"right"],
+  ["36003828","4",shaftParts("rear","l"),"left"],["36003829","1",shaftParts("rear","r"),"right"],
+  ["32333546","1",armParts("l"),"left"],["32333547","1",armParts("r"),"right"],
+  ["32283990","2",leadBush],["32268170","8",springBush]
+];
+const axleSheet=(number,pos)=>findAssemblies(number).find(({table:t})=>t.relation==="assembly"&&t.positions[pos]?.includes(number)).table;
+const hubCodes=["32370046","32451846"];
+for(const code of hubCodes)axleRows.push([code,"5",bearingParts("front")],[code,"3",bearingParts("rear")]);
 
 const items=[
   ["31686548","1",2,/^cooling-front-heat-exchanger-(core|frame)$/],
@@ -116,7 +160,7 @@ test("no inferred routes for missing, shared, conditional, superseded, kit or un
   for(const {table} of findAssemblies())for(const [pos,numbers] of Object.entries(table.positions)){
     for(const number of numbers)if(views.at(table,pos,number))active.push([number,pos]);
   }
-  const expected=[...items,...positions].map(([n,p])=>[n,p]);
+  const expected=[...items,...positions,...axleRows].map(([n,p])=>[n,p]);
   for(const [,early,late] of drives)expected.push([early,"1"],[late,"1"]);
   assert.deepEqual(active.sort(),expected.sort());
   for(const number of ["32138752","32382460","32382636","31684226","32238225","32238226","32238224",
@@ -151,7 +195,11 @@ function change(obj,key,value,check){
 }
 
 for(const args of [["original"],["source","31688645"],["steering","31688645"],["pages","32451697","32334084"],
-  ["alias","32334084"],["combined","31688645","32451697","32334084"]]){
+  ["alias","32334084"],["combined","31688645","32451697","32334084"],
+  ["audioPage","32266081"],["audioModel","32266081"],["audioAlias","32266081"],["mark","36003706"],
+  ["shaftPage","36003706","36003707","36003828","36003829"],["shaftSource","36003828"],
+  ["supplier","32333546","32333547","32283990","32268170"],["bearingSource","32451846","32370046"],
+  ["option","32451846","32370046"],["variant","32268170","32451846","32370046"]]){
   test("cold related-unit evidence · "+args[0],()=>{
     const fixture=fileURLToPath(new URL("./unit-evidence-fixture.mjs",import.meta.url));
     execFileSync(process.execPath,["--single-threaded",fixture,...args],{input:JSON.stringify([...records])});
@@ -324,9 +372,9 @@ test("drive controls require the original side, drawing, applicability and two d
   }
 });
 
-test("six complete references add seven drawing scopes without assigning a number to any child",()=>{
+test("seven complete references add eight drawing scopes without assigning a number to any child",()=>{
   const views=unitViews(records,true),all=positions.flatMap(([,,ids])=>ids);
-  assert.equal(all.length,50);assert.equal(new Set(all).size,50);
+  assert.equal(all.length,66);assert.equal(new Set(all).size,66);
   function verify(scope,ids){
     assert.equal(views.scopeFor(scope.id),scope);
     assert(Object.isFrozen(scope)&&Object.isFrozen(scope.members)&&Object.isFrozen(scope.sites));
@@ -367,6 +415,38 @@ test("six complete references add seven drawing scopes without assigning a numbe
   assert.match(views.at(sheet("32350222"),"1","32350222").note,/32350222.*C101 only/);
   assert.match(views.at(sheet("31688415"),"5","31688415").note,/Pack quantity.*unconfirmed.*Piston/);
   assert.match(views.at(sheet("32451697"),"11","32451697").note,/two-key.*connector missing/);
+});
+
+test("audio keys stay on the right spoke, separate from the left controls and trim",()=>{
+  const table=sheet("32266081"),views=unitViews(records,true);
+  const view=views.at(table,"1","32266081");
+  assert.equal(view.scope.assembly,"steering-wheel");
+  assert.match(view.note,/Right spoke only/);
+  assert.deepEqual(view.ref.sources,["wiring13_e34"]);
+  assert.equal(views.at(table,"2","32266082"),undefined);
+  assert.equal(views.at(table,"2","32266081"),undefined);
+  assert.equal(views.at(table,"1","32266082"),undefined);
+  assert.equal(views.forReference(references("factory20").search("32266082").standalone[0].references[0]),undefined);
+  const reject=()=>{
+    const reduced=unitViews(records);
+    assert.equal(reduced.forReference(view.ref),undefined);
+    assert.equal(reduced.at(table,"1","32266081"),undefined);
+    assert.throws(()=>unitViews(records,true),/Invalid related assembly wiring13_e34 1 32266081/);
+  };
+  change(table,"near",["cockpit-steering-left-switch-base"],reject);
+  change(table,"positions",{"1":["32266082"],"2":["32266081"]},reject);
+  change(table,"relation","location",reject);
+  change(view.ref,"status","possible",reject);
+  const [group]=references("factory20").search("32266081").standalone;
+  change(group,"applicability",group.applicability.replace("Audio controls at 1.","Cruise controls at 2."),reject);
+  change(group,"applicability",group.applicability.replace("MY24 E400V36","MY25 E400V37"),reject);
+  change(group,"applicability",group.applicability+" RHD only.",reject);
+  for(const id of audio){
+    const r=records.get(id),wrong=new Map(records);
+    wrong.set(id,{...r,component_id:id.replace("-right-","-left-")});
+    assert.equal(unitViews(wrong).forReference(view.ref),undefined);
+    assert(!inIsolation(view.scope,wrong.get(id)));
+  }
 });
 
 test("a wrong ID, hand, body or missing piece fails the full unit and its scoped drawings",()=>{
@@ -444,5 +524,222 @@ test("unit routes reject ambiguous evidence, replacement numbers, variants and c
     change(catalogue,"components",[...catalogue.components,{ids:[ids[0]],references:[{...ref,number:"30640955"}]}],reject);
     change(catalogue,"components",[...catalogue.components,{references:[{...ref,number:"other",
       aliases:[number.slice(0,4)+"-"+number.slice(4)]}]}],reject);
+  }
+});
+
+test("the ten new groups share no pieces with each other or the twelve existing groups",()=>{
+  const view=unitViews(records,true),choices=new Set(["32266081",...axleRows.map(([n])=>n)]);
+  const prior=new Set(),added=new Set(),members=new Set(),selected=[];
+  for(const group of catalogue.standalone)for(const ref of group.references){
+    const unit=view.forReference(ref);
+    if(!unit)continue;
+    if(choices.has(ref.number)){
+      assert.equal(ref.type,"oe");
+      assert.equal(ref.status,"candidate");
+      added.add(unit);selected.push(ref.number);
+    }else prior.add(unit);
+  }
+  assert.equal(prior.size,12);assert.equal(added.size,10);
+  assert.equal(selected.length,11);assert.deepEqual(new Set(selected),choices);
+  for(const unit of added)for(const id of unit.scope.members){
+    assert(!members.has(id),id);
+    members.add(id);
+  }
+  assert.equal(members.size,58);
+  for(const unit of prior)for(const id of unit.scope.members)assert(!members.has(id),id);
+});
+
+test("axle source identity, unlinked journal sheets and excluded RWD options remain scoped",()=>{
+  const original=unitViews(records,true);
+  for(const [n,pos] of axleRows){
+    const table=axleSheet(n,pos),route=original.at(table,pos,n);
+    const reject=()=>{
+      const views=unitViews(records);
+      for(const ref of route.refs)assert.equal(views.forReference(ref),undefined);
+      assert.equal(views.at(table,pos,n),undefined);
+      assert(views.at(sheet("32266081"),"1","32266081"));
+      assert.throws(()=>unitViews(records,true),/Invalid related assembly/);
+    };
+    change(table,"wiring",[67],reject);
+    for(const key of route.refs.flatMap(ref=>ref.sources)){
+      const [label,url]=catalogue.sources[key];
+      change(catalogue.sources,key,[label,url+"/other"],reject);
+    }
+    if(hubCodes.includes(n)||n==="32268170"){
+      const {table:rwd}=findAssemblies(n).find(e=>e.table.relation==="variant");
+      const position=hubCodes.includes(n)?"3":"8";
+      change(rwd,"sheet",rwd.sheet+"-other",reject);
+      change(rwd,"wiring",[67],reject);
+      change(rwd.positions,position,[...rwd.positions[position],"36013414"],reject);
+    }
+  }
+});
+
+test("AWD shafts and suspension units isolate only reviewed sites on every wheel setup",()=>{
+  const views=unitViews(records,true);
+  const verify=(scope,ids)=>{
+    assert(availableUnit(scope,records));assert.equal(views.scopeFor(scope.id),scope);
+    assert(Object.isFrozen(scope)&&Object.isFrozen(scope.members)&&Object.isFrozen(scope.sites));
+    assert.deepEqual([...scope.members].sort(),[...ids].sort());
+    assert.deepEqual([...records.values()].filter(r=>inIsolation(scope,r)).map(r=>r.component_id).sort(),[...ids].sort());
+  };
+  for(const wheel of ["factory20","square20","study19","study21"]){
+    const index=references(wheel),links=drawingReferences(index.byId);
+    for(const [n,pos,ids,side] of axleRows){
+      const t=axleSheet(n,pos),match=index.search(n),[g]=match.standalone,ref=match.matchingReference(g);
+      const local=views.at(t,pos,n),unit=views.forReference(ref);
+      assert.equal(match.standalone.length,1);assert.equal(match.kits.length,0);
+      assert.equal(ref.status,"candidate");assert.equal(ref.type,"oe");assert.equal(ref.number,n);
+      assert.equal(views.forReference({...ref}),undefined);
+      assert.equal(local.position,pos);assert(local.refs.includes(ref));assert(unit.refs.includes(ref));
+      assert.equal(views.at(t,Number(pos),n),undefined);assert.equal(views.at(t,pos," "+n),undefined);
+      assert.equal(views.at({...t},pos,n),undefined);assert.equal(links.links(t,n,pos),undefined);
+      assert(![...records.values()].some(match.accepts));
+      verify(local.scope,ids);
+      for(const id of ids){
+        assert.equal(index.byId.get(id),undefined);assert(!links.related(id).some(e=>e.hit?.has(n)));
+      }
+      if(side){
+        assert(!index.search(n+(side==="left"?" right":" left")).standalone.length);
+        assert(ids.every(id=>id.endsWith("-"+side[0])));
+        assert(local.title.toLowerCase().includes(side));
+      }
+      if(hubCodes.includes(n)){
+        assert.equal(views.at(t,pos,hubCodes.find(c=>c!==n)),local);
+        assert.equal(unit,views.forReference(g.references.find(r=>r.number!==n)));
+        verify(unit.scope,[...bearingParts("front"),...bearingParts("rear")]);
+        assert.notEqual(local.scope,unit.scope);
+        assert.match(local.title,pos==="5"?/Front.*AG02.*XA0F/:/Rear AWD.*XA0F/);
+        assert.match(local.conditions[0],/32451846.*413599/);
+        assert.match(local.conditions[1],/32370046.*413598.*Replaced by 32451846/);
+        assert.match(local.note,/Factory 19.*XA0F only/);
+      }else{
+        assert.equal(local,unit);assert.equal(local.ref,ref);assert.equal(local.number,n);
+        assert.equal(local.scope.id,[t.sheet,pos,n].join("/"));
+        for(const mark of g.references.slice(1)){
+          assert.equal(index.search(mark.number).matchingReference(g),mark);
+          assert.equal(views.forReference(mark),undefined);
+          assert.equal(views.at(t,pos,mark.number),undefined);
+        }
+      }
+    }
+    for(const n of ["36013414","36013415","36003784","36003804","36003824","36003895","36011192","32346249",
+      "32395075","32221447","67086","67087","32246344","31681694","31476060","32436419","30735856","31437853"]){
+      const match=index.search(n),[group]=match.standalone;
+      assert.equal(match.standalone.length,1,n);
+      const ref=match.matchingReference(group);
+      assert.equal(views.forReference(ref),undefined);
+      if(["36013414","36013415"].includes(n)){
+        assert.equal(ref.status,"known");assert.deepEqual(ref.sources,["halfshaft24"]);
+        assert.equal(findAssemblies(n).length,0);
+      }
+    }
+  }
+  const [rwd]=findAssemblies().filter(e=>e.table.name==="RWD rear suspension");
+  for(const [pos,values] of Object.entries(rwd.table.positions))for(const n of values)assert.equal(views.at(rwd.table,pos,n),undefined);
+  for(const n of ["32331434","32451810","32451845"])assert.equal(views.at(axleSheet("32451846","5"),"5",n),undefined);
+  assert.match(views.at(axleSheet("32268170","8"),"8","32268170").note,/36\.2 mm/);
+});
+
+test("missing and wrong-hand members withdraw affected groups and dependent drawing anchors",()=>{
+  const old=unitViews(records,true),tested=new Set();
+  for(const [n,pos] of axleRows){
+    const t=axleSheet(n,pos),route=old.at(t,pos,n),unit=old.forReference(route.refs[0]);
+    if(tested.has(unit))continue;
+    tested.add(unit);
+    for(const id of unit.scope.members){
+      const r=records.get(id),mirror=records.get(id.slice(0,-1)+(id.endsWith("l")?"r":"l"));
+      assert(mirror);
+      const axle=r.assembly_id.startsWith("front")?"rear":"front";
+      const wrongSide={...r,assembly_id:r.assembly_id.replace(/-[lr]$/,id.endsWith("l")?"-r":"-l")};
+      for(const bad of [null,mirror,{...r,assembly_id:axle+r.assembly_id.slice(r.assembly_id.indexOf("-"))},
+        {...r,class:"Other"},{...r,role:"other"},{...r,motion_track:undefined},{...r,motion_track:"liftback"},
+        ...(r.assembly_id.endsWith("drive")?[]:[wrongSide])]){
+        const next=new Map(records);
+        if(bad)next.set(id,bad);else next.delete(id);
+        assert(!availableUnit(unit.scope,next),id);
+        if(bad&&bad!==mirror)assert(!inIsolation(unit.scope,bad),id);
+        if(bad&&bad!==mirror)continue;
+        const reduced=unitViews(next);
+        assert.equal(reduced.scopeFor(unit.scope.id),undefined);
+        for(const ref of unit.refs)assert.equal(reduced.forReference(ref),undefined);
+        for(const [code,at] of axleRows){
+          const sheet=axleSheet(code,at),prior=old.at(sheet,at,code);
+          // The two arm bodies also locate the separate leading bushings.
+          const anchor=code==="32283990"&&/^suspension-front-wishbone-arm-[lr]$/.test(id);
+          if(anchor||prior.refs.some(ref=>unit.refs.includes(ref))){
+            assert.equal(reduced.at(sheet,at,code),undefined);
+            assert.equal(reduced.scopeFor(prior.scope.id),undefined);
+          }else assert(reduced.at(sheet,at,code),id+" should not affect "+code);
+        }
+        assert.throws(()=>unitViews(next,true),/Invalid related assembly/);
+      }
+    }
+  }
+  assert.equal(tested.size,9);
+});
+
+test("axle views reject stale codes, variant reuse, changed evidence and new assignments",()=>{
+  const initial=unitViews(records,true),ix=references("factory20");
+  const rwd=findAssemblies("32451846").find(e=>e.table.relation==="variant").table;
+  const unrelated=sheet("31686548");
+  for(const [n,pos,ids] of axleRows){
+    const t=axleSheet(n,pos),group=ix.search(n).standalone[0];
+    const prior=initial.at(t,pos,n),unit=initial.forReference(prior.refs[0]);
+    const reject=()=>{
+      const v=unitViews(records);
+      for(const ref of prior.refs)assert.equal(v.forReference(ref),undefined);
+      assert.equal(v.scopeFor(unit.scope.id),undefined);assert.equal(v.scopeFor(prior.scope.id),undefined);
+      assert.equal(v.at(t,pos,n),undefined);
+      assert.throws(()=>unitViews(records,true),/Invalid related assembly/);
+    };
+    for(const [k,value] of [["name","Other hand"],["ids",[]],["wheel","factory20"],
+      ["applicability",group.applicability+" Replaced by 36013414."],["applicability","Unknown"],
+      ["references",group.references.slice(1)],["references",[...group.references].reverse()]]){
+      change(group,k,value,reject);
+    }
+    for(const ref of group.references){
+      change(ref,"status","known",reject);change(ref,"status","possible",reject);
+      change(ref,"number","36013415",reject);change(ref,"type",ref.type==="oe"?"manufacturer":"oe",reject);
+      change(ref,"sources",ref.sources.slice(1),reject);change(ref,"aliases",["36013414"],reject);
+      change(ref,"supersededBy","36013414",reject);
+    }
+    change(catalogue,"kits",[...catalogue.kits,{...group}],reject);
+    change(catalogue,"standalone",[...catalogue.standalone,{...group}],reject);
+    change(catalogue,"components",[...catalogue.components,{ids:[ids[0]],references:[{number:"other"}]}],reject);
+    change(catalogue,"components",[...catalogue.components,{references:[{number:"other",aliases:[n.slice(0,4)+"-"+n.slice(4)]}]}],reject);
+    const source=group.references[0].sources.find(k=>catalogue.sources[k][1].endsWith(t.sheet));
+    assert(source);
+    for(const k of group.references[0].sources)change(catalogue.sources,k,catalogue.sources.sp24body062,reject);
+    change(group,"applicability","Other market. "+group.applicability,reject);
+    // The reverse search index is already live. Even a newly inserted
+    // drawing or a replaced table object must invalidate a stale match.
+    axleTables.push({...unrelated,positions:{"7":[n]}});
+    try{reject();}finally{axleTables.pop();}
+    change(axleTables,axleTables.indexOf(t),{...t},reject);
+    change(t,"relation","variant",reject);change(t,"name","Other axle",reject);change(t,"near",[],reject);
+    change(t,"shared",{[n]:[pos]},reject);change(t,"targets",{[pos]:{[n]:[]}},reject);
+    change(t.positions,pos,t.positions[pos].filter(code=>code!==n),reject);
+    change(t.positions,pos,[...t.positions[pos],"36013414"],reject);
+    change(t.positions,"99",[n],reject);change(unrelated.positions,"99",[n],reject);
+    change(unrelated.positions,"99",["VOLVO-"+n],reject);
+    if(hubCodes.includes(n)||n==="32268170"){
+      for(const anchor of t.near.filter(id=>id.includes(hubCodes.includes(n)?"upright":"lower-spring-arm"))){
+        const missing=new Map(records);missing.delete(anchor);
+        assert.equal(unitViews(missing).forReference(prior.refs[0]),undefined);
+        assert.throws(()=>unitViews(missing,true),/Invalid related assembly/);
+        change(t,"near",t.near.filter(id=>id!==anchor),reject);
+      }
+    }
+    if(!hubCodes.includes(n))change(unrelated.positions,"99",[group.references[1].number],reject);
+    if(hubCodes.includes(n)||n==="32268170"){
+      change(rwd,"relation","assembly",reject);change(rwd,"name","AWD rear suspension",reject);
+      change(rwd.positions,"99",[n],reject);
+    }
+    if(hubCodes.includes(n)){
+      for(const [from,to] of [["AG02","AG01"],["XA0F","XA0E"],["413598","413599"],["413599","413600"],["19","20"]])
+        change(group,"applicability",group.applicability.replace(from,to),reject);
+    }
+    assert.notEqual(unitViews(records,true).scopeFor(prior.scope.id),prior.scope);
   }
 });

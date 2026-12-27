@@ -269,8 +269,13 @@ input#at{max-width:85px}
 .references{padding:11px 12px;margin:12px 0 6px;background:#edf2f3;border-radius:8px;overflow-wrap:anywhere}
 .references small,.references a,#partReferences .numberLine{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:8px}
 #partReferences .numberLine code{font-size:15px;color:var(--ink);font-weight:500}
-#partReferences .numberLine .icon{margin:-5px -4px -5px 0}
+#partReferences .numberLine small{display:block;overflow-wrap:break-word}
+#partReferences .numberLine .icon{margin:-5px 0}
 #partReferences .numberLine svg{width:17px}
+@container (max-width:256px){
+  #partReferences .numberLine{grid-template-columns:minmax(0,1fr) auto;row-gap:0}
+  #partReferences .numberLine .icon{grid-area:1/2/3}
+}
 #partReferences details{margin-top:6px}
 #partReferences summary{font-size:12px;line-height:1.6;color:#294e5f}
 #partReferences summary+div{border-top:1px solid #d1dade;padding-top:10px}

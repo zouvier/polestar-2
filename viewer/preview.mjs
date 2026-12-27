@@ -137,6 +137,21 @@ function refineTurns(coarse,fine,grid,turn,precise){
   return Uint32Array.from(result);
 }
 
+// Pin the outline in two oblique directions per quadrant. The plug
+// mates along X. Leave the rear half free to simplify around the tongue.
+function pinShoulder(grid,locks,mid){
+  for(const [y,z] of [[1,2],[-1,2],[2,1],[-2,1]]){
+    const span=i=>y*grid[i+1]+z*grid[i+2];
+    let lo=Infinity,hi=-Infinity;
+    for(let i=0;i<grid.length;i+=3){
+      lo=Math.min(lo,span(i));hi=Math.max(hi,span(i));
+    }
+    for(let i=0;i<grid.length;i+=3){
+      if(grid[i]<=mid&&(span(i)===lo||span(i)===hi))locks[i/3]=1;
+    }
+  }
+}
+
 const backlight="glazing-seals-heated-rear-glass-seal";
 const rearInner=/^aperture-supports-c-pillar-inner-[lr]$/;
 function simplifyPart(r,geo,extended,precise,foot){
@@ -312,15 +327,37 @@ function simplifyPart(r,geo,extended,precise,foot){
   }
   // Screw recesses, clip shoulders and bored sheets can fold or close
   // a hole well below the area threshold. Check the actual display grid.
-  if(/-(?:heel-clip|plate-[^-]+-screw)-|-(?:plate-carrier|receiver-tray)$/.test(id)){
+  const insert=id==="rear-bumper-plate-insert",plug=id==="front-bumper-parking-transfer-shell";
+  const keepRim=insert||plug||id==="rear-bumper-plate-carrier";
+  if(keepRim||/-(?:heel-clip|plate-[^-]+-screw)-|-(?:plate-carrier|receiver-tray)$/.test(id)){
     const normals=normal.array.map(v=>Math.round(127*v)/127);
     const shell=closedEuler(geo.index.array,position.array);
     if(Number.isFinite(shell)&&(deviationArea(fast,grid,normals,null,.01)||closedEuler(fast,grid)!==shell)){
-      // Request 0.75 mm absolute error with split normals. Retain at most
-      // one fifth of the original faces and add at most 512 to the fast pass.
-      const retry=simplifyTo(grid,.002,["Regularize"],null,target,.00075);
-      if(retry.length&&retry.length<=Math.min(r.i/5,fast.length+3*512)&&
-         !deviationArea(retry,grid,normals,null,.1)&&closedEuler(retry,grid)===shell)return retry;
+      // Keep at most one fifth of the source faces and add at most 512.
+      const cap=Math.min(r.i/5,fast.length+3*512);
+      const valid=ix=>ix.length&&ix.length<=cap&&
+        !deviationArea(ix,grid,normals,null,.1)&&closedEuler(ix,grid)===shell;
+      if(keepRim){
+        // A collapse onto the raised bead loses the outer plate edge.
+        // Pin both ends of the vertical and transverse spans.
+        const locks=new Uint8Array(position.count),budget=3*Math.floor(cap/3);
+        for(let i=0;i<grid.length;i+=3)for(const k of [1,2]){
+          if(grid[i+k]===r.min[k]||grid[i+k]===r.max[k])locks[i/3]=1;
+        }
+        const reduce=weight=>simplifyTo(grid,weight,["Permissive"],locks,budget,plug ? tolerance : .00075);
+        if(plug){
+          // Keep both turns of each rounded corner on the front shoulder.
+          // Favour the keyed edge, then retry with less normal weight.
+          pinShoulder(grid,locks,(r.min[0]+r.max[0])/2);
+          const keyed=reduce(.12);
+          if(valid(keyed))return keyed;
+        }
+        const retry=reduce(insert ? .02 : .06);
+        if(valid(retry))return retry;
+      }else{
+        const retry=simplifyTo(grid,.002,["Regularize"],null,target,.00075);
+        if(valid(retry))return retry;
+      }
     }
   }
   const error=deviationArea(fast,grid,normal.array);

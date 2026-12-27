@@ -204,6 +204,21 @@ export function position(mesh,r,poses,explode,stack){
   if(explode||stack){
     const t=world(r.explode_mm).multiplyScalar(explode/100).addScaledVector(world(r.stack_mm),stack/100);
     if(r.spread_path_mm)t.add(world(spreadOffset(r.spread_path_mm,explode/100,stack/100)));
+    // In the last fifth of Within, pass the trailing bushes forward of
+    // the lock plugs only near full opening and with the glass near the
+    // top of its stroke. The lock, keeper and loom stay registered.
+    if(stack>80&&(r.component_id==="window-lifts-front-door-trailing-lift-carriage-glass-bush-l"||
+                  r.component_id==="window-lifts-front-door-trailing-lift-carriage-glass-bush-r")){
+      const door=poses[r.assembly_id].elements,glass=m.elements,rad=Math.PI/180;
+      // Half the rotation trace minus one half gives the door cosine.
+      // The glass axis is horizontal. Dotting the two up vectors removes
+      // the parent rotation and gives the relative glass cosine on either hand.
+      const swing=(door[0]+door[5]+door[10]-1)/2;
+      const lift=door[4]*glass[4]+door[5]*glass[5]+door[6]*glass[6];
+      const opening=T.MathUtils.clamp((.5-swing)/(.5-Math.cos(64*rad)),0,1);
+      const raised=T.MathUtils.clamp((lift-Math.cos(7*rad))/(Math.cos(5*rad)-Math.cos(7*rad)),0,1);
+      t.x-=.012*((stack-80)/20)*opening*raised;
+    }
     m.elements[12]+=t.x;m.elements[13]+=t.y;m.elements[14]+=t.z;
   }
   mesh.matrixWorldNeedsUpdate=true;

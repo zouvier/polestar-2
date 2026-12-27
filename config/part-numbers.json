@@ -5301,6 +5301,20 @@
       "references": [
         {"type": "oe", "number": "32289274", "status": "possible", "sources": ["wiring13_e29", "wiring13_journal"]}
       ]
+    },
+    {
+      "ids": ["front-seats-plinth-l"],
+      "applicability": "MY24 E400V36, item 17. Left front seat cushion pan on the powered base. The model shows the main pressed tray only. The extension pan and wire mat are separate. US equipment, profile and fit unverified.",
+      "references": [
+        {"type": "oe", "number": "32260827", "status": "candidate", "sources": ["sp24body098"]}
+      ]
+    },
+    {
+      "ids": ["front-seats-plinth-r"],
+      "applicability": "MY24 E400V36, item 17. Right front seat cushion pan on the powered base. The model shows the main pressed tray only. The extension pan and wire mat are separate. US equipment, profile and fit unverified.",
+      "references": [
+        {"type": "oe", "number": "32260827", "status": "candidate", "sources": ["sp24body099"]}
+      ]
     }
   ],
   "kits": [
@@ -20445,13 +20459,6 @@
       "applicability": "MY24 E400V36, item 16. US fit unconfirmed.",
       "references": [
         {"type": "oe", "number": "32206533", "status": "candidate", "sources": ["sp24body098", "sp24body099"]}
-      ]
-    },
-    {
-      "name": "Front seat cushion pan",
-      "applicability": "MY24 E400V36, item 17. Main pan. Extension listed separately. US fit unconfirmed.",
-      "references": [
-        {"type": "oe", "number": "32260827", "status": "candidate", "sources": ["sp24body098", "sp24body099"]}
       ]
     },
     {

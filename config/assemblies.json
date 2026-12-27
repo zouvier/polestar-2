@@ -2041,9 +2041,19 @@
     "system": "Electrical",
     "sheet": "wiazka-przewodow-sekcja-podlogowa-p-033103755700-10900c8af89f34ade",
     "relation": "location",
-    "near": ["aperture-supports-front-sill-facing-l", "aperture-supports-front-sill-facing-r", "front-seats-seat-controller-l", "cargo-sill-catch-plate", "suspension-front-upright-r"],
-    "wiring": [67, 104, 116],
-    "note": "The vehicle-specific C101 loom spans the cabin and luggage area. The separate right front ABS lead appears here. The model lacks the main loom and its side ducts.",
+    "near": [
+      "aperture-supports-front-sill-facing-l",
+      "aperture-supports-front-sill-facing-r",
+      "front-seats-seat-controller-l",
+      "cargo-sill-catch-plate",
+      "suspension-front-upright-r",
+      "cargo-rear-floor-loom-socket",
+      "cargo-rear-floor-loom-grommet",
+      "cargo-rear-floor-loom-branch",
+      "cargo-rear-floor-loom-edge-clip"
+    ],
+    "wiring": [67, 95, 104, 116],
+    "note": "The vehicle-specific C101 loom spans the cabin and luggage area. The right front ABS lead is a separate entry. The estimated floor side of 94/541 includes a socket, grommet and short branch ending just beyond the clip at the cargo floor. The main loom and side ducts are missing.",
     "positions": {"1": ["32316013", "32316014"], "2": ["32212339", "32212340"], "3": ["32212337", "32212338"], "4": ["32212581", "32265306"], "5": ["32212855"], "6": ["32212856"], "7": ["32265228"], "8": ["32200093"], "9": ["31654407"], "10": ["32264365"], "11": ["32212692"], "12": ["30728634"], "13": ["31109289"], "14": ["32301417"]}
   },
   {
@@ -2106,12 +2116,14 @@
       "front-bumper-parking-loom-outer-saddle-r",
       "front-bumper-inner-parking-duct-saddle-l",
       "front-bumper-inner-parking-duct-saddle-r",
+      "front-bumper-parking-transfer-takeoff",
+      "front-bumper-parking-transfer-lead",
       "front-bumper-inner-parking-sensor-l",
       "front-bumper-fog-lamp-r",
       "smartzone-front-camera-case"
     ],
     "wiring": [95, 99, 126],
-    "note": "Position 1 lists 11 complete harness options. The estimated parking loom crosses the bumper and reaches six sensors. Its body connection at 94/512 remains open. Mounts and socket shapes are estimates. Fog lamps and cameras vary by equipment.",
+    "note": "Position 1 lists 11 complete harness options. The estimated parking loom crosses the bumper and reaches six sensors. A takeoff and short lead reach the estimated 94/512 junction on the left. The body lead stops before the beam foot. Mounts and socket shapes are estimates. Fog lamps and cameras vary by equipment.",
     "positions": {"1": ["32301648", "32301649", "32301652", "32301653", "32302262", "32302263", "32302264", "32302265", "32302953", "32302954", "32412877"]}
   },
   {
@@ -2131,7 +2143,7 @@
     "relation": "location",
     "near": ["aperture-supports-hinge-post-l", "aperture-supports-hinge-post-r", "mirrors-mirror-door-loom-l", "mirrors-mirror-door-loom-r", "door-trim-front-door-window-switch-1-l"],
     "wiring": [108, 110, 113, 114],
-    "note": "C101 has separate left, right and trim-panel looms. The posts mark the door entries. Only local mirror leads are modeled. Chassis, camera and key options distinguish overlapping rows.",
+    "note": "C101 has separate left, right and trim-panel looms. The posts mark possible entries. The model shows local mirror leads and short lock leads with open carrier jackets. Jacket contents and door crossings are unknown. Chassis, camera and key options distinguish overlapping rows.",
     "positions": {"1": ["32212064", "32212065", "32212066", "32212067", "32343867", "32343868", "32343869", "32343870", "32343871", "32343872", "32343873", "32343874", "32375412", "32375413", "32375414", "32375415", "32375416", "32375417", "32375418", "32375419", "32398793", "32398794", "32398795", "32398796", "32412870", "32412871", "32412872", "32412873", "32425522", "32425523", "32425524", "32425525"], "2": ["32212070", "32212071", "32212072", "32212073"]}
   },
   {
@@ -2251,9 +2263,21 @@
     "system": "Electrical",
     "sheet": "obudowy-i-zaciski-94-1-94-799-p-033103703144-40900c8af89177013",
     "relation": "location",
-    "near": ["aperture-supports-hinge-post-l", "aperture-supports-hinge-post-r", "aperture-supports-b-pillar-l", "aperture-supports-b-pillar-r"],
+    "near": [
+      "aperture-supports-hinge-post-l",
+      "aperture-supports-hinge-post-r",
+      "aperture-supports-b-pillar-l",
+      "aperture-supports-b-pillar-r",
+      "front-bumper-parking-transfer-shell",
+      "end-supports-front-extension-parking-socket-l",
+      "end-supports-front-extension-parking-holder-l",
+      "end-supports-front-extension-parking-guide-l",
+      "end-supports-front-extension-parking-lead-l",
+      "rear-bumper-rear-parking-harness-tail-cap",
+      "cargo-rear-floor-loom-socket"
+    ],
     "wiring": [95, 110, 113, 114],
-    "note": "The posts show possible door crossings only. Front door connector families change at chassis 143368. Page 95 also shows the front bumper to body connection at 94/512 and the rear bumper to floor connection at 94/541. Both locations are unknown.",
+    "note": "The posts mark possible door crossings. Front door connector families change at chassis 143368. Page 95 shows the front bumper to body junction at 94/512 and the rear junction at 94/541. The catalogue identifies the rear floor connection. Both left-side placements are estimates. No housing number is assigned to either pair of shells.",
     "positions": {"1": ["30644713", "30644762", "30644851", "30644852", "30656225", "30656635", "30656636", "30656637", "30656638", "30656639", "30656640", "30656641", "30656642", "30656643", "30656644", "30656645", "30656646", "30656647", "30656648", "30656649", "30656650", "30656651", "30656652", "30656653", "30656655", "30656656", "30656657", "30656658", "30656659", "30656660", "30656669", "30656670", "30656678", "30656683", "30656684", "30656688", "30656698", "30669163", "30669164", "30669173", "30669174", "30669629", "30669630", "30669646", "30669659", "30682711", "30682712", "30682794", "30682795", "30728328", "30728329", "30728366", "30728736", "30728737", "30728832", "30728834", "30765379", "30765498", "30765499", "30765500", "30765501", "30772478", "30772665", "30772666", "31252174", "31252179", "31252180", "31252242", "31252484", "31252713", "31252714", "31252715", "31252716", "31252717", "31252718", "31252811", "31268200", "31268201", "31288306", "31288308", "31288309", "31288310", "31300055", "31300207", "31326201", "31326203", "31326204", "31328452", "31344076", "31344077", "31346271", "31346345", "31346350", "31346420", "31346562", "31346563", "31384513", "31409092", "31409093", "31409160", "31409161", "31409162", "31409163", "31409233", "31409234", "31409242", "31409243", "31409248", "31409249", "31409250", "31409251", "31409252", "31409253", "31409255", "31409361", "31409362", "31409739", "31409742", "31450576", "31450647", "31450650", "31450977", "32359628", "32359630", "32359936"]}
   },
   {
@@ -2413,7 +2437,7 @@
       "rear-bumper-rear-parking-harness-outer-saddle-r"
     ],
     "wiring": [95, 99, 116, 129],
-    "note": "Position 1 lists nine complete harness options. An estimated bridge joins the two sides of the six-sensor parking loom. The capped tail ends short of any floor wiring. The location of 94/541 is unknown. Camera, lighting and access options vary by chassis.",
+    "note": "Position 1 lists nine complete harness options. An estimated bridge joins the two sides of the six-sensor parking loom. The tail cap represents the bumper shell at the estimated 94/541 junction on the left. The floor branch stops just beyond its clip. Camera, lighting and access options vary by chassis.",
     "positions": {"1": ["32389162", "32389165", "32389168", "32389491", "32389493", "32389643", "32389645", "32389646", "32389647"]}
   },
   {
@@ -2433,7 +2457,7 @@
     "relation": "location",
     "near": ["aperture-supports-b-pillar-l", "aperture-supports-b-pillar-r", "door-trim-rear-door-window-switch-1-l", "door-trim-rear-door-window-switch-1-r"],
     "wiring": [109, 110, 113, 114],
-    "note": "The B posts and switch areas locate left and right rear branches. Door and trim looms have separate numbers. The last two chassis ranges repeat a number on each side. The wiring is missing.",
+    "note": "The B posts and switch areas locate left and right rear branches. Door and trim looms have separate numbers. The last two chassis ranges repeat a number on each side. The model shows short lock leads with open carrier jackets. Jacket contents and door crossings are unknown.",
     "positions": {"1": ["32212068", "32212069", "32326096", "32326097", "32343876", "32343878", "32425137", "32425139"], "2": ["32218928", "32218929"]}
   },
   {

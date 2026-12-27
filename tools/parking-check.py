@@ -69,6 +69,33 @@ def check_looms(bodies):
     return gaps
 
 
+def check_corner_datum(bodies, face, socket, origin, n):
+    """Check the visible disc and socket independently against a fixed vehicle datum."""
+    # The two centre vertices straddle the draped disc. Opposite rim
+    # samples give the same two chords used by seatBore in inserts.cpp.
+    disc = bodies[face].to_mesh64().vert_properties[:, :3]
+    middle = disc[np.linalg.norm(disc-origin, axis=1) < .5]
+    require(len(middle) == 2 and np.linalg.norm(middle.mean(axis=0)-origin) < .002,
+            (face, "disc centre", middle))
+
+    def chord(direction):
+        t = disc@direction
+        return disc[t > t.max()-.001].mean(axis=0)-disc[t < t.min()+.001].mean(axis=0)
+
+    z = np.array([0., 0., 1.])
+    across = unit(np.cross(z, middle[1]-middle[0]))
+    normal = unit(np.cross(chord(z), chord(across)))
+    require(np.linalg.norm(np.cross(normal, n)) < .0001, (face, "disc axis", normal))
+
+    # The 40-sided barrel in parking.cpp ends 0.56 mm behind the datum.
+    # These are digital registration checks, not manufacturing tolerances.
+    barrel = bodies[socket].to_mesh64().vert_properties[:, :3]-origin
+    depth = barrel@n
+    tip = barrel[depth > depth.max()-.002]
+    require(len(tip) == 40 and np.linalg.norm(tip.mean(axis=0)+.56*n) < .002
+            and np.max(np.abs(tip@n+.56)) < .002, (socket, "barrel tip plane"))
+
+
 def check_front_seats(bodies):
     """Probe the lower seats along the outward axis in vehicle mm.
 
@@ -83,7 +110,7 @@ def check_front_seats(bodies):
         for name, point, axis, radius, face, supports in [
             ("inner", [26.6698, 356., 397.9], [-.946522, .124416, -.297686],
              6.25, "inner-parking-sensor", ["inner-sensor-carrier"]),
-            ("corner", [148.7624, 646.415, 405.7], [-.752740, .641617, -.147341],
+            ("corner", [148.9935, 646.6793, 405.7], [-.752442, .642014, -.147135],
              7., "corner-sensor", ["corner-sensor-ring", "fog-bezel"]),
         ]:
             origin = np.array(point)*[1., sign, 1.]
@@ -96,6 +123,8 @@ def check_front_seats(bodies):
                 p = origin+offset
                 return ray(bodies[part], p-10.*n, p+10.*n)-10.
 
+            if name == "corner":
+                check_corner_datum(bodies, key(face), socket, origin, n)
             tip = hits(socket, 0.)
             disc = hits(key(face), 0.)
             require(len(tip) == 1 and len(disc) == 2 and .1 < disc[0]-tip[0] < 1.,

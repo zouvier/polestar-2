@@ -214,16 +214,29 @@ std::vector<BodyPanel> servicePanels(){
             row.emplace_back(a.x,mix(a.y,a.far,b.x),a.z+b.y+b.x*a.drop);
     }
     mirrored(wing,3.2);
+    // Carry the aft edge over the post transition, then under the glass.
+    // The inboard step tucks below the centre cowl beside the spindle.
+    // Reconstructed sight lines only. No seal, drain or fit dimensions.
     Patch cheek{"Cowl corner cover R",{},false};
     for(auto a:std::vector<Row>{{1096,621,648,941,3},{1101,621,685,942,7},
                 {1139,621,719,951,9},{1168,621,746,951,11},
-                {1197,621,749,953,21},{1229,621,758,961,29},
-                {1236,621,761,961,33},{1243,621,763,961,34},
-                {1249,621,774,961,34},{1252,628,782,962,33}}){
+                {1197,613,749,954,21},{1229,612,758,961,29},
+                {1236,614,761,961,33},{1243,615.1,763,961,34},
+                {1249,611.5,774,961,34},{1252,610,782,962,33}}){
         auto& row=cheek.poles.emplace_back();
-        for(auto b:Poly{{0.,0.},{.18,2.},{.37,2.},{.43,3.},{.58,0.},
-                 {.7,-3.},{.73,-3.},{.88,0.},{.95,1.},{1.,-4.}})
-            row.emplace_back(a.x,mix(a.y,a.far,b.x),a.z+b.y-b.x*a.drop);
+        for(auto b:Poly{{0.,0.},{.05,1.},{.18,2.},{.37,2.},{.43,3.},
+                 {.58,0.},{.63,-1.},{.67,-2.},{.70,-3.},{.73,-3.},{.78,-2.},
+                 {.82,-1.},{.88,0.},{.95,1.},{1.,-4.}}){
+            double y=mix(a.y,std::min(758.,a.far),b.x)+std::max(0.,a.far-758.)*ease((b.x-.88)/.12);
+            double turn=ease((y-668.)/60.);
+            double rise=ease((a.x-1197.-24.*turn)/(42.-21.*turn));
+            double reach=ease((a.x-1237.)/15.)*ease((736.-y)/22.);
+            double step=965.8+6.5*ease((a.x-1228.)/14.)+3.*reach;
+            double crown=982.5-1.4*sqr((y-694.)/70.)+1.2*reach;
+            double lip=mix(step,crown,ease((y-621.)/16.));
+            double z=mix(a.z+b.y-b.x*a.drop,lip,rise*ease((751.-y)/15.));
+            row.emplace_back(a.x+reach*(47.+13.*turn),y,z);
+        }
     }
     mirrored(cheek,3.3);
     Patch brow{"Upper radiator shroud",{},false};

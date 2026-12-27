@@ -94,7 +94,7 @@ struct Sheet {
     double w,h,top;
 };
 constexpr Sheet repeat{512,512,47.2,49.44,0.};
-constexpr Sheet headrest{1024,1024,240.,200.,1240.};
+constexpr Sheet headrest{1024,1024,240.,seat::headChartHeight,seat::headChartTop};
 constexpr Sheet yoke{2048,1024,480.,240.,1060.};
 constexpr double pitch=2.36, rise=2.06, width=20*pitch, height=24*rise;
 using Bytes=std::vector<uint8_t>;

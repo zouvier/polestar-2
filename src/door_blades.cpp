@@ -9,35 +9,42 @@ namespace {
 // the two rows. X and Z are scaled projections. Y is determined entirely
 // by sections through our model at those sites. No MY24 mating survey.
 enum Kind {Top, Bottom, Opening, Key, SideKey, Index};
+// Where the drawn wall recedes near a web end, pitch the buried
+// edge in the YZ section. Slopes are estimates from the blade itself.
+constexpr double rising=.275, falling=-.08;
 struct Mark {
     Kind kind;
     double x,z;
     double y;       // local seat on outer side of the stamped sheet
-    double web;     // inner face of the removable trim
+    double web;     // root datum for the moulded bridge or key
     double depth=10.5;
+    double foreSlope=0.,aftSlope=0.;
 };
+// Only the roots follow the drawn trim. The clipped ends, slot depths
+// and all hole centres stay on the original door coordinates. The short
+// extension past each root joins the wall without breaking its face.
 const std::vector<Mark> frontMarks{
-    {Top,1411.,335.,892.6,898.9},{Top,1544.,336.5,898.6,907.6},
-    {Top,1686.,338.5,900.1,910.},{Top,1848.5,340.5,901.,910.6},
-    {Top,2009.,344.,902.2,911.8},{Top,2175.5,348.5,903.8,913.7},
-    {Top,2340.5,353.,904.3,914.8},
-    {Bottom,1410.,311.,884.6,894.5,7.2},{Bottom,1531.5,312.5,889.5,899.8,10.},
-    {Bottom,1752.,315.,897.,905.3},{Bottom,1981.5,319.,900.,907.8},
-    {Bottom,2222.,325.5,903.1,911.7},{Bottom,2340.5,329.,904.,913.1},
+    {Top,1411.,335.,892.6,898.2},{Top,1544.,336.5,898.6,903.7},
+    {Top,1686.,338.5,900.1,905.9},{Top,1848.5,340.5,901.,906.5},
+    {Top,2009.,344.,902.2,907.5},{Top,2175.5,348.5,903.8,908.9},
+    {Top,2340.5,353.,904.3,909.5},
+    {Bottom,1410.,311.,884.6,894.,7.2},{Bottom,1531.5,312.5,889.5,896.5,10.,rising,rising},
+    {Bottom,1752.,315.,897.,903.,10.5,0.,rising},{Bottom,1981.5,319.,900.,905.7},
+    {Bottom,2222.,325.5,903.1,909.},{Bottom,2340.5,329.,904.,910.3},
     {Opening,1472.,334.5,895.,904.},{Opening,1450.,309.5,881.,896.},
     {Opening,2248.,348.5,903.,914.},
-    {SideKey,1431.,337.,893.,900.3},{Index,1911.5,341.5,900.4,910.8},
-    {SideKey,2301.5,354.,903.4,914.6}
+    {SideKey,1431.,337.,893.,898.5},{Index,1911.5,341.5,900.4,906.7},
+    {SideKey,2301.5,354.,903.4,909.1}
 };
 const std::vector<Mark> rearMarks{
-    {Top,2460.,356.,904.4,915.2},{Top,2567.,357.,904.3,915.3},
-    {Top,2670.,354.5,904.6,915.1},{Top,2781.,348.5,905.2,914.4},
-    {Top,2900.5,340.5,904.5,912.5},{Top,3001.,334.5,901.,908.4},
-    {Top,3091.,329.5,895.6,903.7,9.4},
-    {Bottom,2457.5,332.,904.5,913.9},{Bottom,2671.5,330.5,904.6,912.2},
+    {Top,2460.,356.,904.4,911.,10.5,falling,0.},{Top,2567.,357.,904.3,909.7},
+    {Top,2670.,354.5,904.6,909.6},{Top,2781.,348.5,905.2,910.5},
+    {Top,2900.5,340.5,904.5,910.2},{Top,3001.,334.5,901.,906.3,10.5,rising,rising},
+    {Top,3091.,329.5,895.6,901.9,9.4,rising,rising},
+    {Bottom,2457.5,332.,904.5,912.1},{Bottom,2671.5,330.5,904.6,909.6},
     {Opening,2529.5,358.,904.,915.},{Opening,2584.5,333.,903.,914.},
     {Opening,3033.,332.5,895.,906.7},
-    {Key,2485.,357.5,903.4,915.3},{Key,3071.,330.5,892.7,904.7}
+    {Key,2485.,357.5,903.4,909.6},{Key,3071.,330.5,892.7,903.1}
 };
 bool bare(const std::string& n){
     return n=="Front door R"||n=="Front door L"||n=="Rear door R"||n=="Rear door L";
@@ -99,7 +106,20 @@ std::vector<openings::Slot> returns(const std::string& part){
                 {-2.8,4.35},{-3.55,5.6},{-7.78,5.6}},1.32,2.58});
             for(double k:{-1.,1.}){
                 double u=k*6.48;
-                out.push_back({f,rect(u-.95,-4.7,u+.95,5.1),2.1,m.web-m.y+1.6});
+                const double end=m.web-m.y+1.6;
+                const double slope=k<0.?m.foreSlope:m.aftSlope;
+                if(slope==0.){
+                    out.push_back({f,rect(u-.95,-4.7,u+.95,5.1),2.1,end});
+                    continue;
+                }
+                // Same foot, height and width. A single sloping end stays
+                // inside the backing over the full web. Both mesh and CAD
+                // fuse this prism directly into the unmodified outer wall.
+                openings::Plane web{f.origin+u*f.u,f.u};
+                web.u=f.normal;
+                web.v=f.v;
+                auto root=[&](double z){return P{end+.55+slope*z,z};};
+                out.push_back({web,{{2.1,-4.7},root(-4.7),root(5.1),{2.1,5.1}},-.95,.95});
             }
         }else {
             // Separate locating blades and a vertical central key.

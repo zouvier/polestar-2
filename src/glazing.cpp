@@ -1,8 +1,10 @@
+#include "roof_plan.hpp"
 #include "screen_drive.hpp"
 #include "p2/closures.hpp"
 #include "p2/surface.hpp"
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace p2 {
 namespace {
@@ -53,6 +55,10 @@ Patch sheet(const GlassNet& g){
                 // The corner of the lower seal sits further up the
                 // cowl than the centre, leaving room for the wiper post.
                 x+=t2*(j==0?15.:j==1?9.:j==2?4.:0.);
+                // Remove the hollow between the lower sweep and the rising
+                // shoulders. Neither the perimeter nor the parked blades
+                // depend on this interior row of the cubic net.
+                if(j==4)h+=42.*t2*(1.-t4)*ease((std::abs(t)-.25)/.5);
             }
             if(roof){
                 // Reduce the penultimate row pullback to retain a smooth
@@ -62,6 +68,15 @@ Patch sheet(const GlassNet& g){
                 double influence=j==9?1.:j==8?.72:j==7?.18:0.;
                 x+=dx*influence;
                 h-=dx*influence*(j==9?.126:.101);
+                // Bow the centre into the rear bridge without moving the
+                // antenna notch, rolled edges or lateral aperture in plan.
+                double crown=5.4*std::exp(-sqr((a.x-2790.)/332.));
+                // Set the broad centre down between the two header lands.
+                // Keep their end tangents, glass depth and the side seats.
+                crown-=2.6*ease((a.x-2088.)/320.)*ease((3260.-a.x)/300.);
+                h+=crown*(1.-t2)-1.45*t4*ease((a.x-2500.)/285.);
+                double bridge=3.8*std::pow(1.-t2,3);
+                h-=bridge*(j==9?1.:j==8?1.67:j==7?.24:0.);
             }
             if(rear){
                 // The backlight has radiused corners and bows in plan.
@@ -70,9 +85,14 @@ Patch sheet(const GlassNet& g){
                 if(j>=g.rails.size()-2)turn=j+1==g.rails.size()?-49.:-18.;
                 x=a.x+(d-turn)*t2+turn*r;
                 h+=.36*turn*(t2-r);
+                // Crown the heated area down the centre. Keep the corner
+                // radii, perimeter and the liftback aperture unchanged.
+                double u=(a.x-g.rails.front().x)/(g.rails.back().x-g.rails.front().x);
+                h+=28.*sqr(u)*(1.-u)*std::pow(1.-t2,14);
             }
             double margin=g.name==windshield.name?(j+1==g.rails.size()?2.:7.):0.;
-            row.push_back({x,t*(roof?panoHalfSpan(x):a.breadth-margin),h});
+            double y=t*(roof?panoHalfSpan(x):a.breadth-margin);
+            row.push_back({x,roof?roofplan::shift(y,roofplan::draws.at(j).y):y,h});
         }
     }
     return p;
@@ -184,19 +204,127 @@ Solid frit(const Patch& pane,const GlassNet& g){
     auto mask=n.solid("Perimeter frit");
     return front?windscreenWindows(pane,mask):mask;
 }
+// One continuous stepped section. The nose remains in the reveal. The
+// short inside lip turns under the glass and the outer foot goes below
+// the folded paint edge. At the front side-channel crown the fixed
+// returns constrain the section. Pull the foot in before raising it.
+// The deeper aft corners clear the header lap. The forward foot
+// rises toward the inner rail and tucks beneath the leading panel.
+// All profile and allowance dimensions are reconstruction estimates.
+Loop panoramaBead(V p,V extension,double depth) {
+    const double arch=ease((p.x-2215.)/33.)*ease((2390.-p.x)/40.);
+    const double narrow=ease((p.x-2170.)/42.)*ease((2440.-p.x)/48.);
+    const double corners=ease((std::abs(p.y)-420.)/80.)*
+        (ease((2200.-p.x)/110.)+ease((p.x-3190.)/118.));
+    // Follow the widening underside of the rail behind the last
+    // turn. Only the buried foot grows, leaving the crown in place.
+    const double rear=ease((p.x-3270.)/32.)*ease((std::abs(p.y)-487.)/18.);
+    const double reach=mix(12.5+6.5*corners,6.1,narrow)+4.25*rear;
+    const double front=ease((2130.-p.x)/32.)*ease((582.-std::abs(p.y))/22.);
+    const double drop=15.8+corners*(2.1+2.3*ease((p.x-3200.)/104.));
+    const double seat=mix(mix(drop,14.8,front),9.4,arch);
+    const double toe=seat+mix(2.6,2.,arch+front);
+    const double rise=.95*front*ease((std::abs(p.y)-510.)/34.);
+    constexpr double wall=5.66;
+    constexpr int steps=3,arc=steps+1;
+    Poly section{{.96,-1.5},{.96,-depth-1.8},{-4.,-depth-1.8},
+        {-4.,-depth-4.},{1.4,-depth-4.},{1.8,-toe+rise},{reach,-toe},
+        {reach,-seat},{4.75,-seat+.75*rise},{wall,-6.7}};
+
+    // Above the forward channel the foot cannot pass between the two
+    // returns. Turn the shoulder over the painted roll instead. The
+    // crown leads the outward taper to keep both ends clear of paint.
+    // This is an estimated free section with no compression model.
+    const size_t shoulder=section.size()*arc;
+    const double lap=ease((p.x-2090.)/6.)*ease((2488.-p.x)/62.);
+    const double bend=ease((2140.-p.x)/41.);
+    if(lap>0.){
+        const double crown=ease((p.x-2089.)/3.)*ease((2493.-p.x)/29.);
+        const double land=mix(-3.5,-2.+1.78*ease((p.x-2160.)/238.)+2.15*bend,crown);
+        const double edge=mix(wall,12.5+4.*bend,lap);
+        const double sweep=std::min(1.,(edge-wall)/4.8);
+        const double heel=mix(-3.5,land,clamp((edge-wall)/2.5));
+        section.insert(section.end(),{{wall,-3.5},{wall+2.35*sweep,heel},
+            {edge,heel-.18*lap},{edge,heel+1.7},{wall+2.6*sweep,heel+2.},{wall-1.4*sweep,-1.5}});
+    }else section.emplace_back(wall,-1.5);
+    auto path=roundCorners(section,.7,steps);
+    // End the five extra turns on the existing wall. The loft shares
+    // coincident vertices so the other sections keep their exact edges.
+    if(lap==0.){
+        const auto root=path[shoulder];
+        path.insert(path.begin()+shoulder,5*arc,root);
+    }
+    Loop profile;
+    for(size_t i=0;i<path.size();++i){
+        auto q=path[i];
+        auto point=p+extension*q.x+V{0.,0.,q.y};
+        if(i>=shoulder&&q.x>wall){
+            // Sweep forward into the corner where the leading panel
+            // meets the rail, then turn down with the outer roll.
+            point.x-=1.12*bend*(q.x-wall);
+            point.z-=2.6*bend*ease((std::abs(point.y)-589.)/10.);
+        }
+        profile.push_back(point);
+    }
+    return profile;
+}
 void gasket(Model& m,const Patch& panel,const GlassNet& net){
     std::vector<Loop> rings;
-    for(int i=0;i<4;i++)for(int j=0;j<96;j++){
-        double t=j/96.;
+    // Short chords around the swept rear corners keep the inside of
+    // the seal clear of the curved glass in the full-size mesh.
+    int count=net.name==panorama.name?192:net.name==backlight.name?160:96;
+    for(int i=0;i<4;i++)for(int j=0;j<count;j++){
+        double t=double(j)/count;
         P o=i==0?P{t,0}:i==1?P{1,t}:i==2?P{1.-t,1}:P{0,1.-t};
         P d{o.x-.5,o.y-.5};
         auto p=at(panel,o);
         auto inside=at(panel,o-d*.01);
         V extension=(p-inside)/length(p-inside);
         extension.z=0;
+        if(net.name==panorama.name){
+            rings.push_back(panoramaBead(p,extension,net.depth));
+            continue;
+        }
         Loop profile;
-        for(auto q:rect(1.6,-net.depth-2.,3.35,-1.5,.75,3))
+        // The two lower screen corners turn up under the foot of the
+        // fixed covers. Keep the lower bead and wiper channels in place.
+        bool screen=net.name==windshield.name;
+        double lip=screen?
+            22.*ease((1480.-p.x)/195.)*ease((std::abs(p.y)-642.)/34.):0.;
+        // Widen only where the header and fixed roof leave room for a
+        // fuller section. Stop short of the notch and the folded seams.
+        double seat=screen?.55*ease((p.x-1760.)/80.)*ease((568.-std::abs(p.y))/100.):0.;
+        const auto section=rect(1.6-.64*seat,-net.depth-2.,3.35+2.31*seat,-1.5+lip,.75,3);
+        for(auto q:section)
             profile.push_back(p+extension*q.x+V{0,0,q.y});
+        if(screen&&(i==1||i==3)){
+            // Sweep the glass-side toe under the ceramic. Follow the
+            // flare of the fixed cover, dropping the short outer lip
+            // into the channel before the two upper corners. Estimated
+            // rubber section only. Keep both cross-car beads unchanged.
+            const double w=ease((p.x-1300.)/16.)*ease((1959.-p.x)/7.);
+            const double shoulder=ease((p.x-1795.)/94.);
+            const double rise=ease((p.x-1338.)/26.)*ease((1770.-p.x)/75.);
+            const double taper=ease((p.x-1450.)/120.);
+            // Start the foot at the cowl turn. Follow the higher cover
+            // first, then spread into the wider part of the rail channel.
+            const double turn=ease((p.x-1420.)/40.)*ease((1543.-p.x)/30.);
+            const double heel=ease((p.x-1370.)/32.)*ease((1437.-p.x)/25.);
+            const double width=3.19+1.24*rise*taper+4.25*shoulder+1.43*ease((p.x-1930.)/21.)
+                +turn*(.24+.33*ease((1494.-p.x)/19.));
+            const double h=lip-1.5+(3.21-.17*taper)*rise-3.6*ease((p.x-1880.)/66.)
+                +.84*heel+.37*turn*ease((p.x-1436.)/30.);
+            const double bed=-net.depth-1.66;
+            const Poly edge{{width,h-.64},{width-.08,h-.32},{width-.29,h-.10},{width-.68,h},
+                {1.81,h},{1.44,h-.09},{1.19,h-.29},{1.12,h-.66},
+                {1.12,bed+.54},{.77,bed+.09},{-3.3,bed},{-3.71,bed-.44},
+                {-3.71,bed-1.88},{-3.14,bed-2.34},{width-.99,bed-2.34},{width-.54,bed-1.72}};
+            if(profile.size()!=edge.size())throw std::logic_error("Unexpected screen bead section");
+            for(size_t j=0;j<profile.size();++j){
+                auto q=edge.at(j);
+                profile[j]+=(p+V{0.,i==1?q.x:-q.x,q.y}-profile[j])*w;
+            }
+        }
         rings.push_back(profile);
     }
     m.add("Glazing seals",net.name+" seal",Seal,loftRings(rings,false));
@@ -238,11 +366,82 @@ void stopLamp(Model& model){
     add("light guide",DarkRed,across(roundCorners({{3631,1348},{3632,1348},
                      {3633.7,1332},{3632.7,1332}},.35),181.));
 }
+// Project the tape onto the rear header. Invert its plan coordinates on
+// the actual tensor surface, including the turn near either end of the fin.
+double roofHeight(P q){
+    const auto& sheet=roofplan::antennaSeat();
+    q.y=std::abs(q.y);
+    double u=3.,v=mix(2.,sheet.spansV()-2.,clamp((q.x-3274.)/179.));
+    for(int i=0;i<12;i++){
+        V p=sheet.at(u,v);
+        P error=q-P{p.x,p.y};
+        if(length(error)<1.e-7)return p.z;
+        auto partial=[&](double a,double b){
+            V d=(sheet.at(a,b)-p)*1000.;
+            return P{d.x,d.y};
+        };
+        P du=partial(u+.001,v),dv=partial(u,v+.001);
+        double jac=cross(du,dv);
+        if(std::abs(jac)<.001)break;
+        u=std::clamp(u+cross(error,dv)/jac,0.,sheet.spansU()-.001);
+        v=std::clamp(v+cross(du,error)/jac,0.,sheet.spansV()-.001);
+    }
+    throw std::logic_error("Roof antenna lost the rear header seat");
+}
+// A single open-centred perimeter strip below the painted cover. The
+// section, registration and small numerical separations are estimates.
+// No electronics, antenna cut-out, screw pattern or bond is inferred.
+BodyPanel antennaTape(const Loop& shoulder){
+    const std::string name="Roof antenna gasket";
+    auto edge=openSpline(shoulder,2),land=openSpline(shoulder,36);
+    // Tighten both end turns without extending the painted points.
+    edge.insert(edge.begin(),edge.front());
+    edge.push_back(edge.back());
+    auto height=[&](double x){
+        auto b=std::lower_bound(land.begin()+1,land.end()-1,x,[](V v,double t){return v.x<t;});
+        auto a=b-1;
+        return mix(a->z,b->z,(x-a->x)/(b->x-a->x));
+    };
+    auto ring=[&](double inset,bool upper,double offset=0.){
+        Loop rail;
+        for(size_t i=0;i<edge.size();++i){
+            V p=edge[i];
+            double nose=ease((3306.-p.x)/32.),heel=ease((p.x-3420.)/32.6);
+            double skirt=upper?-.12:-.35;
+            double x=p.x+(skirt+6.6*inset)*nose-(skirt+6.*inset)*heel;
+            double y=(i==0||i+1==edge.size())?0.:p.y*(.905-.18*inset);
+            if(upper)y*=.33+.67*ease((p.y-2.)/16.);
+            double z=upper?height(x)-.135:roofHeight({x,y})+.006;
+            rail.emplace_back(x,y,z+offset);
+        }
+        for(int i=int(edge.size())-2;i>0;--i)rail.push_back(mirrorY(rail[i]));
+        // A periodic cubic averages adjacent poles. Compensate for the
+        // local chord sag at the same XY point, especially on the heel.
+        if(!upper){
+            const auto n=rail.size();
+            Loop poles=rail;
+            for(size_t i=0;i<n;++i){
+                V v=(rail[(i+n-1)%n]+rail[i]*4.+rail[(i+1)%n])/6.;
+                poles[i].z+=roofHeight({v.x,v.y})+.006+offset-v.z;
+            }
+            return poles;
+        }
+        return rail;
+    };
+    auto outer=ring(0.,true,-.27),inner=ring(1.,true,-.27);
+    return {name,rolledBand(name,{
+        {outer,ring(0.,true),ring(.12,true),ring(.88,true),ring(1.,true),inner},
+        {inner,ring(1.,false,.28),ring(1.,false),ring(.94,false),ring(.76,false),
+         ring(.58,false),ring(.40,false),ring(.24,false),ring(.11,false),ring(.035,false),
+         ring(0.,false),ring(0.,false,.28),outer}
+    })};
+}
 } // namespace
 std::vector<BodyPanel> aerialPatches(){
     // Cross sections normal to X give a broad flared skirt, ridged top
     // and tightly rounded tail. The two parts follow the bow of the roof.
-    Patch cap{"Roof antenna",{},false},base{"Base",{},false},seat{"Roof antenna gasket",{},false};
+    Patch cap{"Roof antenna",{},false},base{"Base",{},false};
+    Loop shoulder;
     struct Fin{double x,width,base,top;};
     for(auto a:std::vector<Fin>{{3274,2,1442,1445},{3276,8,1441.7,1447},
           {3281,14.5,1441,1451},{3290,21,1440,1456},{3300,26,1438.7,1461},
@@ -251,18 +450,24 @@ std::vector<BodyPanel> aerialPatches(){
           {3420,38.5,1420,1472.4},{3433,36,1417.4,1471},{3441,31,1415.8,1468.1},
           {3446,24,1414.7,1464},{3449,17,1414,1458.7},{3451,11,1413.7,1448.8},
           {3452,6,1413.5,1436},{3452.6,2,1413.35,1425}}){
-        auto& shoe=seat.poles.emplace_back();
+        shoulder.emplace_back(a.x,a.width,a.base);
         auto& cover=cap.poles.emplace_back();
         auto& underside=base.poles.emplace_back();
-        for(double u:{-.99,-.78,.78,.99})shoe.emplace_back(a.x,u*a.width,a.base-.52);
         auto profile=Poly{{-1.,0.},{-.998,.048},{-.936,.122},{-.84,.16},{-.729,.199},
             {-.61,.27},{-.51,.387},{-.42,.553},{-.33,.764},{-.25,.888},{-.16,.962},
             {-.098,.994},{-.055,1.},{-.025,1.},{0,1.}};
         for(auto p:profile)cover.emplace_back(a.x,p.x*a.width,mix(a.base+.92,a.top,p.y));
         for(int j=int(profile.size())-2;j>=0;j--)cover.push_back(mirrorY(cover[j]));
-        for(auto p:cover)underside.emplace_back(p.x,p.y,a.base);
+        // A rolled toe outside the tape and a relieved centre leave a
+        // wide land under each shoulder. Retain the original top ridge.
+        for(auto p:cover){
+            double f=std::abs(p.y)/a.width;
+            double toe=.93*ease((f-.943)/.052);
+            double recess=.74*ease((.71-f)/.38);
+            underside.emplace_back(p.x,p.y,a.base+recess-toe);
+        }
     }
-    return {{cap.name,closeSheet(cap,base)},{seat.name,closeSheet(seat,V{0.,0.,-1.68})}};
+    return {{cap.name,closeSheet(cap,base)},antennaTape(shoulder)};
 }
 std::array<V,2> wiperPivots(){
     auto g=sheet(windshield);
@@ -314,7 +519,7 @@ void addGlazing(Model& model,const Skin& skin){
     for(auto& piece:aerialPatches()){
         bool cap=piece.name=="Roof antenna";
         model.add("Body",piece.name,cap?Paint:Black,sampleBand(piece.faces,6,6),
-           cap?Print::Add:Print::Skip,"Top Z constrained. Footprint and profile estimated");
+           cap?Print::Add:Print::Skip,"Estimated cover and perimeter tape. Height constrained. No attachment or fit data");
     }
 }
 } // namespace p2

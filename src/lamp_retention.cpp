@@ -31,8 +31,9 @@ Poly circle(double r,int n=48){return ellipse({0,0},{r,r},n);}
 
 // US right-hand loose lamp 31108943. Two inserts on the side of the
 // deep chamber. Head size follows the 8 mm socket in SHR43001, p.3.
-// All other hardware dimensions here are inferred from the available
-// pocket. Give the loosened screws a rearward path in the body return.
+// The MY24 sheet lists two M6x24.7 screws at item 6 without settling
+// the total for both lamps. Keep both model stations on each side.
+// Hidden geometry is inferred. The body return stays open to the rear.
 struct Station { double x,z;const char* tier; };
 constexpr Station seats[]={{4410.,853.,"lower"},{4393.,964.,"upper"}};
 Frame seat(Station s){return at(car,{s.x,0.,s.z});}
@@ -77,14 +78,26 @@ void socket(Slots& v,Frame f,bool cut){
 void bolts(Parts& out,bool left,Station s){
     std::string level=s.tier;
     auto f=seat(s);
+    // The lower housing has a backing web at |Y|636.30. Starting a
+    // 24.7 shank at the old head would run into it. Keep the original
+    // tip, receiver end and channel lands. Put the extra length on the
+    // inboard side of the open slot and use the same stack both tiers.
+    constexpr double tip=631.94,head=tip-24.7;
     auto& sleeve=piece(out,"insert "+level,Gold,f,left);
-    sleeve.y.turn({{2.7,616.81},{5.61,616.81},{5.61,618.16},{4.03,618.16},
-        {4.03,632.43},{3.53,633.1},{2.7,633.1}},48);
+    sleeve.y.turn({{3.26,616.81},{5.61,616.81},{5.61,618.16},{4.03,618.16},
+        {4.03,632.43},{3.80,633.1},{3.26,633.1}},48);
+    // One slotted clip with an inboard guide and an outboard socket.
+    // Its narrow web passes through the open throat aft of the shank.
+    // Both bores are inspection envelopes. No threads or spring action.
+    sleeve.y.turn({{3.40,head+.28},{5.74,head+.28},{6.08,head+.62},
+        {6.08,613.28},{3.40,613.28}},48);
+    sleeve.y.extrude(rect(3.83,-1.28,5.16,1.28,.32,4),612.64,617.42);
     auto& screw=piece(out,"screw "+level,Graphite,f,left);
-    screw.y.turn({{0.,611.45},{6.19,611.45},{6.67,612.05},{6.67,613.28},
-        {2.39,613.28},{2.39,631.48},{1.9,631.94},{0.,631.94}},48);
-    screw.y.extrude(circle(8./std::sqrt(3.),6),607.04,612.1);
-    screw.y.bore({{0.,606.},{2.81,606.},{2.81,607.12},{2.28,607.64},{0.,607.64}},{},32);
+    screw.y.turn({{0.,head-1.83},{6.19,head-1.83},{6.67,head-1.23},{6.67,head},
+        {3.,head},{3.,tip-.5},{2.5,tip},{0.,tip}},48);
+    screw.y.extrude(circle(8./std::sqrt(3.),6),head-6.24,head-1.18);
+    screw.y.bore({{0.,head-7.28},{2.81,head-7.28},{2.81,head-6.16},
+        {2.28,head-5.64},{0.,head-5.64}},{},32);
 }
 
 // Wrap a hollow back around the existing carrier. The local axes are

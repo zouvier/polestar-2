@@ -13,54 +13,105 @@ Frame at(V p){return {X,Y,Z,p};}
 Piece& add(Items& kit,std::string name,Mat color,Frame frame=at(V{0.})){
     return kit.emplace_back(Piece{"Hood "+name,color,frame,{},{},{}});
 }
-// Side faces of the 2024 donor show two mounting sites on the small
-// spring foot and two under the linkage. The rail's return is narrow.
-// Positions, folded sections and low captive collars are estimates.
-// No threads, clamp force, ball sockets or pedestrian deployment model.
+// The donor shows two sites on each spring foot and two on each shoe.
+// B025 positions 3, 4 and 7 suggest M8x20 SEMS on the lid, M8x25
+// flange screws on the shoes and M6x14 on the spring rail. Assignment
+// is provisional. Length starts under the hex (including the captive
+// washer) or at the flange bearing face. All seats, heads, bores and
+// contact offsets are estimates in mm. Smooth envelopes stand in for
+// threads. No clamp force, ball sockets or pedestrian deployment model.
+constexpr double m8Radius=4.,hexRadius=13./std::numbers::sqrt3;
+constexpr double passage(double r){return r+.5;}
+constexpr double sheetBore(double r){return r+.6;}
+constexpr double receiver(double r){return r+.18;}
+// Keep a small inspection gap between each bearing face and its plate.
+constexpr double witness=.28,washer=1.6,seatDepth=7.3;
+
 struct SideSeat {
     const char* name;
-    double x,z,face,back,out;
+    double x,z,face,back,rake;
 };
-constexpr SideSeat rail[]={{"rail forward",695.,800.,814.28,810.52,820.6},
-                           {"rail aft",722.,804.,816.35,812.59,820.6},
-                           {"shoe forward",1044.,843.,819.42,816.3,825.},
-                           {"shoe aft",1150.,826.,815.81,812.31,825.}};
-void sideFix(Items& kit,const SideSeat& p){
-    Frame f=at({p.x,0.,p.z});
-    double a=p.back-2.69,b=p.out+.42;
-    std::string name=p.name;
-    auto& screw=add(kit,name+" screw",Brake,f).y;
-    screw.turn({{0,a},{2.28,a},{2.56,a+.34},{2.56,b},{5.3,b},
-                {5.3,b+.97},{4.78,b+1.46},{0,b+1.46}},48);
-    screw.extrude(ellipse({0,0},{4.56,4.56},6),b+.9,b+4.42);
-    auto& nut=add(kit,name+" collar",Alloy,f).y;
-    nut.turn({{2.88,p.back-2.32},{4.28,p.back-2.32},{4.96,p.back-1.84},
-              {4.96,p.back},{2.88,p.back}},48);
+struct SideJoint {
+    SideSeat sites[2];
+    double inner,outer;                 // bracket faces in Y
+    double radius,length,flange,hex,height; // flange and hex are radii
+    double barrel,pad,protrusion;
+};
+// The narrow return turns in opposite directions at the two brackets.
+// The third catalogue dimension on the spring fixing is treated as
+// flange OD. Each receiver clears the web behind the return separately.
+constexpr SideJoint rail{
+    {{"rail forward",695.,800.,813.74,810.94,-.077},
+     {"rail aft",722.,804.,815.82,813.,-.077}},
+    817.,820.6,3.,14.,8.6,10./std::numbers::sqrt3,5.2,4.75,5.15,.75};
+constexpr SideJoint shoeMount{
+    {{"shoe forward",1044.,843.,819.32,816.30,.012},
+     {"shoe aft",1150.,826.,815.48,812.80,.064}},
+    820.6,825.,m8Radius,25.,8.7,hexRadius,6.3,6.,6.25,2.9};
+
+// Face both ends of the stack to the same rake. A Z extrusion uses
+// X and negative Y in the sketch, keeping the screw axis transverse.
+void seatCut(profile::Recipe& z,P centre,double face,double rake,bool outside){
+    double x=centre.x,h=face+(outside?-2.:2.);
+    z.cut.push_back({profile::Feature::Extrusion,
+        {{x-7.,-h},{x+7.,-h},{x+7.,-face+7.*rake},{x-7.,-face-7.*rake}},
+        {},centre.y-7.,centre.y+7.});
 }
-void pad(Piece& part,const SideSeat& p){
-    part.y.pin(5.62,p.face,p.out-1.,{p.x,p.z},48);
-    part.y.bore(axis(3.11,p.face-1.,p.out+1.),{p.x,p.z},48);
+void pads(Piece& part,const SideJoint& joint){
+    for(const auto& p:joint.sites){
+        P centre{p.x,p.z};
+        // Restore the full bearing width at the rolled plate edge.
+        part.y.pin(joint.flange+.7,joint.inner,joint.outer,centre,64);
+        part.y.pin(joint.pad,p.face-.6,joint.outer-1.,centre,64);
+        seatCut(part.z,centre,p.face,p.rake,true);
+        part.y.bore(axis(passage(joint.radius),p.face-1.,joint.outer+1.),centre,64);
+    }
+}
+void sideFix(Items& kit,const SideJoint& joint){
+    const double head=joint.outer+witness,tip=head-joint.length;
+    const double r=joint.radius,flange=joint.flange,hex=joint.hex;
+    const double end=tip+joint.protrusion,bore=receiver(r);
+    for(const auto& p:joint.sites){
+        auto frame=at({p.x,0.,p.z});
+        std::string name=p.name;
+        auto& screw=add(kit,name+" screw",Brake,frame).y;
+        screw.turn({{0,tip},{r-.5,tip},{r,tip+.5},{r,head},{flange-.3,head},
+                    {flange,head+.3},{flange,head+1.06},{hex-1.2,head+1.97},{0,head+1.97}},64);
+        screw.extrude(ellipse({0,0},{hex,hex},6),head+.94,head+joint.height);
+        // The collar bears behind the stay. Local relief in the web
+        // clears the barrel without including that panel in the stack.
+        auto& nut=add(kit,name+" collar",Alloy,frame);
+        nut.y.turn({{bore,end},{joint.barrel-.45,end},{joint.barrel,end+.45},
+                    {joint.barrel,p.back-1.8},{joint.pad,p.back-1.55},
+                    {joint.pad,p.back+.6},{bore,p.back+.6}},64);
+        seatCut(nut.z,{0.,0.},p.back,p.rake,false);
+    }
 }
 void lidFix(Items& kit,const LidSeat& p){
     auto f=at({p.x,p.y,p.face});
     std::string name=p.name;
-    double head=p.foot-p.face-.45;
+    const double head=-seatDepth-witness-washer,tip=head+20.;
+    // The SEMS head and captive washer remain one selectable solid.
     auto& screw=add(kit,name+" screw",Brake,f).z;
-    screw.turn({{0,head-1.52},{5.74,head-1.52},{6.33,head-.85},{6.33,head},
-                  {3.,head},{3.,7.76},{2.41,8.35},{0,8.35}},48);
-    screw.extrude(ellipse({0,0},{5.16,5.16},6),head-4.95,head-.8);
+    screw.turn({{0,head-.7},{6.25,head-.7},{6.25,head},{8.8,head},{9.,head+.2},
+                {9.,head+washer-.2},{8.8,head+washer},{m8Radius,head+washer},
+                {m8Radius,tip-.65},{3.35,tip},{0,tip}},64);
+    screw.extrude(ellipse({0,0},{hexRadius,hexRadius},6),head-5.3,head-.16);
     auto& nut=add(kit,name+" nut",Alloy,f);
-    nut.z.pin(6.4,.4,3.6,{0,0},48);
-    nut.z.extrude(ellipse({0,0},{5.48,5.48},6),3.2,7.32);
-    nut.z.bore(axis(3.36,-1.,9.),{0.,0.},48);
+    nut.z.pin(8.,-.3,3.6,{0,0},64);
+    nut.z.extrude(ellipse({0,0},{hexRadius,hexRadius},6),3.2,8.8);
+    nut.z.bore(axis(receiver(m8Radius),-1.,10.),{0.,0.},64);
     nut.y.cut.push_back({profile::Feature::Extrusion,
-        {{-8.,-1.},{8.,-1.},{8.,1.65+8.*p.slope},{-8.,1.65-8.*p.slope}},{},-9.,9.});
+        {{-9.,-1.},{9.,-1.},{9.,1.12+9.*p.slope},{-9.,1.12-9.*p.slope}},{},-9.,9.});
 }
 void landing(Piece& part,const LidSeat& p){
-    // Machine a raked seat at the support face. Keep the screw vertical.
-    part.z.pin(7.32,p.foot,p.face-3.7,{p.x,-p.y},56);
-    part.z.pin(5.55,p.face-4.5,p.face+1.,{p.x,-p.y},56);
-    part.z.bore(axis(3.53,p.foot-1.,p.face+2.),{p.x,-p.y},48);
+    // Wrap the folded bracket around the washer. The open underside
+    // brings the bearing face up close to the raked inner pressing.
+    P centre{p.x,-p.y};
+    part.z.pin(12.6,p.face-23.,p.face-4.,centre,64);
+    part.z.pin(7.,p.face-4.5,p.face+1.,centre,64);
+    part.z.bore(axis(10.,p.foot-16.,p.face-seatDepth),centre,64);
+    part.z.bore(axis(passage(m8Radius),p.face-seatDepth-1.,p.face+2.),centre,64);
     double z=p.face-p.setback;
     part.y.cut.push_back({profile::Feature::Extrusion,
         {{p.x-8.,z-8.*p.slope},{p.x+8.,z+8.*p.slope},
@@ -113,8 +164,8 @@ void hinges(Items& kit){
     shoe.y.extrude(roundCorners({{1073.,865.},{1092.,865.},{1114.,872.},
         {1114.,877.},{1092.,870.3},{1073.,870.3}},2.,5),811.,823.);
     shoe.y.extrude(roundCorners({{1034.,833.},{1070.,831.},{1160.,816.},{1160.,837.},
-        {1114.,877.},{1087.,870.},{1034.,852.}},4.,5),820.6,825.);
-    for(int i:{2,3})pad(shoe,rail[i]);
+        {1114.,877.},{1087.,870.},{1034.,852.}},4.,5),shoeMount.inner,shoeMount.outer);
+    pads(shoe,shoeMount);
     bush(shoe,hoodFootA,805.,815.,8.1,5.15);
     bush(shoe,hoodFootB,810.,818.,8.1,5.15);
     arm(kit,"hinge forward link",hoodFootA,hoodEndA,798.,5.);
@@ -131,15 +182,16 @@ void support(Items& kit){
     // Loose 32234554/55 suggest a 27 mm pitch and about 38 mm
     // perpendicular to it. The return and transverse pin are estimates.
     lug.y.extrude(roundCorners({{683.,792.},{730.,796.},{730.,811.},{713.,813.},
-        {700.,825.5},{683.,825.5}},3.,5),817.,820.6);
+        {700.,825.5},{683.,825.5}},3.,5),rail.inner,rail.outer);
     lug.y.extrude(rect(679.,820.5,701.,825.5,1.6,5),796.,819.);
     lug.y.extrude(roundCorners({{679.,822.},{701.,822.},{700.,840.},
         {695.,846.},{685.,846.},{680.,840.}},3.,5),795.,800.);
     bush(lug,springBase,791.,800.,9.86,4.94);
-    for(int i:{0,1})pad(lug,rail[i]);
+    pads(lug,rail);
     spindle(kit,"rail boss",springBase,777.44,800.6,4.46);
     spindle(kit,"upper eye pin",springHead,758.4,790.56,4.46);
-    for(const auto& p:rail)sideFix(kit,p);
+    sideFix(kit,rail);
+    sideFix(kit,shoeMount);
 }
 void spring(Items& kit){
     auto foot=links::springBase,head=links::springHead;
@@ -173,9 +225,13 @@ void holes(const std::string& part,std::vector<openings::Hole>& list){
     if(part=="Hood inner pressing")apertures(list);
     for(double s:{-1.,1.}){
         if(part=="Hood inner pressing")for(const auto& p:lidSeats)
-            list.push_back({{p.x,s*p.y,p.face},Z,3.63,6.,48});
-        if(part==(s>0?"Front fender stay R":"Front fender stay L"))for(const auto& p:rail)
-            list.push_back({{p.x,s*(p.face-1.5),p.z},Y,3.17,4.,48});
+            list.push_back({{p.x,s*p.y,p.face},Z,sheetBore(m8Radius),6.,64});
+        for(const auto* joint:{&rail,&shoeMount})for(const auto& p:joint->sites){
+            if(part==(s>0?"Front fender stay R":"Front fender stay L"))
+                list.push_back({{p.x,s*(p.face+p.back)*.5,p.z},Y,sheetBore(joint->radius),4.,64});
+            if(part==(s>0?"Front upper rail web R":"Front upper rail web L"))
+                list.push_back({{p.x,s*(p.back-7.),p.z},Y,joint->barrel+.55,7.,64});
+        }
     }
 }
 void slots(const std::string& part,std::vector<openings::Slot>& list){

@@ -296,6 +296,13 @@ export function viewport(onPick,onMove,onFail){
     const rect=canvas.getBoundingClientRect();
     onPick(ray(e.clientX-rect.left,e.clientY-rect.top));
   });
+  // A touch pick can put a drawer under the finger on pointerup. Keep
+  // the browser's subsequent compatibility click off that new control.
+  canvas.addEventListener("touchend",e=>{
+    if(!e.cancelable||e.touches.length)return;
+    const t=e.changedTouches[0];
+    if(document.elementFromPoint(t.clientX,t.clientY)!==canvas)e.preventDefault();
+  },{passive:false});
   let points=[],marker=null;
   const projectPins=new Map();
   const line=$("markers").querySelector("line"),circles=$("markers").querySelectorAll("circle");

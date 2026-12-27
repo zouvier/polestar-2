@@ -1,4 +1,6 @@
+#include "roof_plan.hpp"
 #include "rear_valance.hpp"
+#include "fascia_retention.hpp"
 #include "bonnet_form.hpp"
 #include "p2/mirrors.hpp"
 #include "front_sections.hpp"
@@ -14,6 +16,8 @@
 #include <stdexcept>
 
 namespace p2 {
+namespace aftTrim { double loadingInset(double y); }
+
 // Estimated from the fleet plan view and the detached glass. Follow the
 // notch around the antenna with both the pane and the rolled rear surround.
 double panoRearX(double t){
@@ -280,6 +284,15 @@ V pressingLine(V p){
     p.y+=h*(2.1*ease((d-6.)/43.)-8.0*ease((d-43.)/22.))*mix(1.,.13,ease((p.z-760.)/69.)*ease((p.x-3190.)/300.))*ease((170.-d)/104.);
     return p;
 }
+// Keep a single roll over the front arch. Continue that section across
+// the diagonal bumper cut, easing back to the original lamp and clip lands.
+V wingSection(V p,double weight=1.){
+    auto form=pressingLine(p);
+    double d=std::hypot(p.x-Car::front,p.z-Car::centerZ)
+             -Car::opening(Car::front)-Car::flare(Car::front);
+    form.y=mix(form.y,p.y,weight*.76*ease((p.z-626.)/114.)*ease((d-7.)/30.));
+    return form;
+}
 struct Loft {
     const std::vector<Patch>& patches;
     SeamTarget target;
@@ -314,7 +327,10 @@ struct Loft {
     }
     V row(double x,double v)const{
         V p=at(along(x,v),v);
-        return target==SeamTarget::PrintBlank?p:pressingLine(p);
+        if(target==SeamTarget::PrintBlank)return p;
+        if(x>540.&&x<826.&&p.z>626.)
+            return wingSection(p,ease((p.x-540.)/62.)*ease((826.-p.x)/92.));
+        return pressingLine(p);
     }
     double height(double x,double z)const{
         return solve(0,24,z,[&](double v){return row(x,v).z;});
@@ -419,6 +435,7 @@ struct Sheet {
     bool roofRail=false;
     double aftRelief=0.;
     std::function<V(V)> draw=inset;
+    std::function<double(V)> ledge=[](V){return 0.;};
     std::function<double(V)> rollScale=[](V){return 1.;};
     // Keep the stations next to a cut close to the lip. With a tight first
     // bend and two transition poles the outside dies into a real return.
@@ -505,7 +522,7 @@ struct Sheet {
                 }
                 if(auto it=edgeDepth.find(key(p));it!=edgeDepth.end())
                     all[i].poles[j][k]+=rollScale(p)*it->second*d;
-                if(auto it=fold.find(key(p));it!=fold.end())thickness=mix(gauge,thickness,it->second);
+                if(auto it=fold.find(key(p));it!=fold.end())thickness=mix(gauge,thickness+ledge(p),it->second);
                 else thickness=gauge;
                 p+=thickness*d;
             }
@@ -563,13 +580,18 @@ double doorEdge(int i,double z,double offset){
     double arc=Car::rear-std::sqrt(sqr(r)-sqr(std::max(0.,z-Car::centerZ)));
     return std::min(x,arc);
 }
+// Share the leading door's fall with the back of the wing. The same
+// pitch on both sides lets the hollow cross the cut before the rib.
+double cheekPitch(double h){
+    return .018*ease((h+71.)/54.)*ease((58.-h)/52.);
+}
 // Outer pressings only. These are estimated Y ordinates in vehicle mm.
 // Keep the hem boundary, opening masks, pull lands and common swage.
 void drawLeaf(V& p,bool rear,double fore){
     double x=p.x,z=p.z;
     if(!rear){
         double u=x-fore;
-        if(u<=0.||u>=75.||z<=364.||z>=650.)return;
+        if(u<=0.||u>=75.||z<=358.||z>=650.)return;
         // The short cheek inherits the wing's hollow, then the vertical
         // fold frames the lower swage. Do not run the sill up to the wing.
         static const Poly cheek=openSpline(Poly{{360,893.4},{394,893.5},{442,894.2},
@@ -581,6 +603,13 @@ void drawLeaf(V& p,bool rear,double fore){
         double edge=ease(u/4.)*ease((75.-u)/45.);
         double field=ease((z-364.)/73.)*ease((650.-z)/39.);
         p.y=mix(p.y,y+ramp*ease((u-12.)/32.)+lead,field*edge);
+        // Ease the sill into the short cheek. Carry the wing's hollow
+        // up to the swage, stopping short of the upright rib and hem.
+        const double h=z-swageZ(x);
+        const double heel=(.10*u+.22)*ease((z-358.)/18.)*ease((412.-z)/45.);
+        const double hollow=.33+.033*u-.64*ease((h+5.)/88.);
+        const double rise=ease((h+71.)/54.)*ease((106.-h)/40.);
+        p.y-=(heel+rise*hollow-u*cheekPitch(h))*ease((u-1.)/2.7)*ease((41.-u)/29.);
         return;
     }
     if(x<=2880.||x>=3450.||z<=550.||z>=882.)return;
@@ -607,7 +636,10 @@ void drawLeaf(V& p,bool rear,double fore){
     double arc=918.05+.016*(x-3370.)-.000073*sqr(x-3370.)
              -.00084*sqr(std::max(0.,z-759.))+.074*(d-36.);
     double w=ease((x-3220.)/89.)*ease((z-705.)/38.)*ease((880.-z)/34.);
-    double target=mix(arc,shoulder,ease((d-32.)/35.));
+    // The forward part of the arch has more height to blend into the
+    // shoulder. Keep a single roll as the two crowns converge.
+    double run=ease((3420.-x)/130.);
+    double target=mix(arc,shoulder,ease((d-32.+10.*run)/(35.+54.*run)));
     p.y=mix(p.y,target,w*end*ease((d-11.)/19.));
 }
 // Upper crease on the outer pressings only. Keep the waist extrusion,
@@ -631,6 +663,200 @@ void liftFold(V& p,const Loft& s,bool rear,double k){
     p=s.side(x+dx,z);
     p.y+=shoulderFold(p,rise,stop)-shoulderFold(p);
 }
+// Small lateral corrections at the outer skin's control rows. The same
+// seams are cut in X/Z, with the separate inner pressings left as drawn.
+double sideBell(double t){return sqr(std::max(0.,1.-t*t));}
+void fairSide(V& p,bool rear){
+    const double x=p.x,z=p.z;
+    if(rear){
+        // Bring the last two widely spaced rows above the flare into
+        // the quarter. Ease the short turn into the arch independently.
+        if(x>3340.&&z>760.&&z<855.){
+            const double roll=1.31*sideBell((z-812.)/19.)+.23*sideBell((z-791.)/14.)
+                             -.52*sideBell((z-835.)/18.);
+            p.y+=ease((x-3340.)/90.)*roll-.67*ease((x-3380.)/49.)*sideBell((z-774.)/10.5);
+        }
+        return;
+    }
+    // Pick up the wing's upper turn at the leading cut. Spread the
+    // lower change in crown under the mirror, clear of the mirror seat.
+    p.y+=ease((1470.-x)/80.)*sideBell((z-940.)/9.);
+    const double u=(x-1710.)/330.,v=(z-785.)/128.;
+    p.y+=(2.9+4.8*v+u*(1.+2.*v))*sideBell(u)*sideBell(v);
+}
+
+// Draw both outer skins together before turning their returns. Keep the
+// separate inner pressing and the fixed ends at the sill and cowl. The
+// rake and depth are estimates from the side and front three-quarter views.
+void frontShut(Sheet& sheet){
+    for(auto& row:sheet.faces.front().poles)for(auto& p:row){
+        const double x=p.x,z=p.z;
+        if(z<=445.||z>=934.||x<=1160.||x>=1550.)continue;
+        const double fore=1306.-146.*ease((z-430.)/315.);
+        const double across=ease((x-fore)/(1335.-fore));
+        const double lower=across*ease((1480.-x)/100.)*ease((z-445.)/75.)*ease((810.-z)/225.);
+        const double upper=across*ease((1550.-x)/175.)*ease((z-810.)/84.)*ease((934.-z)/40.);
+        p.x+=1.5*upper-lower;
+        p.y+=1.75*lower-2.*upper;
+    }
+}
+
+// One estimated release on both sides of the C cut. Keep the crease,
+// then ease into the original depth and tangent below the quarter window.
+void quarterRelease(V& p,const Loft& s){
+    const double x=p.x;
+    if(x<=3440.||x>=3880.||p.z>=1140.)return;
+    const double h=Waist(x).crease,t=p.z-h;
+    const double end=1110.+30.*ease((x-3440.)/118.),H=end-h;
+    if(t<=0.||t>=H)return;
+    const double y=shoulderFold({x,p.y,h}),tail=s.side(x,end).y;
+    const double slope=.5*(s.side(x,end-1.).y-s.side(x,end+1.).y);
+    const double aft=ease((x-3480.)/135.),turn=8.8-2.75*aft;
+    const double d=.21,nose=.94,a=std::tanh(nose*H/turn);
+    const double q=t/H,dy=tail-y+H*d+turn*a,ds=d+nose*(1.-a*a)-slope;
+    const double target=y-turn*std::tanh(nose*t/turn)-t*d+
+        q*q*((3.-2.*q)*dy+(q-1.)*H*ds);
+    p.y=mix(p.y,target,ease((x-3440.)/96.)*ease((3880.-x)/125.));
+}
+
+// Work on the exposed lips only. Keep the shared layout for the inner
+// pressings, the pierced lands and the rocker. Both sides of a cut use
+// one estimated rake. The panel behind the cut has the leading edge.
+void doorReveal(Sheet& sheet,int cut,bool leading){
+    auto weight=[cut](V p){
+        // Start above the rocker or wheel arch and fade before the belt.
+        // Narrow the central reveal above the trim. Leave a little
+        // extra swing room at the bottom of the trailing return.
+        const double low=cut==2?770.:(cut==1?424.:430.);
+        const double high=cut==0?949.:(cut==1?1008.:1055.);
+        if(p.z<=low||p.z>=high)return 0.;
+        const double across=ease((42.-std::abs(p.x-post(cut,p.z)))/32.);
+        const double rise=cut==2?31.:(cut==1?13.:71.);
+        const double fall=cut==0?44.:(cut==1?42.:39.);
+        const double clearance=cut==1?1.-.027*ease((501.-p.z)/45.):1.;
+        return clearance*across*ease((p.z-low)/rise)*ease((high-p.z)/fall);
+    };
+    // A compact roll on each lip. Keep the trailing return shallow
+    // where the next leaf swings inward, leaving the gauge unchanged.
+    const double roll=cut==1?.78:.64;
+    sheet.rollScale=[prior=sheet.rollScale,weight,roll](V p){
+        return prior(p)-roll*weight(p);
+    };
+    if(!leading&&cut!=2)
+        sheet.ledge=[weight,cut](V p){return -(cut?3.85:3.4)*weight(p);};
+    for(auto& f:sheet.faces)for(auto& row:f.poles)for(auto& p:row){
+        const double w=weight(p);
+        if(w==0.)continue;
+        const double z=p.z;
+        if(cut==0){
+            const double rake=1.35*ease((z-615.)/187.)+3.4*ease((z-800.)/117.);
+            p.x+=w*(rake+(leading?-.92:1.45));
+            if(!leading)p.y-=.21*w*ease((z-580.)/112.);
+        }else if(cut==1){
+            const double rake=2.*sideBell((z-540.)/177.)-.54*sideBell((z-790.)/112.)
+                              +3.55*ease((z-846.)/135.);
+            // Preserve travel at the bottom of the return as the
+            // rear door tip enters the front flange's swept region.
+            const double travel=.024*ease((z-424.)/12.)*ease((531.-z)/75.);
+            p.x+=w*(rake+(leading?-1.+travel:1.41-travel));
+        }else{
+            const double rake=2.05-1.42*sideBell((z-883.)/128.);
+            p.x+=w*(rake+(leading?-1.12:1.12));
+            if(leading)p.y-=.23*w*sideBell((z-866.)/21.);
+        }
+    }
+}
+
+// Shared estimates in vehicle mm. The upper shoulder and the lower
+// break rise independently, then both soften before the wheel opening.
+double doorCrownZ(double x){
+    const double drop=3.+.022*(x-1400.);
+    return swageZ(x)-drop*ease((x-1380.)/130.)*ease((2980.-x)/260.);
+}
+double doorTroughZ(double x){
+    return 451.+.0175*(x-1470.)-41.*ease((x-2555.)/485.);
+}
+
+// Work before rolling the rims so each return and backing follows
+// the outer chord. Keep the inner pressing's reference loft separate.
+void lowerDoorBand(Patch& face){
+    auto& net=face.poles;
+    for(size_t j=0;j<net.front().size();++j){
+        // Pick up the existing sill at station 26. The rows rise ahead
+        // of the arch, so take the ramp back to station 24 there.
+        const V toe=blend(net[28][j],net[26][j],ease((net[28][j].x-2520.)/193.));
+        // Read the existing shoulder before changing any pole. Sample
+        // fixed heights so differences in row spacing across the central
+        // cut cannot introduce a step in the estimated tangent.
+        auto at=[&](double z){
+            size_t high=48;
+            while(high+1<net.size()&&net[high][j].z<z)++high;
+            const V a=net[high-1][j],b=net[high][j];
+            return mix(a.y,b.y,(z-a.z)/(b.z-a.z));
+        };
+        const double shoulderY=at(724.),tangent=(at(748.)-at(700.))/48.;
+        const V sill=net[25][j],lip=net[26][j];
+        const double entry=(lip.y-sill.y)/(lip.z-sill.z);
+        for(auto& row:net){
+            auto& p=row[j];
+            const double x=p.x,z=p.z;
+            if(x<=1380.||x>=3130.||z>=720.)continue;
+            const double peak=doorCrownZ(x),low=doorTroughZ(x);
+            const double run=ease((x-1890.)/515.);
+            // Clear the cubic spans that contribute to the Z400 land.
+            const double foot=424.+2.*run-3.*ease((x-2650.)/245.);
+            if(z<=foot)continue;
+            const double heel=ease((x-2490.)/370.);
+            const double valley=876.+9.*run-4.4*heel+.9*ease((1740.-x)/253.);
+            // Keep the crown inside the sweep past the front inner flange.
+            const double crown=valley+.106*(peak-low)+8.*ease((1550.-x)/145.)
+                                -4.*ease((x-2540.)/287.);
+
+            // One straight chord between the two turns. Set the lower
+            // ramp slope at the crease, then relax it towards the arch.
+            // A short oblique face limits the draw at the front.
+            const double t=clamp((z-foot)/(low-foot));
+            // Ease out of the sill under the power marking. Carry
+            // that draw into the upper end of the oblique return.
+            const double slope=.465+.215*(1.-run)+.19*heel
+                              +.30*ease((1810.-x)/160.);
+            const double offset=valley-toe.y+slope*(low-foot);
+            const double ramp=mix(toe.y,valley,t)+offset*t*(1.-t)*(1.-.9*heel);
+            const double plane=mix(valley,crown,(z-low)/(peak-low));
+            const double stop=893.9+.010*(z-peak)-.150*std::max(0.,x-1406.);
+            const double inset=std::max(z<low?ramp:plane,stop);
+            const double top=crown+(.010-.002*run+.008*heel)*(z-peak);
+
+            // Relax both breaks into a shallow section before the arch.
+            const double tail=888.+8.*ease((x-2850.)/247.);
+            // Continue the sill tangent into the disappearing return.
+            // Ease out the extra slope over the first 24 mm of rise.
+            auto release=[&](double h){
+                const double m=(tail-toe.y)/(650.-foot);
+                const double t=h-foot;
+                const double runout=(entry-m)*t*std::exp(-t/24.);
+                return toe.y+m*t+runout*ease((x-2720.)/173.);
+            };
+            const double fade=ease((x-2620.)/396.);
+            const double y=mix(z<peak?inset:top,release(z),fade);
+            const double along=ease((x-1380.)/34.)*ease((3130.-x)/105.);
+            const double band=ease((z-foot)/7.)*ease((720.-z)/(711.-swageZ(x)+10.*run));
+            p.y=mix(p.y,y,along*band);
+            // Carry the crown into the existing shoulder, easing back
+            // into the parent surface below the pull pockets.
+            const double carry=ease((x-1435.)/140.)*ease((3020.-x)/185.);
+            if(z>=peak&&carry>0.){
+                const double rise=724.-peak,s=(z-peak)/rise;
+                const double start=mix(crown,release(peak),fade);
+                const double lead=.90*(shoulderY-start)/rise;
+                const double shoulder=mix(start,shoulderY,ease(s))
+                                      +s*(1.-s)*rise*mix(lead,-tangent,s);
+                p.y=mix(p.y,shoulder,carry*ease((720.-z)/34.));
+            }
+        }
+    }
+}
+
 void doors(std::vector<BodyPanel>& result,const Loft& s,bool finish) {
     for(int i:{0,1}){
         Sheet shell;
@@ -657,12 +883,34 @@ void doors(std::vector<BodyPanel>& result,const Loft& s,bool finish) {
                 // Keep the crease at the same spline station on each leaf,
                 // including the steep return below its visible highlight.
                 // Resume the original rows before the arch and belt line.
-                if(k<=28.||k>=60.||x>=3225.)return v;
+                if(k<=24.||k>=60.||x>=3225.)return v;
+                const bool formed=finish&&x>1380.&&x<3100.;
+                if(!formed&&k<=28.)return v;
+                if(k<=27.&&(!i||x<=2510.))return v;
+                if(k<=25.&&x<=2710.)return v;
                 double peak=swageZ(x);
+                if(finish&&k<52.)peak=mix(doorCrownZ(x),peak,ease((k-48.)/4.));
                 auto heightAt=[&](double n){return s.row(x,mix(3.8,16.,initial(n))).z;};
                 double z;
-                if(k<=41.)z=mix(heightAt(28.),peak-23.,(k-28.)/13.);
-                else if(k<=51.)z=mix(peak-23.,peak+14.,(k-41.)/10.);
+                if(k<=41.){
+                    z=k<=28.?heightAt(k):mix(heightAt(28.),peak-23.,(k-28.)/13.);
+                    if(formed){
+                        // Match the turn at row 33 on both leaves.
+                        // Introduce the extra rows only aft of the cut,
+                        // where the falling crease approaches the sill.
+                        auto ramp=[&](double first){
+                            if(k<=first)return heightAt(k);
+                            const double base=heightAt(first);
+                            const double low=std::max(base+7.,doorTroughZ(x));
+                            const double down=(k-first)/(33.-first),up=(k-33.)/8.;
+                            return k<=33.?mix(base,low,down*(.8+.2*down))
+                                         :mix(low,peak-23.,up*(1.22-.22*up));
+                        };
+                        const double aft=mix(ramp(25.),ramp(24.),ease((x-2710.)/130.));
+                        const double station=mix(ramp(27.),aft,ease((x-2510.)/183.));
+                        z=mix(z,station,ease((x-1380.)/60.)*ease((3100.-x)/118.));
+                    }
+                }else if(k<=51.)z=mix(peak-23.,peak+14.,(k-41.)/10.);
                 else z=mix(peak+14.,heightAt(60.),(k-51.)/9.);
                 return mix(v,s.height(x,z),ease((3225.-x)/131.));
             }
@@ -707,10 +955,18 @@ void doors(std::vector<BodyPanel>& result,const Loft& s,bool finish) {
             if(finish){
                 drawLeaf(p,i!=0,fore);
                 liftFold(p,s,i!=0,t*vertical);
+                if(i)quarterRelease(p,s);
+                fairSide(p,i!=0);
             }
             return pulls::draw(i?p:mirrors::pad(p),!i);
         };
         shell.add(vertical,117,surface);
+        if(finish){
+            lowerDoorBand(shell.faces.front());
+            if(!i)frontShut(shell);
+            doorReveal(shell,i,true);
+            doorReveal(shell,i+1,false);
+        }
         twin(result,shell,i?"Rear door":"Front door");
     }
 }
@@ -721,6 +977,7 @@ struct Fore {
     const Loft& s;
     static constexpr double wingAngle=1.89, junction=594, lampZ=846;
     static constexpr double archR=Car::opening(Car::front)+3;
+    static constexpr double cutOffset=halfGap+.45;
     double cowl(double y)const{
         return 1111+164*sqr(y/714.)+48*ease((y-705)/130.);
     }
@@ -730,11 +987,16 @@ struct Fore {
         return ordinate(leading,b);
     }
     double rim(double u,double off=0)const{
-        return 12.68+.34*ease((u-1.3)/8.)+off/17.;
+        // The outer band widens toward the screen. Scale the return
+        // by its local slope to hold the opening through the shoulder.
+        double unit=17.+7.*ease((u-2.85)/6.55);
+        return 12.68+.34*ease((u-1.3)/8.)+off/unit;
     }
     // A fixed brow carries the star. Its back edge intersects the lamp
     // sweep, while the moving hood continues above the lamp to the wing.
-    static double brow(double y){return 158.+47.*sqr(y/700.);}
+    // Fit the plan arc to the overhead view without moving the
+    // outer cut away from the lamp corner in the side views.
+    static double brow(double y){return 149.+58.*sqr(y/700.);}
     double atBrow(double b,double dx)const{
         return solve(0.,4.,dx,[&](double u){
             V p=s.at(u,centre-b);
@@ -780,11 +1042,32 @@ struct Fore {
         dest.push_back(header.close("Nose header"));
         // Split the net on the exact intersection of lamp and transverse
         // cut. The two exterior spans continue to one common cowl edge.
-        for(bool wing:{false,true})cover.add(59,wing?16:49,[&](double t,double h){
+        auto crown=[&](double t,double h,bool wing){
             double b=wing?mix(tip,width,h):tip*(.31*h+.69*h*h);
             double b1=rim(10,-halfGap)*b/width;
             double u=mix(wing?nose(b):atBrow(b,halfGap),aft(b1),t);
             return s.at(u,centre-b*rim(u,-halfGap)/width);
+        };
+        for(bool wing:{false,true})cover.add(59,wing?16:49,[&](double t,double h){
+            auto p=crown(t,h,wing);
+            if(wing||h<=.12||h>=.99||t>=.994)return p;
+            // Carry the fold along the hood, then open it towards the
+            // windscreen. The roof transition of the underlying body loft
+            // otherwise draws the crease inwards before the cowl.
+            // Follow the same longitudinal row of the crown net.
+            auto a=crown(t,36./49.,false);
+            double guide=543.+.08*(a.x-235.)+53.*ease((a.x-885.)/375.);
+            double span=ease((h-.12)/.548)*ease((.99-h)/.31);
+            double shift=(guide-a.y)*span*ease((a.x-300.)/130.)*ease((.994-t)/.016);
+            p.y+=shift;
+            p.z-=.037*shift*ease((.76-h)/.17);
+            // A cubic run-out holds the shoulder clear of the inner
+            // pressing as the crest fades into the fixed hem.
+            double r=clamp((t-.85)/.144);
+            p.z+=8.*ease((t-.77)/.2)*(1.-r*r*r)*
+                     ease((h-.47)/.39)*ease((.99-h)/.13);
+            p.z-=bonnet::crownDraw(p,t,h);
+            return p;
         },true);
         dest.push_back(cover.close("Hood"));
     }
@@ -812,12 +1095,12 @@ struct Fore {
         double split=.524;
         auto ahead=[&](double h){
             if(h<.745){
-                auto a=joint(1-h/.745,halfGap+.45);
+                auto a=joint(1-h/.745,cutOffset);
                 return P{a.x,s.height(a.x,a.y)};
             }
             auto p=sideLine(0,halfGap);
             double t=(h-.745)/.255;
-            return P{mix(junction,p.x,t),mix(s.height(junction,lampZ+halfGap+.45),centre-rim(1.3,halfGap),t)};
+            return P{mix(junction,p.x,t),mix(s.height(junction,lampZ+cutOffset),centre-rim(1.3,halfGap),t)};
         };
         auto main=[&](double t,double h){
             double a=mix(wingAngle-.006,endAngle,t);
@@ -841,14 +1124,68 @@ struct Fore {
             }
             return inner+(outer-inner)*h;
         };
+        const auto lamp=ahead(.745),tip=ahead(1.);
         wing.add(129,54,[&](double t,double h){
             auto q=main(t,h);
             if(t<.32)q+=(ahead(h)-main(0,h))*ease(1.-t/.32);
             auto p=s.row(q.x,q.y);
             double seat=ease((p.x-1272.)/23.)*ease((1351.-p.x)/14.)*ease((355.-p.z)/16.);
             p.y-=3.3*seat;
-            return shoulder(p);
+            auto edge=shoulder(p);
+            // At the door cut, let the lower cheek turn into the
+            // arch above the hollow. Leave the rolled edge on its datum.
+            if(p.z>360.&&p.z<626.){
+                const double u=post(0,p.z)-halfGap-p.x;
+                const double h=p.z-swageZ(p.x);
+                const double turn=ease((h+19.)/18.);
+                const double lower=.38*sideBell(u/22.);
+                const double arch=-.034*ease((626.-p.z)/36.);
+                const double fall=(turn*arch-cheekPitch(h))*u*sideBell(u/45.);
+                edge.y+=((1.-turn)*lower+fall)*ease((p.z-360.)/42.)*ease((u-.2)/1.7);
+            }
+            // Keep the lamp, wheel land and both panel returns on their
+            // shared cuts. Let the arch relief die into the upper wing.
+            double fade=ease((t-.0025)/.008)*ease((1335.-q.x)/225.)*
+                        ease((h-.006)/.08)*ease((.994-h)/.025);
+            if(fade==0.||p.z<=626.)return edge;
+            auto section=[&](double v){
+                auto r=s.at(s.along(q.x,v),v);
+                return shoulder(wingSection(r));
+            };
+            auto a=section(q.y);
+            // Join flank and bonnet charts along their section tangents.
+            // Use physical height so the change in knot spacing at the
+            // rail does not print a second line through the fender.
+            // The lower end follows the lamp cut until the full
+            // flank is available. Smooth the turn onto that flank.
+            constexpr double flank=13.44;
+            double high=centre-rim(s.along(q.x,rail+1.),halfGap);
+            double along=(q.x-lamp.x)/(tip.x-lamp.x);
+            double d=mix(lamp.y,tip.y,along)-flank;
+            double low=flank+.5*(d+std::hypot(d,.165));
+            if(high-low>.08&&q.y>low&&q.y<high){
+                V b=section(low),c=section(high);
+                V db=section(low+.025)-b,dc=c-section(high-.025);
+                double height=c.z-b.z;
+                if(height<=0.||db.z<=0.||dc.z<=0.)return edge;
+                double u=(a.z-b.z)/height;
+                double m=height*db.y/db.z,n=height*dc.y/dc.z;
+                // Shorten the lower tangent where the lamp narrows
+                // the section and carry the upper roll to the tip.
+                double flare=ease((736.-q.x)/171.);
+                m=mix(m,.51*(c.y-b.y),flare);
+                n*=1.+.1*flare;
+                a.y=mix(b.y,c.y,ease(u))+u*(1.-u)*((1.-u)*m-u*n);
+            }
+            edge.y=mix(edge.y,a.y,fade);
+            // Match the crown along the cut. Fade before the lamp and
+            // door corners to preserve both ends of the fender.
+            double rise=ease((q.x-420.)/173.)*ease((1335.-q.x)/225.);
+            edge.z+=(.32+.25*ease((q.x-640.)/470.))*rise*ease((h-.79)/.185);
+            return edge;
         });
+        frontShut(wing);
+        doorReveal(wing,0,false);
         twin(dest,wing,"Front fender");
     }
     void bumper(std::vector<BodyPanel>& dest)const{
@@ -905,7 +1242,7 @@ struct Fore {
         };
         static const Poly fogBase={{toe,bladeZ},{-4.40,352},{-4.1,345},{-3.22,326},{-2.29,311},
                             {-1.81,306},{-1.28,304},{-.98,305},{-.78,308},{turn,lowerZ}};
-        auto front=[&](double u,double z){
+        auto front=[&](double u,double z,double h=0.){
             if(z<438. && u>toe && bend(u,sillZ).x>216.){
                 // Re-register the common end and side charts before
                 // rolling the free edge on the painted shell.
@@ -918,15 +1255,15 @@ struct Fore {
                 z=p2::nose::chinRow(z,lift,stop);
             }
             V p=bend(u,z);
-            // The shallow shelf below the lamp turns into the side
-            // crease just above the triangular intake. End the draw
-            // before the fog insert and keep the lamp recess clear.
+            // Keep the rolled edge beside the fog insert in its own chart.
             double across=ease((u+10.35)/2.95)*ease((-.37-u)/2.35);
             double line=552.+39.*clamp((u+11.)/10.);
             double below=clamp((line+2.-z)/81.);
             double relief=ease((line+10.-z)/14.)*(1.-below)*ease((z-line+83.)/55.);
             double t=clamp((u+12.)/12.);
-            p+=normalize(V{-1.+.73*t,.12+.88*t,0.})*(4.85*relief*across);
+            auto normal=normalize(V{-1.+.73*t,.12+.88*t,0.});
+            double edge=4.85*relief*across;
+            p+=normal*edge;
             // Move the aperture rails before building their returns and
             // fitting the lenses. The fixed grille and wing tips do not move.
             double outside=ease((u+6.9)/3.75);
@@ -936,6 +1273,18 @@ struct Fore {
             double low=raised*ease((519.+85.*outside-z)/83.);
             double high=(p2::nose::beamHeight(z)-z)*lamp;
             p.z+=p2::nose::heel(p.x)*mix(low,high,ease((z-428.-78.*outside)/84.));
+            // Establish the lower facet in physical height after raising
+            // the lens. Follow the front diagonal past the outer reflector.
+            if(h>0. && h<1.){
+                double g=p.x+p.y-(normal.x+normal.y)*edge;
+                double level=616.+0.028*(g-540.);
+                double d=p.z-level;
+                double width=d<0?99.:37.;
+                double draw=5.1*sqr(std::max(0.,1.-std::hypot(d,3.)/width));
+                double span=ease((g-549.)/114.)*ease((1200.-g)/169.);
+                double run=ease((h-.01)/.15)*ease((.99-h)/.14);
+                p+=normal*((draw*span-edge)*run);
+            }
             return shoulder(p);
         };
         auto high=[&](double u){return ordinate(outline,u>0?u*outline.back().x/tip:u)+27.*ease(u/tip);};
@@ -956,11 +1305,11 @@ struct Fore {
             // lines almost parallel at the join beside the fog light.
             double base=ordinate(fogTop,u);
             double relax=(base-upperZ)*1.72*ease((u+1.77)/.87);
-            return front(u,mix(base,z,h)-((z-540)*ease((-5.-u)/3.)+relax)*h*(1.-h));
+            return front(u,mix(base,z,h)-((z-540)*ease((-5.-u)/3.)+relax)*h*(1.-h),h);
         },true);
         cover.add(rest,topN,[&](double t,double h){
             double u=outerU(t);
-            return front(u,mix(upperZ,high(u),h));
+            return front(u,mix(upperZ,high(u),h),h);
         },true);
         // Outer jamb from the headlamp to the lower return.
         for(auto [n,low,up]:{std::tuple{middleN,lowerZ,upperZ},
@@ -989,16 +1338,28 @@ struct Fore {
             return front(u,mix(mix(lipZ,heelZ,t),ordinate(fogBase,u),h));
         },true);
         // Continue each of the four height bands to the wheel opening.
-        double zTop=joint(0,-2.7).y;
+        // End the offset cut on the wheel arc. A vertical offset alone
+        // moves the corner forward, opening a wedge below the fender.
+        double zTop=joint(0,-cutOffset).y;
+        double corner=solve(0.,1.,-archR,[&](double t){
+            auto p=joint(t,-cutOffset);
+            return -std::hypot(p.x-Car::front,p.y-Car::centerZ);
+        });
+        double dz=joint(corner,-cutOffset).y-joint(1,-cutOffset).y;
         for(auto [n,a,b]:{std::tuple{footN,sillZ,heelZ},{lowN,heelZ,lowerZ},
                            {middleN,lowerZ,upperZ},{topN,upperZ,zTop}}){
             cover.add(18,n,[&](double t,double h){
                 double k=(mix(a,b,h)-sillZ)/(zTop-sillZ);
-                double z=mix(sillZ,joint(1,-2.7).y,k);
+                double lift=dz*ease((k-.82)/.18);
+                double z=mix(sillZ,joint(1,-cutOffset).y,k)+lift;
                 double x=wheelX(Car::front,z,-1);
-                double at=mix(reach(mix(a,b,h)),x,t),height=mix(sillZ,joint(t,-2.7).y,k);
+                double at=mix(reach(mix(a,b,h)),x,t);
+                double height=mix(sillZ,joint(t,-cutOffset).y,k)+lift*t;
                 double z1=p2::nose::chinRow(height,p2::nose::paintBreak(at)-sillZ,438.);
-                return shoulder(s.side(at,z1));
+                auto panel=s.side(at,z1);
+                // Match the rolled edge on the two different knot grids.
+                panel.y+=.30*ease((k-.865)/.117)*ease((at-junction)/43.);
+                return shoulder(panel);
             },true);
         }
         // The lamp rise compresses the knot lines at the intake crest.
@@ -1010,17 +1371,17 @@ struct Fore {
             auto fair=[&](size_t strip,size_t start,size_t count,size_t offset){
                 for(size_t side=0;side<2;++side){
                     auto& rows=cover.faces.at(strip+side).poles;
-                    for(size_t i=0;i<count;++i)for(size_t j=0;j<26;++j){
-                        auto& p=rows.at(i+start).at(j+6);
+                    for(size_t i=0;i<count;++i)for(size_t j=0;j<29;++j){
+                        auto& p=rows.at(i+start).at(j+4);
                         double d=p2::nose::lampShelf[i+offset][j]*.0001;
                         p.x-=d;
                         p.y+=side?-d:d;
                     }
                 }
             };
-            fair(0,122,12,0);
-            fair(2,0,23,11);
-            fair(26,0,6,33);
+            fair(0,118,16,0);
+            fair(2,0,23,15);
+            fair(26,0,9,37);
         }
         dest.push_back(cover.close("Front bumper cover"));
     }
@@ -1034,32 +1395,83 @@ void frontPanels(std::vector<BodyPanel>& dest,const Loft& s) {
 
 // Liftback hem around the backlight, through the deck break and down
 // between the lamps. Terminate the bumper at a separate recessed edge.
+enum class AftProfile { Body, LampDatum };
 struct Aft {
     const Loft& s;
-    static constexpr double hingeY=615,lipY=669;
+    static constexpr double hingeY=615,lampDatum=669;
+    AftProfile profile=AftProfile::Body;
+    double lipY=profile==AftProfile::LampDatum?lampDatum:635.5;
     static constexpr double corner=4186,baseZ=824;
     static double hinge(double y){return 3460.-17*sqr(y/hingeY);}
     V lip(double y)const{
         double v=solve(0,14,y,[&](double b){return s.at(last,centre-b).y;});
         return s.at(last,centre-v);
     }
+    // Register the two lips at common X stations. Blend to their own
+    // ends only at the header and deck break so the reveal stays even.
+    double flankX(double t,double offset)const{
+        double tip=lip(lipY+offset).x;
+        if(profile==AftProfile::LampDatum)return mix(hinge(hingeY)-offset,tip,t);
+        double end=lip(lipY).x;
+        return mix(hinge(hingeY),end,t)-offset*ease(1.-t/.09)
+            +(tip-end)*ease((t-.95)/.05);
+    }
     V flank(double t,double offset)const{
-        double y=mix(hingeY,lipY,t+.14*std::sin(t*pi))+offset;
-        double x=mix(hinge(hingeY)-offset,lip(lipY+offset).x,t);
-        return s.above(x,y);
+        auto p=s.above(flankX(t,offset),flankY(t)+offset);
+        if(s.target==SeamTarget::Assembly)surround(p);
+        return p;
+    }
+    double flankY(double t)const{
+        if(profile==AftProfile::LampDatum)return mix(hingeY,lipY,t+.14*std::sin(t*pi));
+        double edge=hingeY+t*(5.+t*(28.+42.*t));
+        return mix(edge,lipY,ease((t-.72)/.28));
+    }
+    // Estimated height corrections from the installed glass sections.
+    // Use one field on both sides of the shut, before rolling either lip.
+    // Fade to zero at the fixed roof and before reaching the lamp shelf.
+    void surround(V& p)const{
+        double x=p.x,y=std::abs(p.y);
+        if(profile==AftProfile::LampDatum||x<3468.||x>4432.||y>744.||p.z<1077.)return;
+        double header=4.15*(1.-ease((y-198.)/345.))*ease((x-3468.)/104.)*ease((3660.-x)/96.);
+        double side=ease((x-3522.)/94.)*ease((4224.-x)/181.)*ease((p.z-1077.)/25.)
+            *(.95+2.20*std::exp(-sqr((x-3818.)/85.))+1.35*std::exp(-sqr((x-3936.)/143.)));
+        double deck=(2.35-10.65*ease((y-45.)/505.))*ease((x-4145.)/99.)*ease((4432.-x)/191.);
+        p.z+=(header+side)*ease((744.-y)/116.);
+        p.z+=deck*ease((713.-y)/138.)*ease((p.z-1077.)/25.);
+    }
+    // Continue the nearly upright lower liftback below the light bar.
+    // The two side views constrain its silhouette. Depth and the runout
+    // beneath each fixed lamp are estimates in the assembly frame.
+    double setback(V p)const{
+        double y=std::abs(p.y);
+        if(profile==AftProfile::LampDatum||s.target==SeamTarget::PrintBlank||
+           y>=712.||p.z>=807.)return 0.;
+        auto at=[&](double z){return s.end(s.tailU(y,z),z).x;};
+        double depth=807.-p.z,x=at(807.),rake=.04+.12*ease((y-240.)/315.);
+        // Relax the slope beneath the bar without reversing the highlight.
+        double runout=at(799.)-x-8.*rake;
+        x+=rake*depth+runout*std::tanh(depth/8.);
+        return (p.x-x)*ease((712.-y)/78.);
     }
     static double bottom(double y){
         return 725.+2.*sqr(y/600.)+12.*std::pow(y/600.,20);
     }
-    static double width(double t){
-        return 627.-27.*std::pow(1.-t,17)+42*ease((t-.73)/.27);
+    // Above the optic the split rises almost straight to the lip.
+    // Keep the foot of the split on its original lower-tail reference.
+    double width(double t)const{
+        double k=clamp((t-.72)/.28);
+        double rise=profile==AftProfile::LampDatum?42.*ease((t-.73)/.27):(lipY-627.)*k*(1.4-.4*k);
+        return 627.-27.*std::pow(1.-t,17)+rise;
     }
     V tailPoint(double t,double u,double offset)const{
         double y=(width(t)+offset)*u;
-        auto top=lip((lipY+offset)*u);
+        double reach=mix(lampDatum,lipY,ease((t-.72)/.28));
+        auto top=lip((reach+offset)*u);
         if(t==1)return top;
         double z=mix(bottom(600*u)-offset,top.z,t);
-        return s.end(s.tailU(y,z),z);
+        V p=s.end(s.tailU(y,z),z);
+        p.x-=setback(p);
+        return p;
     }
     void liftback(std::vector<BodyPanel>& dest)const{
         Sheet hatch;
@@ -1067,7 +1479,9 @@ struct Aft {
         // Clearance for an independently removable pane and perimeter seal.
         auto light=[](double u,double t){
             double bow=49.*std::pow(u,20);
-            return P{mix(3567-18*u*u+bow,4262-33*u*u-bow,t),mix(577.6,639.6,t)*u};
+            double x=mix(3566-17*u*u+bow,4262-33*u*u-bow,t);
+            double y=mix(576.,638.65,t)+.4*std::sin(2.*pi*t)+2.64*sqr(std::sin(pi*t));
+            return P{x,y*u};
         };
         auto head=[&](double u){
             double y=(hingeY-halfGap)*u;
@@ -1078,15 +1492,26 @@ struct Aft {
             auto p=head(u)+(light(u,0)-head(u))*r;
             return s.above(p.x,p.y);
         },true);
-        hatch.add(55,15,[&](double t,double r){
-            auto out=flank(t,-halfGap);
+        // Follow the bend across the narrow side of the aperture. A
+        // straight chord here runs into the lower corner of the seal.
+        double begin=hinge(hingeY)+halfGap,end=lip(lipY-halfGap).x;
+        auto sidePoint=[&](double t,double r){
             auto in=light(1,t);
-            return s.above(mix(out.x,in.x,r),mix(out.y,in.y,r));
+            double u=(in.x-begin)/(end-begin);
+            double y=mix(flankY(t)-halfGap,in.y,r);
+            double bend=flankY(mix(t,u,r))-mix(flankY(t),flankY(u),r);
+            y+=ease((t-.28)/.28)*bend;
+            return P{mix(flankX(t,-halfGap),in.x,r),y};
+        };
+        hatch.add(55,15,[&](double t,double r){
+            auto p=sidePoint(t,r);
+            return s.above(p.x,p.y);
         },true);
         hatch.add(across,15,[&](double u,double r){
             auto out=lip((lipY-halfGap)*u);
             auto in=light(u,1);
-            return s.above(mix(out.x,in.x,r),mix(out.y,in.y,r));
+            double dy=sidePoint(1,r).y-mix(lipY-halfGap,light(1,1).y,r);
+            return s.above(mix(out.x,in.x,r),mix(out.y,in.y,r)+dy*ease((u-.72)/.28));
         },true);
         hatch.add(across,69,[&](double u,double t){
             auto p=tailPoint(t,u,-halfGap);
@@ -1095,7 +1520,59 @@ struct Aft {
             p.x-=4.8*ease((p.z-807)/18.)*ease((879-p.z)/17.);
             return p;
         },true);
+        for(auto& patch:hatch.faces)for(auto& row:patch.poles)for(auto& p:row)
+            surround(p);
         dest.push_back(hatch.close("Liftback"));
+    }
+    // The leading roof pressing turns under the fixed rail, then back
+    // inboard below the panorama corner. These are estimated forming
+    // stations in body mm. Retain the existing roll at the very end and
+    // the two sheet boundaries along the entire return.
+    static void panoramaFlange(Patch& wall){
+        if(wall.name!="Return"||wall.poles.front().front().x>=2000.||
+           wall.poles.back().front().x<=2000.)return;
+        for(auto& row:wall.poles){
+            const auto p=row.front(),q=row.back();
+            if(p.x<2050.||p.x>=2091.95)continue;
+            const double hand=std::copysign(1.,p.y);
+            if(p.x<2080.){
+                // Swing the free edge aft as the side rebate narrows.
+                V knee,tip;
+                if(p.x<2060.){knee={2058.,590.5,1384.6};tip={2076.,602.,1382.7};}
+                else if(p.x<2070.){knee={2067.,589.1,1388.9};tip={2099.,599.,1386.95};}
+                else {knee={2075.,588.7,1390.4};tip={2103.,591.65,1389.3};}
+                knee.y*=hand;tip.y*=hand;
+                auto reach=[&](double t,double down){return blend(knee,tip,t)-V{0.,0.,down};};
+                auto inside=knee+V{0.,q.y-p.y,-1.};
+                row={p,blend(p,knee,.5),reach(0.,-.8),reach(.08,0.),reach(.55,0.),
+                     tip,reach(1.,1.4),reach(.55,1.3),reach(.02,1.3),
+                     inside,blend(q,inside,.45),q};
+                continue;
+            }
+            // The rolled end doubles back below the seal. Shape both
+            // faces independently through the bend and ease into the
+            // transverse roll without disturbing its shared edge.
+            std::array<V,10> bend;
+            if(p.x<2087.)bend={{
+                {2080.,588.7,1398.},{2079.,588.75,1391.},{2081.,589.,1390.4},
+                {2088.9,589.65,1390.1},{2096.8,588.55,1389.6},{2097.5,589.95,1389.25},
+                {2089.,588.85,1389.25},{2081.95,587.,1390.15},
+                {2077.,585.7,1390.5},{2078.7,585.1,1393.4}}};
+            else if(p.x<2091.)bend={{
+                {2087.,588.85,1400.},{2084.,588.85,1393.},{2083.5,588.75,1391.6},
+                {2083.,588.45,1390.9},{2086.25,588.05,1391.1},{2086.15,581.55,1391.25},
+                {2082.9,586.65,1389.75},{2080.6,587.1,1390.45},
+                {2079.2,587.65,1392.45},{2080.1,587.8,1396.1}}};
+            else bend={{
+                {2089.,588.8,1402.},{2085.,588.75,1400.},{2083.,588.65,1399.},
+                {2079.9,588.5,1398.8},{2080.05,588.75,1398.35},{2080.75,589.15,1397.1},
+                {2081.05,588.,1397.75},{2082.35,588.05,1398.1},
+                {2083.35,587.95,1398.5},{2086.45,587.65,1398.25}}};
+            for(size_t i=0;i<bend.size();++i){
+                bend[i].y*=hand;
+                row[i+1]=bend[i];
+            }
+        }
     }
     void header(std::vector<BodyPanel>& dest)const{
         Sheet front,roof;
@@ -1105,16 +1582,170 @@ struct Aft {
             double x=mix(1857.+109.*t*t,2025.+67.*t*t,u);
             double y=(roofRailY(x)-4.3)*t;
             auto p=s.above(x,y);
-            p.z+=4.5*(1.-t*t);
+            // Fair the shoulders into the two panes. Keep the plan
+            // stations and fade out at the two fixed side returns.
+            double t2=t*t;
+            double leading=.55+t2*(28.5-7.*t2);
+            double trailing=.9+13.6*t2;
+            p.z+=4.5*(1.-t2)-mix(leading,trailing,u)*(1.-std::pow(t,8));
+            // Carry the last part of the screen shoulder into the side
+            // roll. Fade the estimated lift before the panorama shoulder.
+            p.z+=.28*ease((t-.93)/.065)*ease((.25-u)/.15);
+            // Fair the trailing shoulder into the last part of the glass arc.
+            p.z+=.63*ease((t-.90)/.10)*ease((u-.5)/.35);
             return p;
         },true);
-        dest.push_back(front.close("Roof leading panel"));
+        auto leadingPanel=front.close("Roof leading panel");
+        // Preserve the outer and inner sheets. Give the screen rebate
+        // and its return room for two bends and a rounded free edge.
+        // Insert two knots per span on every adjoining edge, including
+        // the unchanged panorama roll, so the CAD boundaries still match.
+        for(auto& wall:leadingPanel.faces)if(wall.name=="Return"){
+            const bool aftEdge=wall.poles.front().front().x>2000.&&wall.poles.back().front().x>2000.;
+            for(auto& row:wall.poles){
+                if(row.size()!=6)throw std::logic_error("Unexpected front roof return");
+                std::vector<double> knots{0,0,0,0,3,6,9,9,9,9};
+                for(double t:{1.,2.,4.,5.,7.,8.}){
+                    auto pos=std::upper_bound(knots.begin(),knots.end(),t);
+                    int j=int(pos-knots.begin())-1;
+                    const V next=row[j];
+                    row.insert(row.begin()+j,next);
+                    for(int k=j;k>j-3;--k)
+                        row[k]=blend(row[k-1],row[k],(t-knots[k])/(knots[k+3]-knots[k]));
+                    knots.insert(pos,t);
+                }
+                const auto p=row.front(),q=row.back();
+                const double hand=std::copysign(1.,p.y);
+                // Turn the toe out under the post as the glass edge ends.
+                // Retract it before rising back to the panorama shoulder.
+                const double forward=ease((1992.-p.x)/26.);
+                const double weight=ease((2085.-p.x)/28.);
+                if(aftEdge||!weight)continue;
+                const double side=std::max(1.-forward,ease((std::abs(p.y)-582.)/23.));
+                const double bow=sqr(p.y/606.);
+                // Carry the corner around the post. Give the longer toe
+                // more fall to pass under the rail without moving its root.
+                const V toe{-forward*(13.-2.*bow+28.*side),hand*side*(11.+3.4*forward)*sqr(weight),0.};
+                // Keep the centre shallow above the headliner. The outer
+                // flanges drop below the rail. Depths and reach are estimates.
+                const double centre=1.-ease((std::abs(p.y)-265.)/100.);
+                const double seat=mix(10.1-.8*bow,8.74,centre)+side*(6.0+5.85*ease((p.x-2015.)/49.));
+                const double fall=mix(2.6,.32,centre)+16.*forward*side;
+                auto end=[&](double t,double down){
+                    return p+toe*t-V{0.,0.,seat+fall*t+down};
+                };
+                const double back=p.z-q.z;
+                const Loop folded{p,p-V{0.,0.,seat*.50},end(0.,-.8),end(.08,0.),
+                    end(.55,0.),end(1.,0.),end(1.,1.4),end(.55,1.3),end(.02,1.3),
+                    q-V{0.,0.,seat+.95-back},q-V{0.,0.,(seat+.85-back)*.4},q};
+                for(size_t i=1;i+1<row.size();++i)row[i]=blend(row[i],folded[i],weight);
+            }
+        }
+        for(auto& wall:leadingPanel.faces)panoramaFlange(wall);
+        dest.push_back(std::move(leadingPanel));
         roof.add(52,13,[&](double t,double u){
             double y=mix(553.7,hingeY-halfGap,ease(u+.09*ease((u-.2)/.35)*ease((1.-u)/.27)))*t;
             double rearmost=hinge(hingeY*t)-halfGap;
-            return s.above(mix(panoRearX(t)+7.5,rearmost,u),y);
+            auto p=s.above(mix(panoRearX(t)+7.5,rearmost,u),y);
+            // Ease the front shoulder into the rolled panorama edge.
+            // Keep the centre saddle and the hatch-facing flange fixed.
+            p.z+=.52*ease((t-.72)/.28)*(1.-ease(u/.64));
+            p.y=roofplan::shift(p.y,roofplan::tail(p.x));
+            return p;
         },true);
-        dest.push_back(roof.close("Roof header"));
+        auto bridge=roof.close("Roof header");
+        // Carry the folded lateral edge out under the side rail up to
+        // the fixed channel. Leave both cross-car rolls and the original
+        // endpoints of each return section common to the primary sheets.
+        for(auto& wall:bridge.faces){
+            if(wall.name!="Return")continue;
+            auto& rows=wall.poles;
+            const V start=rows.front().front();
+            if(key(start)!=key(bridge.faces[0].poles.back().front())&&
+               key(start)!=key(bridge.faces[1].poles.back().front()))continue;
+            for(auto& r:rows){
+                const V edge=r.front();
+                const double lap=ease((edge.x-start.x)/3.)*ease((3404.-edge.x)/20.);
+                if(lap==0.)continue;
+                if(r.size()!=6)throw std::logic_error("Unexpected roof return profile");
+                const double hand=std::copysign(1.,edge.y);
+                auto set=[&](int i,double y,double down){
+                    r[i]=blend(r[i],edge+V{0.,hand*y,-down},lap);
+                };
+                const double reach=9.0-4.5*ease((edge.x-3330.)/29.);
+                set(1,-1.25,12.65);
+                set(2,reach,11.45);
+                set(3,reach,13.45);
+                set(4,-1.,13.45);
+            }
+        }
+        // Estimated fixed gutter. Subdivide the existing cubic wall sections
+        // without changing their shape, so every joined end keeps the same
+        // parameterization. Only the two aft walls turn under the lid.
+        auto refine=[](Path& r){
+            if(r.size()!=6)throw std::logic_error("Unexpected gutter profile");
+            std::vector<double> knots={0.,0.,0.,0.,1.,2.,3.,3.,3.,3.};
+            for(int j=1;j<18;++j){
+                if(j%6==0)continue;
+                double t=j/6.;
+                int k=int(std::upper_bound(knots.begin(),knots.end(),t)-knots.begin())-1;
+                r.insert(r.begin()+k,r[k]);
+                for(int i=k;i>k-3;--i)
+                    r[i]=blend(r[i-1],r[i],(t-knots[i])/(knots[i+3]-knots[i]));
+                knots.insert(knots.begin()+k+1,t);
+            }
+        };
+        auto run=[](double y){return ease((612.-std::abs(y))/4.);};
+        auto draft=[&](V& p,double y){p.x-=(2.3+1.4*ease((std::abs(y)-600.)/9.))*run(y)*ease((p.x-3424.)/15.);};
+        for(auto& f:bridge.faces){
+            if(f.name.starts_with("Inner ")){
+                for(auto& r:f.poles)for(auto& p:r)draft(p,r.back().y);
+                continue;
+            }
+            if(f.name!="Return")continue;
+            auto start=key(f.poles.front().front());
+            bool aft=start==key(bridge.faces[0].poles.back().back())||
+                     start==key(bridge.faces[1].poles.back().back());
+            for(auto& r:f.poles){
+                refine(r);
+                if(!aft)continue;
+                V e=r.front();
+                double y=std::abs(e.y),w=run(y);
+                double corner=ease((y-410.)/150.);
+                double fork=ease((69.-std::abs(y-341.))/39.);
+                double drop=ease((y-585.)/15.);
+                // Lower the hem as it turns under the outer lid corner.
+                // Extra reach alone crowds the lid midway through opening.
+                double z=1354.2+4.8*fork-6.0*corner-28.*drop;
+                double span=mix(4.5,24.75-4.25*fork-2.*corner+44.*drop,ease((609.5-y)/8.5));
+                double fan=std::copysign(7.5*ease((y-574.)/22.)*ease((612.-y)/11.),e.y);
+                double end=ease((y-596.)/12.);
+                double g=.85+1.1*drop;
+                auto set=[&](int i,double x,double h,double flare=0.){
+                    double relief=ease(i/2.)*ease((7.-i)/4.);
+                    r[i]=blend(r[i],V{e.x+x+2.*end*relief,r[i].y+flare*fan,h},w);
+                };
+                // Roll away from the swept leading edge, relieve both hinge
+                // forks and carry the round hem down the side of the pocket.
+                set(1,-.85,e.z-3.45);set(2,-2.15,e.z-9.35);set(3,-4.,e.z-16.);
+                set(4,-4.5,z+10.);set(5,-4.25,z+4.+g);set(6,-2.7,z+g+.3);
+                set(7,-.1,z+g,.25);set(8,span-2.*g,z+g,1.);
+                set(9,span-.5*g,z+g,1.);set(10,span+.25*g,z,1.);
+                set(11,span-.5*g,z-g,1.);set(12,span-2.*g,z-g,1.);
+                set(13,-.1,z-g,.25);set(14,-4.1,z-g);set(15,-5.85,z+3.4);
+                set(16,-6.1,z+10.);set(17,-5.5,e.z-16.);
+                set(18,-4.65,e.z-13.3);set(19,-3.7,e.z-10.35);
+                // Fold the underside outboard where the lip rolls to the jamb.
+                for(int i=3;i<20;++i){
+                    double roll=ease((i-8.)/4.)*ease((20.-i)/4.);
+                    double curl=ease((i-3.)/4.)*ease((11.-i)/3.);
+                    double inset=.75*curl*ease((612.75-y)/.75);
+                    r[i].y+=std::copysign(1.,e.y)*end*(2.*roll*w-inset);
+                }
+                draft(r.back(),r.back().y);
+            }
+        }
+        dest.push_back(std::move(bridge));
     }
     static double wheelCorner(){
         return wheelX(Car::rear,708,1);
@@ -1173,6 +1804,10 @@ struct Aft {
         Sheet cover;
         cover.depth=11;
         constexpr double bottomEdge=416;
+        // Extend the turned loading lip to the foot of the hatch, then
+        // let the face take over the same inset up the curved sides.
+        auto shoulder=[](double z){return ease((z-721.)/22.);};
+        cover.ledge=[&](V p){return p.z>720.?setback(p)*(1.-shoulder(p.z)):0.;};
         // First climb the radius of the hatch jamb, then cut under the pod.
         auto centreSide=[&](double t){
             if(t<.57){
@@ -1228,6 +1863,11 @@ struct Aft {
             p.x+=ease((y-300.)/125.)*ease((566.-y)/94.)*ease((626.-p.z)/98.)*
                  ease((25.-bottom)/23.)*15.;
             if(p.x>Car::length-.15)p.x=Car::length;
+            // Ease the upright cover into a sloping shoulder below the
+            // loading shelf. The sill return follows the same plan inset.
+            if(profile==AftProfile::Body&&p.z>687.&&y<595.)
+                p.x-=aftTrim::loadingInset(y)*ease((p.z-687.)/33.5);
+            if(p.z>721.)p.x-=setback(p)*shoulder(p.z);
             return p;
         },true);
         cover.add(37,46,[&](double t,double h){
@@ -1253,8 +1893,7 @@ struct Aft {
         dest.push_back(cover.close("Rear bumper cover"));
     }
 };
-void aftPanels(std::vector<BodyPanel>& dest,const Loft& s) {
-    Aft a{s};
+void aftPanels(std::vector<BodyPanel>& dest,const Aft& a) {
     a.liftback(dest);
     a.header(dest);
     a.bumper(dest);
@@ -1322,6 +1961,32 @@ struct Quarter {
                                {4066,953},{4053,978},{4054,993},{x3,hi}};
         return ordinate(arc,z,1);
     }
+    // Shape the painted opening around the fixed outer cover. Keep the
+    // original lamp curve above for the carrier, masks and mount datums.
+    void lampPocket(V& p)const{
+        double x=p.x,z=p.z;
+        if(z>=hi-1.e-7&&z<1046.&&x>4198.&&x<4365.){
+            // Leave the cover slightly proud. Ease the extra step as the
+            // flank rolls around the tail, fading before the deck break.
+            p.y+=.48*ease((x-4198.)/87.)*ease((4365.-x)/56.)*ease((1046.-z)/42.);
+        }
+        if(z<=837.||z>=1046.||x<=3995.||x>=4180.)return;
+        // Estimated X against height through the leading radius. Spread
+        // the cut change over the adjacent skin on the same side loft.
+        static const Poly lip={{4171,837},{4156.5,850},{4143,861},{4135.6,867},
+            {4127.7,875},{4119.85,884},{4098.2,908},{4090.6,918},{4076.25,939},
+            {4066.25,953},{4060.4,962},{4058.45,967},{4058.1,972},{4058.6,978},
+            {4059.5,985},{4060.55,990},{4062.3,996},{4063.95,1000},{4065.75,hi}};
+        double edge=lamp(z);
+        double w=ease(1.-std::abs(x-edge)/50.)*ease((1030.-z)/(1030.-hi));
+        if(w>0.){
+            p=s.side(x+w*(ordinate(lip,z,1)-edge),z);
+            p.y+=.14*w*ease((z-837.)/45.)*ease((963.-z)/48.);
+        }
+        // Ease the opposite step where the cover recedes at the tip.
+        p.y-=.46*ease((p.x-4024.)/44.)*ease((4120.-p.x)/42.)
+                *ease((z-975.)/29.)*ease((1046.-z)/42.);
+    }
     size_t lowerSide(Sheet& q,Sheet* flap)const{
         double x0=solve(3430,3480,0.,[&](double x){return x-lead(floor(x));});
         q.add(9,lower,[&](double u,double t){
@@ -1376,7 +2041,7 @@ struct Quarter {
         double b=mix(s.height(window(1262).x,1262),rail,u);
         double v=high?mix(b,v2,t):mix(v1,b,t);
         if(!high)v+=ease((.47-u)/.47)*(v0-mix(s.height(L,hi),s.height(window(1262).x,1262),t));
-        double sideV=high?mix(rail,centre-s.breadth(deck.flank(1,halfGap).x,671.25),t):
+        double sideV=high?mix(rail,centre-s.breadth(deck.flank(1,halfGap).x,deck.lipY+halfGap),t):
                           mix(s.height(R,hi),rail,t);
         double left=mix(x0,s.at(last,sideV).x,u);
         double x=high?left+(endpoint.x-mix(first.x,deck.flank(1,halfGap).x,u))*t:left;
@@ -1395,13 +2060,13 @@ struct Quarter {
         }
         // Across the top of the tail lamp, to the liftback pillar. The
         // outboard and upper edges are the same curves as the quarter.
-        auto lip=deck.lip(Aft::lipY+halfGap);
+        auto lip=deck.lip(deck.lipY+halfGap);
         auto startV=s.height(b,hi),endV=centre-s.breadth(lip.x,lip.y);
         q.add(n,m,[&](double u,double t){
             double z0=Aft::bottom(600)-halfGap;
             double h=mix((hi-z0)/(lip.z-z0),1.,t);
             double z=mix(z0,lip.z,h);
-            double w=last+u*(s.tailU(Aft::width(h)+halfGap,z)-last);
+            double w=last+u*(s.tailU(deck.width(h)+halfGap,z)-last);
             if(t==1)return s.at(last,mix(rail,endV,u));
             if(u==0)return s.at(last,mix(startV,rail,t));
             double high=s.at(w,rail).z;
@@ -1434,7 +2099,13 @@ struct Quarter {
                 });
                 xx+=ease((.12-u)/.12)*(front-mix(1386.,1281.,t));
             }
-            return s.row(xx,v);
+            // Grow the painted rail at its inner edge. Retain the jamb
+            // and its turned underside at the original support stations.
+            auto point=s.row(xx,v);
+            static const Poly draw=openSpline(roofplan::draws,24);
+            double span=xx<draw.back().x?ordinate(draw,xx):roofplan::tail(xx);
+            point.y-=span*ease((t-.09)/.61);
+            return point;
         });
     }
     // Both wings use one estimated metal section above the rear moulding.
@@ -1443,6 +2114,9 @@ struct Quarter {
     // free edges. The flap, cut perimeter and moulding land are fixed.
     static void quarterSection(V& p){
         double x=p.x,z=p.z;
+        // Opposite the short rolled edge on the rear door, ahead of the socket.
+        if(x<3504.&&z>785.&&z<840.)
+            p.y+=ease((3504.-x)/42.)*(.32*sideBell((z-802.)/15.)-.40*sideBell((z-823.)/16.));
         if(x<3470.||x>=3985.)return;
         if(z>765.&&z<865.){
             double r=std::hypot(x-Car::rear,z-Car::centerZ)
@@ -1471,6 +2145,27 @@ struct Quarter {
         }
     }
 
+    // Carry the shoulder above the socket to the corner of the lamp.
+    // The turn between the side and end charts opens away from the
+    // lens. Run the correction out at the deck crease and window rail.
+    static void quarterCrest(V& p){
+        double x=p.x,z=p.z;
+        if(x<3545.||x>4320.||z<hi-1.e-7||z>1118.)return;
+        // Approximate the shared edge in XZ, from (4267.4,1004)
+        // at the lamp to (4265.7,1053) at the deck. Fade completely
+        // before the short deck return to keep the back face oriented.
+        double h=z-hi,dx=x-4267.4+.035*h;
+        // Retain a finite blend at the cut. A vanishing span leaves a
+        // sharp change of tangent where the two charts meet the lens.
+        double width=h+5.*ease((1027.-z)/22.);
+        double u=std::abs(dx)/(width*(dx<0?.92:1.48));
+        p.y-=.057*width*sqr(clamp(1.-u))*ease((1053.-z)/23.);
+        // Raise the existing release along the local section slope.
+        double w=ease((z-1016.)/21.)*ease((1118.-z)/74.);
+        double dz=15.*ease((x-3620.)/340.)*ease((4290.-x)/345.);
+        p.z+=w*dz;
+        p.y+=w*(2.6*ease((x-3545.)/220.)*ease((3980.-x)/175.)-(.60-.18*ease((x-3940.)/207.))*dz);
+    }
     static void reconcileBrow(Sheet& sheet,const Patch& uncut){
         // Reuse the uncut wing as the reference for the common skin. The
         // socket's diagonal strips sample the same turn with unequal spans.
@@ -1502,6 +2197,19 @@ struct Quarter {
         for(bool left:{false,true}){
             Sheet body,flap;
             body.roofRail=true;
+            if(deck.profile==AftProfile::Body)body.draw=[](V p){
+                auto d=inset(p);
+                // Aim the upper return behind the mask to screen
+                // the lamp support through the gap.
+                double upper=ease((p.x-4068.)/20.)*ease((4342.-p.x)/37.)
+                        *ease((1015.-p.z)/11.);
+                if(upper>0.&&p.z>=hi-1.e-7)
+                    d=normalize(blend(d,V{-.32,-.943,-.092},upper));
+                // Turn the forward return under the rising lens tip.
+                double w=ease((p.z-953.)/13.)*ease((1005.-p.z)/8.)
+                        *ease((4075.-p.x)/13.)*ease((p.x-4038.)/19.);
+                return w>0.?normalize(blend(d,V{.22,-.975,0.},w)):d;
+            };
             flap.depth=10;
             flap.roll=2;
             size_t middle=lowerSide(body,left?&flap:nullptr);
@@ -1518,7 +2226,12 @@ struct Quarter {
 
                 }
             for(auto& patch:body.faces)for(auto& row:patch.poles)
-                for(auto& p:row)quarterSection(p);
+                for(auto& p:row){
+                    if(deck.profile==AftProfile::Body)lampPocket(p);
+                    quarterSection(p);
+                    deck.surround(p);
+                    if(deck.profile==AftProfile::Body){quarterRelease(p,s);quarterCrest(p);}
+                }
             if(left)reconcileBrow(body,uncut);
             else uncut=body.faces.at(middle);
             auto put=[&](const Sheet& shell,std::string name){
@@ -1526,6 +2239,7 @@ struct Quarter {
                 if(left)for(auto& face:obj.faces)for(auto& row:face.poles)for(auto& v:row)v=mirrorY(v);
                 dest.push_back(std::move(obj));
             };
+            if(deck.profile==AftProfile::Body)doorReveal(body,2,true);
             put(body,"Rear quarter and roof rail");
             if(left)put(flap,"Charge flap");
         }
@@ -1690,6 +2404,8 @@ BodyPanel liftbackFold(const Loft& s){
         double t=2.*greville(i,97)-1.,y=563.*t;
         double h=Aft::bottom(std::abs(y))+halfGap+5.5;
         V toe=s.end(s.tailU(std::abs(y),h),h);
+        // Follow the outer hem at the toe, leaving the upper seat fixed.
+        toe.x-=Aft{s}.setback(toe);
         double relief=19.*bead(std::abs(t),.932,.073)+15.*bead(0.,.107,.101);
         double b=782.+11.*sqr(t);
         V at=s.end(s.tailU(std::abs(y),b),b);
@@ -1779,20 +2495,44 @@ BodyPanel liftbackBacking(const Loft& s){
 }
 
 } // namespace
+const Patch& roofplan::antennaSeat(){
+    // Keep the contact calculation on the same B-spline as the header.
+    // Only the positive half is needed for this symmetric seat.
+    static const Patch face=[]{
+        Skin reference;
+        reference.patches=makePatches();
+        const Loft loft(reference);
+        std::vector<BodyPanel> panels;
+        Aft{loft}.header(panels);
+        return panels.back().faces.front();
+    }();
+    return face;
+}
 std::vector<BodyPanel> doorPressingDatums(const Skin& skin){
     // Hold the inner flange references fixed as the show face changes.
     std::vector<BodyPanel> result;
     doors(result,Loft(skin),false);
     return result;
 }
-std::vector<BodyPanel> bodyPanelPatches(const Skin& skin){
+static std::vector<BodyPanel> panelSet(const Skin& skin,AftProfile profile){
     const Loft s(skin);
+    const Aft a{s,profile};
     std::vector<BodyPanel> result;
     doors(result,s,true);
     frontPanels(result,s);
-    aftPanels(result,s);
-    Quarter{s,Aft{s}}.build(result);
+    aftPanels(result,a);
+    Quarter{s,a}.build(result);
     return result;
+}
+std::vector<BodyPanel> bodyPanelPatches(const Skin& skin){
+    auto parts=panelSet(skin,AftProfile::Body);
+    // Trace the optical fitting rails on the original reference net.
+    // Carry the same corner sweep on the pressed skins and both lamp shells.
+    for(auto& part:parts){
+        if(part.name!="Hood"&&part.name!="Nose header"&&part.name!="Front bumper cover")continue;
+        for(auto& face:part.faces)for(auto& row:face.poles)for(auto& p:row)p=nose::cornerDraw(p);
+    }
+    return parts;
 }
 std::vector<BodyPanel> pillarAppliques(const Skin& skin){
     // Fixed covers between the windscreen and each moving door sash.
@@ -1833,6 +2573,12 @@ std::vector<BodyPanel> pillarAppliques(const Skin& skin){
             const double lip=shape+9.*ease((s-1670.)/110.)*(1.-ease((s-1760.)/200.));
             p+=sqr(1.-b)*(across*spread-normal*(drop*(1.-b)))
               +normal*(heel*(b*crown-lip*std::pow(b,12)))-across*(edge*std::pow(b,6));
+            // Turn the foot of the fixed trim over the painted rail.
+            // Only the lower glass-side margin spreads onto the cowl.
+            const double toe=sqr(clamp((1440.-p.x)/160.));
+            p.y-=21.*toe*std::pow(b,6);
+            p.z+=4.4*toe*ease((b-.46)/.36);
+            p.x-=5.0*ease((.07-a)/.07)*ease((b-.28)/.38);
             row.push_back(p+out*(1.94+.69*ease(roll)));
         }
         // Turn the door-side edge back behind the reveal. Keep the opening
@@ -1874,7 +2620,9 @@ std::vector<BodyPanel> pillarAppliques(const Skin& skin){
     return parts;
 }
 FasciaOpenings fasciaOpenings(const Skin& skin,FasciaOpenings* inside){
-    auto parts=bodyPanelPatches(skin);
+    // Preserve the installed lamp fitting datums independently of the
+    // new shut line above the lenses, just as for the door pressings.
+    auto parts=panelSet(skin,AftProfile::LampDatum);
     FasciaOpenings openings;
     auto put=[&](Path FasciaOpenings::* field,const Rim& r){
         if(inside)(inside->*field).clear();
@@ -1894,7 +2642,15 @@ FasciaOpenings fasciaOpenings(const Skin& skin,FasciaOpenings* inside){
 }
 std::vector<BodyPanel> closureBackingPatches(const Skin& skin){
     Loft s(skin);
-    return {hoodBacking(s),liftbackBacking(s),liftbackFold(s)};
+    auto inner=hoodBacking(s);
+    // Follow the moving hood only at the forward hem. Keep the striker
+    // lands on their existing plane.
+    for(auto& face:inner.faces)for(auto& row:face.poles)for(auto& p:row){
+        const double u=std::abs(p.y)/763.;
+        const double distance=p.x-186.-59.*u*u-82.*std::pow(u,11);
+        if(distance<52.)p+=(nose::cornerDraw(p)-p)*ease((52.-distance)/39.);
+    }
+    return {std::move(inner),liftbackBacking(s),liftbackFold(s)};
 }
 std::vector<std::vector<V>> panelSeams(const Skin& skin,SeamTarget target){
     Loft s(skin,target);
@@ -1949,6 +2705,10 @@ std::vector<std::vector<V>> panelSeams(const Skin& skin,SeamTarget target){
         nose.push_back(s.at(f.nose(c),centre-c));
         cowl.push_back(s.at(f.aft(d),centre-d));
     }
+    if(target==SeamTarget::Assembly){
+        for(auto& p:brow)p=p2::nose::cornerDraw(p);
+        for(auto& p:nose)p=p2::nose::cornerDraw(p);
+    }
     transverse(brow);transverse(nose);transverse(cowl);
     Path hatch;
     for(int i=0;i<=40;i++)hatch.push_back(a.tailPoint(0,i/40.,0));
@@ -1976,6 +2736,7 @@ void addBodyPanels(Model& model,const Skin& skin){
         model.add(group,panel.name,Paint,openings::finish(model,panel.name,solid),Print::Skip,
                   "Reconstruction. Gaps, pressings and returns approximate. No attachment or fit data");
         model.parts.back().hemVertices=std::move(hems);
+        if(panel.name=="Nose header")model.parts.back().tone=fascia::headerTone;
         // The small exposed portions behind the ends of the lower door
         // mouldings have an estimated dark edge finish. The skin, return
         // and rigid black strip keep independent physical boundaries.

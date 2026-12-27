@@ -40,11 +40,12 @@ BodyPanel arch(const Skin& s,double axle){
                        {lip-3,8.6},{lip-.4,7.8},{lip,5.5}};
     for(auto p:path){
         auto& row=shell.poles.emplace_back();
-        // Allow one extra millimetre at the front crown. Loose moulding
-        // views bound the whole band near 8-9% of its radius. Keep the
-        // deep return, inboard roll, clip seats and width datum fixed.
-        double deg=p.angle*180./pi;
-        double crown=front?ease((deg-9.)/35.)*ease((154.-deg)/30.):0.;
+        // Taper the band over the crown. Keep the rear draw between
+        // the bumper screw and the door cut. The lower tips and the
+        // return over the liner stay on the original opening.
+        double angle=p.angle/deg;
+        double taper=front ? 1.45*ease((angle-12.)/23.)*ease((168.-angle)/19.)
+                           : 9.5*ease((angle-56.)/15.)*ease((106.-angle)/16.);
         for(auto q:profile){
             P sketch=P{axle,Car::centerZ+p.lift}+polar(r+q.x,p.angle);
             sketch.x+=p.foot*ease((q.x+1.)/(lip+1.));
@@ -52,10 +53,10 @@ BodyPanel arch(const Skin& s,double axle){
             // removable lower door edge where both mouldings turn in.
             double toe=front?0.:.7*ease((3220.-sketch.x)/62.)*ease((430.-sketch.y)/80.);
             auto point=side.point(sketch,q.y+toe);
-            if(crown>0.&&q.x>.40*lip){
-                auto rise=polar(crown*ease((q.x-.40*lip)/(.60*lip)),p.angle);
-                point.x+=rise.x;
-                point.z+=rise.y;
+            if(q.x>.40*lip){
+                auto draw=polar(taper*ease((q.x-.40*lip)/(.60*lip)),p.angle);
+                point.x-=draw.x;
+                point.z-=draw.y;
             }
             row.push_back(point);
         }
@@ -66,6 +67,7 @@ BodyPanel arch(const Skin& s,double axle){
     // The trim thickness turns with the sweep instead of collapsing on
     // a constant offset parallel to the turned flange.
     Patch inside=shell;
+    const auto seats=archTrim::returns(name);
     for(size_t i=0;i<path.size();++i){
         auto& strip=shell.poles[i];
         auto& back=inside.poles[i];
@@ -86,6 +88,44 @@ BodyPanel arch(const Skin& s,double axle){
         add(-3.58,out-2.7,2.82,-.86);
         add(-2.34,out-1.19,2.63,-1.95);
         for(auto& q:back)q.y-=3.5;
+
+        // Shift the crest two spline spans toward the tyre. Ease the
+        // bend into the return and limit the draw over the clip lands.
+        double angle=p.angle/deg;
+        double roll=ease((angle-(front?18.:34.))/26.)*ease((170.-angle)/18.);
+        double bend=roll*(strip[2].y-strip[0].y);
+        for(size_t j=0;j<=4;++j)
+            strip[j].y+=roll*std::max(-1.18,strip[j+2].y-strip[j].y);
+        strip[5].y-=roll*(front?.85:1.15);
+        strip[6].y-=roll*(front?.72:1.05);
+        strip[7].y-=roll*(front?.46:.69);
+        back[0].y=mix(back[0].y,back[2].y-1.39,roll);
+        back[1].y=mix(back[1].y,back[2].y-.34,roll);
+
+        // Carry the rear shoulder out to the shut door, keeping the
+        // jamb pins on the original backing land. The rise and wall
+        // profile are styling estimates. The actual section is unknown.
+        double shoulder=front?0.:10.9*ease((angle-107.)/36.)*ease((166.-angle)/15.);
+        if(shoulder>0.){
+            // Leave pads at existing retainers, relieving the wall
+            // between the feet of the integral ribs.
+            double relief=1.;
+            for(const auto& seat:seats){
+                auto dp=strip[4]-seat.frame.origin;
+                relief=std::min(relief,ease((std::hypot(dp.x,dp.z)-36.)/16.));
+            }
+            for(size_t j=0;j<strip.size();++j){
+                double dy=shoulder*(1.-.18*ease(profile[j].x/lip));
+                strip[j].y+=dy;
+                double pad=ease((profile[j].x-1.5)/3.75)*ease((lip-profile[j].x)/6.);
+                back[j].y+=dy*(1.-pad*(1.-relief));
+            }
+        }
+        for(size_t j=2;j<frontLip.size();++j){
+            double dy=bend*ease((j-2.)/4.)+shoulder*ease((j-1.)/4.);
+            frontLip[j].y+=dy;
+            rearLip[j].y+=dy;
+        }
         if(front){
             // Roll the fixed end toward the door bevel. The back stops
             // inboard of the edge to clear the pressed fender hem.
@@ -143,6 +183,11 @@ double sillTop(double x){
     size_t i=std::min(profile.size()-2,size_t(k));
     return mix(profile[i].y,profile[i+1].y,k-i);
 }
+// Pull only the exposed split down. The hidden tongue over the support
+// rails, heel at the hinge and rear lap stay at their mounting heights.
+double splitRoll(double x){
+    return 1.35*ease((x-1390.)/650.)*ease((3148.-x)/305.);
+}
 // Different levels for the steel hem, movable door blade and stationary
 // sill cover. Along X the split rises about 15 mm in the fleet drawing.
 BodyPanel rocker(const Skin& skin){
@@ -165,6 +210,14 @@ BodyPanel rocker(const Skin& skin){
                 {y+2.,mix(z,lo,.55)},{y-.8,lo+16.},{y-2.8,lo+12.},
                 {y-5.6,lo+9.},{y-26.,lo+1.4},{y-30.,lo},{y-37.,lo},
                 {start+13.,lo},{start,lo}};
+        // Turn in progressively below the reveal. Keep the two cutbacks
+        // on the bottom flat and taper into the unmodified end returns.
+        double roll=ease((x-1310.)/186.)*ease((3159.-x)/132.);
+        for(auto& q:yz){
+            q.y-=splitRoll(x)*ease((q.x-858.)/19.)*ease((q.y-lo-28.)/31.);
+            double turn=ease((z-q.y-4.)/(z-lo-13.));
+            q.x-=roll*6.5*turn*(1.+turn)*ease((q.x-y+28.)/19.);
+        }
         auto& outer=outside.poles.emplace_back();
         auto& inner=inside.poles.emplace_back();
         for(size_t j=0;j<yz.size();++j){
@@ -206,12 +259,14 @@ void bladeEnd(std::vector<V>& face,std::vector<V>& back,bool front,bool aft,bool
     struct Section {double z,outer,inner,blend;};
     constexpr std::array<Section,9> hinge{{
         {272.28,885.94,885.19,0.},  {273.11,889.01,887.51,0.}, {276.47,889.79,888.34,.05},
-        {285.69,889.35,889.06,.13}, {308.34,892.26,892.06,.11},{343.56,893.74,893.54,.06},
-        {351.11,892.92,892.72,.03}, {355.30,894.06,893.76,-.21},{356.14,893.71,893.41,-1.06}}};
+        {285.69,889.17,888.92,.13}, {308.34,892.32,892.06,.11},{343.56,893.55,893.41,.06},
+        {351.11,892.94,892.72,.03}, {355.30,893.82,893.52,-.21},{356.14,893.50,893.20,-1.06}}};
+    // Ease the lower leading bevel into the hollow. It sweeps past
+    // the folded front hem well before the rear door is fully open.
     constexpr std::array<Section,9> centre{{
-        {280.51,894.96,894.01,0.}, {281.48,898.10,896.60,0.}, {291.,899.24,898.34,.07},
-        {310.,900.68,900.48,.60},  {321.,909.87,909.27,1.5},  {331.,913.51,912.54,1.5},
-        {357.,909.99,909.79,.59},  {376.01,907.44,907.14,.32},{376.98,906.93,906.12,-.57}}};
+        {280.51,894.96,894.01,0.}, {281.48,898.10,896.60,0.}, {291.,898.91,898.25,.07},
+        {310.,900.57,900.37,.60},  {321.,909.58,909.27,1.52},  {331.,913.24,912.62,1.5},
+        {357.,909.99,909.79,.59},  {376.01,907.44,907.14,.32},{376.98,906.93,906.33,-.57}}};
     static const auto cuts=panelDoorCuts();
     bool atFender=front&&!aft;
     const auto& line=cuts[atFender?0:1];
@@ -239,37 +294,63 @@ void bladeEnd(std::vector<V>& face,std::vector<V>& back,bool front,bool aft,bool
         a.x=axis(a.z)+offset;
         b.x=axis(b.z)+offset+(edge?(aft?-3.:3.):0.);
     }
+    // Only the leading rear corner sweeps past the folded front hem.
+    // Keep the matching trailing edge on its original shut contour.
+    if(!front&&!aft&&edge){
+        face[2].y-=.14;
+        face[3].y-=.01;
+    }
+}
+// Preserve the two moving bevels and blend the main face between them.
+// Both rows of push clips stay on the recessed steel lands. The upper
+// hook covers the access holes and eases back towards the painted leaf.
+double bladeWeight(double x){
+    double joint=ease((x-2358.)/45.)*ease((2475.-x)/47.);
+    return ease((x-1376.)/100.)*(1.-joint)*ease((3147.-x)/57.);
 }
 BodyPanel skirt(const Skin& skin,std::string name,double start,double end){
     Project side{skin.raw,View::Side};
     Patch blade{name,{},false};
     int stations=int((end-start)/28.)+5;
     // The door caps move, the inboard sill and lower blade stay put.
-    Poly section{{0,1.5},{.01,5.5},{.05,7},{.16,7.5},{.43,8},{.85,8.3},{.94,8},{.99,7},{1.,4.7}};
+    // Height fraction, projection at the bevel, inset along the span.
+    struct Section {double h,reach,draw;};
+    constexpr std::array<Section,9> section{{
+        {0,1.5,.35},{.01,5.5,1.45},{.05,7,2.4},{.16,7.5,3.2},{.43,8,2.12},
+        {.85,8.3,5.0},{.94,8,2.95},{.99,7,2.15},{1.,4.7,0.}}};
     for(int i=0;i<stations;i++){
         double u=greville(i,stations);
         auto& row=blade.poles.emplace_back();
         for(auto q:section){
-            double slip=(q.x-1)*1.6+(start<1800.?5.08:8.15)*ease((.13-u)/.13)*ease(q.x/.7);
-            if(start<1800.)slip+=5.8*ease((u-.87)/.13)*ease((q.x-.32)/.65);
+            double slip=(q.h-1)*1.6+(start<1800.?5.08:8.15)*ease((.13-u)/.13)*ease(q.h/.7);
+            if(start<1800.)slip+=5.8*ease((u-.87)/.13)*ease((q.h-.32)/.65);
             // The leading corner rolls behind the shut front door as
             // the rear door opens. Keep the crown of the blade here and
             // turn the exposed ends onto the panel cuts below.
-            slip+=start<1800.?(7.65-1.98*ease((q.x-.61)/.30)-2.95*ease((q.x-.34)/.29))*ease((u-.91)/.09):4.95*ease((.12-u)/.12);
+            slip+=start<1800.?(7.65-1.98*ease((q.h-.61)/.30)-2.95*ease((q.h-.34)/.29))*ease((u-.91)/.09):4.95*ease((.12-u)/.12);
             double x=mix(start,end,u)+slip;
-            double z=mix(rockers::split(x)+4.,sillTop(x)+1.8,q.x);
+            double z=mix(rockers::split(x)+4.,sillTop(x)+1.8,q.h);
             // Tuck the forward end under the face where it swings past the
             // adjacent return. The front corner keeps the same cut at the foot.
             double tuck=1.0*ease((start+40.-x)/38.)*ease((z-254.)/38.);
-            tuck+=2.65*ease((z-304.)/24.)*ease((x-1384.)/31.)*ease((1489.-x)/45.)
-                                  *(1.-ease((q.x-.948)/.052));
+            tuck+=1.92*ease((z-304.)/24.)*ease((x-1384.)/31.)*ease((1489.-x)/45.)
+                                  *(1.-ease((q.h-.948)/.052));
             // Crown the blade between the hem and upper hook. The door
             // pressing bulges furthest about 300 mm behind the hinge.
             double swell=2.05+1.60*ease((x-1430.)/140.)*ease((1940.-x)/307.);
             double bulge=swell*ease((x-1405.)/64.)*ease((3100.-x)/230.)
-                              *ease((q.x-.02)/.31)*ease((1.-q.x)/.115);
-            double nose=start<1800.?1.68*ease((1421.-x)/48.)*ease((q.x-.68)/.29):0.;
-            auto p=side.point({x,z},q.y-tuck+bulge+nose);
+                              *ease((q.h-.02)/.31)*ease((1.-q.h)/.115);
+            double nose=start<1800.?1.02*ease((1421.-x)/48.)*ease((q.h-.68)/.29):0.;
+            // Estimate draw independently along the shoulder and hook.
+            double crown=1.15*ease((x-1990.)/360.)-3.46*ease((x-2630.)/288.);
+            double hook=3.3+.67*ease((1830.-x)/225.)+2.35*ease((x-2040.)/770.)
+                           -2.4*ease((x-2790.)/240.);
+            double draw=q.draw+mix(crown*ease((q.h-.45)/.32),hook,ease((q.h-.85)/.09));
+            // Allow the two lower rows to clear the heads of the inserts.
+            double hollow=1.1*ease((1890.-x)/330.)+.55*ease((x-2700.)/150.);
+            draw+=hollow*ease((q.h-.05)/.34)*ease((.82-q.h)/.39);
+            double tip=1.15*ease((x-2310.)/72.)*ease((2407.-x)/26.)*ease((q.h-.86)/.12);
+            auto p=side.point({x,z},q.reach-tuck+bulge+nose-bladeWeight(x)*draw-tip);
             p.z=z;
             row.push_back(p);
         }
@@ -284,23 +365,47 @@ BodyPanel skirt(const Skin& skin,std::string name,double start,double end){
         double run=25.+6.*ease((p.x-1560.)/320.);
         double taper=ease((p.x-start)/48.)*ease((end-p.x)/55.);
         run=mix(13.5,run,taper);
-        for(auto& q:inner)q.y-=3.3;
+        // A lighter web through the drawn face gives the clip heads
+        // room behind the hook. Carry full thickness at the bevels.
+        for(auto& q:inner)q.y-=3.3-.65*bladeWeight(q.x);
         inner[0]=row[0]+2.74*dz-.9*dy;
         inner[0].x+=start<1800.?-3.1*ease((p.x-end+55.)/54.):
                                    1.6*ease((start+45.-p.x)/39.);
         inner[1]=row[1]+2.29*dz-2.19*dy;
         inner[2]=row[2]+.88*dz-3.05*dy;
-        inner[7]=row[7]-1.25*dz-2.72*dy;
-        inner[8]=row[8]-2.38*dz-1.75*dy;
+        // The drawn lip has too little overhang for the bevel's full
+        // change of offset. Carry the tip offset down one pole there
+        // so the two walls turn together. Fade back to the end bevels.
+        double drawn=bladeWeight(row[8].x);
+        V hook=-2.38*dz-(1.75-.72*drawn)*dy;
+        V bevel=-2.02*dz-2.72*dy;
+        inner[7]=row[7]+(1.-drawn)*bevel+drawn*hook;
+        inner[8]=row[8]+hook;
 
         // Keep the B-pillar mitres on their original stations. Bevel
         // the front shelf too, past the fixed sill at full opening.
         bool front=start<1800.;
         double cut=front?-20.5*ease((p.x-end+61.)/62.):
                           10.5*ease((start+50.-p.x)/48.);
-        if(front&&i==0)cut=4.8;
+        if(front&&i==0){
+            cut=4.8;
+            run-=.25; // Clear the fixed heel pocket at full opening.
+        }
         size_t last=blade.poles.size()-1;
         if(i<2||i>=last-1)bladeEnd(row,inner,front,i>=last-1,i==0||i==last);
+        // Roll the bottom shelf with the stationary lip. Retain the
+        // hinge clearance through the last degrees of door travel.
+        for(size_t j=0;j<row.size();++j){
+            double x=row[j].x;
+            double foot=splitRoll(x)+1.85*ease((x-1375.)/610.);
+            double top=1.35+(1.55+2.5*ease((x-1350.)/275.))*ease((2410.-x)/830.)
+                           +2.85*ease((x-2420.)/480.);
+            double fall=mix(foot,top,section[j].h);
+            // Keep the three middle control levels on the swept bevel.
+            if(j>=3 && j<=5)fall*=ease(std::abs(x-2408.)/50.);
+            row[j].z-=fall;
+            inner[j].z-=fall;
+        }
         p=row.front();
         for(double d:{4.,run*.69,run}){
             V q=p-d*dy;

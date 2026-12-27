@@ -1627,9 +1627,12 @@
     "relation": "location",
     "near": ["suspension-front-upright-l", "suspension-front-bearing-envelope-l", "suspension-front-upright-r", "suspension-front-bearing-envelope-r"],
     "wiring": [67],
-    "note": "Both front uprights and bearings locate the wheel ends. Sensors, leads and mounts are missing. Page 67 separates the left and right sensors. Check connectors and screws. The model only uses this screw reference on the rear inverter cover.",
+    "note": "Each front upright has a modeled seat, sensor and separate screw. Sensor and screw axes are unmeasured. Leads and encoders are missing. Page 67 distinguishes left and right. Fit is unverified. Item 1 is a candidate. Side assignments are inferred. Item 2 is a possible screw.",
     "targets": {
-      "2": {"30640964": []}
+      "1": {
+        "32279594": ["suspension-front-wheel-speed-sensor-l", "suspension-front-wheel-speed-sensor-r"]
+      },
+      "2": {"30640964": ["suspension-front-wheel-speed-sensor-screw-l", "suspension-front-wheel-speed-sensor-screw-r"]}
     },
     "positions": {"1": ["32279594"], "2": ["30640964"]}
   },
@@ -1640,9 +1643,13 @@
     "relation": "location",
     "near": ["suspension-rear-upright-l", "suspension-rear-bearing-envelope-l", "suspension-rear-upright-r", "suspension-rear-bearing-envelope-r"],
     "wiring": [67],
-    "note": "Both rear uprights and bearings mark the sensor area. The sensors appear on page 67 but lack meshes. Factory 19 sensor and knuckle listings change at chassis 416944. The model only uses this screw reference on the rear inverter cover.",
+    "note": "Each rear upright has a modeled seat, sensor and separate screw. Sensor and screw axes are unmeasured. Leads and encoders are missing. FC19 lists 31362355 through chassis 416943 and 32424276 from 416944. The upright changes at the same break. Factory, chassis and fit are unconfirmed. Both candidates use the same model pair. Item 2 is a possible screw.",
     "targets": {
-      "2": {"30640964": []}
+      "1": {
+        "31362355": ["suspension-rear-wheel-speed-sensor-l", "suspension-rear-wheel-speed-sensor-r"],
+        "32424276": ["suspension-rear-wheel-speed-sensor-l", "suspension-rear-wheel-speed-sensor-r"]
+      },
+      "2": {"30640964": ["suspension-rear-wheel-speed-sensor-screw-l", "suspension-rear-wheel-speed-sensor-screw-r"]}
     },
     "positions": {"1": ["31362355", "32424276"], "2": ["30640964"]}
   },

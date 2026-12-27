@@ -401,7 +401,7 @@ async function main(){
     }else if(kind==="keep")view.frame("keep");
     else view.frame(kind==="overlay"?"angle":kind,orthogonal.has(kind)?"ortho":"persp");
   }
-  function restoreDetailControls(){
+  function restoreDetailControls(row){
     if(!displayed)return;
     const {deep,mode,wheel,selected,isolated,hidden}=displayed;
     $("full").checked=s.deep=deep;
@@ -409,11 +409,12 @@ async function main(){
     show("resolution",showingPreview&&!!selected);
     if(mode!==s.mode)return;
     s.selected=selected;s.isolated=isolated;s.hidden=new Set(hidden);
-    if(wheel!==s.wheel){s.wheel=wheel;setupCatalogue();wheelInfo();}
-    if(s.tool==="parts")catalogue();
+    const sameWheel=wheel===s.wheel;
+    if(!sameWheel){s.wheel=wheel;setupCatalogue();wheelInfo();}
+    if(s.tool==="parts")catalogue(sameWheel?row:null);
     flags();
   }
-  async function sync(focus=null){
+  async function sync(focus=null,row){
     clearInspection();trial?.hide();
     // A saved study always belongs to the bundle's as-generated wheel layer.
     if(s.compare&&overlay.selected?.study&&s.wheel!==src.selected){
@@ -493,7 +494,7 @@ async function main(){
       ++epoch; // Stop the other loaders before they request another group.
       cached.abort();
       if(first)previewData=undefined;
-      restoreDetailControls();
+      restoreDetailControls(row);
       fatal(e,shown.length>0||s.tool==="phone");
       return false;
     }
@@ -630,7 +631,7 @@ async function main(){
   const browser=partBrowser({$,show,text,node,click,press,save,copyText,
     inView:r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r)),
     hidden:r=>s.hidden.has(r.component_id),
-    select:(r,example=false)=>{scrollList=$("scroll").scrollTop;fromExample=example;select(r,true);}
+    select:(r,example=false,row)=>{scrollList=$("scroll").scrollTop;fromExample=example;select(r,true,row);}
   });
   const resetList=browser.reset;
   click("roadmapWiring",()=>{
@@ -644,11 +645,19 @@ async function main(){
     lookup=new Map(records.map(r=>[r.component_id,r]));
     browser.setup(records,s.wheel);
   }
-  function catalogue(){
+  function catalogue(retryRow){
+    // The original results are still mounted behind the detail. Only the
+    // failed pick may resume them, and only if the reader hasn't moved on.
+    const retry=retryRow?.isConnected&&!$("partList").hidden&&
+      document.activeElement===$("back")&&!$("scroll").scrollTop;
     show("listBox",!current());show("detail",!!current());
-    if(current())detail(current());else browser.render();
+    if(current())detail(current());
+    else if(retry){
+      $("scroll").scrollTop=scrollList;
+      retryRow.focus({preventScroll:true});
+    }else browser.render();
   }
-  function select(r,fromList=false){
+  function select(r,fromList=false,row){
     if(!r)return;
     if(s.collapsed)collapse(false);
     if(s.mode==="battery"&&isPack(r)&&!packVisible(r,s.cut))s.cut=cutFor(r);
@@ -663,7 +672,7 @@ async function main(){
     // Approach the thin trim from outside on a list pick. Keep the user's
     // orbit on scene picks, refocus and return from isolation.
     const pillar=fromList&&s.mode==="car"&&/^glazing-seals-a-pillar-applique-[lr]$/.test(s.selected);
-    sync(pillar?"pillar":fromList&&fromExample?"example":"selected");
+    sync(pillar?"pillar":fromList&&fromExample?"example":"selected",row);
   }
   const stepButtons=stepFiles({$,current,save,message});
   function detail(r){
@@ -770,6 +779,40 @@ async function main(){
   }
 
 
+  // A touch just outside a range can be redirected to it and change its
+  // value before a vertical pan cancels the pointer. Keep scrolling native.
+  function spreadPointer(label,input){
+    label.htmlFor=input.id;
+    let start;
+    label.onpointerdown=e=>{
+      if(e.target===input||!e.isPrimary||e.button!==0||input.disabled)return;
+      const box=input.getBoundingClientRect(),{clientX:x,clientY:y,pointerId:id}=e;
+      if(x<box.left||x>=box.right||y<box.top||y>=box.bottom)return;
+      e.preventDefault();
+      label.setPointerCapture(id);
+      start={id,x,y,box,value:input.value};
+    };
+    label.onpointermove=label.onpointerup=e=>{
+      if(start?.id!==e.pointerId)return;
+      const {x,y,box,value}=start,end=e.type==="pointerup";
+      // The thumb centre travels between the two inset ends of the track.
+      const radius=8,dx=Math.abs(e.clientX-x),dy=Math.abs(e.clientY-y);
+      if(!start.dragging){
+        if(dy>radius&&dy>=dx){start=null;return;}
+        if(!end&&dx<=radius)return;
+        input.focus({preventScroll:true});
+        start.dragging=true;
+      }
+      const previous=input.value;
+      input.value=input.max*(e.clientX-box.left-radius)/(box.width-2*radius);
+      if(input.value!==previous)input.dispatchEvent(new Event("input",{bubbles:true}));
+      if(end&&input.value!==value)input.dispatchEvent(new Event("change",{bubbles:true}));
+    };
+    label.onlostpointercapture=label.onpointercancel=e=>{
+      if(start?.id===e.pointerId)start=null;
+    };
+  }
+
   function addSlider(host,key,title,max,unit,fn){
     const label=node("label",undefined,"slider"),row=node("span",title),out=node("output","0"+unit);
     const input=node("input");input.type="range";input.id=key;input.min=0;input.max=max;input.step=1;input.value=0;
@@ -785,6 +828,7 @@ async function main(){
       update();fn(+input.value);
     };
     row.append(out);label.append(row,input);$(host).append(label);
+    if(host==="spreads")spreadPointer(label,input);
     return v=>{input.step=src.release?.[key]&&v>0&&v<=3.5 ? .01 : playbackStep;input.value=v;update();};
   }
   const sliders={};
@@ -1009,11 +1053,15 @@ async function main(){
     }
     s.selected=remap(s.selected);
     s.hidden=new Set([...s.hidden].map(remap).filter(Boolean));
+    let focus=leavingStudy?"angle":null;
     if(s.isolated?.field==="component_id"){
-      const id=remap(s.isolated.id);
+      const id=remap(s.isolated.id),next=lookup.get(id);
+      // Part only can keep its ID while the new mesh moves out of frame.
+      // Compare with the displayed mesh in case a previous swap is still loading.
+      if(next?.layer===s.wheel&&next.blob!==shown[0]?.userData.record?.blob)focus="keep";
       s.isolated=id?{field:"component_id",id}:null;
     }else if(s.isolated&&!records.some(r=>r.assembly_id===s.isolated.id))s.isolated=null;
-    clearPoints();wheelInfo();catalogue();sync(leavingStudy?"angle":null);
+    clearPoints();wheelInfo();catalogue();sync(focus);
   }
   for(const w of wheels)$("wheel").add(new Option(w.label,w.id));
   $("wheel").onchange=changeWheels;

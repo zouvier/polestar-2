@@ -2,6 +2,7 @@
 // resampling. Each blob is independently decompressible and remains inert
 // until requested. Fail on schema drift instead of silently losing features.
 import {recentChanges} from "./changes.mjs";
+import {validSpreadPath} from "./spread-path.js";
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { gzipSync, crc32 } from "node:zlib";
@@ -392,6 +393,7 @@ function layer(fd,id){
     assert(Object.keys(p.attributes).every(k=>["POSITION","NORMAL","COLOR_0","TEXCOORD_0"].includes(k)));
     assert(e?.component&&/^[a-z0-9_-]+$/.test(e.component_id)&&e.assembly_id&&
       vector(e.explode_mm)&&vector(e.stack_mm)&&(!e.motion_track||tracks[e.motion_track]),n.name);
+    if(e.spread_path_mm!==undefined)assert(validSpreadPath(e.spread_path_mm),"Invalid spread path "+e.component_id);
     const {POSITION:N,NORMAL:A,COLOR_0:C,TEXCOORD_0:U}=p.attributes;
     const {count:v,min,max}=g.accessors[N],i=g.accessors[p.indices].count;
     assert(i>0&&!(i%3)&&v>0&&vector(min)&&vector(max));
@@ -449,6 +451,7 @@ try{
       for(const p of parts){
         const r=map.get(p.component_id);
         assert(r&&r.component===p.component&&r.assembly_id===p.assembly_id&&r.motion_track===p.motion_track,p.component_id);
+        assert.deepEqual(r.spread_path_mm,p.spread_path_mm,"Mismatched spread path "+p.component_id);
         if(p.evidence)r.evidence=p.evidence;
         link(r,p.native_step);
         single(id,r);

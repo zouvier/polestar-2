@@ -38,11 +38,66 @@ def bore(host, name, p, along, lo, hi, radius, ring, pin):
     return dict(host=name, free_radius_mm=radius, land_radius_mm=ring, pin_gap_mm=gap, samples=32)
 
 
+def headrest(part, side):
+    """The cap seats over a collar and a longer post on each raked line."""
+    face = part("head-restraint", True)
+    back = part("head-restraint-back", True)
+    stitch = part("head-restraint-stitch", True)
+    fell = part("head-restraint-fell", True)
+    require(max(abs(o.bounding_box()[5] - 1300.) for o in (face, back)) < .01, "Front cushion crown")
+    for a, b in ((face, back), (face, stitch), (face, fell), (stitch, fell)):
+        require(.05 < a.min_gap(b, 5.) < 4., "Front cushion seam or parting")
+
+    slope = .219 * X + Z
+    scale = np.linalg.norm(slope)
+    sockets = []
+    for label, y in (("inner", 328.), ("outer", 430.)):
+        post = part(label+"-head-restraint-stay", True)
+        collar = part(label+"-restraint-collar", True)
+        origin = np.array([2389.5505, y if side == "r" else -y, 1050.5])
+        # Horizontal slices of sheared cylinders are circles. Test both
+        # sides of each annulus at more than one height along the line.
+        def ring(host, z, radius, index=0):
+            centre = origin + (z-origin[2])*slope
+            for angle in .017 + np.arange(32)*np.pi/16:
+                tip = centre + 15.*(X*np.cos(angle) + Y*np.sin(angle))
+                hits = host.ray_cast(centre, tip)
+                require(len(hits) > index and abs(15.*hits[index].distance-radius) < .045,
+                        (side, label, z, radius, "Off-axis or missing headrest ring"))
+
+        for z, name, radius in ((935., "restraint-lower-bridge", 8.3),
+                                (960., "restraint-upper-bridge", 8.3),
+                                (1043., "crown-bridge", 8.4), (1052., "", 12.76)):
+            ring(part(name, True) if name else back, z, radius)
+            ring(collar, z, 5.88)
+            ring(collar, z, 7.75 if name else 11.9, 1)
+            ring(post, z, 5.27)
+        for z in (1056., 1085.):
+            ring(back, z, 6.25)
+            ring(post, z, 5.27)
+
+        def stop(host, offset):
+            p = origin + offset*Y
+            hits = host.ray_cast(p - 8.*slope, p + 42.*slope)
+            require(len(hits) == 1, (side, label, "Expected one stop in blind pocket"))
+            return (hits[0].position[2] - p[2])*scale
+
+        collar_stop, post_stop = stop(back, 9.), stop(back, .2)
+        end_gaps = [collar_stop-stop(collar, 7.), post_stop-stop(post, .2)]
+        require(abs(collar_stop - 4.6*scale) < .01 and abs(post_stop - 36.8*scale) < .01
+                and min(end_gaps) > 1. and max(end_gaps) < 1.4, "Headrest socket depth")
+        require(min(post.min_gap(collar, 2.), post.min_gap(back, 2.), collar.min_gap(back, 2.)) > .5,
+                "Headrest mount contact")
+        sockets.append(dict(side=side, location=label, origin_mm=origin.tolist(), axis=(slope/scale).tolist(),
+                            collar_depth_mm=collar_stop, post_depth_mm=post_stop, end_gaps_mm=end_gaps))
+    return sockets
+
+
 def check(path, keys):
     db = {obj.id: obj for obj in geo.glb(path) if obj.id.startswith("front-seats-")}
     shapes = {k: obj.solid() for k, obj in db.items()}
     doc = json.loads(keys.read_text())
-    rows, extensions = [], []
+    rows, extensions, sockets = [], [], []
     for side in ("r", "l"):
         sign = 1. if side == "r" else -1.
         control = "front-seat-"+side
@@ -54,6 +109,7 @@ def check(path, keys):
             idx = f"front-seats-{label}-{side}"
             require(db[idx].track == (control if moving else ""), "Wrong motion assignment " + idx)
             return shapes[idx]
+        sockets.extend(headrest(part, side))
         child = "thigh-"+side
         require(doc["channels"][child]["parent"] == control, "Extension lost its front seat")
         required = {"cushion", "cushion-core", "cushion-apron", "pull", "catch", "carrier", "inner-blade", "outer-blade"}
@@ -142,7 +198,7 @@ def check(path, keys):
                              min_gear_to_spindle_gap_mm=min(gaps)))
     return dict(fit_verified=False, glb_sha256=geo.sha256(path), motion_sha256=geo.sha256(keys),
                 scope="Model passages, sampled lands and trial travel only", tracks=rows, thigh_guides=extensions,
-                slots=sum(len(r["slot_centers_mm"]) for r in rows),
+                headrest_sockets=sockets, slots=sum(len(r["slot_centers_mm"]) for r in rows),
                 bores=sum(len(r["spindle_bores"])+len(r["lift_and_drive_bores"])+
                           sum(len(m["bores"]) for m in r["mounts"]) for r in rows))
 

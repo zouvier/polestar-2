@@ -4,6 +4,12 @@
 #include <stdexcept>
 
 namespace p2::aftTrim {
+// Cosmetic estimate, in mm. Relax the inset beside the threshold rail,
+// then taper to the original corner before the liftback split turns up.
+double loadingInset(double y){
+    double u=clamp(y/408.),run=clamp((y-408.)/68.);
+    return (27.-13.*u*u*u-3.25*run*(2.-run))*ease((595.-y)/127.);
+}
 namespace {
 using Frame=manifold::mat3x4;
 using Parts=std::vector<Detail>;
@@ -63,6 +69,11 @@ void sill(Slots& add){
         {4484.1,650.},{4475.7,660.},{4462.5,660.},{4458.,655.},{4456.,602.},
         {4455.,551.},{4471.6,528.},{4471.6,485.},{4459.4,459.},{4463.,393.},
         {4469.7,333.},{4478.74,237.},{4484.7,112.},{4486.8,0.}};
+    // Shorten only the exposed rim, preserving the inboard catches.
+    for(auto& p:lip){
+        if(p.y>=595.)break;
+        p.x-=loadingInset(p.y);
+    }
     for(int i=int(lip.size())-2;i>0;--i)lip.push_back({lip[i].x,-lip[i].y});
     add.push_back({plane(vehicle,2),lip,718.15,720.45});
     // Conceal the top fingers behind the deck. The free ends pass

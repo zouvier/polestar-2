@@ -1,6 +1,7 @@
 #include "p2/appearance.hpp"
 #include "p2/assembly.hpp"
 #include "p2/linkages.hpp"
+#include "p2/rolling.hpp"
 #include <cctype>
 #include <algorithm>
 #include <stdexcept>
@@ -59,6 +60,14 @@ void checkLabels(const Model& model){
         if(!unique)throw std::invalid_argument("Repeated component label "+p.name+
                       " in "+it->second+" and "+id);
     }
+}
+
+static int fanScrewHand(const Part& part){
+    if(part.group!="Cooling")return 0;
+    const std::string_view name=part.name;
+    if(name=="Fan tab screw lower L"||name=="Fan tab screw upper L")return -1;
+    if(name=="Fan tab screw lower R"||name=="Fan tab screw upper R")return 1;
+    return 0;
 }
 
 Assignment classify(const Part& part){
@@ -181,17 +190,33 @@ Assignment classify(const Part& part){
         throw std::logic_error("Unassigned door component "+name);
     }
     if(group=="Front wheels"||group=="Rear wheels"){
-        bool f=group=="Front wheels";
-        if(has("acoustic strip"))return item((f?"Front wheel":"Rear wheel")+end,"liner",
-                    {f?-69.:75.,side*676.,-20.},{0.,side*-508.,0.},true);
+        const bool f=group=="Front wheels";
+        const auto title=(f?"Front wheel":"Rear wheel")+end;
+        // Follow hub height. Move the rear wheel farther out on the first
+        // slider to pass the swinging door. Both axles finish 1780 mm out. Keep
+        // beads, foam and snap-in stem seated. Inspection translations only.
+        const V away{0.,side*(f?1250.:1300.),-29.},out{0.,double(side),0.};
+        const V wheel=out*(f?530.:480.);
+        if(has("acoustic strip"))return item(title,"liner",away,wheel,true);
         if(has("valve")){
-            double reach=has("stem")?152.:has("sleeve")?207.:has("core")?263.:has("pin")?305.:377.;
-            return item((f?"Front wheel":"Rear wheel")+end,has("valve L")||has("valve R")?"cover":"hardware",
-                        {f?-69.:75.,side*676.,-20.},{0.,side*reach,0.},true);
+            const bool cap=has("valve L")||has("valve R");
+            V reach=wheel;
+            if(!has("stem")&&!part.solid.IsEmpty()){
+                // Port angles in inflation::Port are whole degrees. Recover
+                // the clocking of this particular setup from the part itself.
+                auto mid=.5*(low(part.solid)+high(part.solid));
+                auto angle=deg*std::round(std::atan2(mid.z-Car::centerZ,mid.x-(f?Car::front:Car::rear))/deg);
+                const V radial{std::cos(angle),0.,std::sin(angle)};
+                const V valve=out*std::cos(62.*deg)-radial*std::sin(62.*deg);
+                // The pin is captive in the core.
+                reach+=valve*(cap?96.:has("sleeve")?38.:62.);
+            }
+            return item(title,cap?"cover":"hardware",away,reach,true);
         }
         bool cover=has("cap")||has("hub"),bolt=has("lug bolt")||has("lug collar");
-        return item((f?"Front wheel":"Rear wheel")+end,has("tyre")?"tyre":cover?"cover":bolt?"fastener":"rim",
-                    {f?-69.:75.,side*676.,-20.},{0.,side*(has("tyre")?-205.:cover?298.:has("lug collar")?154.:bolt?196.:90.),0.},true);
+        double lift=cover?240.:has("lug collar")?90.:bolt?160.:0.;
+        return item(title,has("tyre")?"tyre":cover?"cover":bolt?"fastener":"rim",
+                    away,wheel+lift*out,true);
     }
     if(group=="Brakes"){
         bool disc=has("disc"),inner=has("inboard")||has("slider")||has("actuator");
@@ -208,18 +233,40 @@ Assignment classify(const Part& part){
         return item("Headlamp"+end,has("cover")?"lens":has("carrier")?"carrier":casework?"housing":"optic",
                     {-503.,side*293.,89.},V{-.76,side*.65,0}*out,is("Headlamp carrier")||is("Headlamp cover"));
     }
-    if(group=="Jambs"&&is("Lamp stay rivet "))return item("Body structure","hardware",V(0.),
-        {0.,side*147.,has("core")?178.:114.},true);
-    if(group=="Tail lamps"&&is("Lamp stay ")){
-        if(has("guide")||has("button"))return item("Rear quarter"+end,"hardware",
-            {169.,side*671.,339.},{0.,side*(has("guide")?98.:171.),0.},true);
-        double k=has("screw")?-292.:has("insert")?-228.:-248.;
-        return item("Rear lamp"+end,"hardware",{477.,side*412.,72.},{has("screw")||has("insert")?0.:k*.62,side*k,0.},true);
+    if(group=="Jambs"&&is("Lamp stay rivet ")){
+        // Display only. The expanded sleeve stays in the trim. Move
+        // just the pin along the inclined bore with its original rise.
+        V shift{0.,side*147.,0.};
+        if(has("core"))shift+=V{.289,-side*.318,.906}*(178./.906);
+        return item("Body structure","hardware",V(0.),shift,true);
     }
-    if(group=="Tail lamps"&&!is("Liftback"))
+    if((group=="Wheel wells"&&is("Rear quarter lamp support "))||
+       (group=="Tail lamps"&&(is("Lamp stay guide ")||is("Lamp stay button ")))){
+        // Lower the pressing and its captured guide past the jamb sleeve.
+        // The button separates on the guide axis, clear of the lower mask.
+        V shift{0.,-side*10.,-60.};
+        if(is("Lamp stay button "))shift+=V{0.,side*160.,.225*160.};
+        return item("Rear quarter"+end,group=="Wheel wells"?"skin":"hardware",
+                    {169.,side*671.,339.},shift,true);
+    }
+    if(group=="Tail lamps"&&!is("Liftback")){
+        // Display only. Extend the whole lamp on its original axis so the
+        // upper mask passes clear of the rising quarter-panel guide.
+        const V away=V{477.,side*412.,72.}*1.30;
+        const V carrier{25.,side*310.,0.};
+        if(is("Lamp stay ")){
+            // Keep the flanged vents and outlet in the carrier. Both
+            // fastener stacks separate along the transverse socket axes.
+            double depth=has("screw")?292.:has("insert")?228.:0.;
+            return item("Rear lamp"+end,"hardware",away,carrier-V{0.,side*depth,0.},true);
+        }
+        // Keep the lens and optical layers on their shared axis with
+        // the same spacing between them.
+        const V optical=V{.62,side*.78,0.}*(390.+(has("cover")?192.:0.));
         return item("Rear lamp"+end,has("cover")?"lens":has("carrier")?"carrier":"optic",
-            {477.,side*412.,72.},V{.62,side*.78,0}*(has("cover")?207.:has("carrier")?-163.:15.),
-            is("Outer tail lamp carrier")||is("Outer tail lamp cover"));
+                    away,has("carrier")?carrier:optical,
+                    is("Outer tail lamp carrier")||is("Outer tail lamp cover"));
+    }
     if(group=="SmartZone"){
         bool face=name=="SmartZone face",back=name=="Shield cassette",surround=name=="Lower shield surround";
         bool carrier=back||name=="Sensor tray"||name=="Module retainer";
@@ -352,9 +399,14 @@ Assignment classify(const Part& part){
     }
     if(group=="Subframes")return item(front?"Front subframe":"Rear subframe","support",
            {0.,0.,-286.},{0,side*211.,side?35.:-57.},true);
-    if(group=="Cooling")return item("Cooling module",is("Fan ")?"accessory":"cooling",
-        {-289.,0.,-458.},{is("Radiator")?-274.:has("core")?-52.:has("shroud")?104.:
-                          is("Cooling fan")?205.:is("Fan drive")?315.:is("Fan ")?422.:0.,side*103.,0.},!is("Fan "));
+    if(group=="Cooling"){
+        constexpr double shroud=104.;
+        // A 25 mm display stroke leaves the modeled 22 mm stem 3 mm clear.
+        V stack=fanScrewHand(part)?V{shroud+25.,0.,0.}:
+            V{is("Radiator")?-274.:has("core")?-52.:has("shroud")?shroud:
+              is("Cooling fan")?205.:is("Fan drive")?315.:is("Fan ")?422.:0.,side*103.,0.};
+        return item("Cooling module",is("Fan ")?"accessory":"cooling",{-289.,0.,-458.},stack,!is("Fan "));
+    }
     if(group=="Drivetrain")return item(front?"Front drive":"Rear drive",has("shaft")||side?"shaft":"housing",
            {front?-148.:128.,0.,-293.},{0,side*153.,has("inverter")?172.:0.},true);
     if(group=="Suspension")return item((front?"Front suspension":"Rear suspension")+end,
@@ -395,8 +447,11 @@ Assignment classify(const Part& part){
     }
     if(group=="Underbody"){
         bool hardware=has("screw")||has("retainer")||has("keeper")||has("guard inset")||has("collar");
+        // The centre retainer sits below the service shield. Spread
+        // it with the screws so the descending shield clears its head.
+        const bool down=has("screw")||name=="Tray centre retainer";
         return item("Underbody",hardware?"hardware":"undertray",{0,0,-342},
-           {0,side*134.,has("screw")?-262.:has("service")?-176.:has("guard support")?128.:0.},!hardware);
+           {0,side*134.,down?-262.:has("service")?-176.:has("guard support")?128.:0.},!hardware);
     }
     if(is("A pillar applique"))return item("Rear quarter"+end,"trim",{169.,side*671.,339},{-166.,side*128.,162.},true);
     if(group=="Greenhouse"||group=="Glazing seals"){
@@ -504,6 +559,29 @@ Assignment classify(const Part& part){
         return item(group,"interior",V(0.));
     throw std::logic_error("No assembly assigned to "+group+"/"+name);
 }
+// Extra translation relative to the existing carrier vectors, in vehicle mm.
+// Use the shield's outboard loss as progress. Withdraw along the modeled
+// guide, pass inboard of the shield and return outside its silhouette.
+// The screw stays with the pickup. Display only, not a removal procedure.
+static Json pickupPath(bool front,double hand){
+    const auto high=normalize(rolling::registerPoint(0))+normalize(rolling::registerPoint(1));
+    const double angle=front?std::atan2(high.x,high.y):-78.*deg;
+    const V guide{std::sin(angle),0.,std::cos(angle)},tangent{guide.z,0.,-guide.x};
+    Json knots=Json::array();
+    auto stop=[&](double advance,double across,double out,double pull){
+        const V p=across*tangent+pull*guide;
+        knots.push_back({advance,p.x,hand*out,p.z});
+    };
+    stop(0.,0.,0.,0.);
+    if(front){
+        stop(2.75,0.,0.,43.);stop(25.,65.,-24.,43.);stop(44.,65.,-44.,55.);
+        stop(70.,65.,-70.,162.);stop(137.,65.,0.,183.);stop(412.,65.,0.,185.);
+    }else{
+        stop(2.75,0.,0.,46.);stop(15.,36.,-15.,46.);stop(35.,36.,-35.,135.);
+        stop(75.,36.,-75.,157.);stop(160.,36.,0.,157.);stop(412.,36.,0.,157.);
+    }
+    return {{"rate",{287.-150.,275.}},{"knots",std::move(knots)}};
+}
 Json component(const Part& part,const std::string& id){
     auto a=classify(part);
     auto xyz=[](V v){return Json{v.x,v.y,v.z};};
@@ -511,7 +589,21 @@ Json component(const Part& part,const std::string& id){
             {"assembly",a.title},{"assembly_id",fileId(a.title)},{"role",a.role},
             {"explode_mm",xyz(a.apart)},{"stack_mm",xyz(a.stack)},
             {"motion_track",links::track(part)},{"evidence",part.basis},{"primary",a.bodyPart},{"individual_stl",true},{"fit_verified",false}};
+    if(int hand=fanScrewHand(part)){
+        // Display offsets in vehicle mm, parameterized by spacing percent.
+        // Clear the tab on axis, pass outboard above the rail, finish above
+        // the shield. Within-assembly travel remains purely axial throughout.
+        result["spread_path_mm"]={{"rate",{100.,0.}},{"knots",Json::array({
+            {0.,0.,0.,0.},{6.,27.,0.,0.},{38.,-12.,hand*160.,140.},{100.,25.,hand*160.,64.}
+        })}};
+    }
     if(auto tile=appearance::tileKey(part);!tile.empty())result["trim_tile"]=tile;
+    if(part.group=="Suspension"&&(part.name.ends_with(" L")||part.name.ends_with(" R"))){
+        const std::string_view name(part.name.data(),part.name.size()-2);
+        if(name=="Front wheel speed sensor"||name=="Front wheel speed sensor screw"||
+           name=="Rear wheel speed sensor"||name=="Rear wheel speed sensor screw")
+            result["spread_path_mm"]=pickupPath(name.starts_with("Front"),part.name.back()=='L'?-1.:1.);
+    }
     return result;
 }
 } // namespace p2

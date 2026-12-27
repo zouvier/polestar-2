@@ -182,12 +182,109 @@ double backSeat(P p){
     // the annular foot of the air guide, with .12 mm model relief.
     return p.x==63.?203.8:p.x==85.?203.8:p.x==184.?199.03:192.28;
 }
+
+// Installed envelopes of a removable collar and a support sleeve with
+// a rolled lip. This is one inferred stack for the short screws. Depths
+// are +Z from the unchanged head plane. Bracket the two faces of the
+// tray and the support at their annular lands, allowing for their rake.
+// The last pair grips only the lower wall of the hollow rear rail.
+struct Grip {double trayIn,trayOut,supportIn,supportOut;};
+Grip grip(P p){
+    if(p.x==332.){
+        if(!p.y)return {1.89,8.32,17.54,24.49};
+        return {1.89,8.32,16.72,22.45};
+    }
+    if(p.x==430.)return {2.04,8.04,19.89,25.94};
+    if(p.x==686.)return {2.35,7.74,12.16,15.44};
+    throw std::logic_error("No tray sleeve section for this station");
+}
+void guide(profile::Recipe& collar,Grip g){
+    // Removable shoulder in the 10.8 tray opening. The small axial break
+    // lets this collar leave with the service shield below the fixed lip.
+    collar.turn({{3.72,.22},{7.96,.22},{8.2,.46},{8.2,g.trayIn},{4.86,g.trayIn},
+                 {4.86,g.trayOut-.24},{3.72,g.trayOut-.24}},48);
+}
+void railKeeper(profile::Recipe& sleeve,Grip g){
+    double b=g.trayOut,c=g.supportIn,d=g.supportOut;
+    // The rear rail retains its parallel faces and shorter sleeve.
+    // The neck clears the existing 10.4 opening in the lower wall.
+    double end=std::max(d+2.6,22.7);
+    sleeve.turn({{3.72,b},{6.8,b},{6.8,b+.86},{5.05,b+1.52},
+                 {5.05,c-1.52},{6.8,c-.86},{6.8,c},{4.86,c},
+                 {4.86,d},{6.8,d},{6.8,d+.74},{4.86,d+1.84},
+                 {4.86,end-.36},{4.5,end},{3.26,end},
+                 {3.26,b+.65},{3.72,b+.19}},48);
+}
+// Estimated swaged shape in service, independent of the catalogue screw.
+// A section across each draw approximates the lower skin of the support.
+// Face both shoulders on that section so the neck stays on the original
+// vertical bore. For the off-centre pair at x=332, local X follows
+// the oblique draw toward each side of the vehicle.
+void formedKeeper(Fastener& part,Grip g,P at){
+    Poly skin;
+    double relief=.17;
+    if(at.x==430.){
+        skin={{-7.25,20.90},{7.25,20.12}};
+    }else if(at.y==0.){
+        skin={{-7.25,17.78},{-4.5,17.85},{0.,18.34},{4.5,19.04},{7.25,19.52}};
+    }else{
+        double a=std::copysign(70.*pi/180.,at.y);
+        part.frame[0]={std::cos(a),std::sin(a),0.};
+        part.frame[1]={-std::sin(a),std::cos(a),0.};
+        skin={{-7.25,17.25},{-4.5,17.31},{0.,17.33},{4.5,17.11},{7.25,16.95}};
+        relief=.21;
+    }
+    const double b=g.trayOut,c=g.supportIn,d=g.supportOut,end=d+2.6;
+    // Leave the two lands joined outside the finished diameter while
+    // forming the blank. One radial trim and one bore finish the part.
+    Poly lands={{-7.25,c-.58},{7.65,c-.58},{7.65,d+.53},{-7.25,d+.53}};
+    for(auto p:skin)lands.push_back({p.x,p.y+4.8+relief});
+    for(auto it=skin.rbegin();it!=skin.rend();++it)lands.push_back({it->x,it->y-relief});
+    part.y.extrude(lands,-7.25,7.25);
+    part.z.turn({{0.,b},{6.8,b},{6.8,b+.86},{5.05,b+1.52},{5.05,c-1.52},
+                 {6.8,c-.86},{6.8,c-.42},{4.86,c-.42},{4.86,d+.38},
+                 {6.8,d+.38},{6.8,d+.74},{4.86,d+1.84},{4.86,end-.36},
+                 {4.5,end},{0.,end}},48);
+    part.z.bore({{6.8,c-1.1},{11.,c-1.1},{11.,d+1.1},{6.8,d+1.1}},{},48);
+    part.z.bore({{0.,b-1.},{3.72,b-1.},{3.72,b+.19},{3.26,b+.65},
+                 {3.26,end+1.},{0.,end+1.}},{},48);
+}
+// Removable three-piece study at the four overlapping aft bores only.
+// +Z from the existing screw bearing. The lower guide is a top hat in
+// the service shield. Its flange fits the small under-head allowance.
+// The independent spacer can leave with the shield, sliding off the
+// barrel. The flanged keeper can lift free of the transverse panel.
+void edgeGuide(profile::Recipe& guide){
+    guide.turn({{3.32,.16},{7.25,.16},{7.45,.36},{7.45,.66},
+                {3.66,.66},{3.66,5.12},{3.53,5.25},{3.18,5.25},
+                {3.18,.30}},48);
+}
+void edgeSpacer(profile::Recipe& spacer){
+    // Opposed lands in the 4.10 gap, with relief for the panel rake.
+    spacer.turn({{4.11,5.73},{7.10,5.73},{7.40,6.03},{7.40,9.04},
+                 {7.10,9.34},{4.11,9.34},{3.89,9.12},{3.89,5.95}},48);
+}
+void edgeKeeper(profile::Recipe& nut){
+    // Slip in through the unchanged 7.70 transverse opening. Run the
+    // smooth barrel into the spacer so the short tip beyond the panel
+    // is not the only axial overlap. Opposed flats on the upper flange.
+    nut.turn({{3.24,5.97},{3.66,5.97},{3.66,14.32},{7.16,14.32},
+              {7.44,14.60},{7.44,16.18},{7.08,16.54},{3.38,16.54},
+              {3.08,16.24},{3.08,6.13}},48);
+    for(double x:{-7.6,7.6})
+        nut.cut.push_back({profile::Feature::Extrusion,rect(x-1.5,-9.,x+1.5,9.),{},14.,17.});
+}
 void fixings(Model& m){
     for(const auto& item:hardware()){
         bool chin=item.label.starts_with("Chin screw ");
+        bool edge=item.label.starts_with("Tray edge ")&&!item.label.starts_with("Tray edge screw ");
+        bool keeper=item.label.starts_with("Tray seat keeper ")||item.label.starts_with("Tray service collar ");
         m.add("Underbody",item.label,item.finish,
               profile::fromAxes(item.x,item.y,item.z,item.label).Transform(item.frame),Print::Skip,
               chin?"Eight lower screws. PF5x20 catalogue candidate. Seats, receiver, drive and shank relief inferred. No threads":
+              edge?"Estimated removable guide, spacer and flanged receiver. Smooth clearance only. No verified hardware or thread":
+              keeper?"Estimated service collar and support sleeve stack. No verified part, material or thread form":
+              item.label.starts_with("Tray seat screw ")?"Front guard M6x21.5 candidate. Drive and seats inferred. Smooth shank":
               "Front tray fastener study. All dimensions and seats approximate");
     }
 }
@@ -199,10 +296,11 @@ std::vector<Fastener> hardware(){
         parts.push_back({key,Graphite,tr,{},{},{}});
         return parts.back().z;
     };
-    auto fastener=[&](const std::string& key,P at,double z,double r,double depth,double stem=2.88){
+    auto fastener=[&](const std::string& key,P at,double z,double r,double depth,double stem=2.88,
+                      double lead=1.7,double tip=1.55){
         auto& blank=fixture(key,at,z);
         blank.turn({{0,-4.1},{r*.53,-4.1},{r*.88,-3.55},{r,-2.4},
-             {r,-.55},{r-.56,0.},{stem,0.},{stem,depth-1.7},{1.55,depth},{0.,depth}},48);
+             {r,-.55},{r-.56,0.},{stem,0.},{stem,depth-lead},{tip,depth},{0.,depth}},48);
         Poly socket;
         for(int j=0;j<48;j++)socket.push_back(polar(2.33+.38*std::cos(pi*j/4.),pi*j/24.));
         blank.cut.push_back({profile::Feature::Extrusion,socket,{},-4.8,-1.9});
@@ -211,16 +309,37 @@ std::vector<Fastener> hardware(){
     bothSides(arc,[&](P at){
         fastener("Chin screw "+std::to_string(++i),at,bearing(at)-.12,7.48,20.,2.5);
     });
-    auto screw=[&](P at,bool large){
-        auto name=std::string(large?"Tray seat screw ":"Tray edge screw ")+std::to_string(++i);
-        double z=serviceZ(at.x,std::abs(at.y))-(large?2.9:.88);
-        fastener(name,at,z,large?10.9:6.9,large?(at.x<460.?31.:20.8):17.1);
+    i=0;
+    bothSides(mainFix,[&](P at){
+        auto number=std::to_string(++i);
+        double z=serviceZ(at.x,std::abs(at.y))-2.9;
+        // MY24 underfloor panels, item 35. Keep the seven original wells.
+        fastener("Tray seat screw "+number,at,z,10.9,21.5,3.,.5,2.5);
+        auto g=grip(at);
+        fixture("Tray seat keeper "+number,at,z);
+        if(at.x==686.)railKeeper(parts.back().z,g);
+        else formedKeeper(parts.back(),g,at);
+        parts.back().finish=Seal;
+        guide(fixture("Tray service collar "+number,at,z),g);
+        parts.back().finish=Seal;
+    });
+    i=0;
+    auto edgeScrew=[&](P at){
+        double z=serviceZ(at.x,std::abs(at.y))-.88;
+        fastener("Tray edge screw "+std::to_string(++i),at,z,6.9,17.1);
+        return z;
     };
-    i=0;
-    bothSides(mainFix,[&](P at){screw(at,true);});
-    i=0;
-    bothSides(sideFix,[&](P at){screw(at,false);});
-    bothSides(aftFix,[&](P at){screw(at,false);});
+    bothSides(sideFix,edgeScrew);
+    bothSides(aftFix,[&](P at){
+        double z=edgeScrew(at);
+        auto n=std::to_string(i);
+        edgeGuide(fixture("Tray edge service collar "+n,at,z));
+        parts.back().finish=Washer;
+        edgeSpacer(fixture("Tray edge service spacer collar "+n,at,z));
+        parts.back().finish=Seal;
+        edgeKeeper(fixture("Tray edge keeper "+n,at,z));
+        parts.back().finish=Alloy;
+    });
     fixture("Tray centre retainer",{1014.,84.},152.05).turn({{0.,-2.8},{5.6,-2.8},{8.,-1.4},{8.,0.},{3.5,0.},
                         {3.5,12.},{4.,13.},{2.3,16.2},{0.,16.2}},36);
     parts.back().finish=Black;

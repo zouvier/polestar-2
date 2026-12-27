@@ -50,8 +50,8 @@ struct Window {
                 +(std::sqrt(radius*radius-d*d)-radius*std::cos(angle))/direction().x;
     }
 };
-inline const Window frontGlass{2449.,775.,1945.,.267,.051,380.,-.314};
-inline const Window rearGlass{2524.,775.,1945.,.267,-.021,192.,-.039};
+inline const Window frontGlass{2449.,773.8,1720.,.2885,.051,380.,-.314};
+inline const Window rearGlass{2524.,774.15,1640.,.2915,-.021,192.,-.039};
 struct Motion {
     std::string label;
     double maximum;

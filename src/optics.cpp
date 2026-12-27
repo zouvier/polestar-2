@@ -19,6 +19,39 @@ struct Lamps{
         tail(size(e.tailLampR,276),0,143,160,-41,{.62,.78,0},482.),
         screen(size(e.shield,390),-112,112,143,-143,{-1.,0,0},990.){}
 };
+// Stations use the fixed pod rail length. All offsets are estimated
+// in assembly mm. Keep the reverse reflector, flutes and lens together.
+void reversePocket(Patch& plate){
+    for(size_t i=0;i<plate.poles.size();++i){
+        double s=482.*greville(int(i),int(plate.poles.size()));
+        double setback=12.*ease((s-10.)/26.)*ease((132.-s)/86.);
+        for(auto& p:plate.poles[i])
+            p.x-=setback*ease((p.z-849.)/31.)*ease((976.-p.z)/32.);
+    }
+}
+// Estimated section through the fixed outer lens. Carry the two wings
+// around the reverse chamber, easing the upright back into the side
+// marker. Keep the masks, seals and carrier on their fitting datum.
+void tailReturn(Patch& lens){
+    reversePocket(lens);
+    const auto edge=lens.poles.front();
+    for(size_t i=0;i<lens.poles.size();++i){
+        double station=482.*greville(int(i),int(lens.poles.size()));
+        double end=ease(1.-station/42.);
+        double shoulder=ease((218.-station)/53.);
+        double turn=ease((station-135.)/39.);
+        double rise=9.5-2.5*ease((station-44.)/105.);
+        for(size_t j=0;j<edge.size();++j){
+            auto& p=lens.poles[i][j];
+            double rail=1.-ease((p.z-846.)/32.)*ease((980.-p.z)/32.);
+            double wrap=mix(rail,1.,turn);
+            double crown=ease((p.z-824.)/12.)*ease((1000.8-p.z)/12.);
+            p.x+=3.1*end+rise*wrap*shoulder*mix(crown,1.,.15*end);
+            p.y+=end*(629.4-edge[j].y);
+        }
+    }
+}
+constexpr double barEnd=624.;
 // A lower bar and two upper wings end at the hatch split. The adjacent
 // reversing units remain on the quarters when the hatch is removed.
 void hatchLights(std::vector<BodyPanel>& parts,const Skin& skin){
@@ -33,11 +66,12 @@ void hatchLights(std::vector<BodyPanel>& parts,const Skin& skin){
             double u=greville(i,n);
             for(int j=0;j<8;j++){
                 double v=greville(j,8);
-                double y=upper?mix(394.-43.*v,621.,u):mix(-621.,621.,u);
+                // Lengthen the taper under the lip without moving its apex.
+                double y=upper?mix(411.-60.*v,barEnd,u):mix(-barEnd,barEnd,u);
                 double z=upper?mix(963.+9.*ease((.26-u)/.26),1001.,v):
                                mix(822.5,857.,v);
                 double fade=ease((std::abs(y)-522.)/97.);
-                double a=10.5+2.2*v*(1.-v)-4.6*fade;
+                double a=10.5+2.2*v*(1.-v)-5.2*fade;
                 double seat=upper?liftbackRelief(y,971.)*.42:0.;
                 row.push_back(rear.point({y,z},a-seat));
                 double h=upper?liftbackRelief(y,971.):3.3;
@@ -55,18 +89,19 @@ void hatchLights(std::vector<BodyPanel>& parts,const Skin& skin){
             {958.,605.},{960.,595.},{961.2,564.},{962.3,540.}}){
         auto& row=edging.poles.emplace_back();
         for(int i=0;i<=10;i++){
-            double u=greville(i,11),y=mix(r.y,621.,u);
+            double u=greville(i,11),y=mix(r.y,barEnd,u);
             double h=6.1+.8*std::sin(u*pi);
             row.push_back(rear.point({y,r.x},h-liftbackRelief(y,r.x)*.60));
         }
     }
     rim::pair(parts,{edging.name,closeSheet(edging,{-2.7,0.,0.})});
     Patch cap{"Liftback light edge R",{},false};
-    for(P c:Poly{{621.41,5.4},{621.68,6.27},{622.71,6.39},{624.84,6.25},{625.7,5.55},{625.87,4.12}}){
+    // Narrow rolled edge beyond the bar. Leave a split to the fixed lens.
+    for(P c:Poly{{.41,5.1},{.7,5.53},{1.02,5.66},{1.48,5.51},{1.84,5.15},{2.12,4.76}}){
         auto& row=cap.poles.emplace_back();
         for(int i=0;i<41;i++){
             double z=mix(822.84,1000.74,greville(i,41));
-            row.push_back(rear.point({c.x,z},c.y));
+            row.push_back(rear.point({barEnd+c.x,z},c.y));
         }
     }
     rim::pair(parts,{cap.name,closeSheet(cap,{-2.96,0.,0.})});
@@ -107,7 +142,12 @@ void shieldPanels(std::vector<BodyPanel>& parts,const Opening& opening){
         for(int j=0;j<11;++j){
             double v=greville(j,11);
             double a=std::copysign(mix(k.outer,k.inner,v),double(i));
-            row.push_back(at(a,mix(k.lower,k.upper,v),1.8+2.8*std::sin(pi*v)));
+            // Ease the vent into the painted return above the last
+            // vane. Leave the clip roots and turned bottom edge fixed.
+            double turn=ease((std::abs(a)-296.)/102.)*ease((487.-std::abs(a))/65.);
+            double crest=(10.8*turn-1.9*ease((270.-std::abs(a))/210.))*ease((v-.56)/.44);
+            double roll=3.5*ease((.46-v)/.46)*ease((475.-std::abs(a))/74.);
+            row.push_back(at(a,mix(k.lower,k.upper,v)+crest,1.8+2.8*std::sin(pi*v)+roll));
         }
     }
     // Turn the hidden edge toward the bumper. The return follows the
@@ -140,7 +180,9 @@ void shieldPanels(std::vector<BodyPanel>& parts,const Opening& opening){
             double t=mix(f,1.-f,u);
             double y=990.*std::abs(t-.5);
             auto low=opening.bottom(t),high=opening.top(t);
-            double z1=std::max(606.+49.*ease((y-349.)/122.),low.z+43.);
+            // A nearly level lower lip turns up parallel to the rail.
+            // Leave some extra room where the narrow side return curls in.
+            double z1=std::max(606.,low.z+44.+4.*ease((y-395.)/48.));
             double z2=high.z-8.8;
             double z=j<=12?mix(z1,z2-23.,greville(j,16)/greville(12,16)):z2-hem[j-13];
             double roll=std::max(0.,z-(z2-14.));
@@ -193,7 +235,10 @@ void hatchDetails(Model& m,const rim::Face& face,bool upper){
     };
     double h=upper?985.:841.;
     auto run=[&](double k){
-        double x=upper?10.:1.;
+        // Both lower ends meet a fixed guide. Taper only the inboard
+        // point of each short wing.
+        if(!upper)return Poly{{1.,h-k},{face.width-1.,h-k},{face.width-1.,h+k},{1.,h+k}};
+        double x=10.;
         return Poly{{x,h-k*.56},{x+24,h-k},{face.width-1,h-k},
                     {face.width-1,h+k},{x+24,h+k},{x,h+k*.54}};
     };
@@ -225,6 +270,20 @@ std::vector<BodyPanel> carriers(const Lamps& bay,const Skin& skin,Patch* rearDat
                         double tip=ease((u-.71)/.23);
                         p.x-=tip*2.1;p.y-=tip*2.1;
                         p.z-=tip*1.33*ease(v);
+                        // The carrier and lens start from one net. Set the draw
+                        // here, before the shell depths and guide are derived.
+                        p=nose::cornerDraw(p);
+                        // Roll the upper half of the optic back into its fixed
+                        // perimeter. Share the crown with the inner shell.
+                        double span=ease((u-.06)/.24)*ease((.61-u)/.15);
+                        // Hold the returned rim and the upper seats while
+                        // biasing the crown toward the daylight strip.
+                        const double roll=16.*sqr(v*(1.-v));
+                        p+=rim.outward*(span*roll*(2.55+1.65*ease((v-.40)/.18)));
+                        // Take up the remaining flare in the lower reveal
+                        // before the rising marker. Keep the carrier land.
+                        if(patch==&clear)
+                            p.z-=.32*ease((u-.54)/.10)*ease((.72-u)/.06)*ease((.22-v)/.22);
                     }else{
                         p.y+=(patch==&shell?10.8:1.33)*ease((.14-u)/.14);
                         p.x+=a*10.*ease((u-.60)/.33);
@@ -273,14 +332,17 @@ std::vector<BodyPanel> carriers(const Lamps& bay,const Skin& skin,Patch* rearDat
         }
         rim::pair(parts,{tub,closeSheet(shell,-rim.outward*4.2)});
         if(!front){
-            // Keep the internal optical datum and move only the lens perimeter
-            // toward the quarter and bumper. Fade before the rising outboard tip.
+            // Save the original rail for the masks and seals. Roll the lens
+            // toward the bumper and taper its lower lip up the quarter cut.
             if(rearDatum)*rearDatum=clear;
+            tailReturn(clear);
             for(size_t i=0;i<clear.poles.size();++i){
                 auto& row=clear.poles[i];
                 double u=greville(int(i),int(clear.poles.size()));
                 double top=3.4*ease((u-.10)/.22)*(1.-ease((u-.80)/.18));
-                double bottom=3.4*ease((u-.09)/.22)*(1.-ease((u-.47)/.21));
+                double bottom=(5.5-.3*ease((u-.48)/.10))*ease((u-.09)/.22);
+                double tip=ease((u-.681)/.082);
+                bottom=mix(bottom,3.35,tip)*ease((1.-u)/.046);
                 for(size_t j=0;j<row.size();++j){
                     double v=greville(int(j),int(row.size()));
                     double foot=bottom*ease((.19-v)/.19);
@@ -403,27 +465,45 @@ void headCase(Model& m){
 }
 // Depths are measured from the lens exterior. The high/low beam optics
 // and light guides are separate solids inside the two fitted carriers.
-void headDetails(Model& m,const rim::Face& face){
+void headDetails(Model& m,rim::Face face){
     auto lamp=[&](std::string id,Mat mat,Poly p,double depth,double thick=1.25){
         m.both("Headlights",id,mat,face.piece(std::move(p),-depth,thick,5.8));
     };
     auto trim=[&](std::string id,Mat mat,Poly p,double d,double r){
         lamp(id,mat,roundCorners(p,r),d);
     };
-    Poly guide{{11,701},{102,706},{236,713},{366,722},{415,726},
-         {403,657},{428,660},{446,710},{470,752},{598,839},{550,835},
-         {440,756},{404,749},{232,734},{105,724},{14,718}};
-    Poly crown{{15,704},{96,708},{220,715},{367,725},{418,729},
-         {407,661},{425,663},{443,711},{468,752},{590,837},{554,832},
-         {441,753},{401,746},{235,731},{100,721},{16,715}};
-    trim("Guide backing",Alloy,guide,5.0,3.2);
-    trim("Daytime light guide",Led,crown,3.1,2.);
-    lamp("LED comb",Chrome,{{26,711},{321,731},{375,736},{357,737},{23,712.6}},2.45,.29);
+    // Set the width and upsweep in the finished lens chart. Applying
+    // the aperture rise a second time to a narrow light pipe pinches it
+    // below the LED row. Keep the marker and upturned wing on their seats.
+    rim::Face lens{face.plate,face.n,face.width};
+    auto stripe=[&](std::string id,Mat mat,Poly path,double depth,double radius){
+        m.both("Headlights",id,mat,lens.piece(roundCorners(path,radius),-depth,1.25,4.5));
+    };
+    Poly guide{{11,724},{102,725},{160,730},{236,731},{366,732},{415,733},
+         {406,686},{427,688},{446,731},{470,752},{598,839},{564,832},
+         {440,766},{404,765},{232,759},{160,756},{105,749},{14,744}};
+    Poly crown{{15,726},{96,727},{160,732},{220,733},{367,734},{418,735},
+         {409,689},{425,690},{443,733},{468,752},{590,836},{564,829},
+         {441,763},{401,762},{235,756},{160,753},{100,747},{16,742}};
+    stripe("Guide backing",Alloy,guide,5.0,3.2);
+    stripe("Daytime light guide",Led,crown,3.1,2.);
+    m.both("Headlights","LED comb",Chrome,lens.piece(
+        {{26,736},{321,749},{375,751},{357,752},{23,737.6}},-2.45,.29,5.8));
     trim("Amber marker bezel",Black,{{439,669},{463,724},{481,754},{604,838},
                {666,839},{551,744},{505,700}},5.4,2.);
     trim("Upper amber reflector",Amber,{{484,751},{546,755},{654,835},{609,835}},3.45,1.);
-    trim("Lower amber reflector",Amber,{{443,672},{465,720},{480,745},{545,748},
-                 {498,698},{475,679}},3.45,.85);
+    // Break up the long chords before draping the rounded marker. A thin
+    // fan at the lower bend can fold back as it follows the lens rise.
+    const auto edge=roundCorners({{443,672},{465,720},{480,745},{545,748},
+                                  {498,698},{475,679}},.85);
+    Poly marker;
+    for(size_t i=0;i<edge.size();++i){
+        P a=edge[i],b=edge[(i+1)%edge.size()];
+        int count=int(std::ceil(length(b-a)/11.6)); // two trim pitches
+        for(int j=0;j<count;++j)marker.push_back(a+(b-a)*(double(j)/count));
+    }
+    // Match the prism web pitch. Retain the original seat and draw.
+    m.both("Headlights","Lower amber reflector",Amber,face.piece(marker,-3.45,1.25,3.8));
     // Prismatic fields follow the two triangular US marker reflectors.
     // The pitch and profile are illustrative. Each tine has two facets.
     for(int band=0;band<2;band++){
@@ -433,18 +513,25 @@ void headDetails(Model& m,const rim::Face& face){
             double a=band?493.+1.475*(z-756.):451.+.478*(z-683.);
             double b=band?539.+1.36*(z-756.):477.+.982*(z-683.);
             auto tine=drape({{a,z},{b,z+.9},{b+1.6,z+2.13},{a+1.7,z+1.21}},
-                          3.3,[&](P p){return face.point(p,-2.29-.262*(p.y-z));},face.n*.535);
+                          1.95,[&](P p){return face.point(p,-2.29-.262*(p.y-z));},face.n*.535);
             flutes.push_back(tine);
         }
         // The tines are part of one curved moulding in each field.
         Poly web=band?Poly{{498.,756.5},{537.,757.5},{634.,829.4},{604.,828.5}}
                      :Poly{{454.,683.4},{475.,684.},{534.,742.5},{481.,742.5}};
-        flutes.push_back(face.piece(web,-2.947,.288,3.8));
+        // Resolve the shallow upper tine roots before the union. Long web
+        // chords can leave crossing faces at STL precision.
+        flutes.push_back(face.piece(web,-2.947,.288,band?2.6:3.8));
         m.both("Headlights",band?"Upper marker prisms":"Lower marker prisms",Gold,unite(flutes));
     }
     lamp("Marker blade",Alloy,{{507,750.5},{513,753.25},{534,754.3},{528,750.95}},2.47,.45);
     // Blue-grey projector bowls and the little stepped chrome facets
     // of the upper LED row are visible through the polycarbonate.
+    // Use the room between the lowered seat and the light pipe.
+    // Stretch only the projector stack, keeping the running light,
+    // amber marker and upper tray on their own height references.
+    auto upperHeight=face.height;
+    face.height=[](double z){return 671.+.77*(z-634.);};
     trim("Low beam aperture",Black,{{113,704},{188,641},{389,645},{401,717}},12.2,9.);
     trim("Low beam reflector",Lamp,{{236,700},{253,657},{281,650},{348,650},{378,657},{392,711}},9.8,7.6);
     trim("Low beam shutter",Sensor,{{248,701},{263,663},{311,655},{368,661},{378,711}},7.8,6.35);
@@ -462,7 +549,10 @@ void headDetails(Model& m,const rim::Face& face){
     for(int j=0;j<3;j++){
         double x=119.+16.*j,z=694.-11.8*j;
         auto name="Reflector step "+std::to_string(j+1);
-        trim(name,Chrome,{{x,z},{x+104.-5*j,z+10.},{x+84.-5*j,z+2.1},{x+12,z-4.5}},6.5,.74);
+        // Use half the trim pitch along these shallow wedges. Coarser
+        // chords can fold across a rounded end on the curved carrier.
+        auto step=roundCorners({{x,z},{x+104.-5*j,z+10.},{x+84.-5*j,z+2.1},{x+12,z-4.5}},.74);
+        m.both("Headlights",name,Chrome,face.piece(std::move(step),-6.5,1.25,2.9));
         trim(name+" lip",Alloy,{{x+3,z+.2},{x+85.-5*j,z+7.6},{x+66.-5*j,z+4.4},{x+11,z-1.35}},4.58,.43);
     }
     trim("Reflector shoe",Alloy,{{163,658},{245,671},{189,653},{210,640},
@@ -476,14 +566,15 @@ void headDetails(Model& m,const rim::Face& face){
     teeth.push_back(face.piece({{162.6,655.1},{165.,656.3},{188.,638.5},{185.1,636.6}},
                                -3.34,.47,3.));
     m.both("Headlights","Reflector foot ribs",Lamp,unite(teeth));
+    face.height=upperHeight;
     m.both("Headlights","Upper optic tray",Black,face.ribbon(
        {{134,741,742},{154,742,752},{190,746,762},{293,754,779},
         {388,762,793},{443,767,806},{466,793,815},{482,813,817}},-10.,1.25,4.));
     for(int i=0;i<5;++i){
-        double x=203.+44.5*i,z=742.+3.95*i;
+        double x=203.+44.5*i,z=753.+4.8*i;
         std::string id="LED cell "+std::to_string(i+1);
         trim(id+" reflector",Alloy,{{x-2.3,z+15.8},{x+1.,z},{x+37.,z+3.05},{x+40.,z+20.8},
-                                    {x+36.,z+16.},{x+33.,z+8.4},{x+2.,z+6.6}},6.,.73);
+                                    {x+36.,z+16.},{x+33.,z+8.4},{x+2.,z+6.6}},7.1,.73);
         trim(id+" lens",Lamp,{{x+1.,z+8.},{x+34.,z+10.4},{x+40.,z+24.},{x+7.,z+21.}},
              4.,.91);
     }
@@ -546,8 +637,11 @@ void rearDetails(Model& m,const rim::Face& face){
     m.both("Tail lamps","Marker diffusion grating",DarkRed,unite(knurl));
     // The clear reverse optic is a rounded trapezoid. The close-up
     // shows two pairs of fluted bars with a vertical prism field between.
+    auto chamber=face.plate;
+    reversePocket(chamber);
+    rim::Face reverse{chamber,face.n,face.width};
     auto clear=[&](std::string name,Mat mat,Loop rows,double offset,double depth){
-        m.both("Tail lamps",std::move(name),mat,face.ribbon(rows,-offset,depth,3.4));
+        m.both("Tail lamps",std::move(name),mat,reverse.ribbon(rows,-offset,depth,3.4));
     };
     clear("Reversing bezel",Black,{{15,870,957},{16,863,963},{20,858,967},
               {28,853,971},{103,852,978},{116,853,977},{122,857,973},{125,865,964}},11.45,1.32);
@@ -564,20 +658,20 @@ void rearDetails(Model& m,const rim::Face& face){
                {106,z+rake,z+7.3+rake},{109,z+.9+rake,z+6.+rake}},5.92,1.03);
         clear("Reverse edge "+suffix,Alloy,{{33,z+7.85,z+9.15},{108,z+rake+7.85,z+rake+9.15}},5.71,.72);
         std::vector<Solid> etching;
-        etching.push_back(face.ribbon({{35.,z+.42,z+6.53},{105.,z+rake+.42,z+rake+6.53}},
+        etching.push_back(reverse.ribbon({{35.,z+.42,z+6.53},{105.,z+rake+.42,z+rake+6.53}},
                                       -5.295,.365,3.5));
         for(int k=0;k<22;k++){
             double u=36.+3.16*k,v=z+1.+(u-35.)*rake/71.;
-            etching.push_back(face.ribbon({{u,v,v+4.92},{u+.79,v,v+4.92}},-4.81,.67,2.));
+            etching.push_back(reverse.ribbon({{u,v,v+4.92},{u+.79,v,v+4.92}},-4.81,.67,2.));
         }
         m.both("Tail lamps",j?"Reverse flutes "+suffix:"Reverse flutes",Lamp,unite(etching));
     }
     for(int k=0;k<19;k++){
         double x=30.5+k*4.32;
-        prisms.push_back(face.ribbon({{x,903.,923.4},{x+1.49,903.,923.4}},-6.78,.58,3.));
-        prisms.push_back(face.ribbon({{x+1.65,903.,923.4},{x+2.96,903.,923.4}},-5.93,1.42,3.));
+        prisms.push_back(reverse.ribbon({{x,903.,923.4},{x+1.49,903.,923.4}},-6.78,.58,3.));
+        prisms.push_back(reverse.ribbon({{x+1.65,903.,923.4},{x+2.96,903.,923.4}},-5.93,1.42,3.));
     }
-    prisms.push_back(face.ribbon({{30.,902.7,923.72},{112.,902.7,923.72}},-7.11,.425,3.5));
+    prisms.push_back(reverse.ribbon({{30.,902.7,923.72},{112.,902.7,923.72}},-7.11,.425,3.5));
     m.both("Tail lamps","Reverse prisms",Chrome,unite(prisms));
     for(int j=0;j<6;++j){
         double z=874.+15.12*j;
@@ -586,17 +680,22 @@ void rearDetails(Model& m,const rim::Face& face){
         pane("Brake prism "+std::to_string(j+1),DarkRed,
                {{134,z+6.},{149,z+2.3},{157,z+8.},{151,z+6.3},{145,z+7.}},3.85,.71);
     }
-    Poly trace{{3,841},{143,841},{162,843},{174,852},{177,866},
-               {177,960},{174,975},{164,983},{143,986},{3,986}};
-    trace=openSpline(trace,3);
+    // Turn the guide with the moulded lens. The reflective side
+    // divider stays on the original inner plane.
+    auto rail=face.plate;
+    tailReturn(rail);
+    rim::Face guide{rail,face.n,face.width};
+    Poly trace{{3,841},{143,841},{162,842},{175,851},{177,866},
+               {177,960},{175,975},{164,984},{143,985},{3,985}};
+    trace=openSpline(trace,6);
     rear("Outer guide bezel",DarkRed,stroke(trace,18.),6.1,1.7);
-    rear("Outer light guide",Red,stroke(trace,7.8),3.15,1.65);
+    m.both("Tail lamps","Outer light guide",Red,guide.piece(stroke(trace,7.7),-3.15,1.65,4.));
     Poly echo{{192,990},{205,981},{211,964},{211,862},{205,849},{192,837}};
     rear("Side guide reflection",Red,stroke(openSpline(echo,6),3.45),3.2,1.1);
     rear("Side guide vein",DarkRed,stroke(openSpline(echo,6),9.9),5.1,1.1);
     // A return keeps the dark end of the reversing chamber behind
     // the split when the lamps and lid are viewed from an angle.
-    clear("Tail pod edge",Black,{{3.6,854,975},{12,854,975}},5.9,2.6);
+    m.both("Tail lamps","Tail pod edge",Black,face.ribbon({{3.6,854,975},{12,854,975}},-5.9,2.6,3.4));
     Patch land{"Inboard lamp return",{},false};
     for(P c:Poly{{-6.4,5.3},{-7.7,6.2},{-8.3,8.6},{-8.7,12.},{-8.2,24.},{-8.1,28.}}){
         auto& row=land.poles.emplace_back();

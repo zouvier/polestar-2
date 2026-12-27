@@ -391,10 +391,12 @@
         <p id="motionNote"></p><details><summary>Motion assumptions</summary><dl id="basisMotion"></dl></details>
       </section>
       <section id="explodePanel" hidden>
+        <p class="warning">Parts can pass through each other.</p>
         <div id="spreads"></div>
         <div class="row"><button id="assemble">Reassemble</button><button id="spreadFit">Frame visible</button></div>
-        <p>Assembly offsets and internal spacing come from the model. Components with zero offset stay in place. These directions illustrate grouping only.</p>
-        <p>Spreading parts clears sections and distances and pauses comparison. Return both controls to zero to use those tools.</p>
+        <p>These offsets illustrate grouping only. They do not show clearance or removal order. Parts with zero offset keep their current pose.</p>
+        <p>Part STLs use the original installed position.</p>
+        <p>Spreading clears sections and distances and pauses comparison. Set both sliders to zero to use those tools.</p>
       </section>
       <section id="measurePanel" hidden>
         <output id="result" aria-live="polite">Choose the first point.</output>

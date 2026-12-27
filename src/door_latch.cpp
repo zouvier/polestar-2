@@ -1,4 +1,5 @@
 #include "door_latch.hpp"
+#include "door_loom.hpp"
 #include <cmath>
 
 namespace p2::latch {
@@ -249,6 +250,7 @@ void hardware(std::vector<posts::Fitting>& out,bool rear){
     lock.jaws();
     lock.carrier();
     lock.clamps();
+    loom::branch(out,rear);
 }
 void piercings(const std::string& name,std::vector<openings::Hole>& out){
     if(!pressing(name))return;

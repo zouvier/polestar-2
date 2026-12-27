@@ -50,7 +50,7 @@ test("only the exact reference owns its 3D links, including shared group keys",(
       }
     }
   }
-  assert.equal(keys.size,257);
+  assert.equal(keys.size,269);
   assert.deepEqual(relatedDrawings("panels-front-door-r"),[]);
   assert.deepEqual(relatedDrawings(bar).map(d=>d.page),[38,129]);
   assert.deepEqual(numbers("4 / 17"),[17,36,67]);
@@ -129,6 +129,57 @@ test("fan, lamp and wiper sockets identify their equipment groups only",()=>{
     ["cowl-hardware-wiper-motor-receptacle",131,"4/250"]
   ]){
     assert.deepEqual(find(part).flatMap(s=>s.devices.map(d=>[s.page,d.id,d.relationship])),[[page,id,"group"]]);
+  }
+});
+
+test("wheel speed sensors use the four unsuffixed brake references, one per corner",()=>{
+  assert.deepEqual(numbers("ABS wheel speed sensors","Brakes & steering"),[67]);
+  const {note}=find("sheet 63")[0];
+  assert.match(note,/four estimated pickups/i);
+  assert.match(note,/V331.*pinout.*fit.*unverified/);
+  for(const [id,axle,side] of [
+    ["7/31","front","Left"],["7/32","front","Right"],["7/56","rear","Left"],["7/57","rear","Right"]
+  ]){
+    const prefix="suspension-"+axle+"-",suffix="-"+side[0].toLowerCase();
+    const key=prefix+"wheel-speed-sensor"+suffix;
+    assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>[s.page,s.printed,d.label,d.relationship,d.parts])),
+      [[67,"63/146",side+" "+axle+" wheel speed sensor (ABS)","component",[key]]]);
+    assert.deepEqual(relatedDrawings(key).map(s=>s.page),[67]);
+    for(const name of ["wheel-speed-sensor-screw","upright","bearing-envelope"])
+      assert.deepEqual(relatedDrawings(prefix+name+suffix),[]);
+    for(const variant of [".1",".2"])assert.deepEqual(numbers(id+variant),[]);
+  }
+});
+
+test("each lock motor has only its own latch case, socket and loom plug",()=>{
+  for(const [id,page,printed,end,side,module] of [
+    ["6/36",110,"107/146","front","Left","4/213"],["6/55",108,"108/146","front","Right","4/214"],
+    ["6/57",110,"107/146","rear","Left","4/215"],["6/56",109,"109/146","rear","Right","4/216"]
+  ]){
+    const part=name=>"door-hardware-"+end+"-door-"+name+"-"+side[0].toLowerCase();
+    const parts=["latch-case","latch-socket","lock-loom-plug"].map(part);
+    assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>[s.page,s.printed,d.label,d.relationship,d.parts])),
+      [[page,printed,side+" "+end+" lock motor","group",parts]]);
+    for(const key of parts)assert.deepEqual(relatedDrawings(key).map(s=>s.page),[page],key);
+    for(const name of ["lock-loom-keeper","lock-loom-lead","lock-loom-feed-clip","latch-guide"])
+      assert.deepEqual(relatedDrawings(part(name)),[]);
+    const context=find(module).find(s=>s.page===page);
+    assert.deepEqual(context.devices.map(d=>[d.relationship,d.parts]),[["context",[]]]);
+  }
+});
+
+test("LHD passenger lock illumination follows the switch, separate from passive entry",()=>{
+  const keys=side=>["lock","unlock"].map(name=>"door-trim-front-door-"+name+"-key-"+side);
+  assert.deepEqual(find("3/82").flatMap(s=>s.devices.map(d=>[s.page,s.printed,d.relationship,d.parts])),
+    [[108,"108/146","group",keys("r")],[136,"135/146","group",keys("r")]]);
+  for(const key of keys("r"))assert.deepEqual(relatedDrawings(key).map(s=>s.page),[108,136]);
+  assert.deepEqual(numbers("3/80"),[]); // Left passenger switch on RHD cars
+  assert.deepEqual(numbers("4/195","Doors, locks & mirrors"),[110,113]);
+  for(const key of keys("l"))assert.deepEqual(relatedDrawings(key).map(s=>s.page),[110]);
+  for(const [id,end,side] of [["3/273","front","l"],["3/274","front","r"],
+    ["3/275","rear","l"],["3/276","rear","r"]]){
+    const pad="handles-"+end+"-door-keyless-pad-"+side;
+    assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>[s.page,d.parts])),[[111,[pad]]]);
   }
 });
 

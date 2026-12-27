@@ -14,5 +14,6 @@ std::vector<Detail> fittings();
 void returns(const std::string& host,std::vector<openings::Slot>& add);
 void slots(const std::string& host,std::vector<openings::Slot>& cut);
 void holes(const std::string& host,std::vector<openings::Hole>& cut);
+uint8_t headerTone(V,V);
 void install(Model&);
 } // namespace p2::fascia

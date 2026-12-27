@@ -195,7 +195,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
       const section=sections.find(c=>c.key===r.class)?.label||r.class;
       b.append(node("small",label===name||label===section?section:label+" · "+section));
     }
-    b.onclick=()=>select(r);
+    b.onclick=()=>select(r,false,b);
     return b;
   }
   function filterPanel(lists,total){

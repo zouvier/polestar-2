@@ -1,7 +1,9 @@
 #include "p2/seat.hpp"
+#include "p2/floor.hpp"
 #include "seat_returns.hpp"
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace p2::seat {
 namespace {
@@ -273,11 +275,63 @@ constexpr double splitAt=-118., hatchY=19., armY=10.;
 constexpr double armHalf=110., earCentre=armHalf+4.65;
 constexpr double pivotBore=6.4;
 Solid joint(double a,double b,double r){return cylinderY(r,a,b,0.,0.,48);}
+// The web locates sideways in the mortise. The flared shoulder seats
+// above the lip, leaving a small display gap in the unloaded model.
+Solid footShoulder(double a,double b,double x0,double x1){
+    return roundedPlate(rect(x0,a-6.,x1,b+6.,3.),540.18,543.6,.8);
+}
 Solid foot(double a,double b){
     auto web=sectionPrism(roundCorners({{-25.,-122.},{26.,-122.},{26.,-112.},
         {19.,-93.},{14.,7.},{8.,13.},{-7.,14.},{-14.,7.},{-19.,-92.},{-25.,-109.}},4.),a,b);
     auto slot=sectionPrism(rect(-7.5,-83.,7.5,-26.,6.),a-1.,b+1.);
-    return ((web-slot)-joint(a-2.,b+2.,pivotBore)).Translate(axis);
+    return ((web-slot)-joint(a-2.,b+2.,pivotBore)).Translate(axis)
+        +footShoulder(a,b,axis.x-19.,axis.x+19.);
+}
+// The inferred seats follow the exterior of the well pressings.
+// Keep a display gap. No retention, weld, fixing or load data.
+Solid railSeats(const Solid& rail){
+    // Match the chord choice of the deck producer. These small contact
+    // patches are all behind the rearmost aperture in the pan.
+    constexpr double chord=.087,verticalGap=.22;
+    const auto pan=adaptiveBand(cabin::benchPan().faces,chord);
+    const auto panels=cabin::seatTransition();
+    const auto side=std::find_if(panels.begin(),panels.end(),[](const auto& p){
+        return p.name=="Seat well side R";
+    });
+    if(side==panels.end())throw std::runtime_error("Missing seat well return");
+    const auto wing=adaptiveBand(side->faces,chord);
+    // End pads follow the stamped slope. The other lands meet a
+    // horizontal face of the rail or its end web.
+    auto level=[](double top){return [top](double){return top;};};
+    auto raised=[](double dz){return [dz](double z){return z+dz;};};
+    auto land=[](const Solid& face,P xs,P ys,double gap,const auto& upper){
+        return sheet(10,16,[&](double u,double v){
+            double inset=roll((ys.y-ys.x)*std::min(v,1.-v),std::min(2.,(xs.y-xs.x)*.18));
+            double x=mix(xs.x+inset,xs.y-inset,u),y=mix(ys.x,ys.y,v);
+            double z=surfacePoint(face,{x,y,458.},{x,y,276.}).z+gap;
+            return Section{{x,y,upper(z)},{x,y,z}};
+        });
+    };
+    std::vector<Solid> parts{rail};
+    for(double y:{splitAt,134.,188.,-453.,453.}){
+        parts.push_back(land(pan,{3058.,3069.},{y-12.,y+12.},verticalGap,level(448.5)));
+        parts.push_back(land(pan,{3117.,3129.},{y-12.,y+12.},verticalGap,level(448.5)));
+    }
+    // Each end bridges the dropped corner. The forward toe nests
+    // against the steep outer wall of the pan. The aft toe turns onto
+    // the separate side pressing. Keep the seam between them free.
+    auto cheek=sectionPrism(roundCorners({{3058.,448.5},{3131.,448.5},{3131.,375.},
+        {3120.,375.},{3112.,391.},{3099.,397.},{3080.,397.},
+        {3068.,389.},{3058.,369.}},5.),514.6,517.4);
+    cheek-=sectionPrism(rect(3073.,409.,3115.,435.,11.),513.,519.);
+    auto end=unite({cheek,
+        land(pan,{3056.,3075.},{507.,522.},verticalGap,raised(8.6)),
+        land(pan,{3060.,3069.},{514.8,517.2},3.,level(391.)),
+        land(wing,{3121.5,3137.},{514.,531.},verticalGap,raised(5.8)),
+        land(wing,{3123.,3129.},{515.,517.2},2.,level(394.))});
+    parts.push_back(end);
+    parts.push_back(mirror(end));
+    return unite(parts);
 }
 void brackets(Model& m){
     auto add=[&](std::string name,Mat mat,Solid s){item(m,"Rear seats",name,mat,s);};
@@ -292,7 +346,7 @@ void brackets(Model& m){
         rail=rail-box({3074.5,(span.x+span.y)*.5,536.},{52.,span.y-span.x+.68,28.});
     }
     for(double y:{134.,188.})rail=rail-box({3039.,y,537.},{18.,4.5,19.});
-    add("Bench cross rail",Graphite,rail.Translate({axis.x-3074.,0.,0.}));
+    add("Bench cross rail",Graphite,railSeats(rail.Translate({axis.x-3074.,0.,0.})));
     pair(m,"Backrest side foot",Black,foot(511.,520.));
     add("Backrest divider foot",Black,foot(splitAt-1.35,splitAt+1.35));
     pair(m,"Backrest outboard pin",Alloy,revolved({{0.,482.},{5.5,482.},{5.9,483.},{5.9,520.65},
@@ -454,12 +508,12 @@ Solid restraintEdge(bool centre,double d,double radius,int kind){
     Poly outline=centre?Poly{{-82.,0.},{-42.,0.},{-35.,2.},{-31.,13.},{-24.,16.},{24.,16.},{31.,13.},{35.,2.},{42.,0.},{82.,0.},
                              {105.,3.},{111.,19.},{111.,70.},{102.,94.},{79.,99.},
                              {-79.,99.},{-102.,94.},{-111.,70.},{-111.,19.},{-105.,3.}}
-                       :Poly{{-86.,0.},{-24.,0.},{67.,0.},{104.,1.},{117.,15.},{118.,43.},
-                             {114.,72.},{100.,106.},{78.,132.},{49.,139.},{-26.,139.},
-                             {-62.,131.},{-91.,102.},{-111.,71.},{-117.,39.},{-111.,9.}};
+                       :Poly{{-81.,0.},{-35.,0.},{43.,0.},{82.,.8},{95.,13.},{98.,41.},
+                             {96.,77.},{90.,115.},{77.,143.},{55.,155.},{-41.,155.},
+                             {-67.,148.},{-87.,122.},{-95.,79.},{-98.,35.},{-94.,12.}};
     const auto perimeter=closedSpline(outline,6);
-    double height=centre?99.:139.,base=centre?401.:484.;
-    double rear=centre?72.:57.;
+    double height=centre?99.:155.,base=centre?401.:484.;
+    double rear=centre?72.:81.;
     Bands loops;
     auto ring=[&](double x,double fillet){
         auto& loop=loops.emplace_back();
@@ -472,12 +526,21 @@ Solid restraintEdge(bool centre,double d,double radius,int kind){
                 const double inset=8.3*ease((x-59.)/13.);
                 h=mix(77.+inset,99.3-inset*.69,v.y/height);
             }
-            // A level land carries both post bores through the underside.
-            if(!centre&&kind==1&&h<24.&&x>0.&&x<rear-8.){
-                double flat=ease((92.-std::abs(w))/13.);
-                h=mix(h,0.,flat);
+            double depth=x;
+            if(!centre&&kind==1){
+                // Keep a flat land at both stays. Leave the last four
+                // rings free to round under the folded load face.
+                if(h<24.&&x>0.&&x<rear-14.){
+                    double flat=ease((92.-std::abs(w))/13.);
+                    h=mix(h,0.,flat);
+                }
+                // Taper the back toward the crown without moving the
+                // parting plane. The front seat limits the folded reach.
+                const double start=d+1.;
+                const double weight=(x-start)/(rear-start);
+                depth-=.78*(h-17.)*weight;
             }
-            loop.emplace_back(x,w,base+h);
+            loop.emplace_back(depth,w,base+h);
         }
     };
     double face=centre?-56.:-71.;
@@ -779,7 +842,8 @@ void passage(Model& m){
         auto support=sectionPrism(roundCorners({{-39.,-121.},{-31.,-121.},{-31.,-111.},
             {5.,-3.},{5.,4.},{-4.,5.},{-38.,-81.},{-39.,-111.}},3.),y-1.8,y+1.8);
         support=(support+joint(y-1.8,y+1.8,6.7))-joint(y-3.,y+3.,3.82);
-        item(m,"Rear seats","Centre belt clevis"+endFor(k),Graphite,support.Translate(axis));
+        item(m,"Rear seats","Centre belt clevis"+endFor(k),Graphite,
+             support.Translate(axis)+footShoulder(y-1.8,y+1.8,axis.x-39.,axis.x-20.));
     }
     item(m,"Rear seats","Centre belt link",Alloy,joint(132.45,189.55,3.4).Translate(axis));
 }

@@ -1,4 +1,5 @@
 import {restoreSTL} from "./part-stl.js";
+import {spreadOffset} from "./spread-path.js";
 import {unpackIndices} from "./preview-indices.js";
 import * as T from "three";
 
@@ -166,6 +167,7 @@ export function position(mesh,r,poses,explode,stack){
   if(r.motion_track)m.copy(poses[r.motion_track]);else m.identity();
   if(explode||stack){
     const t=world(r.explode_mm).multiplyScalar(explode/100).addScaledVector(world(r.stack_mm),stack/100);
+    if(r.spread_path_mm)t.add(world(spreadOffset(r.spread_path_mm,explode/100,stack/100)));
     m.elements[12]+=t.x;m.elements[13]+=t.y;m.elements[14]+=t.z;
   }
   mesh.matrixWorldNeedsUpdate=true;

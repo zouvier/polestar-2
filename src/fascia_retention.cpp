@@ -1,4 +1,5 @@
 #include "fascia_retention.hpp"
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -44,7 +45,11 @@ Poly drive(double r){
 // split sleeve and a separate plunger. Preserve their model positions.
 // The two middle stations correspond to the pair in the MY24 bridge
 // illustration. Neither the stack nor the other locations are measured.
-struct Plug {double x,y,z,dx,dy;};
+struct Plug {
+    double x,y,z,dx,dy;
+    double rootX() const {return y>200.?151.35:146.85;}
+    double halfWidth() const {return y>200.?16.2:14.3;}
+};
 constexpr Plug clips[]={{231.,110.,786.18,.238,0.},{239.,223.,787.90,.221,-.003}};
 Frame clipFrame(Plug c,bool left){
     V n=normalize(V{-c.dx,-c.dy,1.}),a=normalize(V{1.,0.,c.dx});
@@ -67,13 +72,14 @@ void trimSeats(Slots& add,bool left){
 void header(Slots& tabs,bool left){
     for(auto c:clips){
         bool outer=c.y>200.;
-        double at=outer?159.45:155.63;
-        double w=outer?16.2:14.3;
+        // Track the rear rolled edge of the fixed front trim while the
+        // clip centres remain on the original bin.
+        double at=c.rootX(),w=c.halfWidth();
         double tail=outer?254.:246.;
         // Real return off the underside of the turned trailing edge.
         // The inclined root and short buttresses are behind the paint.
         auto f=plane(hand(vehicle,left),1);
-        tabs.push_back({f,{{at-1.,826.8},{at+1.,827.6},{at+1.8,818.5},
+        tabs.push_back({f,{{at-1.,823.5},{at+1.,824.3},{at+1.8,818.5},
             {at+4.7,808.},{at+12.,791.},{183.,778.4},{187.,774.1},
             {214.,774.1},{222.,776.6},{tail-1.,776.6},{tail,775.9},
             {tail,774.4},{222.3,774.4},{214.4,771.94},{186.,771.94},
@@ -242,6 +248,96 @@ void seam(Parts& out,bool left){
     }
 }
 
+// A separate, fixed support for the front of the wing. The nearest edges
+// of the stay and the fascia return are not fastener centres. Use two
+// existing vertical stay ports and straddle the oblique clip instead.
+// This is an estimated arrangement, not an identification of a service
+// bracket or a claim about the number of fasteners on the car.
+// XY from housing::apronPorts. Z and dZ/dX approximate the bearing
+// strips on the pressed crown. Keep one axis for every layer of a foot.
+struct WingFoot {double x,y,z,rise;};
+constexpr WingFoot wingFeet[]={{582.,747.,792.54,.195},{695.,755.,812.68,.15}};
+
+void wingFixing(Parts& out,Detail& arm,WingFoot p,bool left){
+    auto f=hand(local(vehicle,{p.x,p.y,p.z}),left);
+    auto key=std::string("Front wing support ")+(p.x<600.?"fore ":"aft ");
+    auto side=suffix(left);
+    // Raked lands over the crown, relieved over the adjacent pressed
+    // bead. The round pilot locates through the stay in a counterbore.
+    // M8 x 30 proxy with an independent washer. Display gaps only.
+    constexpr double top=8.4,washer=1.6,disc=top+.28,head=disc+washer+.28,tip=head-30.;
+    P centre{p.x,-p.y};
+    arm.y.extrude({{p.x-9.7,p.z+.31-9.7*p.rise},{p.x+9.7,p.z+.31+9.7*p.rise},
+                   {p.x+9.7,p.z+4.7},{p.x-9.7,p.z+4.7}},p.y-6.85,p.y+3.05);
+    arm.z.pin(10.35,p.z+2.56,p.z+top,centre,56);
+    arm.z.bore(profile::axis(5.62,p.z-4.,p.z+2.15),centre,56);
+    arm.z.bore(profile::axis(4.62,p.z-2.,p.z+top+1.),centre,56);
+
+    auto& socket=add(out,key+"socket"+side,Alloy,f);
+    socket.y.extrude({{-9.35,-7.55},{9.35,-7.55},{9.35,-2.47+9.35*p.rise},
+                      {-9.35,-2.47-9.35*p.rise}},-7.15,3.05);
+    socket.z.turn({{0.,-15.6},{6.11,-15.6},{6.76,-14.95},{6.76,-6.24},
+                   {5.16,-6.24},{5.16,1.42},{4.93,1.68},{0.,1.68}},56);
+    socket.z.bore(profile::axis(4.21,-16.,2.),{},56);
+    add(out,key+"washer"+side,Alloy,f).z.turn({{4.45,disc},{9.15,disc},
+        {9.44,disc+.28},{9.44,disc+1.34},{9.15,disc+washer},{4.45,disc+washer}},56);
+    auto& screw=add(out,key+"screw"+side,Graphite,f).z;
+    screw.turn({{0.,tip},{3.14,tip},{3.96,tip+.88},{3.96,head},{8.55,head},
+                {8.55,head+1.17},{7.32,head+1.65},{0.,head+1.65}},56);
+    screw.extrude(ellipse({},{7.43,7.43},6),head+1.04,head+6.76);
+}
+
+void wingSupport(Parts& out,bool left){
+    auto& arm=add(out,std::string("Front wing support")+suffix(left),Graphite,hand(vehicle,left));
+    auto deck=[](double x){return 795.35+.18*(x-wingFeet[0].x);};
+    auto strip=[&](double a,double b,double h){
+        return Poly{{a,deck(a)},{b,deck(b)},{b,deck(b)+h},{a,deck(a)+h}};
+    };
+    arm.y.extrude(strip(568.,709.,2.2),734.,834.);
+    arm.y.extrude(strip(568.,709.,7.),734.,736.15);
+    // Keep the spring foot and the lamp separate. Open the centre of
+    // the plate while leaving both diagonal legs and a cross flange.
+    auto trim=[&](Poly p){
+        window(arm.z,plan(roundCorners(p,4.,4)),780.,859.);
+    };
+    trim({{550.,750.},{568.,758.},{607.,834.},{607.,882.},{550.,882.}});
+    trim({{730.,758.},{709.,766.},{643.,834.},{643.,882.},{730.,882.}});
+    trim({{596.,758.},{680.,764.},{637.,810.},{623.,810.}});
+
+    // Use the wing split frame for the saddle only. Small fingers hook
+    // the unoccupied margins of the metal return on either side of the
+    // original tang. Leave an open throat around its female boss.
+    auto j=joint(false);
+    auto at=[&](double along,double normal){
+        V q=j[3]+j[0]*(eyes[0].x+along)+j[2]*normal;
+        return P{q.x,q.z};
+    };
+    auto band=[&](double a,double b,double lo,double hi,double y0,double y1){
+        arm.y.extrude({at(a,lo),at(b,lo),at(b,hi),at(a,hi)},y0,y1);
+    };
+    arm.y.extrude({{609.,deck(609.)+1.},{641.,deck(641.)+1.},{641.,813.},
+                   at(13.,5.92),at(-13.,5.92),{609.,829.}},831.7,834.);
+    band(-13.,13.,4.66,6.91,832.5,847.48);
+    band(-11.8,11.8,6.3,8.26,842.,eyes[0].y-6.35);
+    for(double s:{-1.,1.}){
+        auto tab=[&](double a,double b,double l,double h,double start,double finish){
+            band(std::min(s*a,s*b),std::max(s*a,s*b),l,h,start,finish);
+        };
+        tab(6.35,11.8,6.3,8.26,856.,869.);
+        tab(5.65,10.75,4.66,6.69,846.,853.52);
+        tab(5.65,10.75,1.37,5.28,847.1,849.69);
+        tab(5.65,10.75,1.37,2.74,849.,852.49);
+    }
+    for(double x:{611.,635.}){
+        double z=deck(x),peak=x<620.?818.:813.;
+        arm.x.extrude(end({{808.,z+1.2},{833.,z+1.2},{833.,peak},
+                          {829.,peak},{809.,z+4.4}}),x,x+2.12);
+    }
+    Parts fittings;
+    for(auto p:wingFeet)wingFixing(fittings,arm,p,left);
+    for(auto& item:fittings)out.push_back(std::move(item));
+}
+
 // Paired end guides. No conclusive view of the concealed joint was
 // found. The existing ports in the outer lamp standard constrain the
 // back of the track. No cut is made in the lamp, beam or wheel liner.
@@ -326,6 +422,18 @@ void guide(Parts& out,bool left){
 }
 } // namespace
 
+// The four returns meet the bin below the rolled edge. Leave those
+// mounting webs dark, including when the hood lifts. Feather the finish
+// only across the hidden root, keeping the top face in body colour.
+uint8_t headerTone(V p,V){
+    for(const auto& c:clips){
+        if(std::abs(std::abs(p.y)-c.y)>c.halfWidth()+.01||p.x<c.rootX()-1.01)continue;
+        double t=std::clamp((p.z-816.)/8.35,0.,1.);
+        return uint8_t(std::lround(1.+254.*t*t*(3.-2.*t)));
+    }
+    return 255;
+}
+
 void returns(const std::string& name,Slots& add){
     if(name=="Bin front moulding")for(bool left:{false,true})trimSeats(add,left);
     if(name=="Nose header")for(bool left:{false,true})header(add,left);
@@ -361,12 +469,18 @@ Parts fittings(){
     for(bool left:{false,true}){
         seam(out,left);guide(out,left);
     }
+    for(bool left:{false,true})wingSupport(out,left);
     return out;
 }
 void install(Model& m){
     for(auto& item:fittings()){
         auto shape=profile::fromAxes(item.x,item.y,item.z,item.label);
         if(shape.Decompose().size()!=1)throw std::logic_error("Disconnected "+item.label);
+        if(item.label.starts_with("Front wing support")){
+            m.add("End supports",item.label,item.finish,shape.Transform(item.frame),Print::Skip,
+                  "Estimated wing bracket and fastener stack. No verified fit, threads or load rating");
+            continue;
+        }
         auto group=item.label.starts_with("Deck ")?"Front compartment":"Front bumper";
         m.add(group,item.label,item.finish,shape.Transform(item.frame),Print::Skip,
               "Model-only fascia support study. Retention details and locations estimated");

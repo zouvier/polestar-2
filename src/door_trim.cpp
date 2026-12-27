@@ -237,18 +237,32 @@ void Card::sill()const{
     // A separate inner waist strip turns over the high point of the
     // pressing. Stop short of the swept pane and the vertical glass run.
     spans.clear();
-    for(int i=0;i<=42;i++){
-        double t=i/42.,x=mix(a+(rear?33.:107.),b-20.,t),z=beltZ(x);
+    // Turn down the inner belt seal at the guide. Narrow the wiping
+    // section and deepen its inboard leg where the card falls away.
+    for(int i=rear?-8:0;i<=(rear?42:50);i++){
+        double t=clamp(i/42.);
+        double station=(rear?-i:i-42)/8.;
+        double fold=ease(station);
+        double x=mix(a+(rear?33.:107.),b-20.,t)+(rear?-50.:72.)*clamp(station);
+        double z=beltZ(x);
         double retreat=.105*liftAt(x);
         double reach=rear?772.-21.*t-4.*sqr(t)-.16*liftAt(x):738.7+22.5*t;
         double lift=rear?8.*ease((t-.84)/.16):0.;
         if(!rear)reach-=1.8*ease((.28-t)/.28);
-        auto q=roundCorners({{727.,-18.},{732.,-18.},{732.,4.},
+        double turn=ease(station*2.);
+        double tuck=10.*fold;
+        reach-=21.*fold;
+        // The web leans outboard to follow the high point of the inner
+        // pressing. Keep its foot inboard of the front lock return.
+        double bottom=rear?993.:984.+15.*ease((x-2390.)/28.);
+        double heel=mix(-18.,bottom-z,turn);
+        double toe=mix(727.,772.2+retreat-tuck,turn);
+        auto q=roundCorners({{toe,heel},{toe+5.,heel+turn*1.5},{732.,4.},
             {732.5,8.+lift},{reach-3.,10.+lift},{reach,14.+lift},
             {reach-.7,16.+lift},{reach-4.5,14.+lift},{729.,12.+lift},
             {716.,4.},{716.,1.3},{726.,1.3}},1.,4);
         auto& right=spans.emplace_back();
-        for(auto c:q)right.emplace_back(x,c.x-retreat,c.y+z);
+        for(auto c:q)right.emplace_back(x,c.x-retreat+tuck,c.y+z);
     }
     model.both("Door trim",title+"waist return",Seal,loftRings(spans),Print::Skip,inner);
 }

@@ -8,7 +8,7 @@ import {fuses,fuseKey,systems,unassigned} from "./fuses.js";
 
 const [url,root,dest="output/playwright/fuses"]=process.argv.slice(2);
 assert(url&&root,"Pass the streamed URL and matching model directory");
-const parts=JSON.parse(fs.readFileSync(path.join(root,"reports/parts.json"))).components;
+const {components:parts,reference_sources:sources}=JSON.parse(fs.readFileSync(path.join(root,"reports/parts.json")));
 const mat="centre-console-charging-mat",bar="tail-lamps-liftback-light-bar",usb="centre-console-rear-port-module";
 const cases=[
   ["rear lighting",bar],["slot 1",usb],["hood 1","centre-console-rear-usb-upper"],
@@ -137,7 +137,10 @@ try{
         await pick('#results [data-id="'+id+'"]');await pick("#partReferences summary");
         const info=await el("#partReferences").innerText();
         assert(info.includes(brand)&&info.includes(code)&&info.includes("Candidate"));
-        assert.equal(await el("#partReferences a").count(),2);
+        const refs=parts.find(r=>r.component_id===id).references;
+        const links=refs.flatMap(r=>r.sources.map(key=>sources[key][1]));
+        assert(links.length>=2&&links.some(url=>url.startsWith("https://sweden-parts.pl/")));
+        assert.deepEqual(await el("#partReferences a").evaluateAll(a=>a.map(link=>link.getAttribute("href"))),links);
         await pick("#isolate");assert.equal((await state()).isolated.id,id);
         await pick("#inContext");await pick("#back");
       }

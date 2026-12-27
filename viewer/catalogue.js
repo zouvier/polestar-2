@@ -137,15 +137,21 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     }
   }
 
+  // The catalogue is one continuous list. Only create links and fit notes
+  // for rows a reader opens. A collapsed row still has its name and code.
   function separateRow(group,match,isKit){
     const row=node("details",undefined,"references"),summary=node("summary",group.name);
     const ref=match.matchingReference(group),more=group.references.length-1;
     const label=node("small"),hint=ref.type==="hardware"?"Hardware ID":isKit?(group.service?"Service kit":"Kit only"):"Reference only";
-    label.append(node("code",ref.number),more?" +"+more+" more":""," · "+hint+" · "+(ref.status==="known"?"Documented":"Candidate"));
+    label.append(node("code",ref.number),more?" +"+more+" more":""," · "+hint+" · "+(ref.status==="candidate"?"Candidate":statusName[ref.status]));
     summary.append(label);
     row.dataset.kind=isKit?"kit":"unit";
+    row.dataset.status=ref.status;
     const box=node("div");
-    evidence(box,group,node);row.append(summary,box);
+    row.append(summary,box);
+    row.addEventListener("toggle",()=>{
+      if(row.open&&!box.childElementCount)evidence(box,group,node);
+    });
     return row;
   }
   function componentRow(r,match){
@@ -265,13 +271,16 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     // Every total describes this same search, category and assembly. Filtering
     // a result list never mutates the order of the authored manifest.
     const matches=query?items.filter(r=>exact?r.component_id===id:match.accepts(r)):items;
-    const lists=numbers.partition(matches);
+    const lists=numbers.partition(matches,match);
     lists.kits=match.kits;
     lists.standalone=match.standalone;
     const list=separate?[]:numbered?[...lists.known,...lists.candidate,...lists.possible]:lists[coverage];
     if(numbered&&!query){
       const {compare}=new Intl.Collator("en",{numeric:true});
       list.sort((a,b)=>compare(displayName(a.component),displayName(b.component)));
+      const byName=(a,b)=>compare(a.name,b.name);
+      match.kits=match.kits.slice().sort(byName);
+      match.standalone=match.standalone.slice().sort(byName);
     }
     if(query&&list.length>1){
       const ranks=new Map(list.map(r=>[r,match.rank(r)]));
@@ -301,7 +310,11 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     text("listCount",labels.join(" · "));
     const jumpToRefs=numbered&&!!list.length&&!!(kits.length+units.length);
     show("jumpRefs",jumpToRefs);
-    show("possibleNote",lists.possible.length>0&&(numbered||coverage==="possible"||!!query&&coverage==="all"));
+    const possible=g=>match.matchingReference(g).status==="possible";
+    show("possibleNote",list.some(r=>{
+      const group=numbers.byId.get(r.component_id);
+      return group&&possible(group);
+    })||kits.some(possible)||units.some(possible));
     $("results").replaceChildren(...list.map(r=>componentRow(r,match)),
       ...(jumpToRefs?[node("h4","Kits & units · reference only")]:[]),
       ...kits.map(g=>separateRow(g,match,true)),...units.map(g=>separateRow(g,match,false)));

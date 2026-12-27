@@ -40,11 +40,19 @@ assert(url,"Pass the streamed site URL");
 fs.mkdirSync(dest,{recursive:true});
 const parts=JSON.parse(fs.readFileSync(path.join(root,"reports/parts.json"))).components;
 const stock=references("factory20"),pane="greenhouse-windscreen",filter="bulkhead-fittings-climate-air-filter";
-const seal="glazing-seals-windscreen-seal";
+const seal="glazing-seals-plus-panoramic-glass-seal";
+assert(!stock.byId.has(seal),"Choose an unnumbered seal for the unknown filter");
 const caps=parts.filter(r=>r.component_id.includes("-centre-cap-")).map(r=>r.component_id).sort();
 assert.equal(caps.length,4);
 assert(caps.every(id=>!references("square20").byId.has(id)));
-for(const r of parts)assert(["unknown","known","candidate","possible"].includes(status(stock.byId.get(r.component_id))));
+for(const r of parts){
+  const group=stock.byId.get(r.component_id);
+  // A component can have several references with different confidence levels.
+  // Check the built catalogue against every row exported by the native model.
+  assert.deepEqual(r.references,group?.references??[],r.component_id);
+  assert.equal(r.oe_manufacturer_status,status(group),r.component_id);
+  assert.equal(r.fit_verified,false,r.component_id);
+}
 // Replay every published number and alias on every wheel setup, including
 // codes shared across positions. A set must never identify its child meshes.
 for(const wheel of JSON.parse(fs.readFileSync(path.join(root,"reports/wheels.json")))){
@@ -231,7 +239,7 @@ try{
     const referenced=[...expected.known,...expected.candidate,...expected.possible].map(r=>r.component_id).sort();
     assert.deepEqual(await ids(),referenced);
     assert.equal(await el("#results summary").count(),totals.separate);
-    assert.equal(await el("#results [data-status=possible]").count(),totals.possible);
+    assert.equal(await el("#results button.result[data-status=possible]").count(),totals.possible);
     assert(await el("#possibleNote").isVisible());
     await shot("numbers");
     await click("#jumpRefs");
@@ -240,6 +248,19 @@ try{
       return r.top>=p.top&&r.bottom<=p.bottom;
     }));
     await click("#partsTop");
+    await find("3601 1990",[]);
+    assert.equal(await el("#results summary code").innerText(),"36011990");
+    await click("#results summary");
+    await el("#results details[open] a").first().waitFor();
+    assert.match(await el("#results").innerText(),/318855.*419918/);
+    await find("32336798",[]);
+    assert.match(await el("#results summary").innerText(),/Possible match/);
+    assert(await el("#possibleNote").isVisible());
+    assert.equal(await el("#results a").count(),0);
+    await click("#results summary");
+    await el("#results details[open] a").first().waitFor();
+    assert.match(await el("#results").innerText(),/exchange listing.*Exact fit unverified/);
+    await shot("exchange");
     await find("32324575",[]);
     assert.equal(await el("#results summary code").innerText(),"32324575");
     await find("TCAM 32364072",[]);
@@ -266,6 +287,7 @@ try{
     assert.equal(await el("#results summary").count(),expected.kits.length);
     assert.deepEqual(await ids(),[]);
     await el("#results summary").first().click();
+    await el("#results details[open] a").first().waitFor();
     assert.match(await el("#results").innerText(),/Polestar · US MY24/);
     await click("[data-scope=standalone]");
     assert.deepEqual(await ids(),[]);
@@ -273,6 +295,7 @@ try{
     assert.deepEqual(rowsSeen,expected.standalone.map(g=>g.references[0].number));
     await find("3236-1036",[]);
     await click("#results summary");
+    await el("#results details[open] a").first().waitFor();
     assert.match(await el("#results").innerText(),/Hardware ID/);
     assert.match(await el("#results").innerText(),/32361035/);
     await shot("unit");

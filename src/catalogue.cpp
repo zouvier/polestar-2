@@ -133,13 +133,21 @@ void writeComponents(const fs::path& root,const Model& full,bool exportMeshes,
             std::set<std::string> cited;
             for(const auto& ref:group.at("references")){
                 auto type=ref.at("type").get<std::string>();
-                if((type=="oe"||type=="manufacturer")&&status!="known")status=ref.at("status");
+                // Match the viewer regardless of the order of alternatives.
+                // Supplier IDs and hardware markings do not identify an OE part.
+                if(type=="oe"||type=="manufacturer"){
+                    auto level=ref.at("status").get<std::string>();
+                    if(level=="known"||status=="unknown"||(level=="candidate"&&status=="possible"))
+                        status=level;
+                }
                 if(!codes.empty())codes+=" | ";
                 codes+=type+" "+ref.at("number").get<std::string>();
                 for(std::string alias:ref.value("aliases",Json::array()))codes+=" / "+alias;
-                for(std::string key:ref.at("sources"))if(cited.insert(key).second){
+                for(std::string key:ref.at("sources")){
+                    const auto& url=numbers.at("sources").at(key).at(1).get_ref<const std::string&>();
+                    if(!cited.insert(url).second)continue;
                     if(!links.empty())links+=" | ";
-                    links+=numbers.at("sources").at(key).at(1).get<std::string>();
+                    links+=url;
                 }
             }
         }

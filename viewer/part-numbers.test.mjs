@@ -147,3 +147,73 @@ test("codes stay attached to their own result when words or separators are added
   assert(discMatch.accepts(disc));
   assert.equal(discMatch.matchingReference(stock.byId.get(disc.component_id)).number,"09.C939.21");
 });
+
+test("chassis and exchange numbers stay searchable without implying a fitted rack",()=>{
+  for(const code of ["36003597","36011990","36012272"]){
+    const q=stock.search(code);
+    assert.equal(q.standalone.length,1);
+    assert(!q.kits.length&&!rows.some(q.accepts));
+    const gear=q.standalone[0];
+    assert.equal(q.matchingReference(gear).number,code);
+    assert.match(gear.applicability,/318854.*318855.*419918.*419919/);
+  }
+  const original=stock.search("32336798").standalone[0];
+  assert.equal(status(original),"possible");
+  assert.match(original.applicability,/exchange/);
+});
+
+test("damper and hub fasteners keep their different evidence and limitations",()=>{
+  const rods=["suspension-front-strut-rod-nut-l","suspension-front-strut-rod-nut-r"];
+  for(const code of ["30741325","30746991"])
+    assert.deepEqual(rows.filter(stock.search(code).accepts).map(r=>r.component_id).sort(),rods);
+  const bearing=stock.byId.get("suspension-front-upright-register-high-aft-l");
+  assert.equal(status(bearing),"possible");
+  assert.match(bearing.applicability,/16 positions.*41.*55/);
+});
+
+test("a shared screw has one search hit per modeled head with both sources",()=>{
+  const q=stock.search("30640964"),heads=rows.filter(q.accepts);
+  assert.equal(heads.length,7);
+  assert(!q.standalone.length&&!q.kits.length);
+  for(const {component_id} of heads){
+    const group=stock.byId.get(component_id);
+    assert.equal(status(group),"possible");
+    assert.match(group.applicability,/IHRA.*ABS/);
+    assert(q.matchingReference(group).sources.length>=3);
+  }
+});
+
+test("a shared glass drawing does not turn its title into part names",()=>{
+  const rear=indexed("greenhouse-heated-rear-glass","Heated rear glass","Liftback");
+  const pane=indexed("greenhouse-windscreen","Windscreen","Windscreen");
+  const windscreen=stock.search("windshield");
+  assert(windscreen.accepts(pane));
+  assert(!windscreen.accepts(rear));
+  assert(stock.search("31688224").accepts(rear));
+  assert(!stock.search("31688224").accepts(pane));
+});
+
+test("a number cited across assemblies keeps a single description per target",()=>{
+  const result=stock.search("999404");
+  const screws=rows.filter(result.accepts);
+  assert.equal(screws.length,12);
+  assert(screws.every(r=>r.component_id.startsWith("window-lifts-")));
+  assert.equal(result.standalone.length,0);
+  const group=stock.byId.get(screws[0].component_id);
+  assert.equal(status(group),"possible");
+  assert.match(group.applicability,/rear door speaker/);
+  assert.equal(group.references[0].sources.length,2);
+  const camera=stock.search("32340119").standalone;
+  assert.equal(camera.length,1);
+  assert.match(camera[0].applicability,/143368/);
+  assert.equal(camera[0].references[0].sources.length,5);
+});
+
+test("the selected number controls both the badge and its filter",()=>{
+  const rear=rows.filter(r=>r.component_id.startsWith("cargo-sill-catch-screw-"));
+  for(const [query,number,level] of [["","31308581","candidate"],["31308581","31308581","candidate"],["30622925","30622925","possible"]]){
+    const match=stock.search(query);
+    assert.equal(stock.partition(rear,match)[level].length,2);
+    for(const r of rear)assert.equal(match.matchingReference(stock.byId.get(r.component_id)).number,number);
+  }
+});

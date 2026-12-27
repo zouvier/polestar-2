@@ -104,7 +104,7 @@ void writeComponents(const fs::path& root,const Model& full,bool exportMeshes,
     const fs::path parts=root/"parts";
     fs::create_directories(parts);
     fs::create_directories(root/"reports");
-    const auto numbers=Json::parse(referenceData);
+    const auto numbers=Json::parse(referenceData());
     std::map<std::string,const Json*> byId;
     for(const auto& group:numbers.at("components")){
         if(group.value("wheel",selected)!=selected)continue;
@@ -189,8 +189,14 @@ void writeComponents(const fs::path& root,const Model& full,bool exportMeshes,
         }
         other.check();
     }
+    Json optional=Json::array(),service=Json::array();
+    for(const auto& kit:numbers.at("kits")){
+        (kit.value("service",false)?service:optional).push_back(kit);
+    }
     writeJson(root/"reports"/"parts.json",{{"units","mm"},{"axes","+X rearward, +Y vehicle right, +Z up"},
-        {"reference_sources",numbers.at("sources")},{"optional_kits",numbers.at("kits")},
+        {"reference_sources",numbers.at("sources")},
+        {"optional_kits",std::move(optional)},{"service_kits",std::move(service)},
+        {"reference_only",numbers.at("standalone")},
         {"origin","Front plane, car center plane, nominal ground"},{"fit_verified",false},{"wheel",selected},{"component_count",full.parts.size()},{"alternate_wheel_step",std::move(alternate)},
         {"alternate_wheel_stl",std::move(wheelMeshes)},{"components",std::move(list)}});
     if(exportMeshes){

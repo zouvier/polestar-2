@@ -62,6 +62,11 @@ export function vehicleAreas(sections){
 export function displayName(name){
   // The fixed side assembly extends all the way to the windscreen.
   return name.replace(/^Rear quarter ([LR])$/,"Rear quarter & roof rail $1")
+    .replace("Upright register ","wheel bearing screw · ")
+    .replace(/^(Front|Rear) Upright ([LR])$/,"$1 knuckle $2")
+    .replace(/^Front Steering joint ([LR])$/,"Front inner tie rod $1")
+    .replace(/^Front Steering link ([LR])$/,"Front outer tie rod end $1")
+    .replace(/^Brake ribs$/,"Brake pedal pad")
     .replace(/ ([LR])$/,(_,letter)=>letter==="L"?" · Left":" · Right");
 }
 

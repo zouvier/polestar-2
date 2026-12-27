@@ -15,7 +15,7 @@ const seal="glazing-seals-windscreen-seal";
 const caps=parts.filter(r=>r.component_id.includes("-centre-cap-")).map(r=>r.component_id).sort();
 assert.equal(caps.length,4);
 assert(caps.every(id=>!references("square20").byId.has(id)));
-for(const r of parts)assert(["unknown","known","candidate"].includes(status(stock.byId.get(r.component_id))));
+for(const r of parts)assert(["unknown","known","candidate","possible"].includes(status(stock.byId.get(r.component_id))));
 // Replay every published number and alias on every wheel setup, including
 // codes shared across positions. A set must never identify its child meshes.
 for(const wheel of JSON.parse(fs.readFileSync(path.join(root,"reports/wheels.json")))){
@@ -31,11 +31,16 @@ for(const wheel of JSON.parse(fs.readFileSync(path.join(root,"reports/wheels.jso
   for(const [key,matches] of byNumber){
     const query=refs.search(key.toLowerCase());
     assert.deepEqual(new Set(parts.filter(query.accepts).map(r=>r.component_id)),matches,wheel.id+" "+key);
-    assert.equal(query.kits.length,0);
+    assert.equal(query.kits.length+query.standalone.length,0);
   }
-  for(const kit of refs.partition([]).kits)for(const ref of kit.references){
-    const query=refs.search(ref.number);
-    assert.equal(query.kits.length,1);assert(!parts.some(query.accepts));
+  const separate=refs.partition([]);
+  for(const key of ["kits","standalone"])for(const item of separate[key]){
+    for(const ref of item.references)for(const code of [ref.number,...ref.aliases||[]]){
+      const query=refs.search(code);
+      assert(query[key].includes(item),code);
+      assert.equal(query.kits.length+query.standalone.length,1,code);
+      assert(!parts.some(query.accepts),code);
+    }
   }
 }
 const browser=await chromium.launch({channel:"chrome",headless:true});
@@ -97,9 +102,11 @@ try{
     const counts=()=>el("[data-coverage]").evaluateAll(a=>Object.fromEntries(a.map(b=>
       [b.dataset.coverage,Number(b.querySelector("b").textContent.replaceAll(",",""))])));
     const expected=stock.partition(parts);
-    assert.equal(new Set([...expected.known,...expected.candidate,...expected.unknown].map(r=>r.component_id)).size,parts.length);
+    assert.equal(new Set([...expected.known,...expected.candidate,...expected.possible,...expected.unknown].map(r=>r.component_id)).size,parts.length);
     const totals=Object.fromEntries(Object.entries(expected).map(([k,rows])=>[k,rows.length]));
-    totals.numbered=totals.known+totals.candidate;
+    totals.separate=totals.kits+totals.standalone;
+    totals.numbered=totals.known+totals.candidate+totals.possible+totals.separate;
+    delete totals.kits;delete totals.standalone;
     const filters=async (key,category)=>{
       await click("#filtersButton");
       if(category!==undefined)await el("#category").selectOption(category);
@@ -182,11 +189,70 @@ try{
     await shot("front-candidates");
     await find("31688222",[]);await click("#results .wide");
     assert.deepEqual(await ids(),[pane]);assert.equal((await counts()).all,1);
+    await reset();
+    const numbers=el("[data-browse=numbered]");
+    assert.equal(await numbers.innerText(),"Part numbers");
+    if(label==="phone")await numbers.tap();else await numbers.press("Enter");
+    assert.equal(await numbers.getAttribute("aria-pressed"),"true");
+    const referenced=[...expected.known,...expected.candidate,...expected.possible].map(r=>r.component_id).sort();
+    assert.deepEqual(await ids(),referenced);
+    assert.equal(await el("#results summary").count(),totals.separate);
+    assert.equal(await el("#results [data-status=possible]").count(),totals.possible);
+    assert(await el("#possibleNote").isVisible());
+    await shot("numbers");
+    await click("#jumpRefs");
+    assert(await el("#results summary").first().evaluate(e=>{
+      const r=e.getBoundingClientRect(),p=document.getElementById("scroll").getBoundingClientRect();
+      return r.top>=p.top&&r.bottom<=p.bottom;
+    }));
+    await click("#partsTop");
+    await find("32324575",[]);
+    assert.equal(await el("#results summary code").innerText(),"32324575");
+    assert.equal(await numbers.getAttribute("aria-pressed"),"true");
+    await el("#search").fill("");await filters("possible");
+    assert.deepEqual(await ids(),expected.possible.map(r=>r.component_id).sort());
+    assert.match(await el("#results").innerText(),/Possible match/);
+    await page.goto(new URL("#parts?status=numbered",url).href);
+    await el('[data-browse="numbered"][aria-pressed=true]').waitFor();
+    assert.deepEqual(await ids(),referenced);
     await reset();await click("#findKits");
-    assert.equal(await el("#results summary").count(),totals.kits);
+    assert.equal(await el("#results summary").count(),totals.separate);
+    await click("[data-scope=kits]");
+    assert.equal(await el("#results summary").count(),expected.kits.length);
     assert.deepEqual(await ids(),[]);
     await el("#results summary").first().click();
     assert.match(await el("#results").innerText(),/Polestar · US MY24/);
+    await click("[data-scope=standalone]");
+    assert.deepEqual(await ids(),[]);
+    const rowsSeen=await el('#results [data-kind=unit] summary code').allTextContents();
+    assert.deepEqual(rowsSeen,expected.standalone.map(g=>g.references[0].number));
+    await find("3236-1036",[]);
+    await click("#results summary");
+    assert.match(await el("#results").innerText(),/Hardware ID/);
+    assert.match(await el("#results").innerText(),/32361035/);
+    await shot("unit");
+    await click("[data-scope=kits]");
+    assert.match(await el("#results").innerText(),/No matches/);
+    await click("[data-scope=both]");
+    assert.equal(await el("#results summary").count(),1);
+    await el("#search").fill("");
+    await shot("units");
+    // Old kit links and filtered unit links must keep the expected scope on hash changes.
+    for(const [filter,kind] of [["kits","kit"],["standalone","unit"],["separate",""]]){
+      await page.goto(new URL("#parts?status="+filter,url).href);
+      const scope=kind?filter:"both";
+      await el('[data-scope="'+scope+'"][aria-pressed=true]').waitFor();
+      const result=await el("#results details").evaluateAll(a=>a.map(d=>d.dataset.kind));
+      assert.equal(result.length,kind?expected[filter].length:totals.separate);
+      if(kind)assert(result.every(v=>v===kind));
+      assert.equal(await el("#category").isDisabled(),true);
+      assert.deepEqual(await ids(),[]);
+    }
+    await page.goto(new URL("#parts?q=3232%204575",url).href);
+    await el('#results details[data-kind="unit"] summary').waitFor();
+    assert.deepEqual(await ids(),[]);
+    assert.equal(await el("#results summary code").innerText(),"32324575");
+    assert.match(await el("#results").innerText(),/Onboard charger/);
     await reset();assert.deepEqual(await counts(),totals);
     for(const id of ["search","category","assembly"])assert.equal(await el("#"+id).inputValue(),"");
     assert.equal(await el("[data-coverage=all]").getAttribute("aria-pressed"),"true");
@@ -203,6 +269,12 @@ try{
     for(const [n,end] of [["32341467","Front"],["32341471","Rear"]]){
       await find(n,[]);assert.match(await el("#results").innerText(),new RegExp(end+" mudflap kit"));
     }
+    for(const code of ["32334072","32364072","323 610 35","32395039","36013415"]){
+      await find(code,[]);
+      assert.equal(await el("#results summary").count(),1);
+      assert.equal(await el("#results summary code").innerText(),normalize(code));
+    }
+    await find("32398278",[]);assert.match(await el("#results").innerText(),/No matches/);
     await find("31688223",[]);assert.match(await el("#results").innerText(),/No matches/);
     await filters("candidate","Bulkhead fittings");
     await find("CUK29010",[filter]);await find("fp 29 010",[filter]);
@@ -248,6 +320,26 @@ try{
       assert((await download("#export")).equals(fs.readFileSync(path.join(root,cover.stl))),id);
       await click("#inContext");await click("#back");
     }
+    const screws=parts.filter(p=>p.component_id.includes("upright-register-")).map(p=>p.component_id).sort();
+    assert.equal(screws.length,16);
+    await find("3074 6608",screws);
+    const screw=screws.at(-1);
+    await click('[data-id="'+screw+'"]');
+    assert.equal((await state()).selected,screw);assert.equal((await state()).accents,1);
+    assert.match(await el("#partReferences").innerText(),/30746608/);
+    await click("#isolate");assert.equal((await state()).visible,1);
+    assert((await download("#export")).equals(fs.readFileSync(path.join(root,parts.find(p=>p.component_id===screw).stl))));
+    await shot("bearing");await click("#inContext");await click("#back");
+    await reset();await click("[data-browse=numbered]");
+    await find("3074 6608",screws);
+    await click('#results [data-id="'+screws[0]+'"]');
+    assert.match(await el("#partReferences .numberLine").innerText(),/Possible match/);
+    assert.match(await el("#partReferences .matchNote").innerText(),/16 positions.*Exact fit unverified/);
+    assert(!await el("#partReferences details").evaluate(e=>e.open));
+    assert(await el("#partReferences .matchNote").evaluate(n=>
+      n.getBoundingClientRect().top<document.querySelector("#scroll").getBoundingClientRect().bottom));
+    await shot("possible");await click("#back");
+    assert.equal(await numbers.getAttribute("aria-pressed"),"true");
     // Jump well past the old cutoff, open a row, then return to its exact place.
     await reset();await click("[data-browse=all]");
     const middle=el("#results [data-id]").nth(Math.floor(parts.length/2));

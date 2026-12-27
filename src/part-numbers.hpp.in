@@ -1,5 +1,18 @@
 #pragma once
-// The same reference list used by the viewer. No runtime path dependency.
+#include <string>
+
+// Embed the same UTF-8 catalogue used by the viewer. No runtime path dependency.
 namespace p2 {
-inline constexpr char referenceData[] = R"catalogue(@P2_REFERENCES@)catalogue";
+inline std::string referenceData(){
+    static constexpr const char* lines[]{
+        R"catalogue(@P2_REFERENCES@)catalogue"
+    };
+    std::string result;
+    for(auto line:lines){
+        result+=line;
+        result+='\n';
+    }
+    result.pop_back();
+    return result;
+}
 }

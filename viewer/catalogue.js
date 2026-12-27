@@ -50,8 +50,30 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     if(el===search&&matchMedia("(pointer: coarse)").matches)return;
     el?.focus({preventScroll:true});
   };
-  const drawings=assemblyPanel({$,node,select,focus,copyText});
-  const wiring=wiringPanel({$,node,select,focus});
+  // Both finders share one Parts return point. Switching through a part
+  // replaces the current finder without saving its scroll over the original.
+  let finder;
+  function enterFinder(origin,reset){
+    if(finder)finder.reset();
+    else{
+      // Results has already restored the selected row for an inspector link.
+      const row=document.activeElement?.closest("#results [data-id],#fuseMatches [data-example]");
+      finder={origin:origin||row,prior:scroll.scrollTop};
+    }
+    finder.reset=reset;
+  }
+  function resetFinder(){
+    finder?.reset();finder=null;
+  }
+  function closeFinder(){
+    if(!finder)return;
+    const {origin,prior}=finder;
+    resetFinder();scroll.scrollTop=prior;
+    const fallback=matchMedia("(pointer: coarse)").matches?$("filtersButton"):search;
+    focus(origin?.isConnected?origin:fallback);
+  }
+  const drawings=assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFinder});
+  const wiring=wiringPanel({$,node,select,focus,enterFinder,closeFinder});
   const top=()=>{scroll.scrollTop=0;};
   const jump=$("partsTop");
   scroll.addEventListener("scroll",()=>{
@@ -98,7 +120,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     if(groups.some(g=>g.key===prior))assembly.value=prior;
   }
   function reset(query="",filter="all",key="",withinView=false){
-    wiring.reset();drawings.reset();
+    resetFinder();
     search.value=query;
     box.value=system.value="";
     // Preserve existing #parts?status=kits links when entering the combined list.

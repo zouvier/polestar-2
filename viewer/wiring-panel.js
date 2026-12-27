@@ -26,11 +26,11 @@ export function linkedFuses(rows,node,examples){
   return box;
 }
 
-export function wiringPanel({$,node,select,focus}){
+export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
   const panel=$("wiringPanel"),scroll=$("scroll"),query=$("wiringQuery"),system=$("wiringSystem"),results=$("wiringResults");
   const active=()=>!panel.hidden;
   const focusSearch=()=>focus(matchMedia("(pointer: coarse)").matches?$("wiringBack"):query);
-  let ids,find,returnTo,priorScroll=0,selectedButton;
+  let ids,find,selectedButton;
   for(const name of subsystems)system.add(new Option(name,name));
   $("wiringShortcut").querySelector("b").textContent=drawingCount;
   $("wiringScope").prepend(pdf(node,1,"SJ 1001860P")," · Online PDF · ");
@@ -108,18 +108,15 @@ export function wiringPanel({$,node,select,focus}){
   }
   function open(origin,q=""){
     if(!active()){
-      returnTo=origin;priorScroll=scroll.scrollTop;
+      enterFinder(origin,reset);
       query.value=q;panel.hidden=false;render();
     }
     focusSearch();
   }
-  function close(){
-    reset();scroll.scrollTop=priorScroll;focus(returnTo||$("search"));
-  }
   function escape(){
     if(query.value){query.value="";render();focusSearch();}
     else if(system.value){system.value="";render();focus(system);}
-    else close();
+    else closeFinder();
     return true;
   }
   function resume(){
@@ -130,7 +127,7 @@ export function wiringPanel({$,node,select,focus}){
     return true;
   }
   $("wiringShortcut").onclick=$("powerWiring").onclick=e=>open(e.currentTarget);
-  $("wiringBack").onclick=close;
+  $("wiringBack").onclick=closeFinder;
   $("wiringClear").onclick=()=>{system.value=query.value="";render();focusSearch();};
   system.onchange=query.oninput=render;
   query.onkeydown=e=>{
@@ -168,5 +165,5 @@ export function wiringPanel({$,node,select,focus}){
       details.append(browse);box.append(details);
     }else box.append(node("small","No wiring drawing linked"),browse);
   }
-  return {setup,active,open,reset,escape,focusSearch,resume,inspector};
+  return {setup,active,open,escape,focusSearch,resume,inspector};
 }

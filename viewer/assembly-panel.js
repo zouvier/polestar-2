@@ -11,26 +11,54 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
   let ids,crossref,selection,part;
   for(const key of systems)system.add(new Option(key,key));
   const active=()=>!panel.hidden;
+  const offset=b=>b.getBoundingClientRect().top-scroll.getBoundingClientRect().top;
   function focusSearch(){focus(matchMedia("(pointer: coarse)").matches?$("assemblyBack"):search);}
   function setup(records,byId){
     ids=records;
     crossref=drawingReferences(new Map([...byId].filter(([id])=>ids.has(id))));
-    if(active())render();
+    if(!active())return;
+    // Rebuild from the new wheel's links, preserving the reader's drilldown.
+    const open=selection?.open||openRows();
+    // An uncommitted wheel can remove an entire list of buttons. Keep its
+    // original expansion state available if loading that wheel fails.
+    if(selection?.table){selection.button=null;selection.open=open;}
+    render(open);
+  }
+  function openRows(){
+    const open=new Map();
+    for(const row of results.querySelectorAll("details[open]")){
+      const expanded=new Set([...row.querySelectorAll('.drawingRefs [aria-expanded="true"]')]
+        .map(b=>b.closest("[data-position]").dataset.position));
+      open.set(row.dataset.sheet,{expanded,all:!!row.querySelector(".callouts[data-all]")});
+    }
+    return open;
+  }
+  function clearSelection(){selection=null;}
+  function commit(){
+    // A failed wheel load can still restore the old links. Once the swap
+    // succeeds, a missing reference needs a new, explicit choice.
+    if(selection?.table&&!selection.button)selection=selection.value?{unavailable:true}:null;
   }
   function link(label,url){
     const a=node("a",label);
     a.href=url;a.target="_blank";a.rel="noopener noreferrer";
     return a;
   }
-  function buttonFor(id,value){
+  function buttonFor(id,table,pos,value,status){
     const r=ids.get(id);
     const b=node("button",displayName(r.component));
     b.dataset.near=id;b.title=id;
     b.append(icon("next"));
-    b.onclick=()=>{selection={button:b,value,top:scroll.scrollTop};select(r);};
+    if(selection?.table===table&&selection.pos===pos&&selection.value===value&&
+      selection.id===id&&selection.status===status)selection.button=b;
+    b.onclick=()=>{
+      if(!results.contains(b))return;
+      selection={button:b,id,table,pos,value,status,offset:offset(b)};
+      select(r);
+    };
     return b;
   }
-  function referenceButtons(line,table,pos,values,exact){
+  function referenceButtons(line,table,pos,values,exact,expanded=false){
     const pairs=[],missing=[];
     for(const value of values){
       const links=crossref.links(table,value,pos);
@@ -45,7 +73,7 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     const box=node("section",undefined,"drawingRefs"),list=node("div");
     function fill(){
       for(const {id,status,value} of pairs){
-        const b=buttonFor(id,value),label=node("span",b.textContent);
+        const b=buttonFor(id,table,pos,value,status),label=node("span",b.textContent);
         label.prepend(node("small",value+" · "+statusName[status]));
         b.replaceChildren(label,icon("next"));
         list.append(b);
@@ -57,7 +85,8 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     if(exact&&pairs.length<=2)fill();
     else{
       const toggle=node("button",quantity(pairs.length,"3D reference"),"link");
-      list.hidden=true;toggle.setAttribute("aria-expanded","false");
+      list.hidden=!expanded;toggle.setAttribute("aria-expanded",String(expanded));
+      if(expanded)fill();
       toggle.onclick=()=>{
         list.hidden=!list.hidden;
         toggle.setAttribute("aria-expanded",String(!list.hidden));
@@ -68,10 +97,11 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     }
     box.append(list);line.append(box);
   }
-  function positions({table,hit,positionHits}){
+  function positions({table,hit,positionHits},prior){
     const found=(pos,value)=>positionHits?positionHits.get(pos)?.has(value):hit?.has(value);
     const block=node("div",undefined,"callouts");
     function fill(all){
+      block.toggleAttribute("data-all",all);
       block.replaceChildren();
       for(const [pos,values] of Object.entries(table.positions)){
         const shown=all?values:values.filter(v=>found(pos,v));
@@ -87,11 +117,11 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
           numbers.append(copy);
         }
         line.append(title,numbers);
-        referenceButtons(line,table,pos,shown,!all&&hit.size===1);block.append(line);
+        referenceButtons(line,table,pos,shown,!all&&hit.size===1,prior?.expanded.has(pos));block.append(line);
       }
     }
-    fill(!hit);
-    if(hit&&Object.entries(table.positions).some(([pos,list])=>list.some(value=>!found(pos,value)))){
+    fill(!hit||!!prior?.all);
+    if(hit&&!prior?.all&&Object.entries(table.positions).some(([pos,list])=>list.some(value=>!found(pos,value)))){
       const more=node("button","Show all numbers on this diagram","link");
       more.onclick=()=>{
         fill(true);
@@ -102,19 +132,19 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     }
     return block;
   }
-  function content(entry){
+  function content(entry,prior){
     const {table}=entry;
     const body=node("div",undefined,"drawingBody");
     const source=link("Open diagram on Sweden Parts ↗",sourceLink(table.sheet));
     if(entry.hit){
-      body.append(node("small","Select a number to copy it."),positions(entry));
+      body.append(node("small","Select a number to copy it."),positions(entry,prior));
     }
     body.append(source,node("p",table.note));
     const near=table.near.filter(id=>ids.has(id));
     body.append(node("h4",relations[table.relation]));
     if(near.length){
       body.append(node("small","Area only. These shortcuts do not assign a number to a part."),
-        ...near.map(id=>buttonFor(id)));
+        ...near.map(id=>buttonFor(id,table)));
     }else if(table.near.length)body.append(node("small","Try the 20″ Performance wheels to view this area."));
     if(table.wiring.length){
       const links=node("div",undefined,"drawingLinks");
@@ -122,10 +152,10 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
       for(const page of table.wiring)links.append(link("PDF p. "+page,pdfPage(page)));
       body.append(links);
     }
-    if(!entry.hit)body.append(node("h4","Catalogue numbers"),node("small","Select a number to copy it. Check the source for chassis ranges and options."),positions(entry));
+    if(!entry.hit)body.append(node("h4","Catalogue numbers"),node("small","Select a number to copy it. Check the source for chassis ranges and options."),positions(entry,prior));
     return body;
   }
-  function drawing(entry,expand){
+  function drawing(entry,expand,prior){
     const {table,numbers,hit}=entry;
     const row=node("details"),summary=node("summary");
     row.dataset.sheet=table.sheet;
@@ -133,13 +163,13 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     summary.append(node("strong",table.name),node("small",table.system+" · "+label),icon("next"));
     row.append(summary);
     // Avoid building thousands of controls until a drawing is opened.
-    const mount=()=>{if(row.open&&row.childElementCount===1)row.append(content(entry));};
+    const mount=()=>{if(row.open&&row.childElementCount===1)row.append(content(entry,prior));};
     row.ontoggle=mount;
     if(expand){row.open=true;mount();}
     return row;
   }
-  function render(){
-    selection=null;
+  function render(open){
+    if(!open)selection=null;
     const found=part?crossref.related(part):findAssemblies(search.value,system.value);
     const numbers=new Set();
     for(const e of found)for(const n of e.hit||e.numbers)numbers.add(n);
@@ -148,9 +178,9 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     system.hidden=!!part;
     $("assemblyContext").textContent=part?displayName(ids.get(part)?.component||part):"";
     $("assemblyContext").hidden=!part;
-    results.replaceChildren(...found.map(e=>drawing(e,found.length===1)));
+    results.replaceChildren(...found.map(e=>drawing(e,open?open.has(e.table.sheet):found.length===1,open?.get(e.table.sheet))));
     if(!found.length)results.append(node("p","No diagrams found. Try a number or a shorter name."));
-    scroll.scrollTop=0;
+    if(!open)scroll.scrollTop=0;
   }
   function reset(){
     panel.hidden=true;selection=null;part="";
@@ -162,15 +192,24 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     render();focusSearch();
   }
   // The same component can have several buttons, even at one position.
-  function selectedNumber(id){
-    if(selection?.button.isConnected&&selection.button.dataset.near===id)return selection.value;
+  function selectedReference(id,group){
+    // Only an independent pick may fall back to the ordinary Parts search.
+    if(selection?.unavailable)return null;
+    if(!selection?.value)return;
+    if(!selection.button?.isConnected||selection.id!==id)return null;
+    return group?.references.find(r=>r.number===selection.value&&r.status===selection.status)??null;
   }
   function resume(fallback=true){
     if(!active())return false;
-    if(selection?.button.isConnected){
-      scroll.scrollTop=selection.top;
-      focus(selection.button);
-    }else if(fallback&&!panel.contains(document.activeElement))focusSearch();
+    if($("partsPanel").hidden)return true;
+    const button=selection?.button;
+    if(button?.isConnected){
+      scroll.scrollTop+=offset(button)-selection.offset;
+      focus(button);
+      const r=button.getBoundingClientRect();
+      if(r.top<$("findDrawing").getBoundingClientRect().bottom||r.bottom>scroll.getBoundingClientRect().bottom)
+        button.scrollIntoView({block:"center"});
+    }else if(fallback&&!panel.contains(document.activeElement)){scroll.scrollTop=0;focusSearch();}
     selection=null;return true;
   }
   function escape(){
@@ -208,5 +247,5 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
       if(!active())open(null,"",id);
     };
   }
-  return {setup,active,open,resume,selectedNumber,escape,focusSearch,suggest,inspector};
+  return {setup,active,open,resume,selectedReference,clearSelection,commit,escape,focusSearch,suggest,inspector};
 }

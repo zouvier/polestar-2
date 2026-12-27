@@ -8,6 +8,7 @@ In Parts → Wiring, search for 7/56 to see the left rear wheel speed sensor or 
 
 ### Changed
 
+- After a wheel change, Diagrams keeps the exact reference you chose and Copy uses that number. If the reference is gone, Diagrams clears the choice.
 - The stock model keeps all 5,433 part IDs and adds 84 parts, including sensor screws, door lock plugs and tray hardware. The hood, roof, glass and door edges have new profiles.
 - Swipe vertically to scroll Explode. Drag sideways to move a slider. STL downloads keep each part in its installed position.
 

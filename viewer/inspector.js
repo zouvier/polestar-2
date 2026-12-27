@@ -110,6 +110,7 @@ async function main(){
     getMesh:r=>cached.get(r),toParts:r=>select(r),onPins:f=>view.pins(f),
     async showPart(r){
       if(s.tool!=="survey")return;
+      browser.drawings.clearSelection();
       s.selected=r.component_id;
       await sync();
     }
@@ -475,6 +476,7 @@ async function main(){
       opening?.attach();
       if(!s.compare)view.marker(null);
       cached.commit(exact,chosen,s.wheel);
+      browser.drawings.commit();
       if(s.section)clip(false);
       if(focus)frame(focus);
       flags();
@@ -661,7 +663,7 @@ async function main(){
     if(!r)return;
     if(s.collapsed)collapse(false);
     if(s.mode==="battery"&&isPack(r)&&!packVisible(r,s.cut))s.cut=cutFor(r);
-    if(!fromList){scrollList=0;fromExample=false;}
+    if(!fromList){scrollList=0;fromExample=false;browser.drawings.clearSelection();}
     const sameScope=baseScope(r);
     if(!sameScope){s.mode="car";s.compare=false;views();}
     if(s.isolated&&r[s.isolated.field]!==s.isolated.id)s.isolated=null;
@@ -743,7 +745,8 @@ async function main(){
   });
   click("back",()=>{
     const id=s.selected;
-    s.selected="";catalogue();flags();retint();sync();$("scroll").scrollTop=scrollList;
+    s.selected="";catalogue();flags();retint();sync();
+    if(!browser.drawings.active())$("scroll").scrollTop=scrollList;
     if(browser.wiring.resume()||browser.drawings.resume()){fromExample=false;return;}
     const origin=typeof fromExample==="string"?fromExample:"";
     const row=fromExample?$("fuseMatches").querySelector('[data-example="'+id+'"][data-origin="'+origin+'"]'):

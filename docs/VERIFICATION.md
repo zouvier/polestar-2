@@ -2,6 +2,17 @@
 
 The [online viewer](https://zouvier.github.io/polestar-2/) and [downloads](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) describe an independent reconstruction. All checks below compare digital representations. Physical interfaces and safe fit require measurements on the actual vehicle.
 
+## Door trim and lamp revision
+
+The [new panel joints](PANEL-JOINTS.md) preserve all 5,380 stock component IDs and the existing motion tracks. The stock GLB has 23,545,030 triangles and SHA-256 `06e5be640b73a67ea288a9ea0cbb69c50b071bbcf443bddff6761b5e5db164a1`. Compared with the windshield revision, 25 parts changed shape and six more changed only in baked shading.
+
+- All seven GLBs passed validation without errors or warnings. The offline viewer reproduced all 6,112 component STLs byte for byte across the cabin, exterior and four wheel sets.
+- The installed stock check considered 14,469,510 pairs and performed 37,313 solid intersection tests. It found no intersections. The three alternative wheel checks also reported none.
+- Section checks cover both sides of the car. Additional motion samples checked the changed parts against the doors, hood, liftback and charge flap. Sampling cannot establish continuous clearance or real-world tolerances.
+- The web preview uses 1,553 reduced meshes. The door decals retain their original triangle counts. A separate test checks that both hinge posts back the front trim gaps. The preview is for display only.
+
+The README image is a studio render of this model in Midnight. The online viewer starts in Magnesium. Versioned release files remain unchanged.
+
 ## Windshield trim revision
 
 The [updated covers](PILLARS.md) preserve all 5,380 stock component IDs. The rebuilt stock GLB has 23,521,526 triangles and SHA-256 `970aaffc12c962723299202e1b473fa0963832e43017f3386163e0016fbefc20`. The validator reported zero errors and warnings for the vehicle, exterior, cabin and all four wheel layers. See `reports/pillar-check.json` in a newly verified build for section and door clearance checks.

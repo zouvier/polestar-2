@@ -28,8 +28,10 @@ BodyPanel arch(const Skin& s,double axle){
     }
     for(int i=0;i<=89;i++)path.push_back({mix(pi,front?.038:.158,i/89.),0,0});
     if(front){
-        for(auto p:Poly{{358,0},{357.28,1},{356.74,4},{356.22,22},{355.7,51},{354.63,56.4},{353,57.4},
-                         {334,58.},{302,60.3},{278,61.},{272,61.}})
+        // Stop the fixed foot 4 mm short of the lower front door cut.
+        // Keep the liner side and the arch retainer rows in place.
+        for(auto p:Poly{{358,0},{357.28,1},{356.74,4},{356.22,22},{355.7,47},{354.63,52.85},{353,54.},
+                         {334,54.},{302,54.},{278,54.},{272,54.}})
             path.push_back({0,p.x-Car::centerZ,p.y});
     }
     Patch shell{name,{},false};
@@ -84,7 +86,17 @@ BodyPanel arch(const Skin& s,double axle){
         add(-3.58,out-2.7,2.82,-.86);
         add(-2.34,out-1.19,2.63,-1.95);
         for(auto& q:back)q.y-=3.5;
-        if(!front){
+        if(front){
+            // Roll the fixed end toward the door bevel. The back stops
+            // inboard of the edge to clear the pressed fender hem.
+            double toe=ease((p.foot-42.)/11.);
+            for(size_t j=0;j<3;j++){
+                size_t k=strip.size()-1-j;
+                strip[k].y-=(2.45-.65*j)*toe;
+                back[k].x-=(2.2-.9*j)*toe;
+                back[k].y+=(.6-.65*j)*toe;
+            }
+        }else{
             // A constant wall brings the hidden rolled edge within 0.03 mm
             // of the triangulated quarter over the leading shoulder. Taper
             // only the back of the moulding, keeping its outer profile,
@@ -173,6 +185,61 @@ BodyPanel rocker(const Skin& skin){
     }
     return {outside.name,closeSheet(outside,inside)};
 }
+// Cut only the two end stations of each moulding. Keep the crown and
+// the shoe lands between them. These estimated right-hand sections are
+// in vehicle mm. The ramp at B follows the steel around the lower hem.
+// A straight extrusion here strikes the adjacent steel on opening.
+void bladeEnd(std::vector<V>& face,std::vector<V>& back,bool front,bool aft,bool edge){
+    if(!front&&aft){
+        // Below the wheel centre the rear door finishes on the tangent
+        // to the arch, 3.2 mm ahead of the fixed flare (doorEdge in panels.cpp).
+        double x=Car::rear-Car::opening(Car::rear)-Car::flare(Car::rear)-3.2;
+        for(size_t j=0;j<face.size();++j){
+            V offset{x-(edge?0.:10.)-face[j].x,edge?-1.4:0.,0.};
+            face[j]+=offset;
+            back[j]+=offset;
+        }
+        return;
+    }
+    // Face height, face and return Y, then the blend into the next row.
+    // The return also runs 3 mm along X to bevel the opening edge.
+    struct Section {double z,outer,inner,blend;};
+    constexpr std::array<Section,9> hinge{{
+        {272.28,885.94,885.19,0.},  {273.11,889.01,887.51,0.}, {276.47,889.79,888.34,.05},
+        {285.69,889.35,889.06,.13}, {308.34,892.26,892.06,.11},{343.56,893.74,893.54,.06},
+        {351.11,892.92,892.72,.03}, {355.30,894.06,893.76,-.21},{356.14,893.71,893.41,-1.06}}};
+    constexpr std::array<Section,9> centre{{
+        {280.51,894.96,894.01,0.}, {281.48,898.10,896.60,0.}, {291.,899.24,898.34,.07},
+        {310.,900.68,900.48,.60},  {321.,909.87,909.27,1.5},  {331.,913.51,912.54,1.5},
+        {357.,909.99,909.79,.59},  {376.01,907.44,907.14,.32},{376.98,906.93,906.12,-.57}}};
+    static const auto cuts=panelDoorCuts();
+    bool atFender=front&&!aft;
+    const auto& line=cuts[atFender?0:1];
+    const auto& profile=atFender?hinge:centre;
+    auto axis=[&](double z){
+        P a=line[0],b=line[1];
+        return a.x+(b.x-a.x)*(z-a.y)/(b.y-a.y);
+    };
+    // Allow a little more room for the leading edge of the rear door.
+    double offset=atFender?3.85:(aft?-3.65:4.4);
+    if(!edge)offset+=aft?-11.:11.;
+    for(size_t j=0;j<face.size();++j){
+        auto [z,outer,inner,blend]=profile.at(j);
+        auto& a=face[j];
+        auto& b=back[j];
+        if(edge){
+            b.z+=z-a.z;
+            a.z=z;
+            a.y=outer+(aft?.8:0.);
+            b.y=inner+(aft?.35:0.);
+        }else if(!aft){
+            a.y+=blend;
+            b.y+=blend;
+        }
+        a.x=axis(a.z)+offset;
+        b.x=axis(b.z)+offset+(edge?(aft?-3.:3.):0.);
+    }
+}
 BodyPanel skirt(const Skin& skin,std::string name,double start,double end){
     Project side{skin.raw,View::Side};
     Patch blade{name,{},false};
@@ -186,8 +253,8 @@ BodyPanel skirt(const Skin& skin,std::string name,double start,double end){
             double slip=(q.x-1)*1.6+(start<1800.?5.08:8.15)*ease((.13-u)/.13)*ease(q.x/.7);
             if(start<1800.)slip+=5.8*ease((u-.87)/.13)*ease((q.x-.32)/.65);
             // The leading corner rolls behind the shut front door as
-            // the rear door opens. Offset the shared trim joint aft of
-            // the sheet-metal joint and leave the ends independent.
+            // the rear door opens. Keep the crown of the blade here and
+            // turn the exposed ends onto the panel cuts below.
             slip+=start<1800.?(7.65-1.98*ease((q.x-.61)/.30)-2.95*ease((q.x-.34)/.29))*ease((u-.91)/.09):4.95*ease((.12-u)/.12);
             double x=mix(start,end,u)+slip;
             double z=mix(rockers::split(x)+4.,sillTop(x)+1.8,q.x);
@@ -225,12 +292,18 @@ BodyPanel skirt(const Skin& skin,std::string name,double start,double end){
         inner[2]=row[2]+.88*dz-3.05*dy;
         inner[7]=row[7]-1.25*dz-2.72*dy;
         inner[8]=row[8]-2.38*dz-1.75*dy;
+
+        // Keep the B-pillar mitres on their original stations. Bevel
+        // the front shelf too, past the fixed sill at full opening.
+        bool front=start<1800.;
+        double cut=front?-20.5*ease((p.x-end+61.)/62.):
+                          10.5*ease((start+50.-p.x)/48.);
+        if(front&&i==0)cut=4.8;
+        size_t last=blade.poles.size()-1;
+        if(i<2||i>=last-1)bladeEnd(row,inner,front,i>=last-1,i==0||i==last);
+        p=row.front();
         for(double d:{4.,run*.69,run}){
             V q=p-d*dy;
-            // Mitre the two concealed returns over the B pillar so the
-            // rear toe can pass inboard at the start of the swing.
-            double cut=start<1800.?-20.5*ease((p.x-end+61.)/62.):
-                                    10.5*ease((start+50.-p.x)/48.);
             q.x+=cut*ease(d/7.15);
             row.insert(row.begin(),q);
             inner.insert(inner.begin(),q+2.8*dz);

@@ -2,9 +2,38 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import {gunzipSync} from "node:zlib";
+import {DoubleSide,Mesh,MeshBasicMaterial,Raycaster,Vector3} from "three";
+import {previewGeometry,world} from "./geometry.js";
 import {chromium} from "playwright";
 import {recentChanges} from "./changes.mjs";
 import {references,status,referenceCSV,normalize} from "./part-numbers.js";
+
+// The side view looks through the narrow flare-to-door joint at the
+// hinge post. Test the actual reduced meshes, not the full-detail source.
+function checkPreviewSeams(html,block){
+  const manifest=html.match(/<template id="b\d+"><!--(.*?)-->/)[1];
+  const {layers}=JSON.parse(gunzipSync(Buffer.from(manifest,"base64")));
+  const {preview}=JSON.parse(html.match(/id="groups">(.*?)<\/script>/)[1]);
+  const bytes=gunzipSync(block);
+  for(const side of ["l","r"]){
+    const label=layers.exterior.find(r=>r.component_id==="markings-front-door-power-decal-"+side);
+    assert(label&&preview.ranges[label.blob],"Missing door decal on "+side);
+    assert.equal(preview.ranges[label.blob][2],label.i,"Keep the raised letters on the door");
+    const id="aperture-supports-hinge-post-"+side;
+    const post=layers.exterior.find(row=>row.component_id===id);
+    assert(post&&preview.ranges[post.blob],"Missing preview backing at "+id);
+    const geo=previewGeometry(post,bytes,preview.ranges[post.blob],preview.indexEncoding);
+    const mesh=new Mesh(geo,new MeshBasicMaterial({side:DoubleSide}));
+    const sign=side==="l"?-1:1;
+    for(const x of [1354,1355,1356,1357,1358])for(const z of [330,340,350]){
+      const ray=new Raycaster(world([x,sign*1000,z]),new Vector3(0,0,sign),0,1);
+      assert(ray.intersectObject(mesh).length,`Unbacked ${side} joint at ${x}, ${z} mm`);
+    }
+    geo.dispose();
+    mesh.material.dispose();
+  }
+}
 
 const [url,root="out/P2-v2",dest="output/playwright/stream"]=process.argv.slice(2);
 assert(url,"Pass the streamed site URL");
@@ -83,10 +112,15 @@ try{
     return fs.readFileSync(await d.path());
   };
   try{
-    await page.goto(url,{waitUntil:"domcontentloaded"});await wait();
+    const [block,entry]=await Promise.all([
+      page.waitForResponse(r=>r.url().includes("/blocks/")),
+      page.goto(url,{waitUntil:"domcontentloaded"})
+    ]);
+    await wait();
     const first=await state();
     assert(first.preview&&first.loaded===0&&first.visible<first.components&&first.components===parts.length);
     assert.equal(blocks.length,1);
+    checkPreviewSeams(await entry.text(),await block.body());
     await click("#changes summary");
     const latest=await el("#changes p").evaluateAll(a=>a.slice(0,-1).map(p=>p.outerHTML).join("\n"));
     assert.equal(latest,recentChanges());

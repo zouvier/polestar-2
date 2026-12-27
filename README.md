@@ -8,7 +8,9 @@ A full-size C++20 reference model for the US left-hand-drive Long range Dual mot
 
 **[Open the 3D viewer](https://zouvier.github.io/polestar-2/)** · [Download the model and print files](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) · [Dimension drawings](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/dimensions.pdf) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-[![The interactive viewer showing the Polestar 2 from the front left](docs/viewer.png)](https://zouvier.github.io/polestar-2/)
+[![Studio render of the model in Midnight, with the 20-inch Performance wheels and Zinc Nappa seats](docs/viewer.png)](https://zouvier.github.io/polestar-2/)
+
+The render above shows the model in **Midnight**. Select **Colors** in the viewer to try it.
 
 Explore 5,380 named parts in the stock assembly. Select a panel to fade its surroundings, open the doors and liftback, or inspect the [steering controls](https://zouvier.github.io/polestar-2/#driver) and [floor mat pins](https://zouvier.github.io/polestar-2/#clips). The online viewer loads geometry as you go. The [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) is a single self-contained HTML file.
 
@@ -32,7 +34,9 @@ The [live viewer](https://zouvier.github.io/polestar-2/) opens with a simplified
 
 The first full-car motion loads the original parts. You can then close and reopen doors or revisit assemblies without rebuilding them on every click. The viewer keeps recently used parts in the tab and frees older, unused detail after an idle period or when the tab goes into the background. A later visit may need to unpack some parts again.
 
-The [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) has a wider middle on both sides. Get the updated STLs from the viewer. The v2.0.0 archives contain the earlier shape. [Compare the two versions and see the clearance checks](docs/PILLARS.md).
+The [door cladding](https://zouvier.github.io/polestar-2/#parts?q=door%20cladding) follows each door opening. The outer tail lamp covers now have separate dark edges that follow the rear quarters. [Compare the panel joints and see the measurements](docs/PANEL-JOINTS.md). The online viewer has the revised parts. The v2.0.0 downloads keep the original shapes.
+
+The [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) has a wider middle on both sides. Get the updated STLs from the viewer. [Compare the two versions and see the clearance checks](docs/PILLARS.md).
 
 Open [Parts](https://zouvier.github.io/polestar-2/#parts) and browse eight vehicle areas, choose **By assembly** to see the complete groups, use **All parts** or choose [**Part numbers**](https://zouvier.github.io/polestar-2/#parts?status=numbered) to scroll through the reference list. Search by name, internal ID or reference. Try [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim), [3168 8222](https://zouvier.github.io/polestar-2/#parts?q=3168%208222) for the windscreen or [32134984](https://zouvier.github.io/polestar-2/#parts?q=32134984) for the four candidate Performance wheel caps.
 

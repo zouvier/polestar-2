@@ -70,8 +70,10 @@ void sill(Slots& add){
     add.push_back({plane(vehicle,0),rect(-353.,705.8,353.,719.39,2.4,4),4516.93,4519.25});
     for(bool left:{false,true}){
         auto f=buffer(left);
+        // Carry the inclined seat past the ferrule towards the jamb web.
+        // The inferred shoulder ends at |Y| = 547, short of the 551 lip turn.
         add.push_back({plane(f,2),roundCorners({{-20.,-13.},{-13.,-20.},{23.,-20.},
-                       {26.,-16.},{26.,16.},{23.,20.},{-13.,20.},{-20.,13.}},5.,4),-3.72,-1.34});
+                       {26.,-16.},{26.,36.},{23.,40.},{-13.,40.},{-20.,33.}},5.,4),-3.72,-1.34});
         // Fold the lip back into the lower jamb below the access trim.
         // The short cross web takes the washer on the screw axis.
         auto t=screwFrame(left);
@@ -286,8 +288,11 @@ void shoulders(Parts& out,bool left){
     Detail r{std::string("Apron corner carrier")+suffix(left),Sill,wing(left),{},{},{}};
     // 3166365x corner family. The arch toe, window and lamp shelf
     // belong to the removable cover in the 2024 takeoff views.
-    r.y.extrude(roundCorners({{21.,698.},{69.,702.3},{130.,704.45},{163.,708.},
-                 {189.,716.4},{211.,728.9},{279.,782.6},{316.,810.9},{393.,811.8},
+    // Extend the toe over the arch screw, below the quarter flange.
+    r.y.extrude(roundCorners({{21.,698.},{-1.,704.},{-1.,712.42},{10.,712.42},
+                 {14.,716.3},{46.,717.8},{50.,715.5},{53.,701.1},{69.,702.3},
+                 {130.,704.45},{163.,708.},{189.,716.4},{211.,728.9},{279.,782.6},
+                 {316.,810.9},{393.,811.8},
                  {393.,798.},{331.,786.},{315.,753.},{312.,704.},{279.,697.},
                  {248.,679.},{244.,636.},{183.,627.},{180.,593.},{208.,551.},
                  {223.,442.},{175.,442.},{158.,486.},{127.,542.},{87.,607.}},
@@ -297,9 +302,9 @@ void shoulders(Parts& out,bool left){
     window(r.y,roundCorners({{247.,719.},{287.,742.},{289.,767.},{250.,737.}},
                             4.,3),12.,30.); // clearance around the top guide below
     window(r.y,rect(191.96,473.44,200.78,482.56,1.01,4),10.,27.);
-    auto bead=[&](P p,P q,double h=13.46){
+    auto bead=[&](P p,P q,double h=13.46,double end=22.81){
         P d=normalize(P{q.y-p.y,p.x-q.x})*1.19;
-        r.y.extrude({p-d,p+d,q+d,q-d},h,22.81);
+        r.y.extrude({p-d,p+d,q+d,q-d},h,end);
     };
     Poly rim{{32.,694.},{84.,624.},{145.,531.},{178.,449.},{216.,449.},
           {201.,550.},{173.,593.},{177.,636.},{240.,642.},{244.,689.},
@@ -324,6 +329,40 @@ void shoulders(Parts& out,bool left){
                          p(8.26,2.19)},24.65,30.26);
         }
     }
+
+    // Turn the carrier toward the cover between the tab seats. The
+    // channel follows the model hems. Its section and reach are estimates.
+    auto fold=[&](P p,P q){bead(p,q,23.,35.7);};
+    fold({40.,706.},{49.,706.35});fold({96.,702.1},{105.,702.5});
+    fold({155.,705.7},{180.,712.2});fold({180.,712.2},{216.,731.1});
+    fold({284.,785.2},{314.,808.1});fold({314.,808.1},{335.,809.6});
+    // Leave 2 mm at each end of a tab and 0.60 mm vertically over it.
+    auto relief=[](int i,double side){
+        const auto& s=seats[i];
+        return s.at((s.half+2.)*side,-1.44);
+    };
+    r.y.extrude(roundCorners({{39.,717.5},{122.,721.1},{126.,718.5},{163.,721.9},
+        {175.,728.3},{193.,735.3},{218.,750.4},{249.,772.45},{289.,805.13},
+        {315.,824.},{330.,829.3},{352.,829.4},{352.,820.3},{338.,820.1},
+        {338.,807.1},{314.,805.3},{282.,781.2},relief(2,1.),relief(2,-1.),
+        {218.,729.4},{181.,709.9},{153.,702.6},relief(1,1.),relief(1,-1.),
+        {107.,700.1},{94.,699.5},relief(0,1.),relief(0,-1.),{54.,702.6},
+        {39.,702.}},1.45,3),34.2,36.6);
+    // Return the lip over the three side tabs, clear of the barb windows.
+    // Increase its vertical section on the diagonal to follow the incline.
+    Poly lip{{40.,707.5},relief(0,-1.),relief(0,1.),relief(1,-1.),relief(1,1.),
+        {167.,716.8},{181.,721.1},{194.,726.9},{207.,733.92},relief(2,-1.),
+        relief(2,1.),{300.,806.1},{313.,814.65},{323.,818.31},{338.,819.96},{349.,820.15}};
+    for(int i=int(lip.size())-1;i>=0;--i){
+        double t=lip[i].x;
+        double rise=ease((t-161.)/58.)*ease((330.-t)/40.);
+        lip.push_back(lip[i]+P{0.,3.1+1.2*rise});
+    }
+    r.y.extrude(lip,35.32,52.);
+    // Trim the free edge in plan inside the rolled bumper hem.
+    window(r.z,plan({{37.,38.},{52.,43.6},{72.,48.1},{96.,50.5},{124.,51.},
+        {155.,50.25},{219.,46.15},{260.,43.57},{284.,42.64},{321.,41.87},
+        {353.,41.1},{353.,55.},{37.,55.}}),699.,825.);
     for(bool high:{false,true})capture(r,out,left,high);
     out.push_back(std::move(r));
 }

@@ -1,3 +1,4 @@
+#include "optic_details.hpp"
 #include "roof_plan.hpp"
 #include "screen_drive.hpp"
 #include "p2/closures.hpp"
@@ -268,6 +269,38 @@ Loop panoramaBead(V p,V extension,double depth) {
     }
     return profile;
 }
+// Turn a short rib under the windscreen foot. It sweeps inward at the
+// upper post and flares only below the underside of the rail. Estimated
+// free rubber section, in body mm. Keep the outside bead and glass seat.
+void postReturn(Loop& profile,V p,bool side){
+    constexpr size_t toe=14;
+    const V root=profile.at(toe);
+    const double hand=std::copysign(1.,p.y);
+    const double t=side?clamp((p.x-1881.)/22.)*ease((1935.-p.x)/12.):0.;
+    const double flare=mix(9.75,10.,ease((p.x-1886.)/17.))*ease((1919.-p.x)/12.);
+    const double inset=2.5*ease((p.x-1910.)/10.);
+    // Lateral offset and depth fraction. Both sides share the main
+    // stations through the turn. Weld inactive stations to the old toe.
+    constexpr std::array<P,19> roll{{
+        {-4.4,0.},{-4.,.03},{-3.8,.12},{-3.72,.25},{-3.65,.40},
+        {-3.55,.55},{-3.4,.72},{-3.22,.90},{-2.92,.97},{-2.4,1.},
+        {-1.5,1.},{-.99,.97},{-.7,.90},{-.55,.72},{-.45,.55},
+        {-.36,.40},{-.31,.25},{-.25,.12},{-.15,.03}}};
+    // Open the inner wall below the shoulder to follow the bend
+    // into the header. Keep the outboard edge short of the fold.
+    const double heel=ease((p.x-1909.)/10.);
+    const double depth=17.+.5*ease((1903.-p.x)/10.)+1.5*ease((p.x-1903.)/6.)
+                       +.5*heel*ease((1928.-p.x)/6.);
+    const double bend=9.-.8*ease((1909.-p.x)/10.);
+    std::array<V,roll.size()> rib;
+    for(size_t i=0;i<roll.size();++i){
+        const double down=roll[i].y*depth;
+        double offset=flare*ease((down-2.)/bend)-inset;
+        offset+=heel*(i<10?-7.*ease((down-1.)/9.):.5*ease((down-8.)/10.));
+        rib[i]=root+V{0.,hand*(roll[i].x+offset)*t,-down*t};
+    }
+    profile.insert(profile.begin()+toe,rib.begin(),rib.end());
+}
 // Estimated free section of the moving rear window seal, in body mm.
 // The visible bead stays seated. Its shank carries a rounded foot below
 // the glass edge and folded sheet where the inner pressing runs out.
@@ -353,6 +386,7 @@ void gasket(Model& m,const Patch& panel,const GlassNet& net){
                 profile[j]+=(p+V{0.,i==1?q.x:-q.x,q.y}-profile[j])*w;
             }
         }
+        if(screen)postReturn(profile,p,i==1||i==3);
         if(net.name==backlight.name)rearGlassFoot(profile,p,extension,i==1||i==3);
         rings.push_back(profile);
     }
@@ -365,36 +399,18 @@ V wiperPivot(const Patch& g,bool driver){
     if(driver)return {start.x-10.4,start.y,start.z+19.5};
     return {1111.65,-86.,1004.5};
 }
-void stopLamp(Model& model){
-    // A detached 31698088 assembly shows a clear bar, a black edge and
-    // a broad hood under the glass. The dimensions here are inferred.
-    auto add=[&](std::string name,Mat mat,Solid s){
+struct StopMesh {
+    Model& model;
+    void add(std::string name,Mat mat,Solid s){
         model.add("Tail lamps","Liftback high stop "+name,mat,s,Print::Skip,
                   "Visual approximation of third lamp. No fastener datums");
-    };
-    auto across=[](const Poly& section,double width){
-        std::vector<Loop> rings;
-        for(int k=-26;k<=26;k++){
-            auto& r=rings.emplace_back();
-            double t=k/26.;
-            for(auto p:section)r.emplace_back(p.x-3.*t*t,t*width,p.y-1.7*t*t);
-        }
-        return loftRings(rings);
-    };
-    auto shade=roundCorners({{3619,-218},{3646,-216},{3716,-191},{3726,-166},
-            {3728,0},{3726,166},{3716,191},{3646,216},{3619,218}},12.,6);
-    auto height=[](P p){return V{p.x,p.y,1326.-.141*(p.x-3619.)-1.8*sqr(p.y/218.)};};
-    auto lip=drape(shade,13.,height,{0,0,4.8});
-    auto base=across(roundCorners({{3620,1349},{3630,1349},{3632,1329},
-                      {3644,1329},{3644,1323},{3620,1324}},2.),211.);
-    add("hood",Seal,lip+base);
-    add("lens",Lamp,across(roundCorners({{3633,1349},{3643,1346},{3646,1331},
-                 {3635,1331}},1.8),185.));
-    // Recessed light guide and an upper mounting rail are separate from
-    // the lens. Hardware is omitted where it is not visible.
-    add("light guide",DarkRed,across(roundCorners({{3631,1348},{3632,1348},
-                     {3633.7,1332},{3632.7,1332}},.35),181.));
-}
+    }
+    void hood(std::string name,Mat mat,const Poly& shade,V depth,const Bands& base){
+        auto lip=drape(shade,13.,optic::hoodTop,depth);
+        add(name,mat,lip+loftRings(base));
+    }
+    void bar(std::string name,Mat mat,const Bands& sections){add(name,mat,loftRings(sections));}
+};
 // Project the tape onto the rear header. Invert its plan coordinates on
 // the actual tensor surface, including the turn near either end of the fin.
 double roofHeight(P q){
@@ -539,7 +555,8 @@ void addGlazing(Model& model,const Skin& skin){
         "Approximate housing under ceramic apertures. No optical alignment or mounting data");
     // The last entry can be a pillar trim. Keep heater tracks tied to the glass.
     const auto rear=sheet(backlight);
-    stopLamp(model);
+    StopMesh stop{model};
+    optic::highStop(stop);
     for(int i=0;i<13;i++){
         Loop line;
         for(int j=0;j<=56;j++)line.push_back(at(rear,{mix(.066,.934,j/56.),.207+.056*i},-5.38));

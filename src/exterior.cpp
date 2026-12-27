@@ -1,6 +1,8 @@
 #include "p2/mirrors.hpp"
 #include "p2/pack_modules.hpp"
 #include "pack_pumps.hpp"
+#include "body_lamp_lead.hpp"
+#include "lid_lamp_lead.hpp"
 #include "p2/pulls.hpp"
 #include "p2/model.hpp"
 #include "p2/panels.hpp"
@@ -73,6 +75,8 @@ Model buildExterior(const Skin& skin){
     addClosures(m,skin);addStructure(m,skin);
     lowerTrim(m,skin);addGlazing(m,skin);mirrors::add(m);pulls::add(m);
     addCompartments(m,skin);emblems(m,skin);forebody(m,skin);
+    pod::addBodyLeads(m);
+    pod::addLidLeads(m);
     return m;
 }
 } // namespace p2

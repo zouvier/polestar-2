@@ -824,6 +824,24 @@ struct Study {
             put("bridge",Graphite,cleaned(tray-post(8.5,610.,640.,0.,0.)));
             put("bridge insert",Chrome,tubeWall(5.,7.35,top-31.,625.).Transform(vertical));
 
+            // An inferred centre post and lower seat in the existing sleeve.
+            // Recess both faces to clear its projecting ends. The lower lip
+            // faces the eye, inside the wider drive bridge opening. The post
+            // follows this bore only. No thread, locking or OE identity.
+            auto centre=[&](const string& name,Mat mat,const Solid& shape){
+                m.add("Subframes","Front Drive shelf centre "+name+suffix,mat,
+                      move(shape.Transform(vertical)),Print::Skip,
+                      "Inferred display joint in the model bore. No thread, retention or verified part match");
+            };
+            const double toe=top-31.;
+            auto stem=ring({{0.,toe-11.2},{3.7,toe-11.2},{4.6,toe-10.3},
+                  {4.6,625.3},{7.8,625.3},{7.8,624.2},{10.6,624.2},{11.,624.6},
+                  {11.,626.4},{10.5,626.9},{0.,626.9}},56);
+            auto cap=ring({{0.,626.2},{8.6,626.2},{8.6,631.6},{7.6,632.6},{0.,632.6}},6);
+            centre("post",Alloy,stem+cap);
+            centre("seat",Graphite,ring({{5.,toe-9.2},{9.7,toe-9.2},{10.6,toe-8.3},
+                  {10.6,toe+6.1},{7.8,toe+6.1},{7.8,toe-.3},{5.,toe-.3}},56));
+
             auto rest=gate(roundCorners({{308.,602.2},{364.,602.2},{373.,590.},{380.,545.},
                       {414.,545.},{414.,553.},{390.,553.},{382.,598.},{369.,610.},{308.,610.}},4.),864.,966.);
             for(double x:{876.,949.}){

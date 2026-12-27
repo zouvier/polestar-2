@@ -1,4 +1,5 @@
 #include "p2/shocks.hpp"
+#include "liner_flap.hpp"
 #include "p2/surface.hpp"
 #include <cmath>
 #include <stdexcept>
@@ -225,9 +226,10 @@ void passages(const std::string& name,std::vector<openings::Hole>& holes){
         holes.push_back({{f.hole.x,(f.washer-12.)*s,f.hole.y},{0.,s,0.},3.57,28.,48});
 }
 std::vector<Stud> clips(){
-    std::vector<Stud> studs;
+    std::vector<Stud> studs,seats;
     for(auto s:locations){
-        std::string label=s.hole.x<3550.?"Rear liner forward ":"Rear liner aft ";
+        bool forward=s.hole.x<3550.;
+        std::string label=forward?"Rear liner forward ":"Rear liner aft ";
         auto f=s.washer;
         Stud screw{label+"flap screw",Brake,s.hole,{}};
         screw.form.turn({{0.,s.tip},{2.,s.tip},{2.7,s.tip+2.},{2.7,f-.65},{3.1,f},
@@ -242,15 +244,19 @@ std::vector<Stud> clips(){
         isolator.form.turn({{3.47,a},{6.8,a},{7.35,a+.4},{7.35,a+1.57},
               {6.35,a+1.87},{6.35,b-1.87},{7.35,b-1.57},{7.35,b-.4},
               {6.8,b},{3.47,b}},64);
+        flap::seats(isolator,seats,label,f,a,b,forward);
         studs.push_back(isolator);
     }
+    studs.insert(studs.end(),seats.begin(),seats.end());
     return studs;
 }
 void addClips(Model& m){
     for(const auto& fastener:clips()){
         auto shape=profile::mesh(fastener.form).Translate({fastener.hole.x,0.,fastener.hole.y});
         m.both("Wheel wells",fastener.name,fastener.finish,shape,Print::Skip,
-            "Liner flap retainer study. No measured holes, thread or retention specification");
+            fastener.name.ends_with("screw")?
+            "Liner flap retainer study. No measured holes, thread or retention specification":
+            "Estimated liner flap support. Smooth passages and spaced pads. No verified fit or retention");
     }
 }
 

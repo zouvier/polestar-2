@@ -1,4 +1,6 @@
 #include "seat_trim.hpp"
+#include "belt_bridge.hpp"
+#include "belt_mesh.hpp"
 #include "seat_returns.hpp"
 #include "p2/surface.hpp"
 
@@ -11,9 +13,10 @@ namespace {
 constexpr auto basis="WeaveTech donor shape study. Trial seating and buckle positions, no surveyed hardware";
 constexpr auto zinc="Donor seat study with Zinc Nappa photo returns. Inferred trim and buckle positions";
 constexpr double mid=tracks::mid;
-constexpr double rakeX=.219;
-constexpr double hinge=2274., level=411.;
-double rail(double z){ return hinge+(z-level)*rakeX; }
+using belt::rakeX;
+using belt::hinge;
+using belt::level;
+using belt::rail;
 V atBack(double depth,double y,double z){return {rail(z)+depth,y,z};}
 Solid rake(Solid part){
     return part.Transform({{1.,0.,0.},{0.,1.,0.},{rakeX,0.,1.},{rail(0.),0.,0.}});
@@ -607,9 +610,8 @@ std::vector<tracks::Member> trimFittings(){
 namespace {
 // Each post, guide and stepped blind socket shares one raked axis.
 // The radii describe horizontal sections of the model.
-constexpr double postX=-24.5,postOffset=51.;
 Solid post(int side,double radius,double bottom,double top){
-    return prism(ellipse({postX,side*postOffset},{radius,radius},44),bottom,top-bottom);
+    return belt::post<belt::MeshTools>(side,radius,bottom,top);
 }
 void frame(const Seat& seat){
     // Open pressed channels, a low stretcher and a pierced upper receiver.
@@ -632,13 +634,9 @@ void frame(const Seat& seat){
     }
     // Neck plate, pressed apertures above and below the gap. Stays
     // continue through individual collars instead of ending in mid-air.
-    auto neck=[](double z){
-        auto plate=box({postX,0.,z},{18.5,128.,3.});
-        for(int s:{-1,1})plate-=post(s,8.3,z-4.,z+4.);
-        return rake(plate);
-    };
-    seat.part("Restraint lower bridge",Graphite,neck(935.));
-    seat.part("Restraint upper bridge",Graphite,neck(960.));
+    belt::bridges<belt::MeshTools>([&](const char* name,Mat finish,const Solid& plate){
+        seat.part(name,finish,plate);
+    });
     auto neckRoll=roundedPlate(rect(-34.8,-62.,-15.2,62.,4.),1040.,1046.5,2.,4);
     for(int s:{-1,1}){
         auto ferrule=(post(s,7.75,929.,1048.9)+post(s,11.9,1048.45,1054.))-post(s,5.88,928.,1055.);

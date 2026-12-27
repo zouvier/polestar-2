@@ -29,7 +29,20 @@ constexpr Probe views[]{
     {1659.197,486.719,-.6,.6,1070.,false},
     {1957.7834992,608.3098399,-.8,.25,1366.,false},
     {1959.721,611.887,-.8,0.,1345.,true},
-    {1961.484,611.625,-.8,0.,1346.,true}
+    {1961.484,611.625,-.8,0.,1346.,true},
+    // Along the upper post into the underside of the seal.
+    {1971.3,608.5,-1.35,.15,1336.,false},
+    // Approach the inner wall from below, then graze the outer roll.
+    {1976.375,605.875,-1.5,0.,1347.,false},
+    {1975.625,607.125,-1.5,-.15,1344.,false},
+    {1960.6875,612.5625,-.9,0.,1329.,false},
+    // Bracket the lower roll and the forward end of the post return.
+    {1972.1,608.8,-1.2,.20,1327.,false},
+    {1971.8,608.6,-1.2,.225,1327.,false},
+    {1964.2,610.3,-1.4,.225,1332.,false},
+    {1965.2,610.9,-1.45,.20,1332.,false},
+    {1966.2,610.2,-1.45,.225,1332.,false},
+    {1967.7,609.9,-1.5,.225,1332.,false}
 };
 void check(bool ok,std::string reason){
     if(!ok)throw std::runtime_error(reason);
@@ -43,6 +56,14 @@ void inspect(const Model& model,const Solid& plate){
         const std::string side=hand<0?" L":" R";
         auto& cover=get(model,"A pillar applique"+side);
         check(rubber.MinGap(cover,3.)>1.54,"Crowded post"+side);
+        // The open side seam beyond the return must stay clear.
+        const Probe seam{1962.125,597.625,0.,.75,1332.,false};
+        check(rubber.RayCast(seam.at(hand,1450.),seam.at(hand,seam.level)).empty(),
+              "Closed side seam"+side);
+        const auto& end=views[std::size(views)-1];
+        auto notch=box(end.at(hand,end.level),{22.,12.,14.});
+        auto cut=(rubber-notch).RayCast(end.at(hand,1450.),end.at(hand,950.));
+        check(cut.empty(),"Missed cut in post return"+side);
         for(auto probe:views){
             const auto& body=probe.fold?plate:rubber;
             auto name=(probe.fold?"metal":"rubber")+side+" at "+std::to_string(probe.x);
@@ -56,6 +77,14 @@ void inspect(const Model& model,const Solid& plate){
             for(auto piece:{&glass,&cover,probe.fold?&rubber:&plate})
                 check(piece->RayCast(a,top).empty(),"Masked probe on "+name);
             std::cout<<name<<" Z "<<top.z<<" chord "<<length(top-base)<<'\n';
+        }
+        // At the tangent the line just crosses the rounded shoulder.
+        // This is a silhouette check. The deeper cuts below test thickness.
+        for(double x:{1964.859375,1964.921875}){
+            const Probe edge{x,610.578125,-1.45,.225,1329.5,false};
+            auto hits=rubber.RayCast(edge.at(hand,1450.),edge.at(hand,950.));
+            check(hits.size()==2&&std::abs(hits.front().position.z-edge.level)<.5,
+                  "Missed post shoulder"+side);
         }
     }
 }

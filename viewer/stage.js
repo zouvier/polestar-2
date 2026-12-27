@@ -377,6 +377,7 @@ export function viewport(onPick,onMove,onFail){
       draw();
     },
     marker(mesh){marker=mesh?mesh.geometry.boundingBox.getCenter(vec()):null;draw();},
+    framedOn(mesh){return !!mesh&&!manual&&focused===mesh;},
     get manual(){return manual;},
     get underneath(){return camera.position.y<-.05;},get view(){return activeView;},get projection(){return projection;},
     stats(){return {...light.counts(),

@@ -197,5 +197,6 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
       details.append(browse);box.append(details);
     }else box.append(node("small","No wiring drawing linked"),browse);
   }
-  return {setup,active,open,escape,focusSearch,failedPick,resume,inspector};
+  const isOrigin=id=>active()&&selection?.id===id;
+  return {setup,active,open,escape,focusSearch,failedPick,resume,inspector,isOrigin};
 }

@@ -178,7 +178,10 @@ try{
       if(!await el("#partWiring details[open]").count())await pick("#partWiring summary");
       await pick("#partWiring button");assert.deepEqual(await pages(),[38,129]);
       await pick("#wiringBack");assert.equal(await el("#search").inputValue(),bar);
-      if(touch)await wheelReturn(page,entry,pick,wait);
+      if(touch){
+        await socketReturn(page,pick,wait);
+        await wheelReturn(page,entry,pick,wait);
+      }
       assert.deepEqual(errors,[]);
       console.log(label,offline?"offline":"streamed",rows.length,"device rows,",fuseRows.length,"fuse references, restored scroll",before,"px,",blocks.length,"blocks, no errors");
     }catch(e){
@@ -187,6 +190,64 @@ try{
     }finally{await context.close();}
   }
 }finally{await browser.close();}
+
+// A drawer resize can recenter the preview with the part's padding. Check
+// the rendered footprint on Back before comparing it with Frame visible.
+async function socketReturn(page,pick,wait){
+  const id="cargo-rear-floor-loom-socket",row='[data-page="95"] [data-device="94/541"] [data-model="'+id+'"]';
+  const el=s=>page.locator(s),state=()=>page.evaluate(()=>p2Inspect());
+  await el("#search").fill("");
+  for(const size of [{width:320,height:568},page.viewportSize()]){
+    await page.setViewportSize(size);
+    await pick("#assemblyShortcut");await el("#assemblyQuery").fill("32266081");
+    await pick('#assemblyResults [data-position="1"] [data-unit-view]');
+    assert.equal((await state()).isolated?.field,"unit");
+    await pick("#assemblyBack");await pick("#wiringShortcut");await el("#wiringQuery").fill("95");
+    await el(row).evaluate(b=>b.scrollIntoView({block:"center"}));
+    const top=await el("#scroll").evaluate(e=>e.scrollTop);
+    await pick(row);
+    const part=await state();
+    assert(part.selected===id&&part.accents===1&&!part.isolated&&part.projection==="ortho");
+    const capture=await page.evaluateHandle(()=>{
+      const stage=document.getElementById("stage"),car=document.getElementById("car");
+      let frame;
+      // Read the canvas before WebGL discards its drawing buffer.
+      const observer=new MutationObserver(()=>{
+        const w=car.clientWidth,h=car.clientHeight,ctx=new OffscreenCanvas(w,h).getContext("2d");
+        ctx.drawImage(car,0,0,w,h);
+        const pixels=ctx.getImageData(0,0,w,h).data;
+        let count=0;
+        for(let i=3;i<pixels.length;i+=4)if(pixels[i]>=128)count++;
+        frame={number:stage.dataset.frames,count,area:w*h};
+      });
+      observer.observe(stage,{attributes:true,attributeFilter:["data-frames"]});
+      return async stop=>{
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
+        if(stop)observer.disconnect();
+        return frame?.number===stage.dataset.frames?frame:null;
+      };
+    });
+    await pick("#back");
+    const back=await capture.evaluate(read=>read(false)),car=await state();
+    assert(back&&back.count>1000&&back.count<back.area*.9,JSON.stringify(back));
+    assert(car.mode==="car"&&!car.selected&&!car.isolated&&!car.accents&&car.projection===part.projection);
+    assert(Math.hypot(...car.target.map((v,i)=>v-part.target[i]))>100);
+    assert(await el(row).evaluate(b=>document.activeElement===b));
+    assert.equal(await el("#scroll").evaluate(e=>e.scrollTop),top);
+    await page.keyboard.press("f");await wait();
+    const fit=await capture.evaluate(read=>read(true));
+    await capture.dispose();
+    const fitted=await state();
+    assert(Math.hypot(...car.target.map((v,i)=>v-fitted.target[i]))<.01);
+    assert(fit&&fit.number!==back.number&&Math.abs(fit.count-back.count)<fit.count*.01,JSON.stringify({back,fit}));
+    await pick(row);await pick("#turnRight");
+    const manual=await state();
+    await pick("#back");
+    const kept=await state();
+    assert.deepEqual(kept.camera,manual.camera);assert.deepEqual(kept.target,manual.target);
+    await pick("#wiringBack");
+  }
+}
 
 // A wheel change rebuilds Wiring while its results are behind the detail.
 async function wheelReturn(page,entry,pick,wait){

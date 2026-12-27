@@ -125,11 +125,12 @@ add_test(NAME print_archive_contract COMMAND p2_print_archive)
 
 # Independent checks on reconstructed attachment interfaces.
 foreach(fixture IN ITEMS tray_seats tray_sides lamp_seats fan_seats tray_edge pull_seats door_loom
-    antenna_seat liftback_gutter gate_foot screen_return sash_return rear_strap
-    blade_roots tray_draws screen_post paint_return hood_roll
+    drive_shelf
+    antenna_seat liftback_gutter gate_foot screen_return sash_return rear_strap plate_light
+    blade_roots tray_draws screen_post paint_return hood_roll liner_flap
     door_wall rear_cushion lift_stop pickup_guide display_posts socket_seats release_light display_path steering_tip
     heel_pocket heel_web heel_interchange rear_parking_transition
-    expansion_tank pack_pumps drive_pump charge_slide drive_outputs rear_roll rear_receiver)
+    expansion_tank pack_pumps drive_pump charge_slide drive_outputs rear_roll rear_receiver cargo_support extension_keeper)
   add_executable(p2_${fixture} tests/${fixture}.cpp)
   target_link_libraries(p2_${fixture} PRIVATE p2core)
   add_test(NAME ${fixture}_contract COMMAND p2_${fixture})

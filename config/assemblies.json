@@ -525,9 +525,9 @@
     "system": "Body & interior",
     "sheet": "zderzak-przedni-elementy-nadwozia-p-033108601400-20900c8af8a48754d",
     "relation": "variant",
-    "near": ["smartzone-smartzone-face", "front-bumper-intake-louvre-1", "front-bumper-front-flank-sensor-saddle-l", "front-bumper-fog-bezel-l", "front-bumper-fog-lamp-l"],
+    "near": ["smartzone-smartzone-face", "front-bumper-intake-louvre-1", "front-bumper-front-flank-sensor-sleeve-l", "front-bumper-fog-bezel-l", "front-bumper-fog-lamp-l"],
     "wiring": [126],
-    "note": "The drawing shows an open grille. The MY24 SmartZone is closed. Only the right tow-eye cap at position 12 has a direct match. Check the finish. The lower intake, sensor support and fog area provide context only.",
+    "note": "The drawing shows an open grille. The MY24 SmartZone is closed. Only the right tow-eye cap at position 12 has a direct match. Check the finish. The lower intake, sensor sleeve and fog area provide context only. Position 22 lists different covers for JT02 and JT01.",
     "shared": {"39795011": ["12"]},
     "targets": {
       "12": {

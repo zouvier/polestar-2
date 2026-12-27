@@ -2,9 +2,12 @@
 #include <manifold/cross_section.h>
 #include "p2/contact.hpp"
 #include "p2/openings.hpp"
+#include "optic_products.hpp"
 #include "../src/fascia_retention.hpp"
 #include "../src/roof_return.hpp"
 #ifdef P2_HAS_STEP
+#include "belt_products.hpp"
+#include "brake_cad_test.hpp"
 #include "mount_cad.hpp"
 #endif
 #include <algorithm>
@@ -616,6 +619,7 @@ void vehicleCad(const Skin& skin,const Setup& setup,const fs::path& dir){
     // The free-radius circles in the layout reach 7 mm below ground.
     near(layout.at("min_mm")[2],-7);near(layout.at("max_mm")[2],1473);
     const auto& module=checked("body-and-discs.step");
+    opticTest::check(cad,module.at("products"),item.at("products"));
     const auto outside=reopen(dir/"body-and-discs.step",module);
     const auto stock=writeWheelCad(dir/"factory20-wheels.step",setup);
     reopen(dir/"factory20-wheels.step",stock);
@@ -642,6 +646,9 @@ void vehicleCad(const Skin& skin,const Setup& setup,const fs::path& dir){
         require(owners==1&&std::count(bodyNames.begin(),bodyNames.end(),label)==1&&
                 std::count(names.begin(),names.end(),label)==1,"Duplicate or missing opener lamp");
     }
+    beltTest::check(cad,bodyNames,names);
+    for(std::string file:{"post-belt.step","belt-bridges.step"})reopen(dir/file,checked(file));
+    brakeCadTest::check(cad,bodyNames,names);
     const auto body=reopen(dir/"base-envelope.step",checked("base-envelope.step"));
     require(body["solids"]==1,"Separate bare STEP body");
     const auto rear=reopen(dir/"rear_disc_reference.step",checked("rear_disc_reference.step"));

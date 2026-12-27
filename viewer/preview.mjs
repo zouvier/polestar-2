@@ -315,6 +315,20 @@ function simplifyPart(r,geo,extended,precise,foot){
     fixSlivers(retry,grid,normal.array.map(v=>Math.round(127*v)/127));
     return retry;
   }
+  // A split normal separates the faces of a slotted post cover or folded
+  // belt. Even a small collapse across it can join two sides of the shell.
+  const post=/-door-b-post-applique-[lr]$/.test(id);
+  if(post||/-gold-webbing-[lr]$/.test(id)){
+    const normals=normal.array.map(v=>Math.round(127*v)/127);
+    const shell=closedEuler(geo.index.array,position.array);
+    if(Number.isFinite(shell)&&(deviationArea(fast,grid,normals,null,.1)||closedEuler(fast,grid)!==shell)){
+      // Preserve split normals. Track the post roll in plan (X/Z,
+      // 0.35 mm limit) and the belt bends in all three axes (2 mm).
+      const retry=simplifyTo(grid,post ? [.01,0,.01] : .15,[],null,target,post ? .00035 : .002);
+      if(retry.length&&retry.length<=Math.min(r.i/5,fast.length+3*512)&&
+         !deviationArea(retry,grid,normals,null,.1)&&closedEuler(retry,grid)===shell)return retry;
+    }
+  }
   // Thin pocket returns can fold below the area threshold. Pin the first
   // pass vertices to keep the silhouette and allow 90 more faces per side.
   if(pocket.test(id)){
@@ -365,7 +379,28 @@ function simplifyPart(r,geo,extended,precise,foot){
   // Try preserving seams on thin parts. Bound the per-part increase to
   // keep large perforated pieces from dominating the initial download.
   const alt=simplifyTo(grid,.01,["Regularize"]);
-  return alt.length<=fast.length+3*5500&&deviationArea(alt,grid,normal.array)<error ? alt : fast;
+  const chosen=alt.length<=fast.length+3*5500&&deviationArea(alt,grid,normal.array)<error ? alt : fast;
+  if(chosen===alt&&/-door-inlay-web-[lr]$/.test(id)){
+    // The dense fallback can fold the narrow ribs behind the door pad.
+    // Accept a replacement only if it reduces both faces and vertices.
+    const shell=closedEuler(geo.index.array,position.array);
+    const normals=normal.array.map(v=>Math.round(127*v)/127);
+    const valid=web=>{
+      if(!web.length||web.length>=alt.length||web.length>r.i/3)return false;
+      fixSlivers(web,grid,normals,.3);
+      return !deviationArea(web,grid,normals,null,.3)&&closedEuler(web,grid)===shell&&
+        new Set(web).size<new Set(alt).size;
+    };
+    if(Number.isFinite(shell)){
+      // Track the vertical ribs in plan at 0.05 mm. If the wall still
+      // folds, weight all three normal axes on the displayed grid.
+      const ribs=simplifyTo(position.array,[.01,0,.0025],["Permissive"],null,target,.00005);
+      if(valid(ribs))return ribs;
+      const web=simplifyTo(grid,.02,["Permissive"],null,target,.000075);
+      if(valid(web))return web;
+    }
+  }
+  return chosen;
 }
 
 // Long strips jump between their two edges. Start each compact triangle

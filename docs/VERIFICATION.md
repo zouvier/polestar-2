@@ -1,27 +1,27 @@
 # V2 verification record
 
-Use this record with a [local build](../README.md#generate-the-viewer-and-verify-the-set). The last checked [Pages deployment](https://zouvier.github.io/polestar-2/) was [PR #16](https://github.com/zouvier/polestar-2/pull/16). The [v2.0.0 downloads](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) retain their [original checks](#v200-stock-assembly). Measurements below describe the reconstruction. Physical fit remains unverified.
+Use this record with a [local build](../README.md#generate-the-viewer-and-verify-the-set). The [hosted viewer](https://zouvier.github.io/polestar-2/) can run a different revision. The [v2.0.0 downloads](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) retain their [original checks](#v200-stock-assembly). Measurements below describe the reconstruction. Physical fit remains unverified.
 
 [Print and CAD](#stock-assembly-and-display-print) · [Motion limits](#clearance-and-movement-limits) · [Seams](#seams-and-roof-openings) · [Related units](#related-assembly-views) · [Parking looms](#parking-sensor-harnesses) · [Wiring](#wiring-lookup) · [Catalog](#part-number-lookup) · [Repeat the checks](#repeating-checks)
 
 ## Stock assembly and display print
 
-The stock `vehicle.glb` has **5,599 parts in 129 assemblies** and **24,607,452 triangles**. The layers contain 3,786 exterior parts, 1,565 cabin parts and 248 wheel and brake parts. All 5,572 previous IDs remain. Join files by `component_id`. Row positions can change.
+The stock `vehicle.glb` has **5,634 parts in 129 assemblies** and **24,722,272 triangles**. The layers contain 3,809 exterior parts, 1,577 cabin parts and 248 wheel and brake parts. All 5,599 previous IDs remain. Join files by `component_id`. Row positions can change.
 
-Each door gains a [cable jacket and three saddles](STRUCTURE.md#striker-latch-and-release). These 16 pieces move with the doors, bringing the total to 1,701 moving parts on 61 tracks. The [seven new front and four new rear parking loom parts](#parking-sensor-harnesses) stay fixed in normal motion. **Explode** uses separate display paths.
+The 35 additions are [12 cargo floor pieces](CABIN.md#cargo-floor-section), [four front extension keepers, four drive shelf parts and three plate light bridges](STRUCTURE.md#mounting-holes-and-fasteners), [eight rear liner seats](STRUCTURE.md#rear-damper-protection-and-access) and [four lamp leads](#rear-lamp-leads). Of the additions, only the two upper lamp leads move on a track. They follow the liftback. In all, 1,703 parts move on 61 tracks. **Explode** uses separate display paths.
 
-Another 15 parts changed shape under their existing IDs. They are ten [rear license plate parts](STRUCTURE.md#mounting-holes-and-fasteners), the rear loom takeoff, tail and plug and two [inner front seat lift pins](CABIN.md#how-the-rails-were-reconstructed). The two front seat trays gained candidate references without a shape change.
+Twelve existing meshes changed shape. They are the hood, liftback, windshield seal, four extension pins, four flap spacers and plate light cassette. Only the shading changed on the roof leading panel and the two rear quarter and roof rail panels.
 
-The checked local `--no-step` export used the US MY24 left-hand-drive Long range Dual motor with Pilot, Plus and Performance, `factory20` wheels, Magnesium paint and Zinc Nappa. The SHA-256 of `vehicle.glb` was `7cefe31398e7a33da5e41721d72f66baf14c8ad1de2006e40906c4629b59a70a`. The model and viewer can be generated separately. Use matching input files.
+The checked local `--no-step` export used the US MY24 left-hand-drive Long range Dual motor with Pilot, Plus and Performance, `factory20` wheels, Magnesium paint and Zinc Nappa. The SHA-256 of `vehicle.glb` was `c655f4c2b3ead033107cec8da27b8099461ac891d1cc3c3e781b93c7248acdbd`. The model and viewer can be generated separately. Use matching input files.
 
 | File or check | What it shows |
 | --- | --- |
-| `parts/P2-assembled-mm.3mf` | One build item groups 5,599 mesh objects in 129 assemblies. Keep their installed positions in millimeters. The mesh `partnumber` is the model ID. To try another wheel setup, replace all 248 stock wheel and brake parts with one 244-part set from `parts/wheels/`. That gives 5,595 parts. |
-| Component STLs | `parts/stl/` contains 5,599 stock files. The three alternate sets under `parts/wheels/` add 732 files for a total of 6,331 component STLs. Use millimeters and preserve the common origin. |
+| `parts/P2-assembled-mm.3mf` | One build item groups 5,634 mesh objects in 129 assemblies. Keep their installed positions in millimeters. The mesh `partnumber` is the model ID. To try another wheel setup, replace all 248 stock wheel and brake parts with one 244-part set from `parts/wheels/`. That gives 5,630 installed parts. The alternate 3MFs contain only the replacement layers. |
+| Component STLs | `parts/stl/` contains 5,634 stock files. The three alternate sets under `parts/wheels/` add 732 files for a total of 6,366 component STLs. Use millimeters and preserve the common origin. |
 | `print/factory20-full-mm` and `print/factory20-1to24` | Each has an STL and a 3MF. The stock display model has one solid, fixed wheels and 314,244 triangles. Its spans including mirrors round to 4,606 × 1,985 × 1,473 mm at full size and 191.917 × 82.708 × 61.375 mm at 1:24. |
-| Display prints | All seven files in `print/` match the 5,572-part build byte for byte. The single solid omits the 27 additions. Use the [display check](../tools/validate.py) for scale and mesh checks. |
+| Display prints | All seven files in `print/` match the 5,599-part build byte for byte. The single solid omits the 35 additions. Use the [display check](../tools/validate.py) for scale and mesh checks. |
 
-The installed 3MF changed. Its SHA-256 is `b54bbbda6fff5fcfa49ea1629f6a4cf7220fafa13371eb98720b3377a1f79557`. The `volume_mm3` values in `parts/parts.csv` total 1,003,572,562 mm³ rounded to the nearest cubic millimeter. That sum covers the separate components. Use the display file and your slicer for a material estimate.
+The SHA-256 of the stock assembly 3MF is `1743df7c67c6e9cc9b043f5aa68e91a9a432d446446a59de1b58b3b0ffecffdd`. The `volume_mm3` values in `parts/parts.csv` total 1,004,515,105 mm³ rounded to the nearest cubic millimeter. That sum covers the separate components. Use the display file and your slicer for a material estimate.
 
 The [3MF archive test](../tests/print_archive.cpp) checks small packages and write failures. The [parts check](../tools/parts-check.py) compares STLs and assemblies with the GLBs. Use the [glTF checks](../viewer/glb-check.mjs) for the vehicle and layers and the [offline file check](../viewer/roundtrip.mjs) for STL readback. Agreement between digital files gives no manufacturing tolerance.
 
@@ -29,13 +29,13 @@ The [3MF archive test](../tests/print_archive.cpp) checks small packages and wri
 
 The 50 samples in the [local build](../tools/generate-set.sh) comprise 26 gauge files, ten surface files and 14 coupon files. The digital checks cover the four [right-side strips](MEASUREMENT.md#quick-field-check), both surface grids, both coupon pairs and all three US Letter pages in the [profile sheets](../tools/profiles.py) and [crease sheet](../tools/shoulders.py). Find them in `gauges/print-at-100-percent.pdf` and `gauges/door-creases.pdf`. Use the sheets from the same build. The small car illustrations can change even when the profile outlines match.
 
-In the preceding 5,572-part build, the four strips met their [directional gap targets](MEASUREMENT.md#read-the-gauge-offsets) on the installed STL and GLB meshes. All four gaps were smaller than requested against the smooth STEP faces. These comparisons use the strips at their model coordinates. The printed edges set no physical gap.
+In the earlier 5,572-part build, the four strips met their [directional gap targets](MEASUREMENT.md#read-the-gauge-offsets) on the installed STL and GLB meshes. All four gaps were smaller than requested against the smooth STEP faces. These comparisons use the strips at their model coordinates. The printed edges set no physical gap.
 
 The [left door sample](MEASUREMENT.md#compare-the-left-door-edges) keeps the gap between adjacent skin edges. In `parts/door-gap-proof/origin.json` the minimum separation over both crops is 2.220 mm rounded. Moving the pieces independently changes that gap.
 
-The [right door and hood coupons](MEASUREMENT.md#compare-a-pair-of-printed-surfaces) pair each surface with its inverse at zero designed gap. The [coupon check](../tools/coupon-check.py) compared each flat STL with its 3MF and repeated the test from the exported panel STL. Each pair covered 32,400 mm². The largest absolute difference between the halves stayed below 0.000002 mm on the door and 0.000004 mm on the hood. These are digital comparisons. No physical print was tested.
+The [right door and hood coupons](MEASUREMENT.md#compare-a-pair-of-printed-surfaces) pair each surface with its inverse at zero designed gap. The earlier [coupon check](../tools/coupon-check.py) compared each flat STL with its 3MF and repeated the test from the exported panel STL. Each pair covered 32,400 mm². The largest absolute difference between the halves stayed below 0.000002 mm on the door and 0.000004 mm on the hood. These are digital comparisons. No physical print was tested.
 
-All 14 coupon files and five left door sample files match the preceding build byte for byte. In that build, the triangles in both door edges and all four flat coupon halves matched between STL and 3MF. Agreement in a small sample cannot establish the shape of the rest of the hood.
+The 14 coupon files and five left door samples matched byte for byte between the 5,572-part and 5,599-part builds. The STL and 3MF triangles matched for both door edges and all four flat coupon halves in that comparison. Agreement in a small sample cannot establish the shape of the rest of the hood.
 
 The [contact test](../tests/contact.cpp) checks each coupon half independently. Rounding away shallow door bends changed the two volumes in opposite directions, so their sum could still pass. The [generator](../src/coupon.cpp) retains the bends and checks the exported precision.
 
@@ -43,15 +43,15 @@ The [display model](../src/print.cpp) combines the shells of the antenna hull be
 
 ### Native CAD and component meshes
 
-**Earlier CAD check.** The 5,572-part build produced 75 STEP files, 66 under `cad/` and nine test examples. The [reference test](../tests/tests.cpp) wrote 3,087 placed solids to `vehicle.step`. Its 3,088 `PRODUCT` records include the parent. The stock export above used `--no-step`.
+**Stock STEP check.** The [reference test](../tests/tests.cpp) wrote `cad/vehicle.step` separately from the `--no-step` model above. Open CASCADE reopened the millimeter AP214 file with **3,514 valid solids** and 210,383 faces. The solids represent 3,482 components, 24 door pull envelopes and eight tire or acoustic strip sections. **2,120 IDs have no native solid.**
 
-The earlier STEP labels matched 3,055 components, 24 envelopes for door pull parts and eight tire or acoustic strip sections. The other 2,485 IDs had no separate native product. These counts apply only to that build.
+`body-and-discs.step` contains 3,438 products, including 168 of the 172 brake parts. The stock wheel set adds 76. Each alternate wheel STEP has 72 products and excludes the brakes. Only the stock vehicle was checked as a complete STEP file. The [installed overlap check](#clearance-and-movement-limits) used meshes.
 
-The [hardware check](../tests/mount_cad.hpp) covered 52 products in that earlier run. Open CASCADE reopened `wheel-speed.step` (four sensors, four screws and four plug and lead sections), `fan-tab-screws.step` (four), `pull-fasteners.step` (24) and `console-loom.step` (12). Importing a subset alongside its parent duplicates parts.
+Six [lamp files](../tests/optic_products.hpp) cover 169 existing parts. Eight [brake files](../tests/brake_cad_test.hpp) cover 160 brake parts, including the caliper bodies and rear slider brackets. Two [belt and seat files](../tests/belt_products.hpp) cover 70. Of the 35 new parts, only four keepers in `front-beam.step` and eight seats in `wheel-liners.step` have native solids. Use the meshes for the other 23, the two outer rear marker prisms and all four brake splash panels.
 
-The [native STEP writer](../src/cad.cpp) groups the rear opener lights in `rear-release-lights.step` and the tray supports in `front-shields.step`.
+The [native STEP writer](../src/cad.cpp) also groups rear opener lights in `rear-release-lights.step` and tray supports in `front-shields.step`. Loading a subset beside the vehicle duplicates parts.
 
-For a full build, inspect `step_file`, `step_product` and `step_scope` in `parts/parts.csv`. A component, an envelope and a tire section have different coverage. The native STEP fields are blank with `--no-step`. A native product count can differ from the mesh count. Use the component meshes for the tank and pumps, windshield seal and panoramic glass seal. A faceted STEP representation retains triangles. It adds no original engineering surfaces.
+For a full build, inspect `step_file`, `step_product` and `step_scope` in `parts/parts.csv`. A component, an envelope and a tire section have different coverage. The native STEP fields are blank with `--no-step`. Use the component meshes for the tank and pumps, windshield seal and panoramic glass seal. The [full build](../tools/generate-set.sh) can also make [faceted STEP files](../tools/faceted/complete.py) from STLs. These preserve the triangles. They cannot recover the original engineering surfaces. The native check did not produce a full faceted set.
 
 ### Clearance and movement limits
 
@@ -59,11 +59,11 @@ The [mounting checks](STRUCTURE.md#mounting-holes-and-fasteners) cover selected 
 
 **Installed parts.** The [parts check](../tools/parts-check.py) compares each wheel setup with the installed body. See `reports/parts-check.json` after running it. Touching surfaces can have zero shared volume. The check gives no minimum gap during motion, removal or **Explode**.
 
-**Earlier result.** On the 5,572-part build, 19,460,695 pairs had disjoint bounding boxes. Solid tests found no shared volume in the remaining 46,217 pairs. That run predates the 27 additions and 15 revised meshes.
+**Installed results.** The stock check screened all 15,868,161 pairs and ran 39,401 solid intersection tests. Each alternate added 1,343,830 pairs by reusing the common body and cabin checks. In all, 19,899,651 pairs were screened and 46,637 needed solid tests. No shared volume was found.
 
-**Earlier motion checks.** On the 5,568-part build, a separate study screened 122,096 pairs on different motion paths involving at least one of the 51 parts added after [PR #20](https://github.com/zouvier/polestar-2/pull/20). Motion bounds left 101 pairs for closer inspection. The sampled states showed no overlap. The study did not cover every angle between samples or pairs involving only earlier parts.
+**Sampled motion.** A separate stock check covered 51 parts with new or changed geometry or display paths. Of 286,008 pairs involving them, 102,076 could move relative to one another. Of those, 673 pairs needed a total of 7,880 solid tests. The samples showed no overlap or minor contact. This leaves motion between samples and other slider combinations open.
 
-**Cooling.** A focused check on that earlier build screened 172,112 stock pairs involving the 30 new pieces or the revised front electronics case. Of these, 130 needed detailed installed checks. None showed overlap. The closest reported gaps were about 0.144 mm from two carrier screws to the drive shelf. A separate set of 13 temporary gauges tested space for possible extensions. Five gauge contacts occurred during display motion. The gauges are absent from the exported car. They cannot establish hose or wiring clearance.
+**Cooling.** A focused check on the earlier 5,568-part build screened 172,112 stock pairs involving the 30 new pieces or the revised front electronics case. Of these, 130 needed detailed installed checks. None showed overlap. The closest reported gaps were about 0.144 mm from two carrier screws to the drive shelf. A separate set of 13 temporary gauges tested space for possible extensions. Five gauge contacts occurred during display motion. The gauges are absent from the exported car. They cannot establish hose or wiring clearance.
 
 **Wheel rotation.** The [four rim studies](STRUCTURE.md#performance-brakes-and-wheel-clearance) found positive gaps between each right rim and the caliper group at both axles through one modeled turn. The rigid wheel assemblies cleared the modeled liners and arch trim on both sides. These checks hold the hub axis fixed and exclude steering and suspension travel.
 
@@ -86,6 +86,9 @@ An earlier study of these offsets checked 1,436,028 pairs involving the 250 pack
 | Door locks | At 67° open, 28% glass travel and 0% / 100%, the [viewer](../viewer/geometry.js) shifts each front glass carriage bushing clear of its lock plug. Using the exported offsets alone can reproduce the crossing. A bushing can still cross the inclined window guide at other settings. The [lead check](../tests/door_loom.cpp) covers the leads separately. |
 | Parking looms | The [rear takeoff](#parking-sensor-harnesses) can pass through the cargo closing panel near 0% / 90% and the rear reinforcement near 100% / 68%. Existing front loom parts can also intersect during display travel. |
 | Front seats | The forward battery cover can pass through the inner lift pins as the parts spread. The [pin check](../tests/lift_stop.cpp) tests the local stops with aligned rails. |
+| Front extensions and plate light | Checks with both sliders reproduced 16 earlier pin crossings and five plate crossings. |
+| Drive shelf and tank | Revised paths cleared 18 trial cases. Nine sleeve pairs and four perimeter pin pairs still cross. |
+| Rear liner flaps | The sliders reproduced 154 crossings, 77 per side. In a separate check on all four wheel setups, lowering the flaps alone by 15 mm cleared both rear tires. **At 24 mm both flaps intersected the tires.** |
 
 The same rear trim test moves the pack cover upward, then down along its original assembly offset. That path reaches the center cushion support at about 68.6% spacing. The whole-car viewer adds the underfloor adjustment described above. This test exercises the original offsets in isolation.
 
@@ -111,14 +114,14 @@ Use the full, closed `vehicle.glb`. These optional checks run independently of t
 
 In that earlier check, the nearest loops and complete profiles gave the same minimum distance in all 296 sections. At 62 stations, a distant contour reversed the sign of the projected interval. For example, at the right rear door and quarter panel at Z 800 mm, the nearest loops projected 1.499 mm apart. The opening at the 1 mm setback was 2.856 mm. Use the fitted openings for seam comparisons. These checks establish no mounting alignment or physical fit.
 
-- **Hood and door trim.** The [hood sections](../tests/hood_roll.cpp) check the roll above the lamps and the matching inner web. The [center post test](../tests/sash_return.cpp) checks projected trim edges and the gap in 3D. These estimates leave the exact stampings and vehicle clearances unknown.
+- **Hood and door trim.** The [hood sections](../tests/hood_roll.cpp) check a gentler turn above the lamps, the fold at the front axle and the matching inner web. The [center post test](../tests/sash_return.cpp) checks projected trim edges and the gap in 3D. These estimates leave the exact stampings and vehicle clearances unknown.
 - **Doors and front guard.** The [door rib check](../tests/blade_roots.cpp) found no breaks in 163,856 sections across 88 ribs. The [five forward tray keepers](../tests/tray_draws.cpp) each stopped against the support in both axial directions. Eight deliberate defects per seat tested the check.
-- **Windshield.** The [seal and folded edge](../tests/screen_return.cpp) back the sampled openings. The largest absolute surface step across 82 upper corner cuts per side was about 1.21 mm on each side, within the model’s 1.40 mm target. The [oblique test](../tests/screen_post.cpp) reached rubber on six lines and the roof fold on two lines per side. The [stream check](../viewer/stream-check.mjs) separately tests the reduced seal and leading panel. Use full detail to inspect edges.
+- **Windshield.** The [seal](../src/glazing.cpp) gains a rib under the upper post on each side. The [opening check](../tests/screen_return.cpp) tests the glass, seal and folded edge. The [oblique test](../tests/screen_post.cpp) checks 16 lines through rubber and two through the roof fold per side, plus two grazing cuts. The [stream check](../viewer/stream-check.mjs) separately tests the reduced seal and leading panel.
 - **Painted roof joint.** The [leading panel](../tests/paint_return.cpp) backed eight lines of sight and one steeper line on each side. The shortest steep path through the return was about 0.65 mm. This is distance along a ray. It does not specify sheet thickness. The side channels were about 4.59 mm from the panel.
-- **Fixed roof header.** The [gutter test](../tests/liftback_gutter.cpp) isolates the panoramic seal and folded header on both sides. Removing the lower return exposes the sampled openings. Across 11 liftback settings from 0° to 60°, the smallest sampled header-to-lid gap was about 2.318 mm at 22.75°. Moving the header 2.6 mm rearward cleared both endpoints but hit the liftback at 22.5°.
+- **Liftback.** The [deck check](../tests/liftback_gutter.cpp) follows the revised curve between the glass and rear fold at five positions across the lid. At X 4,400 mm the center surface rose about 0.96 mm. The gap to the fixed header measured between 4.45 and 4.60 mm with the lid shut. It exceeded 2.25 mm at 11 settings from 0° to 60°. Moving the header 2.6 mm rearward cleared both endpoints but hit the liftback at 22.5°.
 - **Moving rear glass seal.** In the installed model, the bead clears the heated glass by more than 0.25 mm and the folded lid by more than 1.4 mm. The test also checks five early separation settings from 1% to 2%. At the forward end of the joint some lines of sight still reach the painted pressing.
 
-The [stream check](../viewer/rear-seam-check.mjs) tests five roof rays and five rear glass rays per side. It distinguishes the header, rail and post, an open line of sight, and rays that meet the seal or the pressing first. The [preview](../viewer/preview.mjs) keeps more precise positions along the folds and bead. It also retains extra detail on selected plate hardware, heel clips and the display tray. A simplified surface can still change which part appears first. Load full detail for edge inspection.
+The [stream check](../viewer/rear-seam-check.mjs) tests five roof rays and five rear glass rays per side. It distinguishes the header, rail and post, an open line of sight, and rays that meet the seal or the pressing first. The [preview](../viewer/preview.mjs) keeps more precise positions along the folds and bead. It also retains extra detail on selected plate hardware, heel clips and the display tray. For door post trim and gold belt webbing it checks the simplified shell and face normals. A simplified surface can still change which part appears first. Load full detail for edge inspection.
 
 The earlier 5,572-part preview had 1,608 meshes, 1,164,641 triangles and an 8,934,175-byte compressed geometry block. The decoder restored 224 original vertex positions on the header and 4,915 on the moving bead. The [rear sight lines](../viewer/rear-seam-check.mjs) passed on that block. The [rear seat check](../tools/rear-seat-check.py) separately passed on the full GLB with 194 joint radii and 32 gauge trials.
 
@@ -155,6 +158,8 @@ The journal labels both runs toward the controller **Body**. The [inline connect
 **Part numbers.** At position 1 the [front harness](https://sweden-parts.pl/schemat/wiazka-przewodow-zderzak-przedni-p-033103703300-30900c8af8a3ebf06) has 11 alternatives and the [rear harness](https://sweden-parts.pl/schemat/wiazka-przewodow-zderzak-tylny-p-033103706200-20900c8af8a3ec277) has nine. These numbers describe complete looms. The [floor harness](https://sweden-parts.pl/schemat/wiazka-przewodow-sekcja-podlogowa-p-033103755700-10900c8af89f34ade) reference `32316013` is a possible C101 left-hand-drive match. The exact loom depends on the vehicle specification.
 
 `31409362` and `31409361` for `94/512` appear only in **Diagrams**. `31344077` and `31344076` for `94/541` are possible entries in **Kits & units**. None is assigned to either connector half. The [candidate housing number 31682642](https://sweden-parts.pl/schemat/obudowy-i-zaciski-7-1-8-999-p-033103703144-20900c8af89176fd6) links only to the two [front side sensor plugs](https://sweden-parts.pl/schemat/wspomaganie-parkowania-przod-p-033103608000-10900c8af88f062ce) and six [rear sensor plugs](https://sweden-parts.pl/schemat/wspomaganie-parkowania-tyl-p-033103606600-10900c8af88f062cf). The four lower front plugs remain unidentified.
+
+On the open-grille variant drawing, position 32 lists `31690333` (left) and `31690334` (right). In **Parts**, these possible retainers now point to the front side sensor sleeves. The cable saddles and sensor bodies have no individual number. Position 22 lists fog covers `31663680` and `31663681` for JT02. In **Diagrams** these positions give context only. Check the bumper version and finish.
 
 In **Parts**, search `Rear side FB02 VP07 through chassis 25261` for `32327111`. Try `Rear side FB02 VP07 from chassis 25262` for `32271066`. The first title also mentions VP09. Read the full conditions for the rear side position. Both entries describe a sensor unit. The search recognizes listed option combinations and explicit breakpoints. It cannot resolve an arbitrary chassis or VIN.
 
@@ -221,7 +226,7 @@ The [ordinary list check](../viewer/parts-selection-check.mjs) also simulates a 
 
 Search **Parts** or **Diagrams** for a complete unit. Choose **Show assembly in 3D** where offered. **Related model only** groups existing parts under a candidate unit number. It gives each member its own ID and preserves its reference status. Count these views separately from direct drawing links.
 
-The [unit list](../viewer/unit-views.js) covers 22 units, 25 candidate numbers and 138 distinct parts. The 28 combinations of drawing, position and number open 24 distinct views. **Parts** adds two combined views, one for the window switches and one for the bearings.
+The [unit list](../viewer/unit-views.js) covers 33 units, 37 candidate numbers and 311 distinct parts. The 40 combinations of drawing, position and number open 35 distinct views. **Parts** adds two combined views, one for the window switches and one for the bearings. The 12 new cabin numbers open 11 groups covering 173 existing pieces.
 
 | Search | Visible pieces | Limit |
 | --- | --- | --- |
@@ -242,6 +247,13 @@ The [unit list](../viewer/unit-views.js) covers 22 units, 25 candidate numbers a
 | `32283990` | Front suspension position 2 shows six pieces across both leading pivots. | The vertical pivots are excluded. |
 | `32268170` | [AWD rear suspension, position 8](https://sweden-parts.pl/schemat/zawieszenie-tylne-awd-p-033106501100-20900c8af8a4a5519) shows both inner lower bushings and sleeves. | The listing gives 36.3 mm. The model uses 36.2 mm. |
 | `32370046` or `32451846` | Front position 5 or AWD rear position 3 shows four hub and bearing pieces per axle. **Parts** shows all eight. | Factory 19 and XA0F only. The front also requires AG02. There is no link from the rear-wheel-drive drawing. |
+| `31469033`, `31456674` | Rear console outlet, 26 pieces, or rear seat heater panel, 11 pieces. | Check the outlet finish and NN02 heater option. The duct and wiring are separate. |
+| `32335832` or `32324874` | Both show the same 13 selector parts. | Factory 19 through chassis 241237 or from 241238 respectively. The shape follows the earlier design. |
+| `36012873` | Center display, 16 pieces. | Exchange unit. Confirm hardware revision. Carrier and cables excluded. |
+| `32266082` | Left steering wheel controls, 16 pieces. | Check the button layout. Electronics excluded. |
+| `32325176`, `32264200` | Steering column, 40 pieces, or brake pedal and arm. | RR01 column only. Check steering hand. The pedal sensor is absent. |
+| `32319766`, `32256749` | Driver window and mirror controls, 23 pieces, or passenger lock keys, six pieces. | L302 driver panel. The lock view is on the right in this model. |
+| `32131225` or `32131226` | Left or right [front gold belt](CABIN.md#front-belt-construction), ten pieces per side. | EL01 with ET02 and EM02. Buckle, height adjuster and mounts excluded. |
 
 For the hub kit, the [catalog](../config/part-numbers.json) lists `32370046` through chassis 413598, replaced by `32451846`, also listed from 413599. Changing the model wheels does not select a chassis or revision. The [drawing index](../config/assemblies.json) keeps the two choices separate. Related views establish no equipment, supplied quantity or interchange.
 
@@ -249,7 +261,7 @@ For the hub kit, the [catalog](../config/part-numbers.json) lists `32370046` thr
 
 **Check framing on a phone.** In **Diagrams**, search `31686169` and choose **Show assembly in 3D**. Resize from 390 × 844 to 320 × 568. Focus the canvas and press **F** to fit the seven pieces. Close the drawer, tap the upper tilt button and fit again. Reopen **Parts** and repeat. The group should stay isolated and clear of the status and camera controls. Manual zoom can crop the view until you fit it again.
 
-The [framing check](../viewer/unit-framing-check.mjs) exercises the 24 drawing views and both combined views. It checks the visible count, rendered bounds and seven control centers after resizing and fitting. It also compares exact IDs for the added groups and tests tilt on the fan group. See [Viewer checks](#viewer-checks) for both commands.
+The [framing check](../viewer/unit-framing-check.mjs) exercises the 35 drawing views and both combined views. It checks the visible count, rendered bounds and seven control centers after resizing and fitting. It also compares exact IDs for the added groups and tests tilt on the fan group. See [Viewer checks](#viewer-checks) for both commands.
 
 To inspect the whole model again, choose **Related model ×**. Check the individual part and drawing position before copying a number.
 
@@ -257,11 +269,28 @@ To inspect the whole model again, choose **Related model ×**. Check the individ
 
 The [drawing list](../config/wiring.json) links by PDF page and preserves printed sheet numbers for search. [SJ 1001860P, p. 1](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=1) is an interim US and Canadian MY24 reference from structure week 202317. It spans several configurations and can contain errors or omissions. Use the [US manual references](../config/fuses.json) for ratings. The two [fuse distribution drawings](../config/fuse-links.json) are counted separately.
 
-The 60 system drawings contain 253 device rows with 165 distinct keys. The 46 individual rows each link to one part. The 145 group rows provide 313 links. The remaining 62 rows have no 3D link. The 359 links reach 282 distinct IDs. Of these, 36 have an individual link and 246 appear only in groups. See [page 95](#parking-sensor-harnesses) for both parking looms.
+The 60 system drawings contain 253 device rows with 165 distinct keys. The 46 individual rows each link to one part. The 145 group rows provide 319 links. The remaining 62 rows have no 3D link. The 365 links reach 286 distinct IDs. Of these, 36 have an individual link and 250 appear only in groups. See [page 95](#parking-sensor-harnesses) for both parking looms.
 
 Run `node --test --test-concurrency=1 viewer/*.test.mjs` and `node viewer/wiring-check.mjs http://127.0.0.1:8000/ review-model` against a local build. For the standalone viewer, replace the URL with the file URL of `Open model.html`. The browser checks compare the PDF links with the drawing index without opening remote files. They test search, selection and return navigation. They do not validate installed wiring, pinouts or repair procedures.
 
 **Returning after a wheel change.** Search `centre-console-loom`. Pages 38 and 105 both list the rear switch tail under `4/170`. Select it on page 105 and change wheels. **Parts → Results** should restore focus to that same row on page 105. Repeat in the stream and the standalone file.
+
+### Rear lamp leads
+
+In **Wiring**, use the V331 groups in [the SJ index](../config/wiring.json). PDF page 38 is printed 38/146. PDF page 129 is printed 128/146. The four new pieces add six group links. The page 129 links exclude the V317 lid lamps and rear fog alternatives.
+
+| Left / right | PDF page | What moves |
+| --- | --- | --- |
+| `10/314` / `10/315` | 38 and 129 | Each [lead jacket](../src/body_lamp_lead.hpp) stays with its outer lamp in **Rear lamp L** or **Rear lamp R**. |
+| `10/415` / `10/417` | 129 only | The [upper leads](../src/lid_lamp_lead.hpp) move with **Liftback**. Each stops under its lamp, short of the lower bar (`10/416`). |
+
+Twin bands mark each cut end. **Both ends of all four leads are unassigned.** The shapes are estimates. There is no modeled connection across the hinge. The leads have no pin assignments or fuse links. Wiring continuity remains unverified. The plate light group `10/3` covers the cassette and lens only.
+
+The [seat test](../tests/lamp_seats.cpp) checks both shoulders of each fixed jacket at 56 angles, with about 0.23 mm to each outlet face. The sweep across both **Explode** sliders left more than 2 mm to the quarter panel support.
+
+At nine points on each upper collar the gap to the lamp was between 0.20 and 0.35 mm. The gap to the lid skin exceeded 0.30 mm. A separate sweep cleared the skin through 60° of opening.
+
+Across 18 installed pairs, the smallest gap between a lead and a neighboring part was about 0.230 mm. These checks establish no fastening, sealing or cable flex.
 
 ### Wheel speed and door locks
 
@@ -318,16 +347,16 @@ The [source catalog](../config/part-numbers.json) has 560 component groups, 58 k
 
 Each alternative wheel set has 1,100 referenced parts and 3,325 unfiltered **Part numbers** results. The [CSV generator](../viewer/part-numbers.js) reproduced all four reference exports in layer order. The two documented stock references are windshield `31688222` and right front tow-eye cap `39795011`. Even a documented number leaves physical fit unverified.
 
-Count each `component_id` once for coverage. On stock wheels, 111 IDs have multiple references. The viewer CSV gives each reference its own row and keeps a row for each unidentified ID. Its 5,747 component rows, 66 kit rows (47 service and 19 optional) and 2,279 separate rows total 8,092 excluding the header. The native `parts/parts.csv` groups numbers by component in 5,599 rows. Every fit flag remains `false`.
+Count each `component_id` once for coverage. On stock wheels, 111 IDs have multiple references. The viewer CSV gives each reference its own row and keeps a row for each unidentified ID. Its 5,782 component rows, 66 kit rows (47 service and 19 optional) and 2,279 separate rows total 8,127 excluding the header. The native `parts/parts.csv` groups numbers by component in 5,634 rows. Every fit flag remains `false`.
 
-Each of the 27 additions has an unnumbered row. The [two front seat trays](CABIN.md#how-the-rails-were-reconstructed) now share one candidate number, formerly a standalone entry. The [assembly views](#related-assembly-views) add no references to individual pieces.
+All 35 additions have unnumbered rows. The [front side sensor references](#parking-sensor-harnesses) moved from the saddles to the sleeves. The [assembly views](#related-assembly-views) add no references to individual pieces.
 
 The [tank alternatives](STRUCTURE.md#coolant-tank-and-pumps) give one ID two candidate references. A shared 50 W pump brace has two applications.
 
 | Wheel setup | IDs | Documented | Candidate | Possible | Unidentified | Viewer CSV data rows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `factory20` | 5,599 | 2 | 381 | 753 | 4,463 | 8,092 |
-| `square20`, `study19` or `study21` (each) | 5,595 | 2 | 345 | 753 | 4,495 | 8,076 |
+| `factory20` | 5,634 | 2 | 381 | 753 | 4,498 | 8,127 |
+| `square20`, `study19` or `study21` (each) | 5,630 | 2 | 345 | 753 | 4,530 | 8,111 |
 
 Each alternate removes four acoustic strips and substitutes four study rims. Another 32 IDs stay in the model and lose their factory references. Compare the selected wheel setup as well as the ID before reusing a number.
 
@@ -369,7 +398,7 @@ node viewer/roundtrip.mjs review-model
 
 With STEP, faceted export and Python enabled, list the configured tests with `ctest --test-dir build -N`. Run them with `ctest --test-dir build -j1 --output-on-failure`. The [lift pin](../tests/lift_stop.cpp) and [rear parking junction](../tests/rear_parking_transition.cpp) have separate checks.
 
-**Earlier test results.** The 5,572-part build passed its 45 default tests in one serial run and both [generated motion checks](#checks-on-generated-motion) separately. That run predates the lift pin and rear junction tests.
+**Native results.** All 54 tests passed with STEP, faceted export and Python enabled. That includes 52 default tests and the two [optional motion checks](#checks-on-generated-motion). The run produced 91 STEP files, 82 under `cad/`. These results cover the model and test examples. Viewer checks are separate.
 
 The [wheel speed comparison](#wheel-speed-comparison) runs outside CTest and needs an earlier model. To repeat the [drive output check](../tests/drive_outputs.cpp) with GLB and STL readback, run `build/p2_drive_outputs drive-check` with a new destination. The default test checks the native shapes only.
 
@@ -400,7 +429,7 @@ build/p2_pickup_motion "$PWD/review-model/vehicle.glb"
 ```
 
 - The wheel test needs `vehicle.glb` and the `factory20`, `square20`, `study19` and `study21` GLBs under `layers/`. It recomputes wheel offsets from the part assignments. It does not compare the exported offsets with the ones it computes.
-- The [pickup test](../tests/pickup_motion.cpp) checks 46 staged display paths with 250 stops. Twelve paths cover the four wheel speed sensor sets. The other 34 cover four fan screws, two charge port parts, nine drive pump pieces, two rear plate sockets, eight rear door carrier parts, seven front parking parts and the rear parking tail and plug. The eight front door carrier pieces use linear offsets.
+- The [pickup test](../tests/pickup_motion.cpp) checks 58 staged display paths with 340 stops. Four keepers, two shelf posts, two lower seats, the tank, its cap and two ear screws add 12 paths. The other 46 cover the wheel speed sensors and their hardware, fan screws, charge port, drive pump, rear plate sockets, rear door carriers and parking looms. The eight front door carrier pieces use linear offsets.
 
 The [viewer](../viewer/spread-path.js) adds `spread_path_mm` corrections to linear `explode_mm` and `stack_mm` offsets in vehicle millimeters. The [underfloor adjustment](../viewer/underfloor.js) and [front door bushing movement](../viewer/geometry.js) are separate. The test checks the rear wheel speed plug against the rim at 0% / 10%. It cannot establish clearance at every combination.
 

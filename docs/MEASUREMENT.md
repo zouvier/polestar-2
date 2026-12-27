@@ -19,7 +19,7 @@ In a [local build](../README.md#generate-the-viewer-and-verify-the-set), look un
 
 The [examples](../tools/examples.sh) follow the outermost panel triangles across the full 4 mm width. The three planes in the profile are diagnostic. Sample spacing is at most 0.50 mm on the lower door and hood and 0.25 mm on the creases. The installed files already include the requested stand-off. Apply the transform only to the flat copy.
 
-The table compares the same positioned STL strip against two versions of each panel in the [local model](VERIFICATION.md#two-bench-checks-at-full-size). Gaps run outward along **+Y** on the right doors and **+Z** on the hood. These are estimated minima in millimeters along that axis. The shortest 3D distance and the gap along a surface normal can differ.
+The table compares the same positioned STL strip against two versions of each panel in the [earlier 5,572-part build](VERIFICATION.md#two-bench-checks-at-full-size). Gaps run outward along **+Y** on the right doors and **+Z** on the hood. These are estimated minima in millimeters along that axis. The shortest 3D distance and the gap along a surface normal can differ.
 
 | Right side | Requested stand-off | Exported panel STL | Smooth STEP face |
 | --- | ---: | ---: | ---: |
@@ -28,7 +28,7 @@ The table compares the same positioned STL strip against two versions of each pa
 | Rear crease | 0.08 | 0.08148 | 0.0684 |
 | Hood | 0.06 | 0.06150 | 0.0440 |
 
-All four meet the request on the exported mesh. **All four fall short on the smooth panels**, although the gaps stay positive. On the original triangulated panel before export simplification, the rear crease also fell short at about 0.07918 mm. These digital checks establish no manufacturing tolerance. Material grade, print shrinkage, paint thickness and actual fit remain unverified.
+All four met the request on the exported mesh. **All four fell short on the smooth panels**, although the gaps stayed positive. On the original triangulated panel before export simplification, the rear crease also fell short at about 0.07918 mm. The hood has since changed. Repeat the comparison for the current panels. These digital checks establish no manufacturing tolerance. Material grade, print shrinkage, paint thickness and actual fit remain unverified.
 
 Do not mirror the strips. Mirroring the rear crease onto the left panel STL gave about 0.07891 mm along −Y, below 0.08 mm. No left strip is supplied. The left door edge sample below serves a different purpose.
 

@@ -5,6 +5,7 @@
 #include "p2/clearance.hpp"
 #include <cmath>
 #include <iostream>
+#include <set>
 
 namespace {
 using namespace wheelSpeedTest;
@@ -181,11 +182,87 @@ void rearJunction(Glb& glb){
     at(3,100.,{30.,0.,-18.});
 }
 
-// Check the two rear loom paths, the eight rear door paths and both plate
-// sockets separately. The original 18 and seven front parking members must
-// account for every other staged path outside the nine drive pump parts.
+// Account for the four new fork paths independently. No staged
+// corrections on the pins, the box, or either extension side tab.
+std::set<string> extensionPaths(Glb& glb){
+    std::set<string> ids;
+    for(string side:{"l","r"})for(string pos:{"forward","aft"}){
+        auto key="end-supports-front-extension-"+pos;
+        double s=side=="l"?-1.:1.;
+        bool first=pos=="forward";
+        double x=first?14.:-38.,y=s*(first?-116.:-105.);
+        auto id=key+"-keeper-"+side;
+        auto& row=glb.info(id);
+        auto& pin=glb.info(key+"-pin-"+side);
+        const Json path={{"rate",{0.,100.}},{"knots",Json::array({
+            {0.,0.,0.,0.},{.25,0.,0.,10.25},{first?2.:5.,0.,0.,20.4},
+            {first?4.:8.,x,0.,20.4},{first?14.:18.,x,y,20.4},
+            {24.,0.,y,20.4},{100.,0.,y,20.4}
+        })}};
+        require(row.at("assembly_id")=="front-crash-box-"+side&&row.at("motion_track")==""&&
+                row.at("fit_verified")==false&&row.at("explode_mm")==Json{-478.,310.*s,36.}&&
+                row.at("stack_mm")==Json{0.,0.,0.}&&row.at("spread_path_mm")==path&&
+                pin.at("stack_mm")==Json{0.,277.*s,0.}&&pin.at("explode_mm")==row.at("explode_mm")&&
+                !pin.contains("spread_path_mm"),"Front extension path "+id);
+        ids.insert(id);
+    }
+    return ids;
+}
+
+// Validate the exported records independently of the generator. Check
+// the actual offset of every knot after adding its linear motion at both
+// ends of each constant-advance line in the slider square.
+void checkShelfMotion(const string& id,const Json& row){
+    bool right=id.ends_with("-r"),post=id.find("-centre-post-")!=string::npos;
+    bool tank=id.starts_with("cooling-");
+    double s=right?1.:-1.,y=right?232.:216.;
+    auto& path=row.at("spread_path_mm");
+    auto& knots=path.at("knots");
+    require(row.at("motion_track")==""&&row.at("fit_verified")==false&&
+            row.at("assembly_id")==(tank?"coolant-reservoir-r":"front-subframe")&&
+            path.at("rate")==Json{30.,100.},"Shelf metadata "+id);
+    V apart=vector(row.at("explode_mm")),within=vector(row.at("stack_mm"));
+    auto sample=[&](size_t index,double t,V base,V e,V w){
+        auto& k=knots.at(index);
+        require(k.size()==4&&k.at(0)==t,"Shelf advance "+id);
+        for(double u:{std::max(0.,(t-100.)/30.),std::min(1.,t/30.)}){
+            double v=(t-30.*u)/100.;
+            V actual=V{k[1],k[2],k[3]}+u*apart+v*within;
+            require(length(actual-(base+u*e+v*w))<1.e-7,"Shelf pose "+id);
+        }
+    };
+    if(tank){
+        double z=id=="cooling-expansion-tank-r"?16.:id.ends_with("-cap-r")?31.:48.;
+        auto check=[&](size_t i,double t,double dy,double dz){
+            sample(i,t,{0.,dy,dz},{0.,66.,0.},{0.,31.,z});
+        };
+        require(knots.size()==9,"Tank stage count");
+        check(0,0.,0.,0.);check(1,.6,0.,36.);check(2,2.5,-12.,36.);
+        check(3,5.5,-12.,94.);check(4,8.,-12.,94.);check(5,11.,-12.,36.);
+        check(6,13.5,0.,36.);check(7,16.,0.,0.);check(8,130.,0.,0.);
+    }else if(post){
+        const V down{0.,0.,-286.},tray{0.,211.*s,35.},end{0.,-63.3*s,-286.};
+        const double rise=right?119.:130.;
+        require(knots.size()==7&&row.at("role")=="fastener","Post stages");
+        sample(0,0.,V(0.),down,tray);sample(1,.6,{0.,0.,45.},down,tray);
+        sample(2,2.5,{0.,0.,47.},down,tray);sample(3,5.5,{0.,0.,rise},down,tray);
+        sample(4,6.2,{0.,s*(195.-y),rise},end,{0.,0.,35.});
+        V park{835.-(right?905.:918.),s*(177.-y),rise};
+        sample(5,8.,park,end,{0.,0.,35.});sample(6,130.,park,end,{0.,0.,35.});
+    }else{
+        const V arm{-148.,0.,-293.},zero(0.),side{0.,s*(380.-y),-43.};
+        require(knots.size()==6&&row.at("role")=="support","Seat stages");
+        sample(0,0.,zero,arm,zero);sample(1,.08,{0.,0.,-9.},arm,zero);
+        sample(2,5.,{0.,0.,-43.},arm,zero);sample(3,11.,side,arm,zero);
+        for(size_t i:{4,5})sample(i,i==4?15.:130.,side+V{70.,0.,0.},arm,zero);
+    }
+}
+
+// Count only the eight named shelf and tank paths in the new set.
+// Keep the earlier sets and all their membership checks independent.
 size_t checkStaged(Glb& glb){
     rearJunction(glb);
+    const auto forks=extensionPaths(glb);
     // The eight front door members have ordinary linear travel. Do not let
     // a missing member or a hand swap hide behind an unchanged staged count.
     for(string side:{"l","r"})for(string item:{"jacket","saddle-1","saddle-2","saddle-3"}){
@@ -210,6 +287,10 @@ size_t checkStaged(Glb& glb){
     std::map<string,double> carrier;
     for(string side:{"l","r"})for(string item:{"jacket","saddle-1","saddle-2","saddle-3"})
         carrier.emplace("door-hardware-rear-door-carrier-"+item+"-"+side,side=="l"?-1.:1.);
+    std::set<string> shelf={"cooling-expansion-tank-r","cooling-expansion-tank-cap-r",
+        "cooling-expansion-tank-front-ear-screw-r","cooling-expansion-tank-rear-ear-screw-r"};
+    for(string side:{"l","r"})for(string item:{"post","seat"})
+        shelf.insert("subframes-front-drive-shelf-centre-"+item+"-"+side);
     size_t count=0,pumps=0,sockets=0,staged=0,members=0;
     for(auto& [id,_]:glb.rows){
         auto& row=glb.info(id);
@@ -225,7 +306,11 @@ size_t checkStaged(Glb& glb){
         if(wired||row.contains("spread_path_mm"))
             require(fileId(row.at("class").get<string>()+" "+row.at("component").get<string>())==id,
                     "Changed identity "+id);
-        if(id=="rear-bumper-rear-parking-harness-tail"||
+        if(shelf.erase(id)){
+            checkShelfMotion(id,row);
+            continue;
+        }
+        if(forks.contains(id)||id=="rear-bumper-rear-parking-harness-tail"||
            id=="rear-bumper-rear-parking-harness-tail-cap")continue;
         if(id=="rear-bumper-plate-carrier-socket-l"||id=="rear-bumper-plate-carrier-socket-r"){
             const Json withdrawal={{"rate",{0.,100.}},{"knots",Json::array({
@@ -272,6 +357,7 @@ size_t checkStaged(Glb& glb){
                 row.at("spread_path_mm")==path,"Drive pump display "+id);
         ++pumps;
     }
+    require(shelf.empty(),"Missing shelf or tank paths");
     require(carrier.empty(),"Missing rear carrier paths");
     require(pumps==expected.size(),"Incomplete drive pump set");
     require(sockets==2&&glb.rows.contains("rear-bumper-plate-carrier"),"Rear plate socket pair");
@@ -306,7 +392,7 @@ size_t checkStaged(Glb& glb){
     }
     for(bool front:{true,false})for(bool left:{true,false})corner(glb,front,left);
     require(members==16+7+7,"Unexpected parking or door carrier membership");
-    require(joint==7&&staged==27+sockets+8+joint+2,"Incomplete staged records");
+    require(joint==7&&forks.size()==4&&staged==27+sockets+8+joint+2+forks.size()+8,"Incomplete staged records");
     return staged;
 }
 }
@@ -316,6 +402,6 @@ int main(int argc,char** argv)try{
     auto total=checkStaged(glb);
     std::cout<<"PASS "<<total<<" staged records (4 three-part pickup sets, 4 fan screws, "
              <<"2 charge port parts, 9 drive pump parts, 2 rear plate sockets, "
-             <<"8 rear carrier paths, 7 front parking parts and 2 rear loom parts)\n";
+             <<"8 rear carrier paths, 7 front parking parts, 2 rear loom parts, 4 extension forks and 8 shelf and tank parts)\n";
     return 0;
 }catch(std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

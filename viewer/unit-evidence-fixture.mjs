@@ -10,7 +10,16 @@ const left=catalogue.standalone.find(g=>g.references.some(r=>r.number==="3168864
 const sheet=name=>tables.find(t=>t.name===name);
 const audio=sheet("Steering wheel switches"),shafts=sheet("AWD halfshafts"),rwd=sheet("RWD rear suspension");
 const bearings=catalogue.standalone.find(g=>g.references.some(r=>r.number==="32451846"));
+const cabinGroup=n=>catalogue.standalone.find(g=>g.references.some(r=>r.number===n));
 const changes={
+  beltHand(){catalogue.sources.unit_belt_fl_al=catalogue.sources.unit_belt_fr_al;},
+  selectorSplit(){
+    const g=cabinGroup("32324874");
+    g.applicability=g.applicability.replace("241238","241239");
+  },
+  wrongDriver(){switches.positions["1"]=["32319766","32319768"];},
+  displayReuse(){sheet("Driver display and glass").positions["99"]=["VOLVO-36012873"];},
+  rearTrim(){sheet("Tunnel console").near=["centre-console-selector-surround"];},
   source(){catalogue.sources.unit_vent_l_al=catalogue.sources.unit_vent_r_al;},
   steering(){left.applicability+=" Right-hand drive only.";},
   pages(){switches.wiring=[67];},
@@ -65,6 +74,14 @@ for(const [number,name,pos] of [
   assert.equal(!!views.at(sheet(name),pos,number),expected);
   assert.equal(views.at(rwd,pos,number),undefined);
   for(const other of group.references)if(other.type==="manufacturer")assert.equal(views.forReference(other),undefined);
+}
+for(const [n,pos] of [["31456674","1"],["31469033","22"],["32335832","1"],["32324874","1"],
+  ["36012873","1"],["32266082","2"],["32325176","1"],["32264200","1"],["32319766","1"],
+  ["32256749","3"],["32131225","1"],["32131226","1"]]){
+  const g=cabinGroup(n),ref=g.references.find(r=>r.number===n),expected=!blocked.includes(n);
+  const {table}=findAssemblies(n).find(({table:t})=>t.positions[pos]?.includes(n));
+  assert.equal(!!views.forReference(ref),expected,scenario+" "+n);
+  assert.equal(!!views.at(table,pos,n),expected);
 }
 if(blocked.length)assert.throws(()=>unitViews(records,true),new RegExp("Invalid related assembly .* "+blocked[0]+"$"));
 else unitViews(records,true);

@@ -87,6 +87,31 @@ void checkRearSeal(const Part& bead,const Solid& glass,const Solid& lid){
                 "Insensitive backlight removal control");
     }
 }
+// Estimated deck shape on the moving sheet. Check the centre and both
+// shoulders between the glass and the rear fold, away from the returns.
+void checkDeck(const Solid& lid){
+    for(double y:{-360.,-180.,0.,180.,360.}){
+        double z[21];
+        for(int i=0;i<=20;++i){
+            double x=4300.+10.*i;
+            auto hits=lid.RayCast({x,y,1180.},{x,y,1070.});
+            require(hits.size()==2,"Missing deck wall");
+            z[i]=hits[0].position.z;
+            double wall=z[i]-hits[1].position.z;
+            // The draw turns towards the back beyond the broad crown.
+            // A vertical cut there is no longer the nominal sheet gauge.
+            require(wall>0.8&&wall<1.22,"Deck return depth");
+            if(x<=4440.)require(std::abs(wall-1.18)<.03,"Deck wall depth");
+        }
+        // Preserve a shallow dip and a progressive turn into the lip.
+        double sag=.5*(z[0]+z[20])-z[10];
+        require(sag>4.2&&sag<5.6,"Liftback deck bow");
+        for(int i=1;i<20;++i){
+            double bend=z[i-1]-2.*z[i]+z[i+1];
+            require(bend>0.&&bend<.35,"Liftback deck turn");
+        }
+    }
+}
 void gutter(){
     Skin skin;
     skin.patches=makePatches();
@@ -99,6 +124,7 @@ void gutter(){
         else lid=body;
     }
     require(header.Genus()==0&&header.Decompose().size()==1,"One integral header");
+    checkDeck(lid);
     double closed=header.MinGap(lid,6.);
     require(closed>4.45&&closed<4.60,"Preserve moving reveal");
     for(int hand:{-1,1}){

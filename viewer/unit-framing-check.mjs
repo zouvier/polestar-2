@@ -20,7 +20,52 @@ const suspension=(axle,parts,hands=["l","r"])=>hands.flatMap(hand=>parts.map(pie
 const arm=hand=>suspension("front",["wishbone-arm","ball-joint-carrier","ball-joint-stem","ball-joint-gaiter"],[hand]);
 const hubs=axle=>suspension(axle,["wheel-hub-proxy","bearing-envelope"]);
 const revisions=["32451846","32370046"];
+// Expected service boundaries are independent of the production sites.
+const onConsole=ids=>ids.map(k=>"centre-console-"+k);
+const hands=["l","r"];
+const tunnelOutlet=onConsole(["outlet-piping","rear-vents",...hands.flatMap(h=>[
+  "outlet-slide","outlet-thumbwheel","outlet-well","outlet-bright-lip","outlet-dial-edge",
+  ...Array.from({length:7},(_,i)=>"rear-vent-vane-"+(i+1))].map(k=>k+"-"+h))]);
+const heatPanel=onConsole(["seat-heater-surround",...hands.flatMap(h=>["heater-lens-1","heater-lens-2",
+  "heater-lens-3","seat-heater-relief","seat-heater-key"].map(k=>k+"-"+h))]);
+const selection=onConsole(["selector-cap","selector-throat","selector-light","shift-boot","hollow-gear-selector",
+  "selector-rail-l","selector-rail-r","selector-tail-seat","selector-pivot-boot","selector-pivot-cover",
+  "selector-socket","selector-socket-insert","selector-housing"]);
+const screen=["","-lens","-case","-surround","-lower-mark","-backing","-radio-casting","-receiver-tray","-control-shield",
+  "-lower-locator","-upper-locator","-signal-socket","-socket-key","-coax-insert","-coax-shield","-rectangular-receptacle"]
+  .map(k=>"cockpit-centre-display"+k);
+const cruise=["switch-bed","switch-base","cruise","cruise-legend","pilot-assist","pilot-assist-legend","left-arrow",
+  "left-arrow-legend","reduce-speed","reduce-speed-legend","resume-and-increase","resume-and-increase-legend",
+  "decrease-distance","decrease-distance-legend","increase-distance","increase-distance-legend"].map(k=>"cockpit-steering-left-"+k);
+const shaftRoles={
+  column:["intermediate-shaft","rack-coupling","wheel-shaft","guide-tube","sliding-sleeve","guide-stop","reach-tube",
+    "rear-dust-ring","guide-end-ring","slotted-jacket","sleeve-band","lever-arm","lever-support","adjuster-grip"],
+  bearing:["front-bearing","rear-bearing","front-bearing-shield",...["input","output"].flatMap(k=>
+    ["a","b"].flatMap(h=>["upper-"+k+"-cup-"+h,"lower-"+k+"-cup-"+h]))],
+  hardware:["left-front-pivot","left-rear-pivot","right-front-pivot","right-rear-pivot","lever-pivot"],
+  joint:["upper-cross","upper-input-fork","upper-output-fork","lower-cross","lower-input-fork","lower-output-fork"],
+  seal:["sleeve-wiper"],bracket:["left-hanger","right-hanger","hanger-spring"]
+};
+const shaftIds=names=>names.map(k=>"cockpit-column-"+k);
+const caps=keys=>keys.flatMap(k=>[k,k+"-foot",k+"-inlay"]);
+const master=[...caps(["mirror-right-key","mirror-left-key","window-switch-1","window-switch-2","window-switch-3",
+  "window-switch-4","window-inhibit"]),"mirror-switch-collar","mirror-joystick"].map(k=>"door-trim-front-door-"+k+"-l");
+const locks=caps(["lock-key","unlock-key"]).map(k=>"door-trim-front-door-"+k+"-r");
+const gold=h=>["post-belt-reel-carrier","post-belt-reel-cap","post-belt-reel-shield","post-belt-reel-flank",
+  "post-belt-spindle","post-belt-winding","post-belt-exit-spindle","latch-sleeve","latch-plate","gold-webbing"]
+  .map(k=>"front-seats-"+k+"-"+h);
+const brakePedal=["cockpit-brake","cockpit-brake-arm"];
+const selectors=["32335832","32324874"];
+const cabinCases=[
+  ["31469033","22",26,tunnelOutlet,"rear"],["31456674","1",11,heatPanel,"rear"],
+  ...selectors.map(n=>[n,"1",13,selection,"seat"]),
+  ["36012873","1",16,screen,"rear"],["32266082","2",16,cruise,"rear"],
+  ["32325176","1",40,shaftIds(Object.values(shaftRoles).flat()),"back"],["32264200","1",2,brakePedal,"back"],
+  ["32319766","1",23,master,"switchgear"],["32256749","3",6,locks,"switchgear"],
+  ["32131225","1",10,gold("l"),"rearR"],["32131226","1",10,gold("r"),"back"]
+];
 const cases=[
+  ...cabinCases.map(([code,pos,n,ids])=>[code,pos,n,ids]),
   ["31686169","1",7],["31686548","1",2],["31690370","1",5],["31690371","1",5],["31686296","9",8],["32264188","1",3],
   ["31688645","16",7,outlet("left")],["31688646","17",7,outlet("right")],
   ["32451697","11",3,["switch-bezel","close-switch","lock-switch"].map(p=>"closure-trim-liftback-"+p)],
@@ -128,10 +173,11 @@ try{
       button=list.locator('[data-position="'+pos+'"] [data-unit-view]');
     }
     const id=await button.getAttribute("data-unit-view");
-    const label=await button.getAttribute("aria-label"),hub=revisions.includes(number);
+    const label=await button.getAttribute("aria-label");
+    const choices=[revisions,selectors].find(ns=>ns.includes(number));
     assert(label.includes(number),label);
-    if(hub)assert(!label.includes(revisions.find(n=>n!==number)),label);
-    if(members)assert(id.endsWith("/"+pos+"/"+(hub?revisions.join("+"):number)),id);
+    if(choices)assert(!label.includes(choices.find(n=>n!==number)),label);
+    if(members)assert(id.endsWith("/"+pos+"/"+(choices?choices.join("+"):number)),id);
     const verify=()=>check(id,count,members,minQuadrants);
     await button.tap();
     await verify();
@@ -153,5 +199,5 @@ try{
     assert.equal(await page.evaluate(()=>p2Inspect().isolated),null,id);
   }
   await capture.dispose();assert.deepEqual(errors,[]);
-  console.log("Twenty-two related models clear phone controls after Fit and resize, including both hub choices and each axle.");
+  console.log("Related models clear phone controls after Fit and resize, including the cabin, both selector ranges and each axle.");
 }finally{await browser.close();}

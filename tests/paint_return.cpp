@@ -48,6 +48,17 @@ void run(const Model& model){
     require(seal.MinGap(header,2.)>.90,"Leading edge cuts glass seal");
     for(int hand:{-1,1}){
         std::string suffix=hand<0?" L":" R";
+        // At the aft turn a grazing vertical can skip the upper lip.
+        // Guard the native foot and the two flanks independently of
+        // rounding or simplification for display and exchange.
+        for(double offset:{-.01,0.,.01}){
+            const double y=hand*(508.5625+offset);
+            auto hits=seal.RayCast({3256.4375,y,1460.},{3256.4375,y,1300.});
+            const bool lip=offset<0.;
+            require(hits.size()==(lip?4u:2u)&&
+                    std::abs(hits.front().position.z-(lip?1421.32:1405.87))<.05,
+                    "Moved aft seal turn"+suffix);
+        }
         auto& rail=part(model,"Rear quarter and roof rail"+suffix);
         require(header.MinGap(rail,6.)>4.2,"Closed roof seam"+suffix);
         const auto& channel=part(model,"Roof side channel"+suffix);

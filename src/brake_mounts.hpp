@@ -48,7 +48,8 @@ inline void course(Stack& net,double y,double radius,double depth=0.,double phas
         row.push_back({p.x,y,p.y});
     }
 }
-inline Solid follower(bool front,bool female,bool left){
+inline double headPlane(bool front){return front?-27.35:-27.8;}
+inline Stack followerRows(bool front,bool female,bool left){
     // A stepped pilot engages the counterbored upright. The opposite lip
     // is seated in the back of the caliper ear. No loose washer in the gap.
     Stack rows;
@@ -57,7 +58,7 @@ inline Solid follower(bool front,bool female,bool left){
     const double step=2.29;
     const double end=1.+turns*step;
     const double last=shoulder(front);
-    const double head=front?-27.35:-27.8;
+    const double head=headPlane(front);
     if(female){
         land(8.22,-3.45);land(7.48,-3.45);land(7.26,-3.23);land(7.26,-.14);
         land(6.64,.44);
@@ -72,9 +73,15 @@ inline Solid follower(bool front,bool female,bool left){
         land(6.48,last+1.46);land(7.03,last+2.);land(10.11,last+2.);
         land(10.43,last+1.68);land(10.43,last+.44);land(10.22,last+.23);
         land(8.63,last+.23);land(8.63,-3.04);
-        return loftRings(rows,false);
+        return rows;
     }
     land(6.03,end+1.6);land(5.15,end+2.48);
+    return rows;
+}
+inline Solid follower(bool front,bool female,bool left){
+    auto rows=followerRows(front,female,left);
+    if(female)return loftRings(rows,false);
+    const double head=headPlane(front);
     auto stem=loftRings(rows);
     auto lip=revolved({{0.,head-2.63},{10.72,head-2.63},{11.02,head-2.3},
                        {11.02,head-.46},{10.64,head},{0.,head}},48);
@@ -84,7 +91,7 @@ inline Solid follower(bool front,bool female,bool left){
 }
 // The small shield screws project inwards. Keep the negative in the
 // casting until the last cut, so that mirroring does not reverse one set.
-inline Solid shieldStem(bool cavity,bool left){
+inline Stack shieldRows(bool cavity,bool left){
     Stack net;
     auto land=[&](double y,double r){course(net,y,r,0.,0.,24);};
     if(cavity){
@@ -101,12 +108,18 @@ inline Solid shieldStem(bool cavity,bool left){
     }else{
         land(-68.45,3.08);land(-63.88,3.08);
     }
-    return loftRings(net);
+    return net;
+}
+inline Solid shieldStem(bool cavity,bool left){
+    return loftRings(shieldRows(cavity,left));
+}
+inline Poly socketProfile(bool front){
+    auto s=shoulder(front);
+    return {{0.,-22.},{9.46,-22.},{9.46,-.72},{9.,-.2},{9.,s},
+                     {10.86,s},{10.86,s+17.},{0.,s+17.}};
 }
 inline Solid socket(P c,bool front){
-    auto d=seat(front),s=shoulder(front);
-    return revolved({{0.,-22.},{9.46,-22.},{9.46,-.72},{9.,-.2},{9.,s},
-                     {10.86,s},{10.86,s+17.},{0.,s+17.}},48).Translate({c.x,d,c.y});
+    return revolved(socketProfile(front),48).Translate({c.x,seat(front),c.y});
 }
 inline void fastening(Model& m,const Axle& a,bool high,bool bush){
     const bool f=a.isFront;

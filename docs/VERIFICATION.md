@@ -25,6 +25,14 @@ The [drawing list](../config/wiring.json) uses PDF page numbers for links and pr
 
 Run `node --test viewer/*.test.mjs` and `node viewer/wiring-check.mjs http://127.0.0.1:8000/ review-model` against a local build. For the standalone viewer, replace the URL with the file URL of `Open model.html`. The browser checks verify PDF targets, search, selection and return navigation. They do not validate installed wiring, pinouts or repair procedures.
 
+## Part number lookup
+
+The [MY24 E400V36 catalogue](https://sweden-parts.pl/schematy/polestar-2/?rok=2024&silnik=E400V36) is an index of possible applications. Equipment, market and production changes matter even within this selection. Each result links to its own evidence. A drawing that identifies a complete unit does not prove the number of a smaller piece.
+
+On factory20, the 5,380 component IDs include 2 documented matches, 368 candidates and 690 possible matches. The remaining 4,320 have no applicable OE or manufacturer match. Kits and separate references stay outside that count. Across the catalogue, 3,005 distinct normalized strings include alternate spellings and non-OE identifiers.
+
+`viewer/stream-check.mjs` compares the records and confidence level against every exported factory component and checks aliases and wheel choices. For groups with multiple references, the strongest applicable OE or manufacturer evidence sets the search filter. Each number retains its own status in the details and export. Compare the model CSV with the same build of the viewer. The release files on v2.0.0 retain the earlier catalogue.
+
 ## v2.0.0 stock assembly
 
 The stock GLB has 5,380 separate meshes and 23,452,108 triangles. Its SHA-256 digest is `ab5713b8bb25804f03aed2833384660015b87efc712db42a96cae1695e430acf`. The [reference pack](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-reference.zip) includes the following records.

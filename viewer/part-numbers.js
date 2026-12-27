@@ -14,6 +14,7 @@ export const normalize=value=>value.toUpperCase().replace(/[\s.\u2010-\u2015-]/g
 const canonical=text=>text.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"")
   .replace(/\b12[ -]?(?:volt|v)\b/g,"12v")
   .replace(/\b(left|right)[- ]hand\b/g,"$1")
+  .replace(/\b([abc]) and ([abc]) pillars?\b/g,"$1 pillar and $2 pillar")
   .replace(/\bwindshield\b/g,"windscreen").replace(/\bcenter\b/g,"centre")
   .replace(/\b(on[ -]?board|obc) charger\b/g,"onboard charger").replace(/\bdc[ -]?dc\b/g,"dc/dc")
   .replace(/\btires?\b/g,"tyre").replace(/\bbonnet\b/g,"hood")
@@ -68,8 +69,26 @@ export function indexPart(r,material){
   r.index=canonical([r.component,r.component_id,r.assembly,r.assembly_id,r.class,r.role,material,...sides,...aliases].join(" "));
 }
 
-const keys=ref=>[ref.number,...ref.aliases||[]].map(normalize);
+const kitSet=new Set(catalogue.kits);
 const entries=/** @type {(ComponentGroup|SeparateReference)[]} */([...catalogue.components,...catalogue.kits,...catalogue.standalone]);
+
+// These labels and numbers are fixed across wheels. Normalize each once,
+// outside the search path, even when several parts share a source.
+// A drawing can cover unrelated parts. Index the source name only so
+// a query for the windscreen cannot pick up the liftback glass.
+const sourceText=Object.fromEntries(Object.entries(sources).map(([k,[title]])=>[k,canonical(title.split(" · ")[0])]));
+const names=new Map(),evidenceText=new Map(),codes=new Map(),primary=new Map();
+const keys=ref=>codes.get(ref);
+for(const group of entries){
+  if(group.name)names.set(group,canonical(group.name));
+  // Keep a part's default badge consistent with its strongest OE evidence.
+  const level=group.ids&&status(group);
+  primary.set(group,group.references.find(r=>r.status===level&&["oe","manufacturer"].includes(r.type))||group.references[0]);
+  evidenceText.set(group,group.references.flatMap(ref=>{
+    codes.set(ref,[ref.number,...ref.aliases||[]].map(normalize));
+    return [typeName[ref.type],...keys(ref),...ref.sources.map(key=>sourceText[key])];
+  }).join(" ").toLowerCase());
+}
 
 // Validate before building the viewer. Multiple components may share a number,
 // but a component has just one evidence group within a wheel configuration.
@@ -98,11 +117,9 @@ export function validateReferences(layers){
 
 /** @param {string} wheel */
 export function references(wheel){
-  const byId=new Map(),byNumber=new Map(),evidenceText=new Map();
+  const byId=new Map(),byNumber=new Map();
   for(const group of entries){
     if(group.wheel&&group.wheel!==wheel)continue;
-    evidenceText.set(group,group.references.flatMap(ref=>
-      [typeName[ref.type],...keys(ref),...ref.sources.map(key=>canonical(sources[key][0]))]).join(" ").toLowerCase());
     for(const id of group.ids||[]){
       if(byId.has(id))throw Error("Duplicate reference target "+id);
       byId.set(id,group);
@@ -154,6 +171,13 @@ export function references(wheel){
         return text.includes(w)||(!/\d/.test(w)&&evidence?.includes(w));
       });
     };
+    // Most exact searches need to inspect only the evidence group(s)
+    // for this code. A full title may also refer to another product.
+    const separate=items=>{
+      if(!query)return items;
+      if(exact&&!words.length)return [...exact].filter(g=>g.name&&kitSet.has(g)===(items===catalogue.kits));
+      return items.filter(g=>matches(g,names.get(g)));
+    };
     return {
       accepts:r=>matches(byId.get(r.component_id),r.index,r.searchSide),
       rank:r=>{
@@ -162,16 +186,21 @@ export function references(wheel){
         return score;
       },
       assemblyRank:g=>rank(g.items[0].searchAssembly,phrase,words),
-      matchingReference:group=>(number&&group.references.find(hasCode))||group.references[0],
-      kits:catalogue.kits.filter(g=>matches(g,canonical(g.name))),
-      standalone:catalogue.standalone.filter(g=>matches(g,canonical(g.name)))
+      matchingReference:group=>(number&&group.references.find(hasCode))||primary.get(group),
+      kits:separate(catalogue.kits),
+      standalone:separate(catalogue.standalone)
     };
   }
   // Count installed model IDs once, regardless of how many codes a part has.
   // A shared number may identify several IDs. Kits and standalone references have no component ID.
-  function partition(records){
+  function partition(records,match){
     const lists={all:records,known:[],candidate:[],possible:[],unknown:[],kits:catalogue.kits,standalone:catalogue.standalone};
-    for(const r of records)lists[status(byId.get(r.component_id))].push(r);
+    for(const r of records){
+      const group=byId.get(r.component_id);
+      const ref=group&&match?.matchingReference(group);
+      const level=ref&&["oe","manufacturer"].includes(ref.type)?ref.status:status(group);
+      lists[level].push(r);
+    }
     return lists;
   }
   return {byId,search,partition};

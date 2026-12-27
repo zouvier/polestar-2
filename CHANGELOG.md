@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #21](https://github.com/zouvier/polestar-2/pull/21)
+
+In Diagrams, search for 32208554. Open each drawing to see where the same brace fits around two different coolant pumps in the model.
+
+### Changed
+
+- The stock model keeps all 5,517 IDs and adds 51 parts, including the tank, three pumps, tray supports and door lock leads. In Wiring, 10/243 and 10/244 select the rear opener lights.
+- Six assembly views keep related pieces together. Fit leaves room for phone controls. The 3MF writer streams compressed data, and the door print sample keeps shallow bends.
+
+### Checks and limits
+
+- Checked all four wheel setups for overlap in the installed position. Parts can still cross in Explode, and the tank cap hits the surround on a straight lift.
+- Checked assembly views on emulated phones and compared both halves of the door and hood samples digitally. Mounts and wiring are estimates. Connector and physical fit remain unverified.
+
 ## 2026-12-27 · [PR #20](https://github.com/zouvier/polestar-2/pull/20)
 
 In Parts → Wiring, search for 7/56 to see the left rear wheel speed sensor or 6/57 for the left rear door lock group. Change wheels and choose Results to return to the same row.

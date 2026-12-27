@@ -1413,10 +1413,10 @@
     "name": "Center tunnel harness",
     "system": "Electrical",
     "sheet": "wiazka-przewodow-tunel-p-033103705300-20900c8af8a3ec271",
-    "relation": "location",
-    "near": ["centre-console-charging-module-header", "centre-console-audio-switch-socket", "centre-console-selector-socket", "centre-console-seat-heater-surround", "centre-console-rear-port-module"],
-    "wiring": [90, 105, 117, 137],
-    "note": "The drawing spans the front controls and rear console. These local interfaces remain separate from the missing loom. K902, NN and earlier PD branches distinguish the rows.",
+    "relation": "assembly",
+    "near": ["centre-console-loom-sleeve", "centre-console-loom-charger-plug", "centre-console-loom-switch-plug", "centre-console-loom-selector-plug", "centre-console-loom-charger-lead", "centre-console-loom-switch-lead", "centre-console-loom-selector-lead", "centre-console-loom-rear-usb-tail", "centre-console-loom-rear-switch-tail", "centre-console-loom-pocket-clip", "centre-console-loom-side-clip", "centre-console-loom-storage-clip", "centre-console-charging-module-header", "centre-console-audio-switch-socket", "centre-console-selector-socket", "centre-console-seat-heater-surround", "centre-console-rear-port-module"],
+    "wiring": [38, 39, 90, 94, 101, 105, 117, 137],
+    "note": "GR-474462 position 1 lists four complete harness options. NN, PD and chassis limits apply within K902. The sleeve, clips and five branches are estimates. No number identifies an individual piece. Both rear tails stop short of the equipment.",
     "positions": {"1": ["32389127", "32389128", "32389129", "32389130"]}
   },
   {

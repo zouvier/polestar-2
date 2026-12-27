@@ -12,7 +12,7 @@ A full-size C++20 reference model for the US left-hand-drive Long range Dual mot
 
 The render above shows the model in **Midnight**. Select **Colors** in the viewer to try it.
 
-Explore 5,421 named parts in the stock assembly. Select a panel to fade its surroundings, open the doors and liftback, or inspect the [steering controls](https://zouvier.github.io/polestar-2/#driver) and [floor mat pins](https://zouvier.github.io/polestar-2/#clips). The online viewer loads geometry as you go. The [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) is a single self-contained HTML file.
+Explore 5,433 named parts in the stock assembly. Select a panel to fade its surroundings, open the doors and liftback, or inspect the [steering controls](https://zouvier.github.io/polestar-2/#driver) and [floor mat pins](https://zouvier.github.io/polestar-2/#clips). The online viewer loads geometry as you go. The [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) is a single self-contained HTML file.
 
 ## Before using a part
 
@@ -46,7 +46,9 @@ Open [**Diagrams**](https://zouvier.github.io/polestar-2/#diagrams) in **Parts**
 
 Open [Wiring](https://zouvier.github.io/polestar-2/#wiring) in **Parts**. Search by model part, device ID or PDF page. Try [the front axle inverter](https://zouvier.github.io/polestar-2/#wiring?q=4%2F378) or [the rear light bar](https://zouvier.github.io/polestar-2/#wiring?q=10%2F416). Select a result to inspect it in 3D. **Results** returns to the drawing. In the other direction, open **Wiring** on a linked part.
 
-The index covers 58 system drawings and two fuse diagrams in [Polestar SJ 1001860P](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf). This interim US and Canadian MY24 reference spans several vehicle configurations from structure week 202317. Use the PDF page number to open a drawing. To look up a printed sheet, type `sheet 6/146`. **3D group only** shows the surrounding assembly. Use the links for orientation only. Wiring routes, connections and vehicle-specific equipment remain unverified.
+The index covers 60 system drawings and two fuse diagrams in [Polestar SJ 1001860P](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf). This interim US and Canadian MY24 reference spans several vehicle configurations from structure week 202317. Use the PDF page number to open a drawing. To look up a printed sheet, type `sheet 6/146`. **3D group only** shows the surrounding assembly. Use the links for orientation only. Wiring routes, connections and vehicle-specific equipment remain unverified.
+
+Find the [center tunnel harness](https://zouvier.github.io/polestar-2/#diagrams?q=center%20tunnel%20harness) in **Diagrams** to see the sleeve, clips and five estimated branches. [Console wiring](https://zouvier.github.io/polestar-2/#wiring?q=centre-console-loom) shows the plugs, leads and rear tails by device group. The tails stop short of the rear USB case and switch panel. The shared sleeve does not establish an electrical connection. [Sources and limits](docs/VERIFICATION.md#center-tunnel-harness).
 
 Follow the estimated parking sensor branches across the [front bumper](https://zouvier.github.io/polestar-2/#wiring?q=Front_Bumper) and [rear bumper](https://zouvier.github.io/polestar-2/#wiring?q=Rear_Bumper). [PDF page 95](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=95), printed 94/146, shows an optional layout with six sensors at each end. The [wiring index](https://zouvier.github.io/polestar-2/#wiring?q=95) keeps the sensor positions separate from the two harness groups. The front body connection (94/512) and rear floor connection (94/541) have no known location in the model. The rear cap marks where the study ends. [Scope and checks](docs/VERIFICATION.md#parking-sensor-harnesses).
 

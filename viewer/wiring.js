@@ -13,10 +13,10 @@ export const relatedDrawings=id=>drawings.filter(sheet=>sheet.parts.includes(id)
 const systems={
   "12 V fuses":[5,7],
   "Audio, displays & USB":[34,94,117,118,120,121],
-  "Brakes & steering":[17,26,36,67,68,69,107],
+  "Brakes & steering":[17,26,36,67,68,69,107,129],
   "Climate & cooling":[40,87,101,102,143],
   "Doors, locks & mirrors":[19,98,108,109,110,111,112,113,114,116],
-  "Drive & charging":[17,23,24,26,30,39,48,51,54,55,90],
+  "Drive & charging":[15,17,23,24,26,30,39,48,51,54,55,80,90],
   "Glass & wipers":[113,114,131,132],
   "Lighting":[18,38,126,127,129,134,135,136,137],
   "Networks":[17,18,19,23,24,25,26,30,34,36,37,38,39,40],

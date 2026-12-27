@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import drawings from "../config/wiring.json" with {type:"json"};
 import links from "../config/fuse-links.json" with {type:"json"};
 import {fuseKey,fuses,unassigned} from "./fuses.js";
+import {drawingReferences,findAssemblies,sourceLink} from "./assembly-index.js";
+import {references} from "./part-numbers.js";
 import {drawingCount,fuseLink,pdfPage,relatedDrawings,subsystems,wiringIndex} from "./wiring.js";
 
 const bar="tail-lamps-liftback-light-bar",camera="smartzone-front-camera-case";
@@ -48,7 +50,7 @@ test("only the exact reference owns its 3D links, including shared group keys",(
       }
     }
   }
-  assert.equal(keys.size,234);
+  assert.equal(keys.size,257);
   assert.deepEqual(relatedDrawings("panels-front-door-r"),[]);
   assert.deepEqual(relatedDrawings(bar).map(d=>d.page),[38,129]);
   assert.deepEqual(numbers("4 / 17"),[17,36,67]);
@@ -96,6 +98,122 @@ test("parking harness groups stay separate from sensors and the two open connect
       [[95,inline,"context",[]]]);
   }
   assert.equal(new Set(parking.parts).size,parking.parts.length);
+});
+
+test("AWD and LHD examples keep alternative equipment and absent sensors separate",()=>{
+  assert.deepEqual(numbers("sheet 14/146"),[15]);
+  assert.deepEqual(numbers("4/378"),[15,17,24,48,51]);
+  assert.deepEqual(find("15")[0].devices.filter(d=>!d.parts.length).map(d=>d.id),["1/1","4/221","4/56"]);
+  assert.deepEqual(numbers("4/563"),[]); // RWD converter
+  assert.deepEqual(numbers("sheet 79/146"),[80]);
+  for(const [id,page,part,fuse] of [["7/51",80,"accelerator","hood:15"],["7/124",129,"brake","hood:22"]]){
+    const [hit]=find(id);
+    assert.deepEqual(numbers(id),[page]);
+    assert.equal(hit.devices[0].relationship,"group");
+    assert.deepEqual(hit.devices[0].parts,["cockpit-"+part,"cockpit-"+part+"-arm"]);
+    assert(fuseLink(fuse).note.includes("p. "+page+")"));
+  }
+  for(const [id,side] of [["9/43","l"],["9/44","r"]]){
+    assert.deepEqual(numbers(id,"Glass & wipers"),[131]);
+    const [jet]=find(id)[0].devices;
+    assert.equal(jet.relationship,"component");
+    assert.deepEqual(jet.parts,["cowl-hardware-wiper-washer-jet-"+side]);
+  }
+  assert.deepEqual(numbers("6/32"),[]); // V316 rear wiper
+});
+
+test("fan, lamp and wiper sockets identify their equipment groups only",()=>{
+  for(const [part,page,id] of [
+    ["cooling-fan-connector-l",87,"4/71"],["cooling-fan-connector-r",87,"4/71"],
+    ["headlights-lamp-harness-socket-l",127,"10/1"],["headlights-lamp-harness-socket-r",127,"10/2"],
+    ["cowl-hardware-wiper-motor-receptacle",131,"4/250"]
+  ]){
+    assert.deepEqual(find(part).flatMap(s=>s.devices.map(d=>[s.page,d.id,d.relationship])),[[page,id,"group"]]);
+  }
+});
+
+test("rear switch illumination keeps the same side and keys as locking and window control",()=>{
+  for(const [id,side,part,pages] of [
+    ["3/315","l","lock-key",[110,135]],["3/316","r","lock-key",[109,136]],
+    ["3/85","l","window-switch-1",[113,135]],["3/86","r","window-switch-1",[114,136]]
+  ]){
+    const key="door-trim-rear-door-"+part+"-"+side;
+    assert.deepEqual(find(id).map(s=>[s.page,s.devices[0].parts]),pages.map(page=>[page,[key]]));
+  }
+  assert.deepEqual(numbers("3/20","Lighting"),[136]); // LHD passenger side
+});
+
+test("console interfaces belong to device groups and tunnel junctions stay unlocated",()=>{
+  for(const [name,id,page] of [["selector-socket","4/197",90],["audio-switch-socket","4/222",101],
+    ["seat-heater-surround","4/170",105],["charging-module-header","4/312",117],["rear-port-module","17/60.2",117]]){
+    const hits=find("centre-console-"+name);
+    assert.deepEqual(hits.map(s=>s.page),[page]);
+    assert.deepEqual(hits[0].devices.map(d=>[d.id,d.relationship]),[[id,"group"]]);
+  }
+  assert.deepEqual(numbers("center tunnel harness"),[90,101,105,117]);
+  for(const [id,pages] of [["94/411",[90,101,117]],["94/406",[101,105,117]]]){
+    assert.deepEqual(numbers(id),pages);
+    for(const sheet of find(id))assert.deepEqual(sheet.devices.map(d=>[d.relationship,d.parts]),[["context",[]]]);
+  }
+  for(const id of ["94/433","94/434","4/222.1"])assert.deepEqual(numbers(id),[]);
+});
+
+const loom=name=>"centre-console-loom-"+name;
+const supports=["sleeve","pocket-clip","side-clip","storage-clip"].map(loom);
+const branches=[
+  ["4/312",[38,117],["charger-plug","charger-lead"]],
+  ["4/222",[94,101,137],["switch-plug","switch-lead"]],
+  ["4/197",[39,90],["selector-plug","selector-lead"]],
+  ["17/60.2",[117],["rear-usb-tail"]],
+  ["4/170",[38,105],["rear-switch-tail"]]
+];
+
+test("center tunnel shortcuts show the assembly without assigning any whole harness number",()=>{
+  const [entry]=findAssemblies("center tunnel harness");
+  const {table}=entry,stock=references("factory20").byId,ref=drawingReferences(stock);
+  assert.equal(sourceLink(table.sheet),"https://sweden-parts.pl/schemat/wiazka-przewodow-tunel-p-033103705300-20900c8af8a3ec271");
+  assert.equal(table.relation,"assembly");
+  assert.deepEqual(table.positions,{"1":["32389127","32389128","32389129","32389130"]});
+  for(const code of entry.numbers){
+    assert(findAssemblies(code).some(e=>e.table===table&&e.hit.has(code)));
+    assert.equal(ref.links(table,code),undefined);
+  }
+  const parts=[...supports,...branches.flatMap(([,,names])=>names.map(loom))];
+  const landmarks=["charging-module-header","audio-switch-socket","selector-socket","seat-heater-surround","rear-port-module"];
+  assert.equal(table.near[0],loom("sleeve"));
+  assert.deepEqual([...table.near].sort(),[...parts,...landmarks.map(name=>"centre-console-"+name)].sort());
+  for(const id of parts){
+    assert(!stock.has(id),id);
+    assert.deepEqual(ref.related(id).map(e=>[e.table.name,e.hit]),[["Center tunnel harness",undefined]]);
+  }
+  assert.deepEqual(table.wiring,[38,39,90,94,101,105,117,137]);
+  assert.deepEqual(numbers("center console loom"),table.wiring);
+});
+
+test("console leads follow only their device groups, never a shared circuit or a connector ID",()=>{
+  for(const id of supports){
+    assert.deepEqual(relatedDrawings(id),[]);
+    assert.deepEqual(find(id),[]);
+  }
+  for(const [device,pages,names] of branches){
+    for(const key of names.map(loom)){
+      assert.deepEqual(relatedDrawings(key).map(s=>s.page),pages,key);
+      assert.deepEqual(find(key).flatMap(s=>s.devices.map(d=>[s.page,d.id,d.relationship])),
+        pages.map(p=>[p,device,"group"]),key);
+    }
+  }
+  // The selector also appears on other networks. Page 38 shows a different powertrain.
+  assert.deepEqual(numbers("4/197"),[26,39,67,90]);
+  assert.deepEqual(numbers("4/222"),[38,94,101,137]);
+  assert.deepEqual(numbers("17/60"),[]);
+  assert.deepEqual(numbers("17/42"),[120]);
+  assert.deepEqual(find("17/42")[0].devices[0].parts,["centre-console-front-socket-housing"]);
+  for(const id of ["4/281","9/8","9/10"]){
+    assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>[s.page,d.relationship,d.parts])),[[105,"context",[]]]);
+  }
+  const links=drawings.flatMap(s=>s.devices.flatMap(d=>d.parts.filter(id=>id.startsWith(loom("")))));
+  assert.equal(links.length,17);
+  assert.equal(new Set(links).size,8);
 });
 
 test("fuse drawings augment assigned US slots only and preserve the remaining visual examples",()=>{

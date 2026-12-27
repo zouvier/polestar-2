@@ -67,7 +67,7 @@ try{
         s.page,d.id,d.relationship,d.parts.map(id=>[id,displayName(ids.get(id).component)])])));
       assert.deepEqual(await el("#wiringResults .wireBody>.split a").evaluateAll(a=>a.map(b=>b.href)),(await pages()).map(pdfPage));
       await seek("sheet 63");assert.deepEqual(await pages(),[67]);
-      await seek("4/56");assert.deepEqual(await pages(),[18,19,34,38,127]);
+      await seek("4/56");assert.deepEqual(await pages(),[15,18,19,34,38,127]);
       await seek("page 117");assert.deepEqual(await pages(),[117]);
       assert.match(await el("#wiringResults").innerText(),/116\/146/);
       await seek("EF19_2");assert.deepEqual(await pages(),[7]);
@@ -76,11 +76,11 @@ try{
       await seek("Headlamp cover · Left");assert.deepEqual(await pages(),[18,127]);
       await seek("4/378");await el("#wiringSystem").selectOption("Lighting");
       assert.deepEqual(await pages(),[]);await shot("empty");
-      await pick("#wiringResults button");assert.deepEqual(await pages(),[17,24,48,51]);
+      await pick("#wiringResults button");assert.deepEqual(await pages(),[15,17,24,48,51]);
       if(!touch){
-        await el("#wiringQuery").press("Enter");assert(await focus('[data-page="17"] summary'));
+        await el("#wiringQuery").press("Enter");assert(await focus('[data-page="15"] summary'));
         await page.keyboard.press("Enter");
-        await el('[data-page="17"] .wireBody').waitFor();
+        await el('[data-page="15"] .wireBody').waitFor();
       }
       await pick("#wiringBack");
       assert(await el("#findFuses").isVisible());await shot("parts");

@@ -743,6 +743,7 @@ button,input,select{-webkit-tap-highlight-color:transparent}
 #trayHardware p{font-size:12px}
 #lidControls [aria-pressed=true],#isolateModule[aria-pressed=true]{background:#e9eeee;color:#172727;border-color:#7b8e8c}
 #trayHardware #moduleContext{width:100%}
+#loomControls .check{flex:none}
 
 #surveyPins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 #surveyPins .in,#pointDetails[data-color=in]{--dot:#1262a0}

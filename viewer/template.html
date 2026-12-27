@@ -478,6 +478,18 @@
             <button data-tray="usb" aria-pressed="false">USB-C covers</button>
             <button data-tray="charger" aria-pressed="false">Under tray</button>
             <button data-tray="selector" aria-pressed="false" id="showSelector" hidden>Shifter</button>
+            <button data-tray="loom" aria-pressed="false" id="showLoom" hidden>Wiring</button>
+          </div>
+          <div id="loomControls" hidden>
+            <div class="split">
+              <small>Positions are estimates. Both rear ends stop short.</small>
+              <label class="check"><input type="checkbox" id="loomOnly">Loom only</label>
+            </div>
+            <div class="row" role="group" aria-label="Console loom views">
+              <button data-loom="all" aria-pressed="true">All 12</button>
+              <button data-loom="front" aria-pressed="false">Front plugs</button>
+              <button data-loom="rear" aria-pressed="false">Rear ends</button>
+            </div>
           </div>
           <div id="lidControls" hidden>
             <div class="split"><h4>USB-C covers</h4><small id="lidReadout"></small></div>

@@ -38,21 +38,41 @@ The [diagram index](../config/assemblies.json) records 4,139 printed numbers acr
 There are two ways from a drawing to the car.
 
 - A number links to a model part only where the part reference cites the same drawing and code. On the factory wheels, 603 distinct numbers make 1,327 links to 1,057 components across 665 drawing and number combinations. A repeated code cannot locate a specific occurrence on its own. The viewer shows the confidence of the individual reference.
-- A drawing can also show a related assembly, a nearby part or a different configuration as context. The 912 shortcuts reach 659 distinct parts. These shortcuts never assign a number. Ten drawings have no reliable 3D location. Where a circuit is relevant, the PDF links use the same page numbers as the wiring index.
+- A drawing can also show a related assembly, a nearby part or a different configuration as context. These shortcuts never assign a number. Ten drawings have no reliable 3D location. Where a circuit is relevant, the PDF links use the same page numbers as the wiring index.
 
 Check the index with `node --test viewer/*.test.mjs`. Run `node viewer/assembly-check.mjs http://127.0.0.1:8000/ review-model` against the matching streamed build, or pass the file URL of its standalone document instead of the HTTP URL. The browser check covers desktop and phone, a left glass run and its return path, a shared fastener, a complete bumper harness, an unavailable location, option groups, copying and reuse of loaded geometry. The checker blocks requests to external hosts.
 
 ## Wiring lookup
 
-The [drawing list](../config/wiring.json) uses PDF page numbers for links and preserves printed sheet numbers for search. The [fuse cross-reference](../config/fuse-links.json) lists the two distribution diagrams separately. The US manual remains the source for ratings. The 58 system drawings contain 227 rows with 150 distinct keys. Their 295 links reach 234 parts. Of those parts, 28 have individual links and 206 are group examples. The 54 context rows have no model links. A device can appear on several drawings. A 3D link may identify a component or its larger assembly. See [SJ 1001860P, p. 1](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=1) for the limits of the interim diagrams.
+The [drawing list](../config/wiring.json) uses PDF page numbers for links and preserves printed sheet numbers for search. The [fuse cross-reference](../config/fuse-links.json) lists the two distribution diagrams separately. The US manual remains the source for ratings. The 60 system drawings contain 246 rows with 159 distinct keys. The 64 context rows have no model links. A device can appear on several drawings. A 3D link may identify a component or its larger assembly. See [SJ 1001860P, p. 1](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=1) for the limits of the interim diagrams.
 
 Run `node --test viewer/*.test.mjs` and `node viewer/wiring-check.mjs http://127.0.0.1:8000/ review-model` against a local build. For the standalone viewer, replace the URL with the file URL of `Open model.html`. The browser checks verify PDF targets, search, selection and return navigation. They do not validate installed wiring, pinouts or repair procedures.
+
+### Center tunnel harness
+
+The assembly adds 12 fixed meshes at full scale in millimeters. Three plugs and leads meet the modeled front sockets. Two blank ends stop before the rear equipment. One sleeve and three clips illustrate the route inside the console. The lead shapes stay fixed as the seats and console controls move. The native STEP set and v2.0.0 downloads omit these meshes.
+
+[Sweden Parts GR-474462](https://sweden-parts.pl/schemat/wiazka-przewodow-tunel-p-033103705300-20900c8af8a3ec271) lists four complete harnesses at position 1. The K902, NN and PD codes and chassis ranges leave the choice open. No individual piece inherits a harness number. The sleeve and three clips have assembly links only. View all 12 pieces in **Cabin → Charging mat → Wiring**.
+
+For the US MY24 left-hand-drive dual motor model, **Wiring** links each estimated branch to the following V331 or BEV group in SJ 1001860P. The numbers are PDF pages.
+
+| Console group | Device | Pages | Model limit |
+| --- | --- | --- | --- |
+| Wireless charger | 4/312 | [117](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=117), 38 | Optional INCHARGE. The plug and lead illustrate the charger header. Front USB is separate. |
+| Center switches | 4/222 | [101](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=101), 94, 137 | The plug and lead illustrate one switch group. The 4/222.1 variant is excluded. |
+| Selector | 4/197 | [90](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=90), 39 | Page 38 repeats this ID on a different powertrain. It supplies no selector link here. |
+| Rear USB | 17/60.2 | [117](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=117) | The tail stops short of the case. The visible USB outlets face the user. |
+| Rear heat switches | 4/170 | [105](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=105), 38 | Optional RSHEAT. The tail stops short of the panel. The controller and pads have no model links. |
+
+Neither rear group has a modeled harness socket. The instrument panel connection 94/406 and body connection 94/411 remain drawing references with no known location. A shared sleeve does not establish a shared circuit. Routing, clip placement, connector fit, pin assignments, wire colors and installed equipment remain unverified.
+
+Run `python tools/console-loom-check.py review-model` on a generated set. The check measures the three plug seats, lead ends, clip gaps and rear setbacks. It compares the exported STLs with the GLB and checks the space swept by nearby controls and seats. It also tests deliberate offsets that should cause interference. See `reports/console-loom-check.json` for the model gaps. The test excludes flex, clip retention, lifting a still-connected charger and the [unmodeled alarm sensor](CABIN.md).
 
 ## Part number lookup
 
 The [MY24 E400V36 catalogue](https://sweden-parts.pl/schematy/polestar-2/?rok=2024&silnik=E400V36) is an index of possible applications. Equipment, market and production changes matter even within this selection. Each result links to its own evidence. A drawing that identifies a complete unit does not prove the number of a smaller piece.
 
-On factory20, the 5,421 component IDs include 2 documented matches, 368 candidates and 690 possible matches. The remaining 4,361 have no applicable OE or manufacturer match. Kits and separate references stay outside that count. Across the catalogue, 3,005 distinct normalized strings include alternate spellings and non-OE identifiers.
+On factory20, the 5,433 component IDs include 2 documented matches, 368 candidates and 690 possible matches. The remaining 4,373 have no applicable OE or manufacturer match. Kits and separate references stay outside that count. Across the catalogue, 3,005 distinct normalized strings include alternate spellings and non-OE identifiers.
 
 `viewer/stream-check.mjs` compares the records and confidence level against every exported factory component and checks aliases and wheel choices. For groups with multiple references, the strongest applicable OE or manufacturer evidence sets the search filter. Each number retains its own status in the details and export. Compare the model CSV with the same build of the viewer. The release files on v2.0.0 retain the earlier catalogue.
 

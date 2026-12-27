@@ -275,6 +275,9 @@ async function main(){
     }
     if(s.compare&&overlay.selected){view.accent(overlay.meshes,overlay.strength);return;}
     if(inlet?.context()||opening?.context(shown))return;
+    if(s.tool==="phone"&&trayCamera==="loom"&&s.mode==="cabin"){
+      view.accent(loomMeshes(),$("loomOnly").checked?0:.18);return;
+    }
     if(s.tool==="phone"&&trayCamera==="selector"&&s.mode==="cabin"){
       view.accent(selectorMeshes(),+$("switchContext").value/100);return;
     }
@@ -491,7 +494,7 @@ async function main(){
       cached.abort();
       if(first)previewData=undefined;
       restoreDetailControls();
-      fatal(e,shown.length>0);
+      fatal(e,shown.length>0||s.tool==="phone");
       return false;
     }
     finally{clearTimeout(progressTimer);}
@@ -1251,6 +1254,23 @@ async function main(){
   const sleeveId="centre-console-selector-sleeve-front-l";
   const hasSelector=layers.cabin.some(r=>r.component_id===sleeveId);
   show("showSelector",hasSelector);
+  const loomPart=id=>id.startsWith("centre-console-loom-");
+  const hasLoom=hasCharger&&layers.cabin.filter(r=>loomPart(r.component_id)).length===12;
+  show("showLoom",hasLoom);
+  const loomMeshes=()=>shown.filter(m=>loomPart(m.name));
+  function frameLoom(which){
+    // Only crop the camera. All branches stay in their installed positions.
+    const parts=loomMeshes();
+    const front=which==="front",rear=which==="rear";
+    const focus=front?parts.filter(m=>m.name.endsWith("-plug")):rear?parts.filter(m=>m.name.endsWith("-tail")):parts;
+    const angle=front?[.24,.34,1]:rear?[.16,.74,1]:[-.08,.42,1];
+    // Reserve room for the orbit controls on short portrait screens.
+    const padding=stage.clientHeight<200?.71:.9;
+    press("loom",which);
+    view.frame(angle,"ortho",focus,which==="all"?padding:padding-.1);
+  }
+  for(const b of all("[data-loom]"))b.onclick=()=>frameLoom(b.dataset.loom);
+  $("loomOnly").onchange=showContext;
   function selectorMeshes(){
     return shown.filter(m=>{
       const id=m.name;
@@ -1310,9 +1330,10 @@ async function main(){
   $("moduleContext").oninput=updateModule;
   click("isolateModule",()=>{isolatedCharger=!isolatedCharger;updateModule();});
   function trayView(which,play=false){
-    if(!hasCharger&&["usb","charger","selector"].includes(which)||which==="selector"&&!hasSelector)which="phone";
+    if(!hasCharger&&["usb","charger","selector"].includes(which)||
+       which==="selector"&&!hasSelector||which==="loom"&&!hasLoom)which="phone";
     if(trayCamera==="usb"&&which!=="usb")actuator.stop(true);
-    const hardware=which==="usb"||which==="charger"||which==="selector";
+    const hardware=["usb","charger","selector","loom"].includes(which);
     if(hardware)trial?.hide();
     else if(trial&&!trial.stats().shown)trial.show();
     else trial?.leaveSection();
@@ -1322,9 +1343,17 @@ async function main(){
     $("trayScreen").setAttribute("aria-pressed",String(screenInstalled));
     for(const m of shown)if(screenPart(m.name))m.visible=!hardware&&which!=="trayTop"&&screenInstalled;
     press("tray",which);
+    text("heading",which==="loom"?"Console loom":headings.phone);
     show("lidControls",which==="usb");show("moduleControls",which==="charger");
     show("trayTip",!hardware);show("trayDisclaimer",!hardware);
     show("selectorControls",which==="selector");
+    show("loomControls",which==="loom");
+    if(which==="loom"){
+      showContext();frameLoom("all");
+      if($("loomControls").getBoundingClientRect().bottom>$("scroll").getBoundingClientRect().bottom)
+        $("trayHardware").scrollIntoView({block:"start"});
+      return;
+    }
     if(which==="selector"){
       switchSide=false;switchSet="plate";updateSwitch(true);return;
     }
@@ -1352,7 +1381,10 @@ async function main(){
     if(trial)subset.push(...trial.envelope);
     view.frame(which,which==="phone"?"persp":"ortho",subset,which==="left"?.81:.84);
   }
-  for(const button of all("[data-tray]"))button.onclick=()=>trayView(button.dataset.tray,true);
+  for(const button of all("[data-tray]"))button.onclick=()=>{
+    if(stage.dataset.busy!=="false")return phone(button.dataset.tray);
+    trayView(button.dataset.tray,true);
+  };
   click("trayScreen",()=>{
     screenInstalled=!screenInstalled;
     for(const m of shown)if(screenPart(m.name))m.visible=screenInstalled;
@@ -1362,10 +1394,13 @@ async function main(){
   });
   click("trayHazard",()=>keySim.hazards());
   async function phone(which="phone"){
-    actuator.stop();returnToVehicle();
-    s.mode="cabin";$("cabinGroup").value="Centre console";
+    // Going via Vehicle from an underside view would queue a second load.
+    actuator.stop();resetVisibility();clearPoints();clearClip();resetSpreads();
+    s.mode="cabin";s.compare=false;$("cabinGroup").value="Centre console";
     trayCamera="phone";views();drawer("phone");
-    await sync();
+    press("tray","");
+    const load=sync(),request=epoch;
+    if(await load===false||request!==epoch)return;
     if(s.mode!=="cabin"||s.tool!=="phone"||$("cabinGroup").value!=="Centre console")return;
     trayView(which,true);
   }
@@ -1560,7 +1595,7 @@ async function main(){
       return sync().then(()=>{if(opening.active())opening.frame();});
     }
     if(location.hash==="#motion"){mode("car");return drawer("motion");}
-    if(["#phone","#charger","#usb","#selector"].includes(location.hash))return phone(location.hash.slice(1));
+    if(["#phone","#charger","#usb","#selector","#loom"].includes(location.hash))return phone(location.hash.slice(1));
     if(leaf.available&&["#trim","#window","#switches"].includes(location.hash)){
       return leaf.show(location.hash==="#trim"?"card":location.hash==="#switches"?"controls":"lift","front-door-l");
     }

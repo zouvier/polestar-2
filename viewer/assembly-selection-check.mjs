@@ -227,6 +227,40 @@ try{
         await pick(el("#partReferences .numberLine button"));
         assert.deepEqual(await page.evaluate(()=>window.copies.splice(0)),["32294897"]);
         await checkFeedback();
+        const copy=el("#partReferences .numberLine button"),toast=el("#toast");
+        const chosen=()=>page.evaluate(()=>getSelection().toString());
+        const deny=async()=>{
+          await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error("Clipboard denied");};});
+          await copy.tap();
+          assert.equal(await chosen(),"32294897");
+          assert.equal(await toast.innerText(),"Text selected. Use Copy.");
+          await checkFeedback();
+        };
+        // Repeated taps can settle in either order. A stale denial must
+        // neither steal the selection nor replace a newer confirmation.
+        await page.evaluate(()=>{
+          window.pending=[];
+          navigator.clipboard.writeText=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}));
+        });
+        await copy.tap();await copy.tap();
+        await page.evaluate(()=>pending[1].resolve());
+        await page.evaluate(()=>pending[0].reject());
+        assert.equal(await toast.innerText(),"Reference copied");
+        assert.equal(await chosen(),"");
+        await copy.tap();
+        await pick(el('[data-tool="views"]'));
+        await page.evaluate(()=>pending[2].reject());
+        assert(await toast.isHidden());
+        assert.equal(await chosen(),"");
+        await pick(el('[data-tool="parts"]'));
+        await deny();
+        await page.evaluate(()=>new Promise(resolve=>{
+          document.addEventListener("selectionchange",()=>resolve(),{once:true});
+          getSelection().removeAllRanges();
+        }));
+        assert(await toast.isHidden(),"Losing the selection cancels the manual Copy instruction");
+        await page.evaluate(()=>{navigator.clipboard.writeText=async text=>window.copies.push(text);});
+        await pick(copy);
         if(!offline){
           await pick(el('[data-tool="views"]'));await pick(el("#chooseWheels"));
           blocking=true;
@@ -241,23 +275,35 @@ try{
           await el("#car").press("f");await checkFeedback();
           assert.match(await el("#progress").innerText(),/Try the action again/);
           assert.equal(await page.evaluate(()=>p2Inspect().isolated.id),rim);
-          await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error("Clipboard denied");};});
-          await el("#partReferences .numberLine button").tap();
-          assert.equal(await el("#toast").innerText(),"Text selected. Use Copy.");
-          await checkFeedback();
+          await deny();
+          await el("#collapse").tap();
+          assert(await toast.isHidden());
+          await el("#reveal").tap();await checkFeedback();
+          await page.evaluate(()=>{navigator.clipboard.writeText=async text=>window.copies.push(text);});
+          await copy.tap();
+          assert.equal(await toast.innerText(),"Reference copied");
           await el("#collapse").tap();
           for(const viewport of [{width:568,height:320},{width,height}]){
             await page.setViewportSize(viewport);
+            assert(await toast.isVisible()&&await el("#loading").isVisible());
             assert(await el("#feedback").evaluate(e=>{
               const r=e.getBoundingClientRect(),show=document.getElementById("reveal").getBoundingClientRect();
               return r.height>0&&r.top>=0&&r.bottom<=35&&r.right<=show.left;
             }),"Fit both messages in the upper margin when the controls are hidden");
           }
           await el("#reveal").tap();await checkFeedback();
+          await deny();
           await el('[data-tool="views"]').tap();await el("#chooseWheels").tap();
+          assert(await toast.isHidden());
+          assert.match(await el("#progress").innerText(),/Try the action again/);
           await el("#wheel").selectOption("study19");await ready();
           assert.equal(await page.evaluate(()=>p2Inspect().isolated.id),"front-wheels-front-study-rim-l");
           assert(await el("#loading").isHidden());
+          await pick(el('[data-tool="parts"]'));
+          assert.match(await el("#partReferences").innerText(),/Choose a reference/);
+          assert.equal(await copy.count(),0);
+          assert.equal(await chosen(),"");
+          assert(await toast.isHidden());
         }
       }
       if(offline)assert.equal(blocks.length,0);

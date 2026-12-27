@@ -10,6 +10,7 @@ In Diagrams, search for 32208554. Open each drawing to see where the same brace 
 
 - The stock model keeps all 5,517 IDs and adds 51 parts, including the tank, three pumps, tray supports and door lock leads. In Wiring, 10/243 and 10/244 select the rear opener lights.
 - Six assembly views keep related pieces together. Fit leaves room for phone controls. The 3MF writer streams compressed data, and the door print sample keeps shallow bends.
+- The manual Copy instructions disappear when the text is no longer selected.
 
 ### Checks and limits
 

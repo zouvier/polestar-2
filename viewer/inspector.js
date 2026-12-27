@@ -46,9 +46,12 @@ function table(id,rows,header=true){
     tr.append(...cells.map(s=>node(header&&!i?"th":"td",s)));return tr;
   }));
 }
-let timer;
-function message(s){
-  text("toast",s);show("toast",true);clearTimeout(timer);timer=setTimeout(()=>show("toast",false),3400);
+let timer,copyRequest;
+function message(s="",request){
+  if(copyRequest!==request)copyRequest?.abort();
+  copyRequest=request;
+  clearTimeout(timer);text("toast",s);show("toast",!!s);
+  if(s)timer=setTimeout(()=>message(),3400);
 }
 function fatal(e,retry=false){
   console.error(e);
@@ -776,11 +779,42 @@ async function main(){
     if(row)row.focus({preventScroll:true});else browser.focusSearch();
   });
   async function copyText(el,confirmation){
-    try{await navigator.clipboard.writeText(el.textContent);message(confirmation);}
-    catch{
-      const selection=getSelection(),range=document.createRange();
-      range.selectNodeContents(el);selection.removeAllRanges();selection.addRange(range);message("Text selected. Use Copy.");
+    // A late clipboard result must not replace a newer notice or selection.
+    const request=new AbortController(),{signal}=request;
+    const value=el.textContent,source=el.firstChild,focus=document.activeElement;
+    const selection=getSelection(),range=()=>selection?.rangeCount?selection.getRangeAt(0):null;
+    const before=range();
+    let manual=false;
+    message("",request);
+    function current(){
+      if(signal.aborted)return false;
+      if(!document.hidden&&document.activeElement===focus&&el.firstChild===source&&
+        el.textContent===value&&el.getClientRects().length&&
+        (manual?el.contains(selection.anchorNode)&&el.contains(selection.focusNode)&&selection.toString()===value:
+          range()===before))return true;
+      message();return false;
     }
+    // Hiding a drawer can leave the browser's selection intact.
+    const observer=new MutationObserver(current);
+    if(source)observer.observe(source,{characterData:true});
+    for(let p=el;p;p=p.parentElement)
+      observer.observe(p,{childList:true,attributeFilter:["hidden","open","class","style"]});
+    signal.addEventListener("abort",()=>observer.disconnect());
+    for(const event of ["selectionchange","focusin","focusout","visibilitychange"])
+      document.addEventListener(event,current,{signal});
+    document.addEventListener("copy",()=>message(),{signal});
+    window.addEventListener("pagehide",()=>message(),{signal});
+    try{await navigator.clipboard.writeText(value);}
+    catch{
+      if(!current())return;
+      if(!selection)return message();
+      const contents=document.createRange();
+      contents.selectNodeContents(el);selection.removeAllRanges();selection.addRange(contents);
+      manual=true;
+      if(current())message("Text selected. Use Copy.",request);
+      return;
+    }
+    if(current())message(confirmation);
   }
   click("copyId",()=>copyText($("partId"),"Component ID copied"));
   click("export",async()=>{

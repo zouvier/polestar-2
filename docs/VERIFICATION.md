@@ -19,6 +19,17 @@ The [updated covers](PILLARS.md) preserve all 5,380 stock component IDs. The reb
 
 Newly generated GLB and 3MF files carry a short [model-use notice](MODEL-USE.txt) and project URL. Import or re-export tools can discard metadata. The original release files below remain unchanged.
 
+## Assembly diagrams
+
+The [diagram index](../config/assemblies.json) records 4,139 printed numbers across 237 [Sweden Parts MY24 E400V36 drawings](https://sweden-parts.pl/schematy/polestar-2/?rok=2024&silnik=E400V36). The 5,265 unique drawing, position and number combinations span 2,879 positions. Fifteen repeated combinations collapse in this view. It does not track quantities or decide between alternatives. The source diagrams open on the vendor site. Search, positions, notes and 3D links also work offline.
+
+There are two ways from a drawing to the car.
+
+- A number links to a model part only where the part reference cites the same drawing and code. On the factory wheels, 603 distinct numbers make 1,327 links to 1,057 components across 665 drawing and number combinations. A repeated code cannot locate a specific occurrence on its own. The viewer shows the confidence of the individual reference.
+- A drawing can also show a related assembly, a nearby part or a different configuration as context. These shortcuts never assign a number. Ten drawings have no reliable 3D location. Where a circuit is relevant, the PDF links use the same page numbers as the wiring index.
+
+Check the index with `node --test viewer/*.test.mjs`. Run `node viewer/assembly-check.mjs http://127.0.0.1:8000/ review-model` against the matching streamed build, or pass the file URL of its standalone document instead of the HTTP URL. The browser check covers desktop and phone, a left glass run and its return path, a shared fastener, a complete bumper harness, an unavailable location, option groups, copying and reuse of loaded geometry. The checker blocks requests to external hosts.
+
 ## Wiring lookup
 
 The [drawing list](../config/wiring.json) uses PDF page numbers for links and preserves printed sheet numbers for search. The [fuse cross-reference](../config/fuse-links.json) lists the two distribution diagrams separately. The US manual remains the source for ratings. A device can appear on several drawings. A 3D link may identify a component or its larger assembly. See [SJ 1001860P, p. 1](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=1) for the limits of the interim diagrams.

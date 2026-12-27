@@ -2,6 +2,7 @@ import {assemblies,categories,displayName,examples,vehicleAreas} from "./categor
 import {references,referenceCSV,sources,statusName,typeName} from "./part-numbers.js";
 import {auxiliaryMatch,blankRows,fuses,fuseKey,isOverview,searchFuses,systems,unassigned,unassignedMatches} from "./fuses.js";
 import {linkedFuses,wiringPanel} from "./wiring-panel.js";
+import {assemblyPanel} from "./assembly-panel.js";
 import {icon} from "./icons.js";
 
 const count=n=>n.toLocaleString("en-US");
@@ -49,6 +50,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     if(el===search&&matchMedia("(pointer: coarse)").matches)return;
     el?.focus({preventScroll:true});
   };
+  const drawings=assemblyPanel({$,node,select,focus,copyText});
   const wiring=wiringPanel({$,node,select,focus});
   const top=()=>{scroll.scrollTop=0;};
   const jump=$("partsTop");
@@ -56,13 +58,13 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const visible=!$("refCSV").hidden&&scroll.scrollTop>scroll.clientHeight;
     if(jump.hidden===visible)jump.hidden=!visible;
   });
-  click("partsTop",()=>{top();if(wiring.active())wiring.focusSearch();else focus(search);});
+  click("partsTop",()=>{top();if(wiring.active())wiring.focusSearch();else if(drawings.active())drawings.focusSearch();else focus(search);});
 
   function setup(items,config){
     records=items;wheel=config;previousItems=null;
     ids=new Map(items.map(r=>[r.component_id,r]));
-    wiring.setup(ids);
     numbers=references(wheel);
+    wiring.setup(ids);drawings.setup(ids,numbers.byId);
     sections=categories(items);
     areas=vehicleAreas(sections);
     area=areas.find(a=>a.key===area?.key);
@@ -96,7 +98,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     if(groups.some(g=>g.key===prior))assembly.value=prior;
   }
   function reset(query="",filter="all",key="",withinView=false){
-    wiring.reset();
+    wiring.reset();drawings.reset();
     search.value=query;
     box.value=system.value="";
     // Preserve existing #parts?status=kits links when entering the combined list.
@@ -247,7 +249,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     return aux||!panel.hidden;
   }
   function render(){
-    if(wiring.active())return;
+    if(wiring.active()||drawings.active())return;
     let items=sectionItems();
     updateAssemblies(items);
     if(assembly.value)items=groups.find(g=>g.key===assembly.value).items;
@@ -301,7 +303,9 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     // Filters need counts only. Leave the full list out of the hidden panel.
     if(expanded)return;
     const labels=[];
-    const hasReference=electrical(numbered||filtered||exact?"":query,labels);
+    const hasDrawing=drawings.suggest(filtered||exact?"":query);
+    const hasReference=electrical(numbered||filtered||exact?"":query,labels)||hasDrawing;
+    if(hasDrawing&&!total)labels.push("Catalogue reference");
     if(separate)labels.push(count(total)+(total===1?" reference":" references"));
     else{
       if(list.length||(!total&&!hasReference))labels.push(count(list.length)+(list.length===1?" part":" parts"));
@@ -346,6 +350,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   }
   function escape(){
     if(wiring.active())return wiring.escape();
+    if(drawings.active())return drawings.escape();
     if(expanded)toggleFilters(false);
     else if(search.value){search.value="";refresh();focus(search);}
     else if(category.value||assembly.value||scoped||coverage!=="all"){reset();refresh();focus(search);}
@@ -379,14 +384,14 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   search.onkeydown=e=>{
     if(e.key==="Enter"&&!e.isComposing){
       const result=$("partList").hidden?$("guideRows").querySelector("button"):
-        $("results").querySelector("button,summary")||(!$("auxReference").hidden&&$("auxReference").querySelector("a"))||
+        $("results").querySelector("button,summary")||(!$("assemblyHint").hidden&&$("assemblyHint"))||(!$("auxReference").hidden&&$("auxReference").querySelector("a"))||
         $("fuseMatches").querySelector("summary,button")||$("fuseMatches").querySelector("a");
       if(result){e.preventDefault();result.focus();}
     }
   };
   click("refCSV",()=>save(new Blob([referenceCSV(records,numbers,wheel)],{type:"text/csv;charset=utf-8"}),"part-references-"+wheel+".csv"));
   function showReferences(id){
-    wiring.inspector(id);
+    wiring.inspector(id);drawings.inspector(id);
     const context=$("partFuses"),rows=fuses.filter(r=>r.examples.includes(id));
     context.hidden=!rows.length;
     if(context.dataset.component!==id){
@@ -415,5 +420,5 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     evidence(body,group,node,possible?box:null);
     box.append(details);
   }
-  return {setup,reset,render,escape,choose,showReferences,wiring,focusSearch:()=>focus(search)};
+  return {setup,reset,render,escape,choose,showReferences,wiring,drawings,focusSearch:()=>focus(search)};
 }

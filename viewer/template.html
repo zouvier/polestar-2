@@ -123,6 +123,22 @@
             <small id="wiringScope">US/Canada MY24 · Interim CMA diagrams span variants. Equipment and routing unverified.</small>
             <div id="wiringResults"></div>
           </div>
+          <div id="assemblyPanel" role="region" aria-label="Assembly diagrams" hidden>
+            <div id="findDrawing">
+              <button id="assemblyBack" data-icon="back" aria-label="Back to Parts">Back</button>
+              <label class="search"><span data-icon="search"></span><input type="search" id="assemblyQuery" placeholder="Assembly or number" aria-label="Search diagrams by assembly or part number" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <div class="split"><h3>Assembly diagrams</h3>
+              <button id="assemblyClear" class="link" aria-label="Clear diagram filters" hidden>Clear</button>
+            </div>
+            <div class="split">
+              <small id="assemblyCount" role="status"></small>
+              <select id="assemblySystem" aria-label="Diagram system"><option value="">All systems</option></select>
+            </div>
+            <b id="assemblyContext" hidden></b>
+            <small id="assemblyScope">Sweden Parts · 2024 E400V36. Diagrams open online. Numbers include variants. Confirm fit by VIN.</small>
+            <div id="assemblyResults"></div>
+          </div>
           <div id="findParts">
             <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Name, number or ID" aria-label="Find parts by name, number, assembly or ID, or search 12 V battery and fuse references" autocomplete="off" spellcheck="false"></label>
             <button id="filtersButton" data-icon="filter" aria-expanded="false" aria-controls="refFilters">Filters</button>
@@ -155,6 +171,7 @@
               <div id="areaTiles"></div>
               <div id="partShortcuts">
                 <button id="findKits">Kits &amp; units <b></b></button>
+                <button id="assemblyShortcut">Diagrams <b></b></button>
                 <button id="findFuses" aria-label="Electrical · 12 V battery and fuses">12 V fuses <b></b></button>
                 <button id="wiringShortcut" aria-label="Wiring diagrams">Wiring <b></b></button>
               </div>
@@ -224,6 +241,7 @@
               </div>
               <button class="wide" id="viewTraction">View 78 kWh traction pack in 3D</button>
             </section>
+            <button id="assemblyHint" hidden></button>
             <div id="fuseMatches" hidden></div>
             <div id="results"></div>
           </div>
@@ -245,6 +263,7 @@
           <small id="resolution" hidden>Full-detail selection · simplified surroundings</small>
           <div id="partReferences" class="references"></div>
           <div class="idrow"><code id="partId"></code><button class="icon" id="copyId" aria-label="Copy component ID" data-icon="copy"></button></div>
+          <button id="partAssemblies" class="wide" hidden></button>
           <div id="partWiring"></div>
           <details id="partFuses" hidden>
             <summary>12 V fuse references · Visual context only</summary>

@@ -148,8 +148,8 @@ input#at{max-width:85px}
 #areaTiles strong{font-size:14px;letter-spacing:-.25px}
 #areaTiles small{font-weight:400}
 #listBox b{font-weight:450;letter-spacing:0;font-size:12px;font-variant-numeric:tabular-nums;color:#52636b}
-#partShortcuts{display:grid;grid-template-columns:1.16fr 1.08fr .84fr;gap:6px}
-#drawer #partShortcuts button{justify-content:space-between;gap:4px;font-size:12px;padding:7px;min-height:42px;text-align:left}
+#partShortcuts{display:grid;grid-template-columns:1.15fr 1fr 1fr .82fr;gap:4px}
+#drawer #partShortcuts button{flex-direction:column;justify-content:center;gap:1px;font-size:12px;padding:5px 2px;min-height:44px;text-align:center}
 #categoryGuide .split{min-height:44px}
 #categoryGuide .split strong{font-size:14px}
 #guideRows button,#results button.result{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 10px;min-height:59px;width:100%;padding:9px 6px;border-top:1px solid #dde3e5;border-radius:0;background:none;text-align:left;overflow-wrap:anywhere}
@@ -903,14 +903,14 @@ button,input,select{-webkit-tap-highlight-color:transparent}
 #roadmapWiring{color:#fff;background:#243a44;flex-direction:row-reverse;margin:0 0 12px;font-size:13px}
 #roadmapWiring svg{width:16px}
 #roadmapWiring:hover{background:#385462}
-#wiringPanel:not([hidden])~*{display:none}
-#findWiring{display:flex;align-items:center;gap:8px;position:sticky;top:calc(-1 * var(--padY));z-index:1;background:#fbfcfc;padding:var(--padY) 5px 10px;margin:calc(-1 * var(--padY)) -5px 0}
-#findWiring .search{flex:1;min-width:0}
-#findWiring input[type=search]{min-height:44px;background:white;padding-right:4px}
-#findWiring .search span{top:50%;transform:translateY(-50%);pointer-events:none}
-#drawer #wiringBack{background:none;padding:5px 2px;gap:4px;min-height:44px;color:#254e63}
-#wiringBack svg{width:17px}
-#wiringPanel h3{font-size:16px;letter-spacing:-.45px;line-height:1.15}
+:is(#wiringPanel,#assemblyPanel):not([hidden])~*{display:none}
+:is(#findWiring,#findDrawing){display:flex;align-items:center;gap:8px;position:sticky;top:calc(-1 * var(--padY));z-index:1;background:#fbfcfc;padding:var(--padY) 5px 10px;margin:calc(-1 * var(--padY)) -5px 0}
+:is(#findWiring,#findDrawing) .search{flex:1;min-width:0}
+:is(#findWiring,#findDrawing) input[type=search]{min-height:44px;background:white;padding-right:4px}
+:is(#findWiring,#findDrawing) .search span{top:50%;transform:translateY(-50%);pointer-events:none}
+#drawer :is(#wiringBack,#assemblyBack){background:none;padding:5px 2px;gap:4px;min-height:44px;color:#254e63}
+:is(#wiringBack,#assemblyBack) svg{width:17px}
+:is(#wiringPanel,#assemblyPanel) h3{font-size:16px;letter-spacing:-.45px;line-height:1.15}
 #wiringSystem{max-width:53%;flex:1;min-height:42px}
 #wiringScope{display:block;margin:8px 0 10px;line-height:1.4}
 #wiringCount{display:block}
@@ -943,22 +943,61 @@ button,input,select{-webkit-tap-highlight-color:transparent}
 #partWiring details p{font-size:12px;margin-top:5px}
 .fuseDrawing{grid-column:1/-1;font-size:12px;color:#445761;overflow-wrap:anywhere;line-height:1.45}
 @media(hover:hover){
-  #wiringResults summary:hover,#drawer #wiringBack:hover{background:#edf3f5}
+  #wiringResults summary:hover,#drawer :is(#wiringBack,#assemblyBack):hover{background:#edf3f5}
 }
 @container (max-width:310px){
-  #drawer #partShortcuts button{flex-direction:column;justify-content:center;padding:4px 2px;gap:1px}
-  #drawer #wiringBack{font-size:0;gap:0;width:32px}
-  #wiringPanel h3{font-size:15px}
+  #partShortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #drawer #partShortcuts button{flex-direction:row;justify-content:space-between;padding-inline:6px;gap:3px}
+  #drawer :is(#wiringBack,#assemblyBack){font-size:0;gap:0;width:32px}
+  :is(#wiringPanel,#assemblyPanel) h3{font-size:15px}
 }
 @media(max-height:620px){
   #wiringScope{margin:5px 0}
-  #findWiring{padding-bottom:5px}
+  :is(#findWiring,#findDrawing){padding-bottom:5px}
   #wiringResults summary{min-height:52px;padding-block:6px}
 }
 @container (max-width:245px){
-  #wiringPanel>.split{gap:4px}
-  #findWiring .search span{display:none}
-  #findWiring input[type=search]{padding-left:9px}
-  #findWiring input::placeholder{font-size:13px}
+  :is(#wiringPanel,#assemblyPanel)>.split{gap:4px}
+  :is(#findWiring,#findDrawing) .search span{display:none}
+  :is(#findWiring,#findDrawing) input[type=search]{padding-left:9px}
+  :is(#findWiring,#findDrawing) input::placeholder{font-size:13px}
   #drawer #wiringSystem{max-width:none;font-size:13px;padding-left:5px}
+}
+
+/* Each position belongs to a single catalogue drawing. */
+#assemblyResults details{border-top:1px solid var(--line)}
+#assemblyResults summary,#drawer #assemblyHint{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 16px;gap:3px 10px;padding:10px 4px;text-align:left;min-height:59px;list-style:none;overflow-wrap:anywhere}
+#assemblyResults summary::-webkit-details-marker{display:none}
+#assemblyResults summary strong,#assemblyHint strong{font-size:14px;line-height:1.3}
+#assemblyResults summary svg,#assemblyHint svg{width:16px;height:16px;grid-area:1/2/3/3}
+#assemblyResults details[open] summary svg{transform:rotate(90deg)}
+#drawer #assemblyHint{width:100%;padding-inline:10px;margin:6px 0;background:#e7eff3;color:#173e50}
+#assemblySystem{min-height:44px;width:44%;max-width:164px}
+#assemblyScope{display:block;line-height:1.4;margin:8px 0 10px}
+#assemblyPanel .split{flex-wrap:wrap;gap:4px}
+#assemblyCount{flex:1;min-width:92px;font-variant-numeric:tabular-nums}
+#drawer #assemblyClear{padding:4px 1px;min-height:32px}
+#listBox #assemblyContext{display:block;margin:8px 0;font-size:14px;color:#183a49}
+.drawingBody{padding:0 3px 12px}
+.drawingBody h4{margin:14px 0 5px;letter-spacing:0;font-size:13px}
+.drawingBody p{line-height:1.45;margin:6px 0}
+.drawingBody small{display:block;margin:4px 0 6px}
+.drawingBody a{display:inline-block;font-size:13px;line-height:1.5;color:#165570;text-underline-offset:3px;padding:10px 0;overflow-wrap:anywhere}
+.drawingLinks a{margin-right:14px}
+#drawer .drawingBody button[data-near]{width:100%;min-height:42px;margin:3px 0;text-align:left;justify-content:space-between;font-size:13px;padding:8px 9px;overflow-wrap:anywhere}
+.drawingRefs{grid-column:1/-1;min-width:0}
+#drawer .drawingRefs button.link{min-height:36px;padding:4px 0 4px 56px}
+#drawer .drawingRefs button small{margin:0 0 3px;color:#3e5868;font-size:12px}
+.drawingBody button svg{width:14px;flex:none}
+.callouts>div{display:grid;grid-template-columns:52px 1fr;gap:4px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+.callouts>div>div{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+#drawer .callouts button:not(.link){font-size:13px;font-variant-numeric:tabular-nums;padding:8px;min-height:40px;letter-spacing:.15px;overflow-wrap:anywhere;max-width:100%}
+#drawer .callouts button.found{background:#254e63;color:#fff}
+#drawer #partAssemblies{justify-content:flex-start;background:none;color:#165570;font-size:13px;padding:6px 0;margin:4px 0}
+@media(hover:hover){
+  #assemblyResults summary:hover,#drawer #assemblyHint:hover{background:#dce9ed}
+  #drawer #partAssemblies:hover{text-decoration:underline}
+}
+@container (max-width:245px){
+  #assemblySystem{max-width:100%;width:100%}
 }

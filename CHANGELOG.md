@@ -2,6 +2,21 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #15](https://github.com/zouvier/polestar-2/pull/15)
+
+Parts now includes **Diagrams**. Look up 4,139 numbers on 237 assembly drawings, copy the number at a position and follow a 3D reference or wiring link.
+
+### Changed
+
+- Try **31108768** for a possible left front door glass run. The viewer keeps your place on the diagram when you return from the part.
+- Search **32301649** for a front bumper harness. The diagram lists the options separately and links to the related circuits.
+- Search and positions work offline. Source drawings and the electrical journal open online.
+
+### Checks and limits
+
+- Checked every recorded position and tested selection, copying and return on desktop and phone.
+- Nearby parts help locate an assembly. Only a matching drawing and code can supply a numbered 3D reference. Confirm the equipment and VIN before ordering.
+
 ## 2026-12-27 · [PR #14](https://github.com/zouvier/polestar-2/pull/14)
 
 The Part numbers tab now links 1,060 components on the factory wheels. A search shows the evidence for the number you entered, including related kits and separate units.

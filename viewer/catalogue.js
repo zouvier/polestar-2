@@ -4,23 +4,35 @@ import {auxiliaryMatch,blankRows,fuses,fuseKey,fuseRows,isOverview,searchFuses,s
 import {icon} from "./icons.js";
 
 const count=n=>n.toLocaleString("en-US");
-const statuses={all:"All parts",numbered:"With numbers",known:"Documented",candidate:"Candidates",unknown:"Unidentified",kits:"Optional kits"};
-const shortType={oe:"OE",manufacturer:"Manufacturer",supplier:"Supplier",eurocode:"Eurocode"};
+const statuses={all:"All parts",numbered:"Part numbers",possible:"Possible matches",known:"Documented",candidate:"Candidates",unknown:"Unidentified",separate:"Kits & units"};
+const shortType={oe:"OE",manufacturer:"Manufacturer",supplier:"Supplier",hardware:"Hardware ID",eurocode:"Eurocode"};
 
 // Keep evidence on the selected part, not under every copy of a shared number.
-function evidence(box,group,node){
+function evidence(box,group,node,warning){
   box.replaceChildren();
   if(!group){box.append(node("small","Part number · Not identified"));return;}
+  // Consecutive identifiers with identical evidence can share one citation.
+  // A new line still denotes a distinct identifier, never a printed alias.
+  const entries=[];
   for(const ref of group.references){
+    const prev=entries.at(-1);
+    const code=[ref.number,...ref.aliases||[]].join(" / ");
+    if(prev&&ref.type===prev.type&&ref.status===prev.status&&ref.sources.join()===prev.sources.join())prev.codes.push(code);
+    else entries.push({...ref,codes:[code]});
+  }
+  for(const ref of entries){
     const line=node("div",undefined,"reference");
-    line.append(node("small",typeName[ref.type]+" · "+statusName[ref.status]),node("code",[ref.number,...ref.aliases||[]].join(" / ")));
+    line.append(node("small",typeName[ref.type]+" · "+statusName[ref.status]),...ref.codes.map(code=>node("code",code)));
     for(const key of ref.sources){
       const [label,url]=sources[key],link=node("a",label+" ↗");
       link.href=url;link.target="_blank";link.rel="noopener noreferrer";line.append(link);
     }
     box.append(line);
   }
-  box.append(node("small",group.applicability+" Exact fit unverified. Confirm with an authorized parts or service source."));
+  const note=node("small",group.applicability+" Exact fit unverified. Confirm with an authorized parts or service source.");
+  if(warning){note.className="matchNote";warning.append(note);}
+  else if(group.name)box.prepend(note);
+  else box.append(note);
 }
 
 // This controller owns only the list. Browsing and filtering must never load
@@ -30,7 +42,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   const box=$("fuseBox"),system=$("fuseSystem");
   for(const [key,label] of Object.entries(systems))system.add(new Option(label,key));
   let records,wheel,numbers,sections,areas,groups,ids,area;
-  let tab="areas",coverage="all",scoped=false,expanded=false,previousItems;
+  let tab="areas",coverage="all",scope="both",scoped=false,expanded=false,previousItems;
   const focus=el=>{
     // Tapping a category must not raise a virtual keyboard over its results.
     if(el===search&&matchMedia("(pointer: coarse)").matches)return;
@@ -65,8 +77,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     });
     $("areaTiles").replaceChildren(...tiles);
     const lists=numbers.partition(records);
-    $("withNumbers").querySelector("b").textContent=count(lists.known.length+lists.candidate.length);
-    $("findKits").querySelector("b").textContent=count(lists.kits.length);
+    $("findKits").querySelector("b").textContent=count(lists.kits.length+lists.standalone.length);
     $("findFuses").querySelector("b").textContent=count(fuses.length);
   }
   function sectionItems(){
@@ -84,12 +95,14 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   function reset(query="",filter="all",key="",withinView=false){
     search.value=query;
     box.value=system.value="";
-    coverage=Object.hasOwn(statuses,filter)?filter:"all";
-    category.value=coverage!=="kits"&&sections.some(c=>c.key===key)?key:"";
-    assembly.value="";scoped=withinView;expanded=false;area=null;tab="areas";
+    // Preserve existing #parts?status=kits links when entering the combined list.
+    scope=filter==="kits"||filter==="standalone"?filter:"both";
+    coverage=scope!=="both"?"separate":Object.hasOwn(statuses,filter)?filter:"all";
+    category.value=coverage!=="separate"&&sections.some(c=>c.key===key)?key:"";
+    assembly.value="";scoped=withinView;expanded=false;area=null;tab=coverage==="numbered"?"numbered":"areas";
   }
   function browse(next="areas"){
-    reset();tab=next;render();top();
+    reset("",next==="numbered"?"numbered":"all");tab=next;render();top();
     focus(document.querySelector('[data-browse="'+next+'"]'));
   }
   function choose(key,isAssembly=false){
@@ -120,11 +133,15 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     }
   }
 
-  function kitRow(kit){
-    const row=node("details",undefined,"references"),summary=node("summary",kit.name+" · Optional kit only");
-    summary.append(node("small",kit.references.map(ref=>ref.number).join(" / ")));
+  function separateRow(group,match,isKit){
+    const row=node("details",undefined,"references"),summary=node("summary",group.name);
+    const ref=match.matchingReference(group),more=group.references.length-1;
+    const label=node("small"),hint=ref.type==="hardware"?"Hardware ID":isKit?(group.service?"Service kit":"Kit only"):"Reference only";
+    label.append(node("code",ref.number),more?" +"+more+" more":""," · "+hint+" · "+(ref.status==="known"?"Documented":"Candidate"));
+    summary.append(label);
+    row.dataset.kind=isKit?"kit":"unit";
     const box=node("div");
-    evidence(box,kit,node);row.append(summary,box);
+    evidence(box,group,node);row.append(summary,box);
     return row;
   }
   function componentRow(r,match){
@@ -134,7 +151,8 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     b.append(node("strong",(hidden(r)?"Hidden · ":"")+name));
     if(group){
       const ref=match.matchingReference(group);
-      const confidence=ref.status==="candidate"?"Candidate · unverified":"Documented";
+      const confidence=ref.status==="candidate"?"Candidate · unverified":statusName[ref.status];
+      b.dataset.status=ref.status;
       const line=node("small",undefined,"refLabel");
       line.append(node("code",shortType[ref.type]+" "+ref.number)," · "+confidence);
       b.append(line);
@@ -147,17 +165,19 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     return b;
   }
   function filterPanel(lists,total){
-    const n=lists.known.length+lists.candidate.length;
+    const n=lists.known.length+lists.candidate.length+lists.possible.length;
+    const separate=lists.kits.length+lists.standalone.length;
+    const numbered=n+(scoped||category.value||assembly.value?0:separate);
     press("coverage",coverage);
     for(const b of document.querySelectorAll("[data-coverage]")){
       const key=b.dataset.coverage;
-      b.querySelector("b").textContent=count(key==="numbered"?n:lists[key].length);
+      b.querySelector("b").textContent=count(key==="numbered"?numbered:key==="separate"?separate:lists[key].length);
     }
     text("coverage",count(n)+" of "+count(lists.all.length)+" referenced");
     text("applyParts",total?"Show "+count(total)+(total===1?" result":" results"):"Show results");
     $("filtersButton").setAttribute("aria-expanded",String(expanded));
     show("refFilters",expanded);
-    category.disabled=assembly.disabled=coverage==="kits";
+    category.disabled=assembly.disabled=coverage==="separate";
   }
   function chips(){
     const fields=[];
@@ -170,7 +190,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     if(scoped)add("Current view",()=>{scoped=false;});
     if(category.value)add(sections.find(c=>c.key===category.value).label,()=>{category.value="";});
     if(assembly.value)add(groups.find(g=>g.key===assembly.value).label,()=>{assembly.value="";});
-    if(coverage!=="all")add(statuses[coverage],()=>{coverage="all";});
+    if(coverage!=="all"&&coverage!=="numbered")add(statuses[coverage],()=>{coverage="all";});
     $("filtersButton").classList.toggle("filtered",fields.length>0);
     $("activeFilters").replaceChildren(...fields);
     return fields.length>0;
@@ -226,14 +246,16 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     updateAssemblies(items);
     if(assembly.value)items=groups.find(g=>g.key===assembly.value).items;
     const query=search.value.trim(),id=query.toLowerCase();
-    const filtered=chips(),byAssembly=!filtered&&tab==="assemblies";
+    const numbered=coverage==="numbered",filtered=chips(),byAssembly=!filtered&&tab==="assemblies";
     const browsing=byAssembly||(!filtered&&!query&&tab==="areas");
-    show("browseParts",!expanded&&(browsing||(!filtered&&!query)));
+    show("browseParts",!expanded&&(numbered||browsing||(!filtered&&!query)));
     show("areaHome",browsing&&!area&&!byAssembly);
     show("categoryGuide",browsing&&(!!area||byAssembly));
     show("partList",!expanded&&!browsing);
     press("browse",tab);
-    search.placeholder=byAssembly&&!expanded?"Assembly or part name":coverage==="kits"?"Kit name or number":category.value?"Search this category":assembly.value?"Search this assembly":"Name, number or ID";
+    const separate=coverage==="separate";
+    show("separateRefs",separate);
+    search.placeholder=byAssembly&&!expanded?"Assembly or part name":separate?"Kit, unit or number":category.value?"Search this category":assembly.value?"Search this assembly":"Name, number or ID";
     if(browsing&&!expanded){
       electrical("",[]);
       guide(query);$("results").replaceChildren();filterPanel(numbers.partition(items),0);
@@ -245,22 +267,44 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const matches=query?items.filter(r=>exact?r.component_id===id:match.accepts(r)):items;
     const lists=numbers.partition(matches);
     lists.kits=match.kits;
-    const list=coverage==="kits"?[]:coverage==="numbered"?[...lists.known,...lists.candidate]:lists[coverage];
+    lists.standalone=match.standalone;
+    const list=separate?[]:numbered?[...lists.known,...lists.candidate,...lists.possible]:lists[coverage];
+    if(numbered&&!query){
+      const {compare}=new Intl.Collator("en",{numeric:true});
+      list.sort((a,b)=>compare(displayName(a.component),displayName(b.component)));
+    }
     if(query&&list.length>1){
       const ranks=new Map(list.map(r=>[r,match.rank(r)]));
       list.sort((a,b)=>ranks.get(a)-ranks.get(b));
     }
-    const kits=coverage==="kits"||(!filtered&&query)?match.kits:[];
-    const total=list.length+kits.length;
+    const mixed=!filtered&&(numbered||query)&&!exact;
+    const kits=(separate?scope!=="standalone":mixed)?match.kits:[];
+    const units=(separate?scope!=="kits":mixed)?match.standalone:[];
+    const total=list.length+kits.length+units.length;
+    if(separate){
+      press("scope",scope);
+      for(const b of document.querySelectorAll("[data-scope]")){
+        const key=b.dataset.scope;
+        b.querySelector("b").textContent=count(key==="both"?match.standalone.length+match.kits.length:match[key].length);
+      }
+    }
     filterPanel(lists,total);
     // Filters need counts only. Leave the full list out of the hidden panel.
     if(expanded)return;
     const labels=[];
-    const hasReference=electrical(filtered||exact?"":query,labels);
-    if(list.length||(!hasReference&&!kits.length&&coverage!=="kits"))labels.push(count(list.length)+(list.length===1?" part":" parts"));
-    if(kits.length||coverage==="kits")labels.push(count(kits.length)+" optional kit"+(kits.length===1?"":"s"));
+    const hasReference=electrical(numbered||filtered||exact?"":query,labels);
+    if(separate)labels.push(count(total)+(total===1?" reference":" references"));
+    else{
+      if(list.length||(!total&&!hasReference))labels.push(count(list.length)+(list.length===1?" part":" parts"));
+      if(kits.length+units.length)labels.push(count(kits.length+units.length)+" reference"+(kits.length+units.length===1?"":"s"));
+    }
     text("listCount",labels.join(" · "));
-    $("results").replaceChildren(...kits.map(kitRow),...list.map(r=>componentRow(r,match)));
+    const jumpToRefs=numbered&&!!list.length&&!!(kits.length+units.length);
+    show("jumpRefs",jumpToRefs);
+    show("possibleNote",lists.possible.length>0&&(numbered||coverage==="possible"||!!query&&coverage==="all"));
+    $("results").replaceChildren(...list.map(r=>componentRow(r,match)),
+      ...(jumpToRefs?[node("h4","Kits & units · reference only")]:[]),
+      ...kits.map(g=>separateRow(g,match,true)),...units.map(g=>separateRow(g,match,false)));
     if(!total&&!hasReference){
       const hint=filtered?"Try the whole vehicle.":"Try a shorter name or check the part number.";
       const clear=node("button",filtered&&query?"Search whole vehicle":"Browse all areas","wide");
@@ -275,7 +319,9 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     focus(open?$("resetFilters"):$("filtersButton"));
   }
   function filter(key){
-    if(key==="kits"){area=null;category.value=assembly.value="";scoped=false;tab="areas";}
+    if(key==="separate"){scope="both";area=null;category.value=assembly.value="";scoped=false;tab="areas";}
+    if(key==="numbered"){area=null;tab="numbered";}
+    else if(tab==="numbered")tab="all";
     coverage=key;
     if(expanded)render();
     else refresh();
@@ -301,8 +347,12 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
   });
   click("resetFilters",()=>{reset(search.value);refresh();focus(search);});
   click("browseBack",backToAreas);
-  click("withNumbers",()=>{filter("numbered");focus(search);});
-  click("findKits",()=>{filter("kits");focus(search);});
+  click("jumpRefs",()=>{
+    const first=$("results").querySelector("summary");
+    first?.scrollIntoView({block:"center"});focus(first);
+  });
+  click("findKits",()=>{filter("separate");focus(search);});
+  for(const b of document.querySelectorAll("[data-scope]"))b.onclick=()=>{scope=b.dataset.scope;refresh();};
   box.onchange=system.onchange=()=>refresh();
   click("allFuses",()=>{reset("fuses");refresh();});
   click("auxBattery",()=>{reset("12 V battery");refresh();});
@@ -329,20 +379,26 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
       context.querySelector("div").replaceChildren(...(rows.length?[fuseRows(rows,node)]:[]));
     }
     const box=$("partReferences"),group=numbers.byId.get(id);
-    if(!group)return evidence(box,null,node);
-    const ref=numbers.search(search.value).matchingReference(group);
+    const ref=group&&numbers.search(search.value).matchingReference(group);
+    // Put an uncertain identification before the 3D controls, even on a phone.
+    const anchor=ref?.status==="possible"?$("partName"):$("resolution");
+    if(box.previousElementSibling!==anchor)anchor.after(box);
+    if(!ref)return evidence(box,null,node);
     const line=node("div",undefined,"numberLine");
     const number=node("code",ref.number),copy=node("button",undefined,"icon");
     copy.setAttribute("aria-label","Copy "+typeName[ref.type]+" "+ref.number);
     copy.append(icon("copy"));
     copy.onclick=()=>copyText(number,"Reference copied");
-    line.append(number,node("small",shortType[ref.type]+" · "+(ref.status==="candidate"?"Candidate":"Documented")),copy);
+    line.append(number,node("small",shortType[ref.type]+" · "+(ref.status==="candidate"?"Candidate":statusName[ref.status])),copy);
+    const possible=ref.status==="possible";
+    line.classList.toggle("possible",possible);
     const details=node("details"),body=node("div");
     const n=group.references.length;
     details.append(node("summary","Sources & fit"+(n>1?" · "+n+" references":"")),body);
-    details.open=box.dataset.id===id&&!!box.querySelector("details[open]");
-    evidence(body,group,node);
-    box.dataset.id=id;box.replaceChildren(line,details);
+    details.open=box.dataset.component===id&&!!box.querySelector("details[open]");
+    box.dataset.component=id;box.replaceChildren(line);
+    evidence(body,group,node,possible?box:null);
+    box.append(details);
   }
   return {setup,reset,render,escape,choose,showReferences,focusSearch:()=>focus(search)};
 }

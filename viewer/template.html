@@ -119,13 +119,14 @@
             <div class="split"><h4>Part numbers</h4><small id="coverage"></small></div>
             <div class="refGrid" role="group" aria-label="Reference status">
               <button data-coverage="all">All parts <b></b></button>
-              <button data-coverage="numbered">With numbers <b></b></button>
+              <button data-coverage="numbered">Part numbers <b></b></button>
               <button data-coverage="known">Documented <b></b></button>
               <button data-coverage="candidate">Candidates <b></b></button>
+              <button data-coverage="possible">Possible matches <b></b></button>
               <button data-coverage="unknown">Unidentified <b></b></button>
-              <button data-coverage="kits">Optional kits <b></b></button>
+              <button data-coverage="separate">Kits &amp; units <b></b></button>
             </div>
-            <p>Candidates need confirmation. Kits are separate from installed parts.</p>
+            <p>A possible match may describe a related piece or a different year. Check the sources and your car before ordering.</p>
             <button id="applyParts" class="wide primary">Show results</button>
           </div>
           <div id="browseParts">
@@ -133,12 +134,12 @@
               <button data-browse="areas">By area</button>
               <button data-browse="assemblies">By assembly</button>
               <button data-browse="all">All parts</button>
+              <button data-browse="numbered">Part numbers</button>
             </div>
             <div id="areaHome">
               <div id="areaTiles"></div>
               <div id="partShortcuts">
-                <button id="withNumbers">With numbers <b></b></button>
-                <button id="findKits">Optional kits <b></b></button>
+                <button id="findKits">Kits &amp; units <b></b></button>
                 <button id="findFuses" aria-label="Electrical · 12 V battery and fuses">12 V fuses <b></b></button>
               </div>
             </div>
@@ -149,7 +150,21 @@
           </div>
           <div id="partList" hidden>
             <div id="activeFilters"></div>
-            <small id="listCount" role="status"></small>
+            <div id="separateRefs" hidden>
+              <div class="partTabs" role="group" aria-label="References without a 3D part ID">
+                <button data-scope="both">All <b></b></button>
+                <button data-scope="standalone">Units <b></b></button>
+                <button data-scope="kits">Kits <b></b></button>
+              </div>
+              <small>Reference only. These numbers identify complete units, accessories or sets. They don’t identify individual 3D parts.</small>
+            </div>
+            <div class="listSummary">
+              <div class="split">
+                <small id="listCount" role="status"></small>
+                <button id="jumpRefs" class="link" hidden>Kits &amp; units ↓</button>
+              </div>
+              <small id="possibleNote" class="matchNote" hidden>Verify fit for possible matches.<span> The number may refer to a related part or another year.</span></small>
+            </div>
             <div id="powerTools" hidden>
               <div class="row partTabs" role="group" aria-label="US 2024 electrical references">
                 <button id="allFuses">12 V fuses</button>

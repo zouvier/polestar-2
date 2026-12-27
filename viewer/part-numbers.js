@@ -1,13 +1,13 @@
 import catalogue from "../config/part-numbers.json" with {type:"json"};
 
-/** @typedef {{type:"oe"|"manufacturer"|"eurocode"|"supplier", number:string,
- * aliases?:string[], status:"known"|"candidate", sources:string[]}} Reference
+/** @typedef {{type:"oe"|"manufacturer"|"eurocode"|"supplier"|"hardware", number:string,
+ * aliases?:string[], status:"known"|"candidate"|"possible", sources:string[]}} Reference
  * @typedef {{applicability:string, references:Reference[]}} Evidence
  * @typedef {Evidence & {ids:string[], wheel?:string, name?:never}} ComponentGroup
- * @typedef {Evidence & {name:string, ids?:never, wheel?:never}} AccessoryKit
+ * @typedef {Evidence & {name:string, service?:boolean, ids?:never, wheel?:never}} SeparateReference
  */
-export const typeName={oe:"OE reference",manufacturer:"Manufacturer",eurocode:"Eurocode",supplier:"Supplier ID"};
-export const statusName={known:"Documented",candidate:"Candidate / variant",unknown:"Not identified"};
+export const typeName={oe:"OE reference",manufacturer:"Manufacturer",eurocode:"Eurocode",supplier:"Supplier ID",hardware:"Hardware ID"};
+export const statusName={known:"Documented",candidate:"Candidate / variant",possible:"Possible match",unknown:"Not identified"};
 export const sources=catalogue.sources;
 export const normalize=value=>value.toUpperCase().replace(/[\s.\u2010-\u2015-]/gu,"");
 // Index aliases once. Keep authored IDs and numbers unchanged for links and exports.
@@ -15,6 +15,7 @@ const canonical=text=>text.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"")
   .replace(/\b12[ -]?(?:volt|v)\b/g,"12v")
   .replace(/\b(left|right)[- ]hand\b/g,"$1")
   .replace(/\bwindshield\b/g,"windscreen").replace(/\bcenter\b/g,"centre")
+  .replace(/\b(on[ -]?board|obc) charger\b/g,"onboard charger").replace(/\bdc[ -]?dc\b/g,"dc/dc")
   .replace(/\btires?\b/g,"tyre").replace(/\bbonnet\b/g,"hood")
   .replace(/\b(?:tailgate|trunk)\b/g,"liftback").replace(/\bheadlamps?\b/g,"headlight")
   .replace(/\b(?:floor|foot) mats?\b/g,"foot mat").replace(/\b(?:phone |wireless )?charging (?:pad|mat)\b/g,"charging mat")
@@ -34,6 +35,7 @@ function rank(name,phrase,words){
 
 export function indexPart(r,material){
   const sides=[r.component,r.assembly].map(n=>n.endsWith(" R")?"right":n.endsWith(" L")?"left":"");
+  r.searchSide=sides[0]||sides[1];
   r.searchName=withSide(r.component);
   r.searchAssembly=withSide(r.assembly);
   const aliases=[];
@@ -53,12 +55,21 @@ export function indexPart(r,material){
   if(r.class==="Charging"||r.component==="Charge flap L")aliases.push("charge port");
   if(r.class==="Cargo")aliases.push("trunk");
   if(r.class==="Brakes"&&r.component.includes("replacement disc"))aliases.push(r.component.split(" ")[0]+" rotor",r.component.split(" ")[0]+" brake disc");
+  if(r.component.includes("Upright register"))aliases.push("wheel bearing screw","wheel hub mounting bolt");
+  if(r.component.includes("lug bolt"))aliases.push("wheel bolt");
+  if(r.component.includes("disc retainer"))aliases.push("brake disc screw","rotor screw");
+  if(/Upright [LR]$/.test(r.component))aliases.push(r.component.startsWith("Front")?"steering knuckle":"rear knuckle","wheel carrier");
+  if(/(Roll link|Stabilizer drop link) [LR]$/.test(r.component))aliases.push("stabilizer link","sway bar link");
+  if(/^Front Steering link [LR]$/.test(r.component))aliases.push("outer tie rod end");
+  if(/^Front Steering joint [LR]$/.test(r.component))aliases.push("inner tie rod");
+  if(r.component==="Brake ribs")aliases.push("brake pedal pad","brake pedal lining");
+  if(r.component.includes("Axle bolt "))aliases.push("driveshaft bolt","halfshaft bolt");
   if(aliases.length)r.searchAliases=aliases.map(alias=>canonical(alias+" "+sides[0]));
   r.index=canonical([r.component,r.component_id,r.assembly,r.assembly_id,r.class,r.role,material,...sides,...aliases].join(" "));
 }
 
 const keys=ref=>[ref.number,...ref.aliases||[]].map(normalize);
-const entries=/** @type {(ComponentGroup|AccessoryKit)[]} */([...catalogue.components,...catalogue.kits]);
+const entries=/** @type {(ComponentGroup|SeparateReference)[]} */([...catalogue.components,...catalogue.kits,...catalogue.standalone]);
 
 // Validate before building the viewer. Multiple components may share a number,
 // but a component has just one evidence group within a wheel configuration.
@@ -66,12 +77,17 @@ export function validateReferences(layers){
   for(const group of entries){
     if(!group.applicability||!group.references.length)throw Error("Missing reference evidence");
     for(const ref of group.references){
-      if(!Object.hasOwn(typeName,ref.type)||!["known","candidate"].includes(ref.status)||
+      if(!Object.hasOwn(typeName,ref.type)||!["known","candidate","possible"].includes(ref.status)||
          !ref.sources.length||ref.sources.some(k=>!sources[k]?.[1]?.startsWith("https://"))||
          !keys(ref).every(n=>/^[A-Z0-9]+$/.test(n)))throw Error("Invalid reference "+ref.number);
     }
   }
-  for(const kit of catalogue.kits)if(!kit.name||kit.ids||kit.wheel)throw Error("A kit cannot identify individual parts");
+  const modeled=new Set(catalogue.components.flatMap(g=>g.references.flatMap(keys)));
+  for(const g of [...catalogue.kits,...catalogue.standalone]){
+    if(!g.name||g.ids||g.wheel)throw Error("A separate reference cannot identify individual parts");
+    for(const ref of g.references)if(keys(ref).some(n=>modeled.has(n)))
+      throw Error("A separate reference was also assigned to a model part "+ref.number);
+  }
   for(const group of catalogue.components)if(!group.ids?.length||group.name)throw Error("Missing component IDs");
   for(const [wheel,items] of Object.entries(layers)){
     if(["cabin","exterior"].includes(wheel))continue;
@@ -96,39 +112,65 @@ export function references(wheel){
       byNumber.get(key).add(group);
     }
   }
+  // Search printed identifiers separately from descriptive text. Prefer the
+  // longest complete code, then a prefix. Keep the other words as filters.
+  const prefixes=new Set();
+  let longest=0;
+  for(const key of byNumber.keys()){
+    longest=Math.max(longest,key.length);
+    for(let n=4;n<key.length;n++)if(/\d/.test(key.slice(0,n)))prefixes.add(key.slice(0,n));
+  }
+  function splitCode(tokens){
+    const pieces=tokens.map(normalize);
+    let number="",start=0,end=0,score=0;
+    for(let i=0;i<pieces.length;i++){
+      let key="";
+      for(let j=i;j<pieces.length;j++){
+        key+=pieces[j];
+        if(key.length>longest)break;
+        // A complete number outranks even the longest prefix.
+        const weight=byNumber.has(key)?longest+key.length:prefixes.has(key)?key.length:0;
+        if(weight>score){number=key;start=i;end=j+1;score=weight;}
+      }
+    }
+    return {number,words:[...tokens.slice(0,start),...tokens.slice(end)]};
+  }
   function search(query){
-    const phrase=canonical(query),words=phrase.split(" ");
-    const side=words.find(w=>w==="left"||w==="right");
-    const penalty=name=>side&&name.endsWith(side==="right"?" left":" right")?10:0;
-    const number=normalize(query),exact=byNumber.get(number);
-    const prefix=!exact&&number.length>=4&&/\d/.test(number);
-    const matches=(group,text)=>{
-      if(exact)return exact.has(group);
-      const evidence=evidenceText.get(group);
-      if(prefix&&group?.references.some(r=>keys(r).some(key=>key.startsWith(number))))return true;
+    const {number,words}=splitCode(canonical(query).split(" ")),phrase=words.join(" ");
+    const exact=byNumber.get(number);
+    const hasCode=ref=>keys(ref).some(key=>exact?key===number:key.startsWith(number));
+    const matches=(group,text,side)=>{
+      if(number&&!(exact?exact.has(group):group?.references.some(hasCode))){
+        // "Board for <module>" is a title, not an alias for the board.
+        // A module number alone must still find only the module.
+        if(!group?.name||!words.includes("board")||!text.endsWith("board for "+number))return false;
+      }
       if(words.includes("a")&&words.includes("pillar")&&!text.includes("a pillar"))return false;
-      return words.every(w=>text.includes(w)||evidence?.includes(w));
+      const evidence=evidenceText.get(group);
+      return words.every(w=>{
+        // A shared listing may mention both hands. "Upright" is not a side.
+        if(w==="left"||w==="right")return side?side===w:text.split(" ").includes(w);
+        // A partial number in a citation must not match a different code.
+        return text.includes(w)||(!/\d/.test(w)&&evidence?.includes(w));
+      });
     };
     return {
-      accepts:r=>matches(byId.get(r.component_id),r.index),
+      accepts:r=>matches(byId.get(r.component_id),r.index,r.searchSide),
       rank:r=>{
         let score=rank(r.searchName,phrase,words);
         for(const alias of r.searchAliases||[])score=Math.min(score,rank(alias,phrase,words));
-        return score+penalty(r.searchName);
+        return score;
       },
-      assemblyRank:g=>{
-        const name=g.items[0].searchAssembly;
-        return rank(name,phrase,words)+penalty(name);
-      },
-      matchingReference:group=>group.references.find(r=>keys(r).includes(number))||
-        group.references.find(r=>prefix&&keys(r).some(key=>key.startsWith(number)))||group.references[0],
-      kits:catalogue.kits.filter(g=>matches(g,canonical(g.name)))
+      assemblyRank:g=>rank(g.items[0].searchAssembly,phrase,words),
+      matchingReference:group=>(number&&group.references.find(hasCode))||group.references[0],
+      kits:catalogue.kits.filter(g=>matches(g,canonical(g.name))),
+      standalone:catalogue.standalone.filter(g=>matches(g,canonical(g.name)))
     };
   }
   // Count installed model IDs once, regardless of how many codes a part has.
-  // A shared number may identify several IDs. Kits have no component ID.
+  // A shared number may identify several IDs. Kits and standalone references have no component ID.
   function partition(records){
-    const lists={all:records,known:[],candidate:[],unknown:[],kits:catalogue.kits};
+    const lists={all:records,known:[],candidate:[],possible:[],unknown:[],kits:catalogue.kits,standalone:catalogue.standalone};
     for(const r of records)lists[status(byId.get(r.component_id))].push(r);
     return lists;
   }
@@ -139,7 +181,7 @@ export function references(wheel){
 export function status(group){
   if(!group)return "unknown";
   const codes=group.references.filter(r=>["oe","manufacturer"].includes(r.type));
-  return codes.some(r=>r.status==="known")?"known":codes.length?"candidate":"unknown";
+  return ["known","candidate","possible"].find(key=>codes.some(r=>r.status===key))||"unknown";
 }
 
 // The live catalogue is independent of geometry and the archived downloads.
@@ -153,7 +195,8 @@ export function referenceCSV(records,index,wheel){
     }
   }
   for(const r of records)add("component",r.component_id,r.component,index.byId.get(r.component_id));
-  for(const kit of catalogue.kits)add("optional kit","",kit.name,kit);
+  for(const kit of catalogue.kits)add(kit.service?"service kit":"optional kit","",kit.name,kit);
+  for(const item of catalogue.standalone)add("reference only","",item.name,item);
   const quote=x=>'"'+String(x??"").replaceAll('"','""')+'"';
   return rows.map(row=>row.map(quote).join(",")).join("\r\n")+"\r\n";
 }

@@ -121,7 +121,482 @@
     "ext31694461aleto": ["Aleto · 31694461", "https://aletoparts.com/detail/windscreen-wiper-grille-seal-center-polestar-2-21-/"],
     "ext31694461skandix": ["SKANDIX · 31694461", "https://www.skandix.de/en/spare-parts/body/body-parts/panelling/seal-windshield-cowl-panel-front/1109491/"],
     "ext32396438mamoparts": ["MAMOPARTS · wipers", "https://mamoparts.com/en/genuine-polestar-2-windshield-wiper-set-front-windshield-32396438"],
-    "ext32396438tms": ["TMS Motor Group · 32396438", "https://www.volvoparts.tmsmotorgroup.co.uk/polestar-2-front-wiper-blade-kit-30188-p.asp"]
+    "ext32396438tms": ["TMS Motor Group · 32396438", "https://www.volvoparts.tmsmotorgroup.co.uk/polestar-2-front-wiper-blade-kit-30188-p.asp"],
+    "mechanical_lug": ["MAMOPARTS · wheel bolt", "https://mamoparts.com/en/volvo-wheel-bolt-m14x1.5-31423735"],
+    "mechanical_lug2": ["Aleto · Polestar 2 wheel bolt", "https://aletoparts.com/detail/wheel-bolt-d17-m14x15-polestar-2-21-/"],
+    "mechanical_wheel_manual": ["Polestar · US MY24 wheel bolts", "https://www.polestar.com/us/manual/polestar-2/2024/article/c7924950681fb18dc0a801511a85075a/"],
+    "mechanical_tyre": ["Continental · 2024 guide pp. 15, 64", "https://www.continental-tires.com/content/dam/conti-tires-cms/continental/market-content/ca/download-pdfs/product-guide/CT2024-TireGuide_v6b.pdf.coredownload.pdf#page=66"],
+    "mechanical_tyre3": ["MotorTrend · MY24 AWD Performance test", "https://www.motortrend.com/reviews/2024-polestar-2-awd-first-test-review"],
+    "mechanical_tyreus": ["Polestar · US MY24 tyre table", "https://www.polestar.com/us/manual/polestar-2/2024/article/a415e1d76853121dc0a80151286aa2f4/"],
+    "mechanical_disc": ["MAMOPARTS · disc locating screw", "https://mamoparts.com/en/genuine-volvo-centering-screw-brake-disc-front-axle-rear-axle-30640811"],
+    "mechanical_bearingpdf": ["SKF · VKBA 7132 technical bulletin", "https://bogijn.nl/tecdoc_pdf/564045175092298"],
+    "bearingBolt": ["SKANDIX · bearing bolt, quantity differs", "https://www.skandix.de/en/spare-parts/suspension-steering/wheel-bearing/wheel-hub-mounting/bolt-wheel-bearing/1087964/"],
+    "mechanical_polsk": ["Sweden Parts · MY24 halfshaft diagram", "https://sweden-parts.pl/schemat/polosie-napedowe-p-033104606150-30900c8af8a68799a"],
+    "mechanical_p2hub": ["Polestar 2 Hub · independent parts index", "https://www.polestar2hub.com/parts-catalog"],
+    "qa_axle": ["SKANDIX · axle restrictions", "https://www.skandix.de/en/spare-parts/drive-train/wheel-drive/drive-shaft-parts/bolt-drive-shaft/1020667/"],
+    "mechanical_fl": ["MAMOPARTS · front left upright", "https://mamoparts.com/en/genuine-polestar-steering-knuckle-front-suspension-left-front-front-axle-31681837"],
+    "mechanical_fr": ["MAMOPARTS · front right upright", "https://mamoparts.com/en/genuine-polestar-steering-knuckle-front-suspension-right-front-front-axle-31681838"],
+    "mechanical_fral": ["Aleto · front right donor", "https://aletoparts.com/detail/front-right-axle-polestar-2-21-/"],
+    "mechanical_rl": ["MAMOPARTS · rear left upright", "https://mamoparts.com/en/genuine-polestar-steering-knuckle-rear-axle-left-31681851"],
+    "mechanical_rlal": ["Aleto · rear left AWD donor", "https://aletoparts.com/detail/rear-left-axle-polestar-2-21-awd/"],
+    "mechanical_rr": ["MAMOPARTS · rear right upright", "https://mamoparts.com/en/genuine-polestar-steering-knuckle-rear-axle-right-31681852"],
+    "mechanical_rrpm": ["Pacific Motors · MY24 right rear donor", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-suspension-right-spindle-knuckle-hub-wheel-bearing-31681852-polestar-2-24-99418"],
+    "mechanical_gaiter": ["MAMOPARTS · front steering gaiter", "https://mamoparts.com/en/genuine-volvo-steering-wheel-cover-32333942"],
+    "mechanical_sidem": ["SIDEM · Polestar 2 pp. 140–141", "https://www.sidem.be/content/uploads/2025/09/EN-Catalog-2025-Sidem-BEV-catalog-Sep25-LR.pdf#page=140"],
+    "axialSk": ["SKANDIX · front axial joint", "https://www.skandix.de/en/spare-parts/suspension-steering/steering/tie-rod-assembly/tie-rod-steering-front-axle-axial-joint-fits-left-and-right/1076847/"],
+    "ppSweden": ["Professional Parts Sweden · p. 85", "https://www.proparts.se/dokument/bibliotek/File/pdfkataloger/2507_VOLVO.pdf#page=85"],
+    "mechanical_sidem2": ["SIDEM · steering and stabilizer list", "https://www.sidem.be/news/new-items-in-range-for-polestar-2-p/"],
+    "mechanical_tie_l": ["MAMOPARTS · left tie rod end", "https://mamoparts.com/en/genuine-volvo-tie-rod-end-front-axle-left-32283512"],
+    "mechanical_tie_r": ["MAMOPARTS · right tie rod end", "https://mamoparts.com/en/genuine-volvo-tie-rod-end-front-axle-right-32283514"],
+    "mechanical_swayf": ["MAMOPARTS · front stabilizer link", "https://mamoparts.com/en/genuine-volvo-sway-bar-link-front-axle-32344015"],
+    "mechanical_vlvsway": ["VLVzone · rear stabilizer link", "https://vlvzone.eu/product/296661-rear-sway-bar-link-cma-c40-xc40-polestar-2"],
+    "mechanical_swayrl": ["Aleto · left rear drop link", "https://aletoparts.com/detail/rear-stabilizer-link-left-polestar-2-21-/"],
+    "mechanical_swayrr": ["Aleto · right rear drop link", "https://aletoparts.com/detail/rear-right-stabilizer-link-polestar-2-21-/"],
+    "mechanical_strut2": ["ViVA · front strut bearing", "https://www.vivaperformance.com/genuine-volvo-front-strut-bearing-s40-v50-c30-c70-xc40-polestar-2/"],
+    "mechanical_top8": ["MAMOPARTS · M8 strut mount screw", "https://mamoparts.com/en/genuine-volvo-screw-for-strut-bearing-m8-x-24-mm-30746575"],
+    "mechanical_top8mount": ["SKANDIX · front upper mounting", "https://www.skandix.de/en/spare-parts/suspension-steering/suspension/spring-cap-front-axle-upper/1087334/"],
+    "mechanical_bolt": ["MAMOPARTS · lower front strut bolt", "https://mamoparts.com/en/genuine-volvo-bolt-shock-absorber-mounting-lower-front-axle-30746561"],
+    "mechanical_nut": ["MAMOPARTS · front strut fastening nut", "https://mamoparts.com/en/genuine-volvo-nut-shock-absorber-mounting-front-axle-30741325"],
+    "qa_shockNut": ["SKANDIX · front strut nut", "https://www.skandix.de/en/spare-parts/suspension-steering/shock-absorbing/shock-absorber/nut-mount-shock-absorber-front-axle/1079324/"],
+    "qa_strut": ["SKANDIX · associated front fasteners", "https://www.skandix.de/en/spare-parts/suspension-steering/shock-absorbing/shock-absorber/shock-absorber-front-axle-left/1087619/"],
+    "mechanical_top10": ["MAMOPARTS · rear upper damper screw", "https://mamoparts.com/en/genuine-volvo-screw-for-upper-strut-bearing-m10-x-35-mm-30746563"],
+    "mechanical_damperus": ["Polestar · US MY24 damper controls", "https://www.polestar.com/us/manual/polestar-2/2024/article/4b18d296590f3e42c0a801517264d25c/"],
+    "mechanical_seat": ["MAMOPARTS · rear upper spring seat", "https://mamoparts.com/en/genuine-volvo-spring-seat-rear-axle-upper-31451675"],
+    "mechanical_seat_lower": ["MAMOPARTS · rear lower spring seat", "https://mamoparts.com/en/genuine-volvo-spring-seat-rear-axle-lower-31451676"],
+    "mechanical_rear_upper": ["Pacific Motors · MY24 rear upper arm", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-suspension-left-or-right-upper-control-arm-32333575-oem-polestar-2-2024-55326"],
+    "mechanical_toeal": ["Aleto · rear left transverse arm", "https://aletoparts.com/detail/rear-left-transverse-control-arm-polestar-2-21-/"],
+    "mechanical_toe_ar": ["Aleto · rear right transverse arm", "https://aletoparts.com/detail/rear-right-transverse-control-arm-polestar-2-21-/"],
+    "mechanical_trailal": ["Aleto · rear left longitudinal arm", "https://aletoparts.com/detail/rear-left-longitudinal-control-arm-polestar-2-21-/"],
+    "mechanical_br_l": ["Aleto · left trailing arm bracket", "https://aletoparts.com/detail/trailing-arm-bracket-rear-left-polestar-2-21-/"],
+    "qa_coverL": ["Aleto · bracket with cover", "https://aletoparts.com/detail/rear-left-trailing-arm-bracket-polestar-2-21-25-with-cover/"],
+    "mechanical_lowrearal": ["Aleto · left spring arm", "https://aletoparts.com/detail/lower-control-arm-under-spring-rear-left-polestar-2-21-/"],
+    "mechanical_trailar": ["Aleto · rear right longitudinal arm", "https://aletoparts.com/detail/rear-right-longitudinal-arm-polestar-2-21-25/"],
+    "mechanical_br_r": ["Aleto · right trailing arm bracket", "https://aletoparts.com/detail/trailing-arm-bracket-rear-right-polestar-2-21-/"],
+    "qa_coverR": ["Aleto · bracket with cover", "https://aletoparts.com/detail/rear-right-trailing-arm-bracket-polestar-2-21-25-with-cover/"],
+    "mechanical_armra": ["Aleto · right spring arm", "https://aletoparts.com/detail/lower-arm-under-spring-rear-right-polestar-2-21-/"],
+    "mechanical_shieldl": ["SKANDIX · 19-inch brake, front left", "https://www.skandix.de/en/spare-parts/brakes/disc-brake/splash-panel-brake-disc-left-front-axle/1103200/"],
+    "mechanical_shieldr": ["SKANDIX · 19-inch brake, front right", "https://www.skandix.de/en/spare-parts/brakes/disc-brake/splash-panel-brake-disc-right-front-axle/1103201/"],
+    "mechanical_shield": ["SKANDIX · front shield screw", "https://www.skandix.de/en/spare-parts/accessories/din-assembly-parts/fasteners/screw-bolt-splash-panel-brake-disc-front/1076113/"],
+    "mechanical_capkit": ["MAMOPARTS · Swedish gold cap set", "https://mamoparts.com/en/polestar-valve-cap-set-swedish-gold-32410265"],
+    "mechanical_gsp": ["GSP · 9340006K bearing and hub kit", "https://www.gsplatinamerica.com/product/9340006k"],
+    "mechanical_pfront": ["MAMOPARTS · 19-inch Brembo pad set", "https://mamoparts.com/en/genuine-polestar-2-brake-pads-front-axle-19-32301133-fig.-6"],
+    "mechanical_padf": ["Brembo · P 94 001", "https://www.bremboparts.com/europe/en/catalogue/pad/P_94_001"],
+    "mechanical_b350": ["Brembo · European Polestar 2 EV 350 kW", "https://www.bremboparts.com/europe/en/catalogue/polestar-polestar-2-534-ev/000152005-1"],
+    "mechanical_rearps": ["MAMOPARTS · rear pad set", "https://mamoparts.com/en/genuine-volvo-brake-pads-rear-axle-32379535"],
+    "mechanical_padr": ["Brembo · P 86 029", "https://www.bremboparts.com/europe/en/catalogue/pad/P_86_029"],
+    "body_linerFL": ["Aleto · left front liner", "https://aletoparts.com/detail/front-left-fender-liner-polestar-2-21-25-tears/"],
+    "body_linerFL2": ["Ingenext · left liner", "https://ingenext.ca/products/polestar-2-wheel-arch-liner-left-31694435"],
+    "body_linerRL": ["Aleto · left rear liner", "https://aletoparts.com/detail/rear-left-fender-liner-polestar-2-21-tears/"],
+    "body_linerRL2": ["eBay UK · 2024 left rear liner", "https://www.ebay.co.uk/itm/188937595141"],
+    "body_airL": ["Aleto · left rear air deflector", "https://aletoparts.com/detail/mudguard-rear-fender-left-polestar-2-21-/"],
+    "body_frontEPC": ["Sweden Parts · Polestar 2 front bumper diagram", "https://sweden-parts.pl/schemat/zderzak-przedni-elementy-nadwozia-p-033108601400-30900c8af8aeda2ab"],
+    "body_wingL": ["Aleto · left bumper to fender carrier", "https://aleto.ua/detail/kronshtein-perednego-bampera-levyi-polestar-2-21-25-krylo-1/"],
+    "body_blackL": ["MAMOPARTS · gloss black left rear strip", "https://mamoparts.com/en/polestar-2-trim-strip-rear-left-bumper-glossy-black"],
+    "body_blackL2": ["Aleto · left rear black moulding", "https://aleto.ua/detail/molding-zadnego-bampera-levyi-polestar-2-21-25-chernyi-glyanec/"],
+    "body_shoulderL": ["Aleto · left front trunk trim", "https://aletoparts.com/detail/hood-lid-trim-front-left-polestar-2-21-/"],
+    "body_lugL": ["Aleto · left hood strut bracket", "https://aleto.ua/detail/kronshtein-amortizatora-kapota-levyi-polestar-2-21-25-na-kuzove/"],
+    "body_lugL2": ["Bruktdel · left hood support marking", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/panser-demper-gassfjar/3805-711050"],
+    "body_jetL": ["SKANDIX · heated LHD left nozzle", "https://www.skandix.de/en/spare-parts/body/wipers-parts/windscreen-cleaning-system/nozzle-windscreen-washer-left-for-windscreen/1087650/"],
+    "body_capR": ["SKANDIX · right LHD wiper arm", "https://www.skandix.de/en/spare-parts/body/wipers-parts/windscreen-cleaning-system/wiper-arm-windscreen-washer-for-windscreen-right/1086976/"],
+    "body_plus": ["The Drive · 2024 Plus equipment", "https://www.thedrive.com/news/2024-polestar-2-gets-more-power-more-range-and-rear-wheel-drive"],
+    "body_linerFR": ["Aleto · right front liner", "https://aleto.ua/detail/podkrylok-perednii-pravyi-polestar-2-21-25-1/"],
+    "body_linerRR": ["Aleto · right rear liner", "https://aleto.ua/detail/podkrylok-zadnii-pravyi-polestar-2-21-25/"],
+    "body_linerRR2": ["eBay UK · 2024 right rear liner", "https://www.ebay.co.uk/itm/137783393536"],
+    "body_airR": ["Aleto · right rear air deflector", "https://aletoparts.com/detail/mudguard-rear-fender-right-polestar-2-21-/"],
+    "body_wingR": ["Aleto · right bumper to fender carrier", "https://aleto.ua/detail/kronshtein-perednego-bampera-pravyi-polestar-2-21-25-krylo-1/"],
+    "body_blackR": ["MAMOPARTS · gloss black right rear strip", "https://mamoparts.com/en/polestar-2-trim-strip-rear-bumper-right-glossy-black"],
+    "body_blackR2": ["Aleto · right rear black moulding", "https://aleto.ua/ua/detail/molding-zadnego-bampera-pravyi-polestar-2-21-25-chernyi-glyanec/"],
+    "body_shoulderR": ["Aleto · right front trunk trim", "https://aletoparts.com/detail/hood-lid-trim-front-right-polestar-2-21-/"],
+    "body_lugR": ["Aleto · right hood strut bracket", "https://aleto.ua/detail/kronshtein-amortizatora-kapota-pravyi-polestar-2-21-25-na-kuzove/"],
+    "body_lugR2": ["Bruktdel · right hood support marking", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/panser-demper-gassfjar/3805-711036/"],
+    "body_jetR": ["SKANDIX · heated LHD right nozzle", "https://www.skandix.de/en/spare-parts/body/wipers-parts/windscreen-cleaning-system/nozzle-windscreen-washer-right-for-windscreen/1087652/"],
+    "body_jetR2": ["Aleto · heated right nozzle", "https://aleto.ua/detail/forsunka-omyvatelya-lobovogo-stekla-pravaya-polestar-2-21--s-podogrevom-code-c101/"],
+    "body_lip": ["Calibre · front spoiler", "https://www.calibreautoparts.co.uk/products/polestar-2-2020-2026-front-bumper-spoiler-valance"],
+    "body_rearLip": ["Aleto · rear spoiler with sensor openings", "https://aletoparts.com/detail/polestar-2-21-25-rear-bumper-lip-structure-under-parking-sensors-crack-missing-element-broken-mount/"],
+    "body_rearLip2": ["Finndel · 2021 rear bumper", "https://finndel.no/delinfo.aspx?dnr=1054228&f=004"],
+    "body_rail": ["Aleto · central rear bumper mount", "https://aleto.ua/detail/kreplenie-zadnego-bampera-centralnoe-polestar-2-21-25/"],
+    "body_upper": ["EAS Parts · front upper support", "https://eas-parts.co.uk/parts/polestar/2/polestar-2-ev-2020-present-genuine-front-upper-radiator-support-p-n-31688080-8647"],
+    "body_upper2": ["Finndel · front upper panel", "https://finndel.no/delinfo.aspx?dnr=341838&f=760"],
+    "body_frontGuide": ["Aleto · front bumper air guide", "https://aleto.ua/ua/detail/zaschita-perednego-bampera-polestar-2-21--1/"],
+    "body_rearGuide": ["Aleto · rear bumper guard", "https://aletoparts.com/detail/polestar-2-rear-bumper-guard-21-/"],
+    "body_rearMount": ["Aleto · rear guard bracket", "https://aletoparts.com/detail/polestar-2-rear-bumper-guard-bracket-21-/"],
+    "body_surround": ["Aleto · rear edge of front trunk", "https://aletoparts.com/detail/rear-underhood-trunk-trim-polestar-2-21-/"],
+    "body_surround2": ["eBay · 2024 front trunk rear trim", "https://www.ebay.com/itm/237083458439"],
+    "body_cowl": ["Aleto · wiper cowl", "https://aleto.ua/detail/reshetka-dvornikov-plastik-polestar-2-21-25/"],
+    "body_cowl2": ["Pacific Motors · 2022 cowl", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/front-windshield-wiper-cowl-grille-vent-panel-channel-31694300-polestar-2-2022"],
+    "body_cap": ["SeventySix · front wiper arm cap", "https://seventysixshop.eu/12096-volvo-cap-wiper-arm-windscreen-washer-30699630.html"],
+    "body_cap2": ["SKANDIX · wiper arm cap", "https://www.skandix.de/en/spare-parts/body/wipers-parts/windscreen-cleaning-system/cap-wiper-arm-windscreen-washer/1069639/"],
+    "body_capL": ["SKANDIX · left LHD wiper arm", "https://www.skandix.de/en/spare-parts/body/wipers-parts/windscreen-cleaning-system/wiper-arm-windscreen-washer-for-windscreen-left/1086975/"],
+    "body_fixings": ["VehicleClips · Polestar 2 applications", "https://vehicleclips.co.uk/collections/polestar-2-fixings-trim-clips-and-fasteners-2020-on"],
+    "body_screw": ["VehicleClips · liner screw", "https://vehicleclips.co.uk/collections/polestar-2-fixings-trim-clips-and-fasteners-2020-on/products/torx-headed-screw-for-arch-linings-splashguards-polestar-30640602"],
+    "body_rocker": ["VehicleClips · sill clip", "https://vehicleclips.co.uk/collections/polestar-2-fixings-trim-clips-and-fasteners-2020-on/products/moulding-trim-clip-white-polestar-30622612"],
+    "body_rocker2": ["SKANDIX · position dependent clip", "https://www.skandix.de/en/spare-parts/accessories/din-assembly-parts/fasteners/clip/1070047/"],
+    "body_nuts": ["SKANDIX · front liner nut", "https://www.skandix.de/en/spare-parts/accessories/din-assembly-parts/fasteners/nut-synthetic-material-inner-fender-panel/1085237/"],
+    "body_kick": ["Aleto · foot-operated tailgate control module", "https://aletoparts.com/detail/polestar-2-21-25-foot-trunk-release/"],
+    "body_kickDonor": ["Bruktdel · rear foot movement module, 2024 listing", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/styreenhet-bakluke/3502-907541/"],
+    "body_kickLocation": ["Finndel · Polestar 2 rear bumper module", "https://finndel.no/delinfo.aspx?dnr=907541&f=502"],
+    "body_kickManual": ["Polestar US · 2024 foot-operated tailgate", "https://www.polestar.com/us/manual/polestar-2/2024/article/20919dfcf13b5accc0a8015169e3aa16/"],
+    "body_shroudL": ["Aleto · left hood to fender cover", "https://aletoparts.com/detail/seal-wing-hood-wing-left-polestar-2-21-/"],
+    "body_shroudL2": ["eBay Motors · Polestar 2 left fender closeout", "https://www.ebay.com/itm/316279486083"],
+    "body_shroudR": ["Aleto · right hood to fender cover", "https://aletoparts.com/detail/seal-wing-hood-wing-right-polestar-2-21-/"],
+    "body_cornerL": ["Aleto · left rear bumper bracket", "https://aletoparts.com/detail/rear-bumper-mount-left-polestar-2-21-/"],
+    "body_cornerL2": ["Bruktdel · left rear bracket numbers", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/stotfangerfeste-bak/3805-711167/"],
+    "body_cornerR": ["Aleto · right rear bumper bracket", "https://aletoparts.com/detail/rear-bumper-mount-right-polestar-2-21-/"],
+    "body_cornerR2": ["Sindal · rear bumper bracket, paired references", "https://www.sindal-autoophug.dk/kofangerstiver-polestar-2-polestar-2-21-22/p/106fb749-deca-40a8-8490-eb77f8de465e"],
+    "body_sideL": ["Aleto · left underbody panel", "https://aletoparts.com/detail/front-left-underbody-protection-polestar-2-21-missing-piece-crack/"],
+    "body_sideL2": ["Allegro · left Polestar 2 sill panel", "https://allegro.cz/produkt/prahova-lista-leva-polestar-2-31694976-a42e3f1f-d4ed-4dc0-88df-301453253093"],
+    "qa_sideL": ["SKANDIX · underbody panel", "https://www.skandix.de/en/spare-parts/body/body-parts/panelling/underbody-panelling-left/1101346/"],
+    "body_sideR": ["Aleto · right underbody panel", "https://aletoparts.com/detail/front-right-underbody-protection-polestar-2-21-25/"],
+    "body_sideR2": ["A Plus Auto · right underbody shield", "https://aplusauto.parts/parts/POLESTAR/POLESTAR_2/2613/2021/SPLASH_GUARD/479000"],
+    "qa_sideR": ["SKANDIX · underbody panel", "https://www.skandix.de/en/spare-parts/body/body-parts/panelling/underbody-panelling-right/1100174/"],
+    "body_bridge": ["Aleto · rear subframe underbody guard", "https://aletoparts.com/detail/polestar-2-21-rear-subframe-guard/"],
+    "body_bridge2": ["Pacific Motors · 2022 rear underbody tray", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-engine-under-body-tray-splash-shield-guard-panel-31694427-polestar-2-2022"],
+    "qa_under22": ["Lagabasen · 2022 front drive donor", "https://lagabasen.com/visa-produkt?part=N-L2375452"],
+    "cabin_aLeft": ["R&D · left upper A-pillar", "https://www.rendcarparts.com/parts-for-polestar-car/31651879/RD31651879"],
+    "cabin_aL": ["Aleto · 31651879", "https://aletoparts.com/detail/upper-left-front-pillar-trim-polestar-2-21-25-gray-dry-cleanable-worn/"],
+    "cabin_A24": ["Pacific Motors · 2024 A-pillar pair", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/front-left-right-a-pillar-cover-trim-panel-31651879-31651880-polestar-2-2024"],
+    "cabin_aR": ["Aleto · 31651880", "https://aletoparts.com/detail/upper-right-front-pillar-trim-polestar-2-21-25-gray-dry-cleanable-worn/"],
+    "cabin_aRight": ["Pacific Motors · right upper, 2022", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/front-right-upper-a-pillar-windshield-cover-trim-panel-31651880-polestar-2-2022"],
+    "cabin_buLeft": ["PartsBit · left B-pillar, AutoHam", "https://www.partsbit.de/autoteile/verkleidung-b-saeule-links-polestar-polestar-2-534-31651891-p25788300-10044510.html"],
+    "cabin_B24L": ["Pacific Motors · 2024 left B-pillar", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/left-upper-lower-b-pillar-post-cover-trim-panel-31651893-31651891-polestar-2-24"],
+    "cabin_buRight": ["PartsBit · right B-pillar, AutoHam", "https://www.partsbit.de/autoteile/verkleidung-b-saeule-rechts-polestar-polestar-2-534-31651892-p25788298-10044488.html"],
+    "cabin_B24R": ["Pacific Motors · 2024 right B-pillar", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/right-upper-lower-b-pillar-cover-panel-31651894-31651892-polestar-2-2024-note"],
+    "cabin_blL": ["Aleto · 31651893", "https://aletoparts.com/detail/lower-left-center-pillar-trim-polestar-2-21-25-black-worn/"],
+    "cabin_ingLb": ["Ingenext · 31651893", "https://ingenext.ca/products/polestar-2-b-pillar-trim-left-lower-charcoal-31651893"],
+    "cabin_blR": ["Aleto · 31651894", "https://aletoparts.com/detail/lower-right-center-pillar-trim-polestar-2-21-25-black-scratches/"],
+    "cabin_cuL": ["Aleto · 31651897", "https://aletoparts.com/detail/upper-left-rear-pillar-trim-polestar-2-21-black-gray-cloth/"],
+    "cabin_C24L": ["Pacific Motors · 2024 left C-pillar", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-left-upper-lower-c-pillar-cover-trim-panel-31651895-31651897-polestar-2-24"],
+    "cabin_ingCuL": ["Ingenext · 31651897", "https://ingenext.ca/products/polestar-2-panel-panels-for-a-b-c-cd-pillars-left-upper-charcoal-31651897"],
+    "cabin_cuR": ["Aleto · 31651898", "https://aletoparts.com/detail/upper-right-rear-pillar-trim-polestar-2-21-25-black-gray-fabric-worn-fabric-tear/"],
+    "cabin_cRMot": ["Motored · 31651898", "https://motored.lv/en/p/cmvte6gfg4lt5s6014z5ynedx"],
+    "cabin_clL": ["Aleto · 31651895", "https://aletoparts.com/detail/lower-left-rear-pillar-trim-polestar-2-21-25-black-scratches/"],
+    "cabin_clR": ["Aleto · 31651896", "https://aletoparts.com/detail/lower-right-rear-pillar-trim-polestar-2-21-25-black-scratches-worn/"],
+    "cabin_C24R": ["Pacific Motors · 2022 right C-pillar", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/set-rear-right-upper-lower-c-pillar-cover-trim-panel-31651896-polestar-2-2022"],
+    "cabin_sfL": ["Aleto · 31672314", "https://aletoparts.com/detail/front-left-inner-door-sill-trim-polestar-2-21-25-black-scratches/"],
+    "cabin_sfSecond": ["Sindal · 2021 sill panel", "https://www.sindal-autoophug.dk/sidebeklaedning-2d-3d-polestar-2-polestar-2-21-22/p/e335f5d7-4733-4661-ac71-064e40ed7841"],
+    "cabin_sfR": ["Aleto · 31672315", "https://aletoparts.com/detail/front-right-inner-door-sill-plate-polestar-2-21-25-black-with-plug-scratches/"],
+    "cabin_sfRight": ["Pacific Motors · right front, 2022", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/front-right-door-sill-scuff-plate-molding-cover-trim-31672315-polestar-2-2022"],
+    "cabin_srL": ["Aleto · 31672318", "https://aletoparts.com/detail/rear-left-door-sill-trim-polestar-2-21-25-black-worn-dry-cleanable/"],
+    "cabin_srBoth": ["Pacific Motors · rear pair, 2022", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/set-rear-left-right-door-sill-scuff-plate-trim-31672318-31672319-polestar-2-22"],
+    "cabin_srR": ["Aleto · 31672319", "https://aletoparts.com/detail/rear-right-door-sill-trim-polestar-2-21-25-black-scuffed/"],
+    "cabin_vLeft": ["Aleto · driver visor hook", "https://aletoparts.com/detail/drivers-visor-mounting-hook-polestar-2-21-black/"],
+    "cabin_vRight": ["Aleto · passenger visor hook", "https://aletoparts.com/detail/polestar-2-passenger-sun-visor-hook-21-black/"],
+    "cabin_liner": ["Aleto · 32344456", "https://aletoparts.com/detail/polestar-2-21-25-headliner-for-panoramic-windows-gray-cloth-creases/"],
+    "cabin_liner2": ["AutoHam · 2021 panoramic liner", "https://www.autoham.nl/nl/onderdeel/polestar/2/hemelbekleding/25788281"],
+    "cabin_dashL": ["Aleto · 31688752", "https://aletoparts.com/detail/left-side-dashboard-trim-for-polestar-2-21-25-black-scratches/"],
+    "cabin_ingLD": ["Ingenext · 31688752", "https://ingenext.ca/products/polestar-2-end-cover-dashboard-left-31688752"],
+    "cabin_dashR": ["Aleto · 31688753", "https://aletoparts.com/detail/polestar-2-21-25-right-side-dashboard-trim-black-scratches/"],
+    "cabin_ingRD": ["Ingenext · 31688753", "https://ingenext.ca/products/polestar-2-end-cover-dashboard-body-parts-right-31688753"],
+    "cabin_hood": ["Aleto · 31688763", "https://aletoparts.com/detail/instrument-cluster-cover-polestar-2-21-black/"],
+    "cabin_hoodPM": ["Pacific Motors · 2022 cluster hood", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/left-dash-speedometer-cluster-cover-trim-panel-bezel-frame-31688763-oem-polestar"],
+    "cabin_switch": ["Aleto · 31443873", "https://aletoparts.com/detail/polestar-2-21-25-black-trunk-release-button-scratched/"],
+    "cabin_switchPart": ["SKANDIX · dimmer and tailgate", "https://www.skandix.de/en/spare-parts/electrics/switches/multifunction-switch-dashboard-charcoal/1076333/"],
+    "cabin_trigger": ["Polestar · US MY24 dash control", "https://www.polestar.com/us/manual/polestar-2/2024/article/b0bce65adfdbeabec0a801512f8d3a1a/"],
+    "qa_dimmer22": ["Polestar · US MY22 thumbwheel", "https://www.polestar.com/us/manual/polestar-2/2022/article/cf32292f5315b2d0c0a801516f66a084/"],
+    "qa_dimmer24": ["Polestar · US MY24 display controls", "https://www.polestar.com/us/manual/polestar-2/2024/article/cf32292f5315b2d0c0a801516f66a084/"],
+    "cabin_pedSk": ["SKANDIX · brake pedal lining", "https://www.skandix.de/de/fahrzeug-teile/karosserie/innenraum/pedale/pedalbelag-bremspedal/1087330/"],
+    "cabin_brakeln": ["eBay DE · 2023 donor marking", "https://www.ebay.de/itm/158292804311"],
+    "cabin_selector": ["MAMOPARTS · selector panel", "https://mamoparts.com/en/genuine-polestar-2-center-console-panel-31694748?c=19178"],
+    "cabin_surround": ["Aleto · 31694748", "https://aletoparts.com/detail/polestar-2-21-25-center-console-trim/"],
+    "cabin_pocketL": ["Aleto · 31694390", "https://aletoparts.com/detail/box-pocket-center-console-side-left-polestar-2-21-25-black/"],
+    "cabin_ingCpL": ["Ingenext · 31694390", "https://ingenext.ca/products/polestar-2-box-transmission-tunnel-console-left-31694390"],
+    "cabin_pocketR": ["Aleto · 31694392", "https://aletoparts.com/detail/box-pocket-center-console-side-right-polestar-2-21-25-black/"],
+    "cabin_ingCpR": ["Ingenext · 31694392", "https://ingenext.ca/products/polestar-2-box-transmission-tunnel-console-right-31694392"],
+    "cabin_linerRL": ["Aleto · 32344767", "https://aletoparts.com/detail/rear-left-arch-trim-polestar-2-21-black-with-backlight/"],
+    "cabin_ingLc": ["Ingenext · 32344767", "https://ingenext.ca/products/polestar-2-interior-trim-components-cargo-compartment-panel-left-charcoal-32344767"],
+    "cabin_linerRR": ["Aleto · 32344768", "https://aletoparts.com/detail/rear-right-arch-trim-polestar-2-21-25-black-with-backlight-dry-cleanable/"],
+    "cabin_ingRc": ["Ingenext · 32344768", "https://ingenext.ca/products/polestar-2-interior-trim-components-cargo-compartment-panel-right-charcoal-32344768"],
+    "cabin_cargMold": ["Pacific Motors · 2024 cargo sill", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-trunk-lid-lock-latch-trim-cover-panel-scuff-plate-32344516-polestar-2-2024"],
+    "cabin_ingScuff": ["Ingenext · 32344516", "https://ingenext.ca/products/polestar-2-sill-moulding-interior-trim-components-cargo-compartment-floor-section-charcoal-32344516"],
+    "cabin_gLMot": ["Motored · 32329689", "https://motored.lv/en/p/cmvte6gl44lu7s601tkesu8c3"],
+    "cabin_rearGuideL2": ["eBay UK · rear left, 350 kW", "https://www.ebay.co.uk/itm/188942224937"],
+    "cabin_rearGuideL1": ["eBay UK · left guide, 2023 donor", "https://www.ebay.co.uk/itm/307207924193"],
+    "qa_guideL": ["RIA · left rear belt guide", "https://zapchasti.ria.com/32329689-napravlyayuschaya-zadnego-remnya-bezopasnosty-polestar-2-240949225.html"],
+    "cabin_ingGuide": ["Ingenext · 32329692", "https://ingenext.ca/products/polestar-2-belt-guide-panels-for-a-b-c-cd-pillars-right-charcoal-32329692"],
+    "cabin_gRMot": ["Motored · 32329692", "https://motored.lv/en/p/cmvte6ghp4ltms6015m4lmjpa"],
+    "cabin_guideR": ["eBay UK · rear right guide", "https://www.ebay.co.uk/itm/167864393026"],
+    "cabin_rubber": ["MAMOPARTS · LHD rubber set", "https://mamoparts.com/original-polestar-2-fussmattensatz-gummi-32357445?c=19255"],
+    "cabin_matSK": ["SKANDIX · rubber mats", "https://www.skandix.de/en/spare-parts/accessories/car-accessories/mats/floor-accessory-mats-rubber-charcoal/1086581/"],
+    "hardware_clipM": ["MAMO Parts · door B-pillar clip", "https://mamoparts.com/en/genuine-volvo-clip-trim-strip-door-b-pillar-31349957"],
+    "hardware_clipS": ["SKANDIX · B-pillar clip 1070894", "https://www.skandix.de/a/1070894/"],
+    "hardware_flArchA": ["Aleto · front left inner door arch", "https://aletoparts.com/detail/door-frame-inner-front-left-polestar-2-21-/"],
+    "hardware_flArchV": ["Avtoera · front left inner glass trim", "https://avtoera.com/catalog/nakladka-dvery-po-steklu-vnutrenniaia-peredniaia-levaia-polestar-2-0124836/"],
+    "hardware_beltLB": ["Bruktdel · front left door strip, 2024", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/list-dor-dekor-vf/3805-482799"],
+    "hardware_beltLV": ["Avtoera · front left gloss black moulding", "https://avtoera.com/catalog/moldyng-dvery-tsentralnyi-perednyi-levyi-polestar-2-chernyi-glianets-0124822/"],
+    "hardware_beltLE": ["APlusAuto.Parts · left belt moulding", "https://www.ebay.com/itm/198377278194"],
+    "hardware_frArchA": ["Aleto · front right inner door arch", "https://aletoparts.com/detail/door-frame-inner-front-right-polestar-2-21-/"],
+    "hardware_frArchV": ["Avtoera · front right inner glass trim", "https://avtoera.com/catalog/nakladka-dvery-po-steklu-vnutrenniaia-peredniaia-pravaia-polestar-2-0124837/"],
+    "hardware_beltRB": ["Bruktdel · front right door strip, 2024", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/list-dor-dekor-hf/3805-482962/"],
+    "hardware_beltRV": ["Avtoera · front right gloss black moulding", "https://avtoera.com/catalog/moldyng-dvery-tsentralnyi-perednyi-pravyi-polestar-2-chernyi-glianets-0124823/"],
+    "hardware_rlArchA": ["Aleto · rear left inner door arch", "https://aletoparts.com/detail/door-frame-inner-rear-left-polestar-2-21-/"],
+    "hardware_rlArchV": ["Avtoera · rear left inner glass trim", "https://avtoera.com/catalog/nakladka-dvery-po-steklu-vnutrenniaia-zadniaia-levaia-polestar-2-0124838/"],
+    "hardware_rrArchA": ["Aleto · rear right inner door arch", "https://aletoparts.com/detail/door-frame-inner-rear-right-polestar-2-21-/"],
+    "hardware_rrArchV": ["Avtoera · rear right inner glass trim", "https://avtoera.com/catalog/nakladka-dvery-po-steklu-vnutrenniaia-zadniaia-pravaia-polestar-2-0124839/"],
+    "hardware_sealP": ["Prom.ua · loose handle gasket m5790", "https://prom.ua/ua/p3184818114-rezinka-nakladka-prokladka.html"],
+    "hardware_sealA": ["Allegro · handle gasket, OE number", "https://allegro.pl/oferta/uszczelka-klamki-zamka-volvo-polestar-oe-32239115-nowa-18745563793"],
+    "hardware_coverL": ["Aleto · left hood striker cover", "https://aletoparts.com/detail/left-hood-lock-striker-plate-polestar-2-21-25/"],
+    "hardware_coverR": ["Aleto · right hood striker cover", "https://aletoparts.com/detail/right-hood-lock-striker-plate-for-polestar-2-21-25/"],
+    "hardware_coverE": ["Partversal1 · hood lock trim, 2024", "https://www.ebay.co.uk/itm/147501710164"],
+    "hardware_binV": ["Avtoera · front luggage seal", "https://avtoera.com/catalog/uplotnytel-perednego-bagazhnyka-polestar-2-0124832/"],
+    "hardware_binA": ["Aleto · hood sealing strip", "https://aletoparts.com/detail/polestar-2-21-hood-seal/"],
+    "hardware_binD": ["Autoparts24 · front luggage seal, 2024", "https://www.autoparts24.dk/item/A_0031_DZ12861/"],
+    "hardware_binConflict": ["Finndel · conflicting rear hatch label, 2021", "https://finndel.no/delinfo.aspx?dnr=294028&f=805"],
+    "hardware_dashEPC": ["Sweden Parts · air distribution, 2023–26", "https://sweden-parts.pl/schemat/rozprowadzanie-powietrza-p-033108752000-10900c8af89f2aa28"],
+    "hardware_ductL": ["Avtoera · left under-dash duct", "https://avtoera.com/catalog/vozdukhovod-polestar-2-podtorpednyi-levyi-0124987/"],
+    "hardware_ductR": ["Avtoera · right under-dash duct", "https://avtoera.com/catalog/vozdukhovod-polestar-2-podtorpednyi-pravyi-0124988/"],
+    "hardware_doorFix": ["SKANDIX · door catch screw", "https://www.skandix.de/en/spare-parts/accessories/din-assembly-parts/fasteners/screw-bolt-door-catch/1092638/"],
+    "hardware_doorPlate": ["SKANDIX · front and rear catch fastener", "https://www.skandix.de/en/spare-parts/body/bootlid-bonnet-doors-sunroof/doors/door-utilisation/door-catch-suitable-for-front-and-rear/1060916/"],
+    "hardware_doorFixF": ["SwedeFix · Volvo front door screw", "https://swedefix.com/en/diagrams/usp-gr-427640-7338563/"],
+    "hardware_doorFixR": ["SwedeFix · Volvo rear door screw", "https://swedefix.com/en/diagrams/usp-gr-479595-9249977/"],
+    "hardware_hoodFix": ["SKANDIX · bonnet lock flange screw", "https://www.skandix.de/en/spare-parts/accessories/din-assembly-parts/fasteners/screw-bolt-flange-screw-bonnet-lock/1086577/"],
+    "hardware_hoodFixV": ["Volvo OEM Parts Direct · XC40 upper striker screw", "https://www.volvocarsoempartsdirect.com/oem-parts/volvo-upper-striker-screw-30622993"],
+    "hardware_hoodFixD": ["Volvo Parts Counter · XC40 hood, item 13", "https://www.volvopartscounter.com/v/2021/volvo/xc40/body--hood-and-components"],
+    "hardware_tailFix": ["SKANDIX · tailgate catch screws", "https://www.skandix.de/a/1091808/"],
+    "hardware_tailFixV": ["FCP Euro · Volvo deck lid striker bolt", "https://www.fcpeuro.com/products/volvo-deck-lid-striker-bolt-genuine-volvo-30622925"],
+    "hardware_tailFixD": ["Empik · Volvo M8×20 bolt", "https://www.empik.com/volvo-oryginalna-sruba-m8x20-30622925-oe%2Cp1623204280%2Cmotoryzacja-p"],
+    "hubSk": ["SKANDIX · bearing fit restrictions", "https://www.skandix.de/en/spare-parts/suspension-steering/wheel-bearing/wheel-hub-mounting/wheel-bearing-front-axle-rear-axle-fits-left-and-right/1084821/"],
+    "batteryTray": ["Ingenext · 2022–23 tray", "https://ingenext.ca/products/polestar-2-battery-tray-32132632"],
+    "trayDonor": ["Aleto · 2022 tray", "https://aletoparts.com/detail/battery-tray-12v-polestar-2-21-burned/"],
+    "terminalClamp": ["SKANDIX · BMS negative terminal", "https://www.skandix.de/en/spare-parts/electrics/battery/battery-pole-lock-negative-pole-with-bms/1095693/"],
+    "fuse12donor": ["Møre Bruktbildeler · 12 V fuse box", "https://finndel.no/delinfo.aspx?dnr=499942&f=708"],
+    "posDonor": ["Aleto · 2021 terminal with cover", "https://aletoparts.com/detail/positive-terminal-polestar-2-21-25-with-cover-broken-latches/"],
+    "unit_drive_front_no": ["Finndel · 2024 front · C710", "https://finndel.no/delinfo.aspx?dnr=623625&f=159"],
+    "unit_drive_front_ap": ["Autoparts24 · 2024 AWD front", "https://www.autoparts-24.com/item/D_0067_2208858/"],
+    "unit_nomotors_ps": ["Polestar · Norway 2024 motors", "https://www.polestar.com/no/manual/polestar-2/2024/article/4fa6060e68531365c0a8015104582226/"],
+    "unit_usmotors_ps": ["Polestar · US 2024 motors", "https://www.polestar.com/us/manual/polestar-2/2024/article/4fa6060e68531365c0a8015104582226/"],
+    "unit_drive_rear_no": ["Finndel · 2024 rear · CI0A", "https://finndel.no/delinfo.aspx?dnr=623624&f=159"],
+    "unit_drive_rear_ap": ["Autoparts24 · 2024 AWD rear", "https://www.autoparts-24.com/item/D_0067_2208861/"],
+    "unit_pack2024_no": ["Finndel · 2024 traction pack", "https://finndel.no/delinfo.aspx?dnr=621728&f=159"],
+    "unit_pack2024_et": ["ECU Technik · 2024 pack · same donor", "https://www.ecutechnik.pl/en/sklep/czesci-ev/bateria-hv-polestar-2-gbd-621728"],
+    "unit_pack_al": ["Aleto · 2022 pack", "https://aletoparts.com/detail/battery-pack-vvb-complete-polestar-2-21-25-78-kwh-105k/"],
+    "unit_pack_pm": ["Pacific Motors · 2024 pack listing", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/polestar-2-complete-battery-pack-li-ion-78-kwh-396v-197ah-33835403-36003338-oem"],
+    "unit_uspack_ps": ["Polestar · US 2024 battery", "https://www.polestar.com/us/manual/polestar-2/2024/article/7e3e6472bfc4d4edc0a801511a8737f9/"],
+    "unit_obc_br": ["Bruktdel · 32383807", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/batterilader/3502-907595/"],
+    "unit_obc_no": ["Finndel · 2024 · B2.8", "https://finndel.no/delinfo.aspx?f=160&dnr=623593"],
+    "unit_obc_la": ["Laga · 2023 E400V6 charger", "https://laga.se/visa-produkt?part=AL-L1174756"],
+    "unit_obc_early_la": ["Laga · 2021 E400V6 charger", "https://laga.se/visa-produkt?part=AL-L1260759"],
+    "unit_obc_early_la_2": ["Laga · 2022 E400V6 charger", "https://www.laga.se/visa-produkt?part=A-89474131"],
+    "unit_inverter_f_pm": ["Pacific Motors · 2024 front inverter", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/front-power-inverter-converter-module-w-wire-32362862-32340749-polestar-2-2024"],
+    "unit_inverter_f_no": ["Finndel · 2024 · 32362862", "https://finndel.no/delinfo.aspx?f=159&dnr=625599"],
+    "unit_inverter_f_br": ["Bruktdel · 2024 inverter marking", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/hybrid-inverter/3805-482724/"],
+    "unit_inverter_r_pm": ["Pacific Motors · 2024 rear inverter", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-battery-charger-power-inverter-converter-module-32426251-polestar-2-2024"],
+    "unit_inverter_r_ag": ["Allegro · 32426251", "https://allegro.cz/produkt/2024-polestar-2-invertor-menic-napeti-napeti-32426251-57af5e54-e013-4bdb-9fb7-fc1a64844d90"],
+    "review_366645985925": ["eBay UK · rear inverter 32426251", "https://www.ebay.co.uk/itm/366645985925"],
+    "unit_inlet_ig": ["Ingenext · 32340934", "https://ingenext.ca/products/polestar-2-charging-connector-cable-harness-high-voltage-32340934"],
+    "unit_inlet_av": ["Avtoera · charge port wiring", "https://avtoera.com/catalog/zariadnyi-port-polestar-2-s-provodkoi-32340934-0132697/"],
+    "unit_compressor_la": ["Laga · 2024 compressor marking", "https://laga.se/visa-produkt?part=N-L2272667"],
+    "unit_compressor_no": ["Finndel · 2024 · 32369660", "https://finndel.no/delinfo.aspx?f=159&dnr=623590"],
+    "unit_hvch_no": ["Finndel · 2022 · 32352953", "https://finndel.no/delinfo.aspx?dnr=566256&f=805"],
+    "unit_hvch_al": ["Aleto · 32352953", "https://aleto.ua/detail/obogrevatel-elektricheskii-polestar-2-21--3/"],
+    "review_312727": ["Bruktdel · heater, 2023", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/batterivarmer/3506-312727/"],
+    "review_482336": ["Bruktdel · heater, 2024", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/varmeapparat-register-elektrisk/3805-482336/"],
+    "unit_cluster_la": ["Laga · 2024 cluster marking", "https://laga.se/visa-produkt?part=N-86500948"],
+    "unit_cluster_no": ["Finndel · Heddal 2024 cluster", "https://finndel.no/delinfo.aspx?dnr=78059&f=351"],
+    "unit_cluster_no_2": ["Finndel · Grønvold 2024 cluster", "https://finndel.no/delinfo.aspx?f=159&dnr=623618"],
+    "unit_display_no": ["Finndel · Heddal 2024 display", "https://finndel.no/delinfo.aspx?dnr=78057&f=351"],
+    "unit_display_no_2": ["Finndel · Ragn-Sells 2024 display", "https://finndel.no/delinfo.aspx?dnr=907229&f=502"],
+    "unit_display_early_pm": ["Pacific Motors · 2022 · 32316263", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/center-dash-radio-info-nav-display-screen-monitor-32316263-oem-polestar-2-2022"],
+    "unit_radio_la": ["Laga · 2024 radio", "https://www.laga.se/visa-produkt?part=N-86032227"],
+    "unit_radio_no": ["Finndel · 2024 · 8F11", "https://finndel.no/delinfo.aspx?f=159&dnr=623597"],
+    "unit_radio_no_2": ["Finndel · Heddal 2024 radio", "https://finndel.no/delinfo.aspx?dnr=79346&f=351"],
+    "unit_amp_la": ["Laga · Harman Kardon", "https://www.laga.se/visa-produkt?part=SV-88220996"],
+    "unit_amp_no": ["Finndel · 2024 · K504", "https://finndel.no/delinfo.aspx?f=159&dnr=623596"],
+    "unit_amp_pm": ["Pacific Motors · 2024 Harman Kardon", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/radio-audio-sound-system-amplifier-amp-harman-kardon-32359256-polestar-2-2024"],
+    "unit_sub_pm": ["Pacific Motors · 2024 · 32200183", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-left-radio-sound-speaker-subwoofer-sub-oem-32200183-polestar-2-2024"],
+    "unit_sub_no": ["Finndel · 2024 · 32200183", "https://finndel.no/delinfo.aspx?f=159&dnr=623599"],
+    "unit_media_ctrl_no": ["Finndel · 2024 · 32350222", "https://finndel.no/delinfo.aspx?f=159&dnr=623595"],
+    "unit_media_ctrl_al": ["Aleto · 32350222", "https://aletoparts.com/detail/joystick-washer-multimedia-control-polestar-2-21-lhd/"],
+    "unit_charger_pad_pm": ["Pacific Motors · 2024 · 32389379", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/cell-phone-wireless-charger-control-module-w-cover-trim-32389379-polestar-2-24"],
+    "unit_charger_pad_mm": ["Module Mechanics · 32389379", "https://modulemechanics.com/product/32389379-wireless-charger-module-with-warranty-polestar-2-oem-control-module/"],
+    "unit_usb_al": ["Aleto · 32375814", "https://aletoparts.com/detail/usb-hub-polestar-2-21-25-1/"],
+    "unit_usb_sk": ["SKANDIX · console USB-C", "https://www.skandix.de/en/spare-parts/electrics/audio-communication/usb-port-usb-c-tunnel-console/1110027/"],
+    "unit_usb_no": ["Finndel · 2022 · 32375814", "https://finndel.no/delinfo.aspx?dnr=339548&f=760"],
+    "unit_ususb_ps": ["Polestar · US 2024 USB ports", "https://www.polestar.com/us/manual/polestar-2/2024/article/f53ed53efc018abec0a801512e560e84/"],
+    "unit_usb_al_2": ["Aleto · 31682676", "https://aletoparts.com/detail/polestar-2-charger-type-c-ports-21-/"],
+    "review_80596437": ["Laga · hub 31682676, 2021", "https://laga.se/visa-produkt?part=AL-80596437"],
+    "review_83243497": ["Lagabasen · USB hub, 2023", "https://lagabasen.com/visa-produkt?part=AL-83243497"],
+    "unit_selector_pm": ["Pacific Motors · 2024 · 32335832", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/transmission-shifter-gear-selector-lever-switch-w-trim-32335832-polestar-2-2024"],
+    "unit_selector_no": ["Finndel · 2024 · 32335832", "https://finndel.no/delinfo.aspx?f=159&dnr=623614"],
+    "unit_rear_heat_al": ["Aleto · 31456674", "https://aletoparts.com/detail/polestar-2-21-rear-seat-heated-control-buttons/"],
+    "unit_rear_heat_si": ["Sindal · 31456674", "https://www.sindal-autoophug.dk/kontakt-saedevarme-polestar-2-polestar-2-21-22/p/7a39a4ee-992a-42e7-9d1e-9132b6339c74"],
+    "unit_climate_pm": ["Pacific Motors · 2024 · 32296405", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/center-console-climate-hvac-control-module-ecu-32296405-oem-polestar-2-2024"],
+    "unit_climate_no": ["Finndel · 2024 · 32296405", "https://finndel.no/delinfo.aspx?f=159&dnr=625518"],
+    "unit_terminal_al": ["Aleto · 32359043", "https://aleto.ua/detail/klemma-plyusovaya-polestar-2-21-/"],
+    "unit_terminal_pm": ["Pacific Motors · 2022 positive fuse block", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/battery-positive-terminal-fuse-box-block-junction-32359043-oem-polestar-2-2022"],
+    "unit_vcu_pm": ["Pacific Motors · 2024 · 32230520", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/vehicle-computational-control-module-unit-vcu-oem-32230520-polestar-2-2024"],
+    "unit_vcu_br": ["Bruktdel · 32230520", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/styreenhet-ovrig/3805-482506"],
+    "unit_ecu_pm": ["Pacific Motors · 2024 · 32349194", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/engine-computer-control-module-ecu-ecm-32349194-oem-polestar-2-2024-note"],
+    "unit_ecu_no": ["Finndel · 2024 · 32349194", "https://finndel.no/delinfo.aspx?f=159&dnr=623651"],
+    "review_88221055": ["Laga · motor control hardware", "https://www.laga.se/visa-produkt?part=SV-88221055"],
+    "unit_bcm_pm": ["Pacific Motors · 2024 · 32400409", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/body-computer-control-module-bcm-oem-32400409-polestar-2-2024"],
+    "unit_bcm_mm": ["Module Mechanics · 32400409", "https://modulemechanics.com/product/32400409-bcm-body-control-module-with-warranty-polestar-2-oem-control-module/"],
+    "unit_bcm_no": ["Finndel · revision AA context", "https://finndel.no/delinfo.aspx?f=159&dnr=623648"],
+    "review_623648": ["Bruktdel · climate label on the same donor", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/styreenhet-comfort/3159-623648/"],
+    "unit_door_ctl_l_no": ["Finndel · 2024 · 31674755", "https://finndel.no/delinfo.aspx?f=159&dnr=623650"],
+    "unit_door_ctl_l_sk": ["SKANDIX · 31674755", "https://www.skandix.de/en/spare-parts/electrics/control-units/door-control-unit-for-driver-door/1112494/"],
+    "unit_door_ctl_r_no": ["Finndel · 2024 · 31674757", "https://finndel.no/delinfo.aspx?f=159&dnr=623649"],
+    "unit_door_ctl_r_sk": ["SKANDIX · 31674757", "https://www.skandix.de/en/spare-parts/electrics/control-units/door-control-unit-for-passenger-door/1112495/"],
+    "unit_window_master_no": ["Finndel · 2024 · L302", "https://finndel.no/delinfo.aspx?f=159&dnr=623604"],
+    "unit_power_gate_pm": ["Pacific Motors · 2024 · 32357501", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-trunk-lid-lift-tail-gate-power-control-module-oem-32357501-polestar-2-2024"],
+    "unit_power_gate_no": ["Finndel · 2024 · 32357501", "https://finndel.no/delinfo.aspx?f=159&dnr=625604"],
+    "review_1174613": ["Laga · liftback controller marking", "https://laga.se/visa-produkt?part=AL-L1174613"],
+    "unit_pakm_pm": ["Pacific Motors · 2024 · 32364517", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/keyless-entry-sensor-control-module-unit-pakm-oem-32364517-polestar-2-2024"],
+    "unit_pakm_mm": ["Module Mechanics · 32364517", "https://modulemechanics.com/product/32364517-keyless-module-with-warranty-polestar-2-oem-control-module/"],
+    "unit_rear_heat_ecu_pm": ["Pacific Motors · 2024 · 32214949", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-seat-back-heating-control-module-ecu-oem-32214949-polestar-2-2024"],
+    "unit_rear_heat_ecu_al": ["Aleto · 32214949", "https://aletoparts.com/detail/polestar-2-21-25-rear-seat-heated-control-unit/"],
+    "unit_adas_no": ["Finndel · 2024 · 32358766", "https://finndel.no/delinfo.aspx?f=159&dnr=625521"],
+    "unit_adas_al": ["Aleto · 32358766", "https://aletoparts.com/detail/asdm-control-module-ecu-polestar-2-21-/"],
+    "review_82200451": ["Lagabasen · ASDM marking", "https://lagabasen.com/visa-produkt?part=AL-82200451"],
+    "review_239932": ["Bruktdel · ASDM marking", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/styreenhet-ovrig/3905-239932/"],
+    "unit_park_ecu_no": ["Finndel · 2024 · 32424213", "https://finndel.no/delinfo.aspx?f=159&dnr=625375"],
+    "unit_park_ecu_no_2": ["Finndel · 2025 · 32424213", "https://finndel.no/delinfo.aspx?dnr=690558&f=805"],
+    "unit_park_camera_no": ["Finndel · 2024 front camera", "https://finndel.no/delinfo.aspx?f=159&dnr=623631"],
+    "unit_park_camera_no_2": ["Finndel · 2024 rear camera", "https://finndel.no/delinfo.aspx?f=159&dnr=623630"],
+    "unit_park_camera_la": ["Laga · 32340119", "https://lagabasen.com/visa-produkt?part=M-86946754"],
+    "unit_blind_no": ["Finndel · 2024 · 32340780", "https://finndel.no/delinfo.aspx?f=159&dnr=623638"],
+    "unit_blind_sg": ["Specialized German · 32340780", "https://specializedgerman.com/parts-26285-32340780"],
+    "unit_blind_wb": ["Weber Brothers · 32340780", "https://www.weberbrothersauto.com/product/chassis-control-module-computer-1000902920-ya379/"],
+    "unit_avas_no": ["Finndel · 2024 · 32344779", "https://finndel.no/delinfo.aspx?dnr=78047&f=351"],
+    "unit_rear_loom_al": ["Aleto · 32264516", "https://aletoparts.com/detail/polestar-2-21-25-rear-bumper-wiring-for-pma-4-bsm-foot-tailgate-opening-sensor-and-lights/"],
+    "unit_head_l_al": ["Aleto · left · 32337610 marking", "https://aleto.ua/ua/detail/fara-perednyaya-levaya-v-sbore-polestar-2-21-25-code-jb11-and-jb13-full-led-drl-carapiny/"],
+    "unit_head_l_al_2": ["Aleto · left · 31698068 marking", "https://aleto.ua/ua/detail/fara-perednyaya-levaya-v-sbore-polestar-2-21-25-code-jb11-and-jb13-full-led-drl-pesok-carapina/"],
+    "unit_head_l_av": ["Avtoera · 32228751", "https://avtoera.com/catalog/fara-levaia-polestar-2-led-bytoe-steklo-v-nyzhnei-chasty-otlomano-kreplenye-nadlomano-kreplenye-0132734/"],
+    "unit_head_l_ng": ["Next Gear · 32337610", "https://www.nextgearautoparts.com/products/oem-polestar-left-driver-led-headlight-assembly-2021-2023-polestar-2-32337610"],
+    "unit_head_r_al": ["Aleto · right · 32337611 marking", "https://aleto.ua/detail/fara-perednyaya-pravaya-v-sbore-polestar-2-21-25-code-jb11-and-jb13-full-led-drl/"],
+    "unit_head_r_al_2": ["Aleto · right · 31698069 marking", "https://aleto.ua/detail/fara-perednyaya-pravaya-v-sbore-polestar-2-21-25-code-jb11-and-jb13-full-led-drl-pesok/"],
+    "unit_head_r_vg": ["Van Gils · 32228752", "https://www.vangilsautomotive.com/parts/lighting/headlight/headlight-right-polestar-2-o268683"],
+    "unit_head_module_xe": ["Xenons4U · 32337455-AA", "https://xenons4u.co.uk/32337455-aa-led-module.html"],
+    "unit_head_module_no": ["Finndel · 2024 lamp module", "https://finndel.no/delinfo.aspx?dnr=78063&f=351"],
+    "unit_fog_l_no": ["Finndel · 2024 dual motor left", "https://finndel.no/delinfo.aspx?dnr=78043&f=351"],
+    "unit_fog_l_no_2": ["Finndel · 2024 left · JT02", "https://finndel.no/delinfo.aspx?f=159&dnr=621793"],
+    "unit_fog_l_al": ["Aleto · 31689174", "https://aletoparts.com/detail/left-fog-light-polestar-2-21-25-led-sand/"],
+    "unit_fog_r_no": ["Finndel · 2024 dual motor right", "https://finndel.no/delinfo.aspx?dnr=78044&f=351"],
+    "unit_fog_r_sk": ["SKANDIX · right fog lamp", "https://www.skandix.de/en/spare-parts/electrics/lights/auxiliary-lights/fog-light-right/1086969/"],
+    "unit_rear_wing_l_al": ["Aleto · left outer · JA01", "https://aletoparts.com/detail/outer-wing-light-left-polestar-2-21-25-code-ja01-ch-13055/"],
+    "unit_rear_wing_l_ig": ["Ingenext · 31108942", "https://ingenext.ca/products/polestar-2-lamp-body-lighting-left-rear-31108942"],
+    "unit_rear_wing_r_el": ["Elisiah · 31108943", "https://elisiahautoparts.com/products/2021-2024-polestar-2-rear-right-quarter-panel-outer-led-tail-light-31108943?variant=42997396930621"],
+    "unit_rear_wing_r_al": ["Aleto · right outer · JA01", "https://aletoparts.com/detail/light-outer-wing-right-polestar-2-21-code-ja01-ch-13055/"],
+    "unit_rear_wing_r_ig": ["Ingenext · 31108943", "https://ingenext.ca/products/polestar-2-lamp-body-lighting-right-rear-31108943"],
+    "unit_rear_wing_r_pm": ["Pacific Motors · 2024 right outer lamp", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-right-outer-quarter-panel-led-tail-light-lamp-oem-31108943-polestar-2-2024"],
+    "unit_rear_nor_l_no": ["Finndel · 2024 left rear lamp", "https://finndel.no/delinfo.aspx?dnr=77802&f=351"],
+    "unit_rear_nor_l_is": ["IS Parts · 31108940", "https://isparts.co.uk/products/%E2%9C%85polestar-2-long-range-2023-rear-left-outer-tail-light-31108940-warranty-a312"],
+    "unit_rear_nor_r_no": ["Finndel · 2024 · 31108941", "https://finndel.no/delinfo.aspx?dnr=907234&f=502"],
+    "unit_inner_l_pm": ["Pacific Motors · 2024 · 32133568", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-left-inner-trunk-lid-gate-led-tail-light-lamp-32133568-oem-polestar-2-2024"],
+    "unit_inner_l_al": ["Aleto · left · JA01", "https://aletoparts.com/detail/light-inside-trunk-door-left-polestar-2-21-code-ja01/"],
+    "unit_inner_r_pm": ["Pacific Motors · 2024 · 32133569", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-right-inner-trunk-lid-gate-led-tail-light-lamp-32133569-oem-polestar-2-2024"],
+    "unit_inner_r_al": ["Aleto · right · JA01", "https://aletoparts.com/detail/light-inside-trunk-door-right-polestar-2-21-code-ja01/"],
+    "unit_inner_c_al": ["Aleto · centre · JA01", "https://aletoparts.com/detail/light-inside-trunk-door-central-polestar-2-21-code-ja01/"],
+    "unit_inner_c_bk": ["Broekhuis · 2021 light bar", "https://www.broekhuis-autos.nl/en/part/polestar/2/taillight%2Bbar%2Bleft%2Band%2Bright/18846761"],
+    "unit_stop_pm": ["Pacific Motors · 2024 · 31698088", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-high-mount-3rd-third-brake-light-stop-lamp-31698088-oem-polestar-2-2024"],
+    "unit_stop_la": ["Laga · 31698088", "https://www.laga.se/visa-produkt?part=N-89673537"],
+    "unit_mirror24l_no": ["Finndel · 2024 left mirror", "https://finndel.no/delinfo.aspx?dnr=77810&f=351"],
+    "unit_mirror24l_al": ["Aleto · 32368361", "https://aleto.ua/ua/detail/zerkalo-bokovoe-levoe-v-sbore-polestar-2-21-25-16-pinov-povorotnik-podogrev-avtozatemnenie-bsm-kamera-chernoe/"],
+    "unit_mirror24r_no": ["Finndel · 2024 right mirror", "https://finndel.no/delinfo.aspx?dnr=77811&f=351"],
+    "unit_mirror24r_sk": ["SKANDIX · right mirror restrictions", "https://www.skandix.de/de/fahrzeug-teile/karosserie/spiegel/aussenspiegel-rechts/1110020/"],
+    "unit_mirror_body_l_ma": ["MAMOPARTS · left LHD mirror body", "https://mamoparts.com/en/genuine-polestar-2-left-outside-mirror-3600-camera-blis-automatic-dimming-memory-function-3224458"],
+    "unit_mirror_body_l_al": ["Aleto · 32244585", "https://aletoparts.com/detail/left-side-mirror-assembly-polestar-2-21-25-164-pins-turn-signal-heated-auto-dimming-auto-folding-bsm-camera-gray-with-black/"],
+    "unit_mirror_body_r_ma": ["MAMOPARTS · right LHD mirror body", "https://mamoparts.com/en/genuine-polestar-2-right-hand-outside-mirror-3600-camera-blis-automatic-dimming-memory-function-322445?c=19162"],
+    "unit_mirror_body_r_al": ["Aleto · 32244587", "https://aletoparts.com/detail/right-side-mirror-assembly-polestar-2-21-25-174-pins-turn-signal-heated-auto-dimming-auto-folding-bsm-camera-gray-with-black/"],
+    "unit_repeater_l_ma": ["MAMOPARTS · left indicator", "https://mamoparts.com/en/genuine-polestar-led-turn-signal-light-left-exterior-mirror-32244600?c=21558"],
+    "unit_repeater_r_ma": ["MAMOPARTS · right indicator", "https://mamoparts.com/original-polestar-2-led-blinkleuchte-aussenspiegel-rechts-32244601?c=19770"],
+    "unit_inside_mirror_no": ["Finndel · 2024 · 31688479", "https://finndel.no/delinfo.aspx?f=159&dnr=623645"],
+    "unit_inside_mirror_al": ["Aleto · 31688479", "https://aletoparts.com/detail/interior-mirror-polestar-2-21-auto-dimming-home-link/"],
+    "unit_overhead_pm": ["Pacific Motors · 2024 · 32366785", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/overhead-roof-console-dome-light-lamp-sos-switch-32366785-oem-polestar-2-2024"],
+    "unit_overhead_br": ["Bruktdel · 2024 ceiling light marking", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/taklys/3805-482483/"],
+    "unit_uslighting_ps": ["Polestar · US 2024 ceiling lights", "https://www.polestar.com/us/manual/polestar-2/2024/article/de0a2c665315b0ebc0a8015111ec37fe/"],
+    "unit_axle_fl_la": ["Laga · 36003706", "https://www.laga.se/visa-produkt?part=A-89291592"],
+    "unit_axle_fr_sk": ["SKANDIX · 36003707", "https://www.skandix.de/a/1103587/"],
+    "unit_axle_rl_no": ["Finndel · 2024 · 36003828", "https://finndel.no/delinfo.aspx?f=159&dnr=623607"],
+    "unit_axle_rr_no": ["Finndel · 2024 · 36003829", "https://finndel.no/delinfo.aspx?f=159&dnr=623605"],
+    "unit_steering_pm": ["Pacific Motors · 2024 · 32373205", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/electric-power-steering-gear-rack-pinion-32373205oem-polestar-2-2024-note"],
+    "unit_steering_no": ["Finndel · 2024 · 32373205", "https://finndel.no/delinfo.aspx?f=159&dnr=623656"],
+    "review_1299047": ["Laga · rack marking", "https://laga.se/visa-produkt?part=AL-L1299047"],
+    "unit_cradle_f_pm": ["Pacific Motors · 2024 · 32395141", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/front-suspension-subframe-cradle-crossmember-oem-32395141-polestar-2-2024"],
+    "unit_cradle_f_al": ["Aleto · 32395141", "https://aletoparts.com/detail/front-lower-subframe-polestar-2-21-iron/"],
+    "unit_cradle_r_no": ["Finndel · 2024 · 32346389", "https://finndel.no/delinfo.aspx?f=159&dnr=623657"],
+    "unit_cradle_r_di": ["Ditonet · 32346389", "https://ditonet.dk/bagbro-kpl-polestar-2-21/p/56887a07-4fb7-439b-9ad8-6556513e4f21"],
+    "unit_steer_bar_pm": ["Pacific Motors · 2024 · 32346494", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-suspension-anti-roll-stabilizer-sway-bar-oem-32346494-polestar-2-2024"],
+    "unit_strut_l_no": ["Finndel · 2021 · 32333158", "https://finndel.no/delinfo.aspx?dnr=356960&f=760"],
+    "unit_strut_l_al": ["Aleto · 32333158", "https://aletoparts.com/detail/shock-absorber-strut-assembly-front-left-polestar-2-21-performance/"],
+    "unit_strut_r_no": ["Finndel · 2021 · 32333159", "https://finndel.no/delinfo.aspx?dnr=356959&f=760"],
+    "unit_strut_r_al": ["Aleto · 32333159", "https://aletoparts.com/detail/shock-absorber-strut-assembly-front-right-polestar-2-21-performance/"],
+    "unit_damper_l_no": ["Finndel · 2021 · 32269244", "https://finndel.no/delinfo.aspx?dnr=356964&f=760"],
+    "unit_damper_l_al": ["Aleto · 32269244", "https://aletoparts.com/detail/shock-absorber-rear-left-polestar-2-21-with-support-performance/"],
+    "unit_damper_l_la": ["Laga · 32269244", "https://www.laga.se/visa-produkt?part=A-L1790968"],
+    "unit_damper_r_no": ["Finndel · 2021 · 32269245", "https://finndel.no/delinfo.aspx?dnr=356965&f=760"],
+    "unit_damper_r_al": ["Aleto · 32269245", "https://aletoparts.com/detail/shock-absorber-rear-right-polestar-2-21-with-support-performance/"],
+    "unit_damper_r_la": ["Laga · 32269245", "https://www.laga.se/visa-produkt?part=A-L1790969"],
+    "unit_abs_pm": ["Pacific Motors · 2024 · 32373710", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/anti-lock-brake-abs-pump-brake-booster-master-cylinder-32373710-polestar-2-2024"],
+    "unit_abs_no": ["Finndel · 2024 · 32373710", "https://finndel.no/delinfo.aspx?f=159&dnr=623589"],
+    "review_907593": ["Bruktdel · 2024 booster marking", "https://www.bruktdel.no/nbf/Bildeler/polestar/2-2020-/bremseservo/3502-907593/"],
+    "unit_cal_fl_al": ["Aleto · 36010541", "https://aletoparts.com/detail/front-left-caliper-assembly-polestar-2-21-25-performance/"],
+    "unit_cal_fl_no": ["Finndel · 2021 · 36010541", "https://finndel.no/delinfo.aspx?dnr=356958&f=760"],
+    "unit_cal_fr_al": ["Aleto · 36010542", "https://aletoparts.com/detail/front-right-caliper-assembly-polestar-2-21-25-performance/"],
+    "unit_cal_fr_no": ["Finndel · 2021 · 36010542", "https://finndel.no/delinfo.aspx?dnr=356956&f=760"],
+    "unit_cal_rl_al": ["Aleto · 36012909", "https://aletoparts.com/detail/rear-left-caliper-assembly-polestar-2-21-25-electric-performance-awd/"],
+    "unit_cal_rl_no": ["Finndel · 2021 left caliper · ET02", "https://finndel.no/delinfo.aspx?dnr=356957&f=760"],
+    "unit_cal_rl_la": ["Laga · 2021 left rear", "https://laga.se/visa-produkt?part=N-88477262"],
+    "unit_cal_rr_al": ["Aleto · 36012908", "https://aletoparts.com/detail/rear-right-caliper-assembly-polestar-2-21-25-electric-performance-awd/"],
+    "unit_cal_rr_no": ["Finndel · 2021 right caliper · ET02", "https://finndel.no/delinfo.aspx?dnr=356955&f=760"],
+    "unit_cal_rr_la": ["Laga · 2021 right rear", "https://laga.se/visa-produkt?part=N-L2282533"],
+    "unit_epb_l_sk": ["SKANDIX · Polestar 2 side note · 31400429", "https://www.skandix.de/de/fahrzeug-teile/bremse/handbremse/stellmotor-handbremse-rechts/1070228/"],
+    "unit_epb_l_la": ["Laga · 2023 left rear", "https://laga.se/visa-produkt?part=N-L2338539"],
+    "unit_epb_r_sk": ["SKANDIX · Polestar 2 side note · 31400426", "https://www.skandix.de/de/fahrzeug-teile/bremse/handbremse/stellmotor-handbremse-links/1070227/"],
+    "unit_epb_r_la": ["Laga · 2023 right rear", "https://laga.se/visa-produkt?part=N-L2338540"],
+    "unit_dual_fan_wb": ["Weber Brothers · 31686169", "https://www.weberbrothersauto.com/product/cooling-fan-motor-radiator-condenser-1000906869-za038/"],
+    "unit_dual_fan_al": ["Aleto · 31686169", "https://aletoparts.com/detail/diffuser-shroud-radiator-assembly-polestar-2-21-/"],
+    "unit_rad_ad": ["AUTODOC · Nissens 607463", "https://www.auto-doc.ie/nissens/27069378"],
+    "unit_rad_oc": ["Onlinecarparts · Polestar OE", "https://www.onlinecarparts.co.uk/nissens-27069378.html"],
+    "unit_rad_km": ["K MOTORSHOP · MAHLE · XE09", "https://www.kmotorshop.com/en/article-detail/view/449702/radiator-electric-motor-cre12000p-mahle-32339601"],
+    "unit_rad_ic": ["Inter Cars · MAHLE CRE 12 000P", "https://www.intercars24.ee/products/h0vks1-engine-radiator-cre-12-000p"],
+    "unit_wheel_pm": ["Pacific Motors · 2024 · 32333823", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/driver-steering-wheel-heated-w-controls-black-oem-32333823-polestar-2-2024"],
+    "unit_wheel_no": ["Finndel · 2024 · 32333823", "https://finndel.no/delinfo.aspx?f=159&dnr=623633"],
+    "review_89471420": ["Laga · steering wheel marking", "https://www.laga.se/visa-produkt?part=A-89471420"],
+    "unit_accel_no": ["Finndel · 2024 · 32264188", "https://finndel.no/delinfo.aspx?f=159&dnr=623632"],
+    "unit_accel_ig": ["Ingenext · 32264188", "https://ingenext.ca/products/polestar-2-accelerator-pedal-32264188"],
+    "unit_brake_pedal_ig": ["Ingenext · 32264200", "https://ingenext.ca/products/polestar-2-brake-control-brake-pedal-32264200"],
+    "review_339543": ["Finndel · brake pedal, 2022 AWD", "https://finndel.no/delinfo.aspx?dnr=339543&f=760"],
+    "unit_glove_pm": ["Pacific Motors · 2024 · 31688606", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/glove-box-dash-compartment-charcoal-oem-31688606-polestar-2-2024"],
+    "unit_vent_l_al": ["Aleto · 31688645", "https://aletoparts.com/detail/front-panel-air-duct-deflector-left-polestar-2-21-/"],
+    "unit_vent_r_al": ["Aleto · 31688646", "https://aletoparts.com/detail/front-panel-air-duct-deflector-right-polestar-2-21-/"],
+    "unit_vent_r_no": ["Finndel · 2022 · 31688646", "https://finndel.no/delinfo.aspx?dnr=65926&f=351"],
+    "unit_vent_rear_al": ["Aleto · 31469033", "https://aletoparts.com/detail/polestar-2-21-25-center-console-air-vent-black-with-chrome-trim/"],
+    "unit_vent_rear_no": ["Finndel · 2021 · 31469033", "https://finndel.no/delinfo.aspx?dnr=31795&f=750"],
+    "unit_blower_no": ["Finndel · 2024 · 31497510", "https://finndel.no/delinfo.aspx?dnr=907465&f=502"],
+    "unit_blower_al": ["Aleto · 31497510", "https://aletoparts.com/detail/heater-fan-motor-polestar-2-21-/"],
+    "unit_belts_sp": ["Sweden Parts · 2023–26 front belts", "https://sweden-parts.pl/schemat/przedni-pas-bezpieczenstwa-p-033108854100-10900c8af89e1f400"],
+    "unit_belt_fl_al": ["Aleto · 2022 driver belt", "https://aletoparts.com/detail/drivers-seat-belt-with-squib-polestar-2-21-25-performance-dry-cleanable/"],
+    "unit_belt_fr_al": ["Aleto · 2022 passenger belt", "https://aletoparts.com/detail/polestar-2-21-25-performance-passenger-seat-belt-dry-clean-ready/"],
+    "unit_belt_rear_al": ["Aleto · left rear belt", "https://aletoparts.com/detail/seat-belt-2nd-row-rear-left-with-squib-polestar-2-21-25-performance-dry-cleanable-rusty-squib/"],
+    "unit_belt_rear_al_2": ["Aleto · right rear belt", "https://aletoparts.com/detail/seat-belt-2nd-row-rear-right-with-squib-polestar-2-21-25-performance-dry-cleanable-rusty-squib/"],
+    "unit_rear_catch_r_al": ["Aleto · 31675960", "https://aletoparts.com/detail/seat-belt-latch-rear-right-polestar-2-21-with-sensor/"],
+    "unit_rear_catch_r_ig": ["Ingenext · 31675960", "https://ingenext.ca/products/polestar-2-belt-catch-seat-belt-rear-31675960"],
+    "unit_rear_catch_double_ig": ["Ingenext · 31675959", "https://ingenext.ca/products/polestar-2-belt-catch-double-seat-belt-rear-31675959"],
+    "review_U16417": ["Autoparts24 · left rear buckle", "https://www.autoparts-24.com/item/A_0038_U16417/"],
+    "unit_wiper_pm": ["Pacific Motors · 2024 · 32372746", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/front-windshield-wiper-motor-linkage-oem-32372746-polestar2-2024"],
+    "unit_wiper_no": ["Finndel · 2024 · 32372746", "https://finndel.no/delinfo.aspx?f=159&dnr=623661"],
+    "unit_hood_ma": ["MAMOPARTS · 31108719", "https://mamoparts.com/original-polestar-2-motorhaube-31108719"],
+    "unit_hood_latch_l_al": ["Aleto · 31688337", "https://aletoparts.com/detail/left-hood-lock-polestar-2-21-with-sensor/"],
+    "unit_hood_latch_r_al": ["Aleto · 31688338", "https://aletoparts.com/detail/hood-lock-right-polestar-2-21-/"],
+    "unit_lock_fl_al": ["Aleto · 31349890", "https://aletoparts.com/detail/front-left-door-lock-polestar-2-21-25-with-cable/"],
+    "unit_lock_fl_no": ["Finndel · 2024 · 31349890", "https://finndel.no/delinfo.aspx?f=159&dnr=623623"],
+    "unit_lock_fr_al": ["Aleto · 31349891", "https://aletoparts.com/detail/front-right-door-lock-polestar-2-21-25-with-cable/"],
+    "unit_lock_fr_no": ["Finndel · 2024 · 31349891", "https://finndel.no/delinfo.aspx?f=159&dnr=623622"],
+    "unit_hatch_l_al": ["Aleto · left · 31690370", "https://aletoparts.com/detail/left-tailgate-shock-absorber-polestar-2-21-25-electric/"],
+    "unit_hatch_l_sk": ["SKANDIX · left liftback drive", "https://www.skandix.de/de/fahrzeug-teile/karosserie/oeffnung-einstieg/haube-heck/motor-elektrische-heckklappe-links/1103220/"],
+    "unit_hatch_l_al_2": ["Aleto · left · 31689669 marking", "https://aletoparts.com/detail/shock-absorber-trunk-door-left-polestar-2-21-electric/"],
+    "unit_hatch_r_al": ["Aleto · right · 31690371", "https://aletoparts.com/detail/right-tailgate-shock-absorber-polestar-2-21-25-electric/"],
+    "unit_hatch_r_al_2": ["Aleto · right · 31689670 marking", "https://aletoparts.com/detail/shock-absorber-trunk-door-right-polestar-2-21-electric/"],
+    "unit_hatch_r_sk": ["SKANDIX · right liftback drive", "https://www.skandix.de/en/spare-parts/body/bootlid-bonnet-doors-sunroof/bootlid-hatchdoor/drive-unit-power-operated-tailgate-right/1103219/"],
+    "unit_hatch_r_pm": ["Pacific Motors · 2024 · 31689670", "https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/rear-right-trunk-lid-lift-gate-shock-cylinder-drive-unit-31689670-polestar-2-24"],
+    "unit_close_ctrl_al": ["Aleto · 31674801", "https://aletoparts.com/detail/polestar-2-21-tailgate-closing-button-with-lock/"],
+    "unit_usliftback_ps": ["Polestar · US 2024 liftback", "https://www.polestar.com/us/manual/polestar-2/2024/article/bcc89296014d5aedc0a8015169c14e51/"],
+    "extrasUS": ["Polestar · US/CA bulletin 89-001P, pp. 1–3", "https://static.nhtsa.gov/odi/tsbs/2023/MC-10247126-9999.pdf"],
+    "obc24": ["Polestar · US/CA TJ 36664.1.0", "https://static.nhtsa.gov/odi/tsbs/2023/MC-10239100-0001.pdf"],
+    "tcam24": ["Polestar · US/CA TJ 37084.2.0", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012573-0001.pdf"],
+    "trm24": ["Polestar · US/CA TJ 36518.5.0", "https://static.nhtsa.gov/odi/tsbs/2023/MC-10245263-0001.pdf"],
+    "halfshaft24": ["Polestar · US/CA TJ 37151.1.0", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11011730-0001.pdf"],
+    "rp1044": ["Polestar · US recall RP1044", "https://static.nhtsa.gov/odi/rcl/2024/RCRIT-24V939-0983.pdf"]
   },
   "components": [
     {
@@ -593,6 +1068,936 @@
       "references": [
         {"type": "oe", "number": "31694461", "status": "candidate", "sources": ["ext31694461aleto", "ext31694461skandix"]}
       ]
+    },
+    {
+      "ids": [
+        "front-wheels-front-lug-bolt-1-l",
+        "front-wheels-front-lug-bolt-1-r",
+        "front-wheels-front-lug-bolt-2-l",
+        "front-wheels-front-lug-bolt-2-r",
+        "front-wheels-front-lug-bolt-3-l",
+        "front-wheels-front-lug-bolt-3-r",
+        "front-wheels-front-lug-bolt-4-l",
+        "front-wheels-front-lug-bolt-4-r",
+        "front-wheels-front-lug-bolt-5-l",
+        "front-wheels-front-lug-bolt-5-r",
+        "rear-wheels-rear-lug-bolt-1-l",
+        "rear-wheels-rear-lug-bolt-1-r",
+        "rear-wheels-rear-lug-bolt-2-l",
+        "rear-wheels-rear-lug-bolt-2-r",
+        "rear-wheels-rear-lug-bolt-3-l",
+        "rear-wheels-rear-lug-bolt-3-r",
+        "rear-wheels-rear-lug-bolt-4-l",
+        "rear-wheels-rear-lug-bolt-4-r",
+        "rear-wheels-rear-lug-bolt-5-l",
+        "rear-wheels-rear-lug-bolt-5-r"
+      ],
+      "wheel": "factory20",
+      "applicability": "Polestar 2 from 2021. Standard M14 × 1.5 wheel bolt at either axle, 33.5 mm shank and 60° loose cone. The 20 stock positions show ordinary bolts. Verify US MY24 Performance hardware and optional locks. No separate collar or hex-size claim.",
+      "references": [
+        {"type": "oe", "number": "31423735", "status": "candidate", "sources": ["mechanical_lug", "mechanical_lug2", "mechanical_wheel_manual"]}
+      ]
+    },
+    {
+      "ids": ["front-wheels-front-tyre-l", "front-wheels-front-tyre-r", "rear-wheels-rear-tyre-l", "rear-wheels-rear-tyre-r"],
+      "wheel": "factory20",
+      "applicability": "Continental SportContact 6, 245/40 R20 99V XL POL SIL. Canadian guide lists MY22–24 Polestar 2. US MY24 AWD Performance test confirms the tyre family. Candidate at all four stock positions. Check the sidewalls. No separate foam number.",
+      "references": [
+        {"type": "manufacturer", "number": "03137370000", "status": "candidate", "sources": ["mechanical_tyre", "mechanical_tyre3", "mechanical_tyreus"]}
+      ]
+    },
+    {
+      "ids": ["brakes-front-disc-retainer-l", "brakes-front-disc-retainer-r", "brakes-rear-disc-retainer-l", "brakes-rear-disc-retainer-r"],
+      "applicability": "Polestar 2 from 2021. Brake disc centering screw, one per corner on both axles. Confirm US MY24 Performance brake hardware.",
+      "references": [
+        {"type": "oe", "number": "30640811", "status": "candidate", "sources": ["mechanical_disc"]}
+      ]
+    },
+    {
+      "ids": [
+        "suspension-front-upright-register-high-aft-l",
+        "suspension-front-upright-register-high-aft-r",
+        "suspension-front-upright-register-high-forward-l",
+        "suspension-front-upright-register-high-forward-r",
+        "suspension-front-upright-register-low-aft-l",
+        "suspension-front-upright-register-low-aft-r",
+        "suspension-front-upright-register-low-forward-l",
+        "suspension-front-upright-register-low-forward-r",
+        "suspension-rear-upright-register-high-aft-l",
+        "suspension-rear-upright-register-high-aft-r",
+        "suspension-rear-upright-register-high-forward-l",
+        "suspension-rear-upright-register-high-forward-r",
+        "suspension-rear-upright-register-low-aft-l",
+        "suspension-rear-upright-register-low-aft-r",
+        "suspension-rear-upright-register-low-forward-l",
+        "suspension-rear-upright-register-low-forward-r"
+      ],
+      "applicability": "SKU used to study the bearing screw profile. SKF gives several OE alternatives and four screws per updated kit. SKANDIX lists eight per car. The model shows 16 positions. The exact screw, axle and quantity are unresolved.",
+      "references": [
+        {"type": "oe", "number": "30746608", "status": "possible", "sources": ["mechanical_bearingpdf", "bearingBolt"]}
+      ]
+    },
+    {
+      "ids": ["drivetrain-front-axle-bolt-l", "drivetrain-front-axle-bolt-r", "drivetrain-rear-axle-bolt-l", "drivetrain-rear-axle-bolt-r"],
+      "applicability": "Polestar 2 MY24 driveshaft to hub. M10 × 65 SEMS fastener candidate. The second catalogue flags 2024 onward and SKANDIX limits applicability by axle. Verify front and rear independently. No separate washer reference.",
+      "references": [
+        {"type": "oe", "number": "30670602", "status": "candidate", "sources": ["mechanical_polsk", "mechanical_p2hub", "qa_axle"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-upright-l"],
+      "applicability": "Polestar 2 from 2021, front left steering knuckle only. Check US MY24 Performance revision. The hub, bearing, shield and fasteners are separate.",
+      "references": [
+        {"type": "oe", "number": "31681837", "status": "candidate", "sources": ["mechanical_fl"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-upright-r"],
+      "applicability": "Polestar 2 from 2021, front right steering knuckle only. Check US MY24 Performance revision. The hub, bearing, shield and fasteners are separate.",
+      "references": [
+        {"type": "oe", "number": "31681838", "status": "candidate", "sources": ["mechanical_fr", "mechanical_fral"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-upright-l"],
+      "applicability": "Polestar 2 from 2021, rear left steering knuckle only. Check US MY24 Performance revision. The hub, bearing, shield and fasteners are separate.",
+      "references": [
+        {"type": "oe", "number": "31681851", "status": "candidate", "sources": ["mechanical_rl", "mechanical_rlal"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-upright-r"],
+      "applicability": "Polestar 2 from 2021, rear right steering knuckle only. Check US MY24 Performance revision. The hub, bearing, shield and fasteners are separate.",
+      "references": [
+        {"type": "oe", "number": "31681852", "status": "candidate", "sources": ["mechanical_rr", "mechanical_rrpm"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-steering-rack-boot-l", "suspension-front-steering-rack-boot-r"],
+      "applicability": "Polestar 2 from 2021. Front rack gaiter, left and right. SIDEM p. 140 lists 200 mm. Check the rack on the US MY24 LHD Performance car. No clamp or rack number.",
+      "references": [
+        {"type": "oe", "number": "32333942", "status": "candidate", "sources": ["mechanical_gaiter", "mechanical_sidem"]},
+        {"type": "manufacturer", "number": "367.030", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-steering-joint-l", "suspension-front-steering-joint-r"],
+      "applicability": "Polestar 2 front inner tie rod, left or right. SKANDIX lists the axial joint without its boot. The Swedish catalogue gives a 208 mm joint and 224 mm total length from 2021. Verify the US MY24 steering gear.",
+      "references": [
+        {"type": "oe", "number": "32333943", "status": "candidate", "sources": ["axialSk", "ppSweden"]},
+        {"type": "manufacturer", "number": "67014", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_sidem2"]},
+        {"type": "manufacturer", "number": "61433943", "status": "candidate", "sources": ["ppSweden"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-steering-link-l"],
+      "applicability": "Polestar 2 from 2021. Front left outer tie rod end. Verify US MY24 LHD Performance steering gear. No identification of the separate seal, pin or nut.",
+      "references": [
+        {"type": "oe", "number": "32283512", "status": "candidate", "sources": ["mechanical_tie_l", "mechanical_sidem"]},
+        {"type": "manufacturer", "number": "67332", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_sidem2"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-steering-link-r"],
+      "applicability": "Polestar 2 from 2021. Front right outer tie rod end. Verify US MY24 LHD Performance steering gear. No identification of the separate seal, pin or nut.",
+      "references": [
+        {"type": "oe", "number": "32283514", "status": "candidate", "sources": ["mechanical_tie_r", "mechanical_sidem"]},
+        {"type": "manufacturer", "number": "67333", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_sidem2"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-roll-link-l", "suspension-front-roll-link-r"],
+      "applicability": "Polestar 2 from 2021. Front stabilizer link on either side. SIDEM p. 140 lists 277 mm. Confirm US MY24 Performance suspension. Pins, seals and nuts are separate.",
+      "references": [
+        {"type": "oe", "number": "32344015", "status": "candidate", "sources": ["mechanical_swayf", "mechanical_sidem"]},
+        {"type": "manufacturer", "number": "67161", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_sidem2"]},
+        {"type": "manufacturer", "number": "61434015", "status": "candidate", "sources": ["ppSweden"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-stabilizer-drop-link-l", "suspension-rear-stabilizer-drop-link-r"],
+      "applicability": "Polestar 2 from 2021. Rear stabilizer link on either side. SIDEM p. 141 lists 145 mm. Confirm US MY24 Performance suspension. Sleeves and hardware are separate.",
+      "references": [
+        {"type": "oe", "number": "32221272", "status": "candidate", "sources": ["mechanical_vlvsway", "mechanical_swayrl", "mechanical_swayrr", "mechanical_sidem"]},
+        {"type": "manufacturer", "number": "67162", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_sidem2"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-thrust-bearing-l", "suspension-front-thrust-bearing-r"],
+      "applicability": "Front upper strut bearing, both sides. ViVA identifies the Volvo reference and the Polestar 2 index lists the revision for 2021–25. Check the US MY24 Performance build date and mount. No top plate or spring seat reference.",
+      "references": [
+        {"type": "oe", "number": "32395175", "status": "candidate", "sources": ["mechanical_strut2", "mechanical_p2hub"]}
+      ]
+    },
+    {
+      "ids": [
+        "suspension-front-tower-screw-1-l",
+        "suspension-front-tower-screw-1-r",
+        "suspension-front-tower-screw-2-l",
+        "suspension-front-tower-screw-2-r",
+        "suspension-front-tower-screw-3-l",
+        "suspension-front-tower-screw-3-r"
+      ],
+      "applicability": "Polestar 2 from 2021. M8 × 24 strut mount screw associated with the front upper mounting. Three modeled sites per side. Confirm US MY24 Performance hardware and quantity.",
+      "references": [
+        {"type": "oe", "number": "30746575", "status": "candidate", "sources": ["mechanical_top8", "mechanical_top8mount"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-upright-clamp-bolt-l", "suspension-front-upright-clamp-bolt-r"],
+      "applicability": "Polestar 2 from 2021. M12 bolt at the lower end of the front damper on either side. The split strut clamp sits high on the upright. Check US MY24 Performance hardware.",
+      "references": [
+        {"type": "oe", "number": "30746561", "status": "candidate", "sources": ["mechanical_bolt"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-upright-clamp-nut-l", "suspension-front-upright-clamp-nut-r"],
+      "applicability": "Front shock mounting nut, Polestar 2 from 2021. Clamp location inferred from the accessory list. Confirm the MY24 US Performance fastener and thread. Excludes the damper rod nut and ball joint.",
+      "references": [
+        {"type": "oe", "number": "30741325", "status": "candidate", "sources": ["mechanical_nut", "qa_shockNut", "qa_strut"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-damper-aft-screw-l", "suspension-rear-damper-aft-screw-r", "suspension-rear-damper-forward-screw-l", "suspension-rear-damper-forward-screw-r"],
+      "applicability": "Polestar 2 from 2021 without active suspension. M10 × 35 upper rear damper mounting screw. Verify the US MY24 Performance suspension code and both positions per side. The model shows shortened shanks.",
+      "references": [
+        {"type": "oe", "number": "30746563", "status": "candidate", "sources": ["mechanical_top10", "mechanical_damperus"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-coil-upper-seat-l", "suspension-rear-coil-upper-seat-r"],
+      "applicability": "Polestar 2 from 2021. Rear upper coil spring seat on either side. Confirm US MY24 Performance seat variant. The adjacent upper dish is separate.",
+      "references": [
+        {"type": "oe", "number": "31451675", "status": "candidate", "sources": ["mechanical_seat"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-coil-lower-seat-l", "suspension-rear-coil-lower-seat-r"],
+      "applicability": "Polestar 2 from 2021. Rear lower coil spring seat on either side. Check US MY24 Performance seat variant. Excludes the arm and its formed spring pan.",
+      "references": [
+        {"type": "oe", "number": "31451676", "status": "candidate", "sources": ["mechanical_seat_lower"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-camber-link-l", "suspension-rear-camber-link-r"],
+      "applicability": "Polestar 2 rear upper transverse arm on either side. The MY24 donor and SIDEM p. 141 identify the curved 308 mm link. Confirm US Performance suspension. No pivot hardware or bushing reference.",
+      "references": [
+        {"type": "oe", "number": "32333575", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_rear_upper"]},
+        {"type": "manufacturer", "number": "67776", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-toe-link-l", "suspension-rear-toe-link-r"],
+      "applicability": "Polestar 2 rear transverse link, left or right. SIDEM p. 141 shows the straighter 292 mm link below the upper arm. The model calls it the toe link. Confirm US MY24 Performance location and revision.",
+      "references": [
+        {"type": "oe", "number": "31681846", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_toeal", "mechanical_toe_ar"]},
+        {"type": "manufacturer", "number": "67777", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-forward-link-arm-l"],
+      "applicability": "Polestar 2 left rear trailing arm, blade form only. Aleto lists 2021–25. SIDEM p. 141 gives 393 mm. The model has a roughly 369 mm bounding diagonal. The length convention and US MY24 Performance fit are unresolved.",
+      "references": [
+        {"type": "oe", "number": "32329030", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_trailal"]},
+        {"type": "manufacturer", "number": "67774", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-blade-front-bracket-l"],
+      "applicability": "Polestar 2 left rear trailing arm pivot bracket, 2021–25. The modeled wrap represents its location. Some sellers include the cover. Separate sale of the wrap, cover identity and US Performance fit are unverified.",
+      "references": [
+        {"type": "oe", "number": "32221320", "status": "candidate", "sources": ["mechanical_br_l", "qa_coverL"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-lower-spring-arm-l"],
+      "applicability": "Polestar 2 left rear lower arm under the coil. Aleto lists 2021–25. SIDEM p. 141 shows a 580 mm spring arm under a different OE reference. Verify US MY24 AWD Performance revision. No interchange established.",
+      "references": [
+        {"type": "oe", "number": "32315278", "status": "candidate", "sources": ["mechanical_lowrearal"]},
+        {"type": "oe", "number": "32246372", "status": "candidate", "sources": ["mechanical_sidem"]},
+        {"type": "manufacturer", "number": "67778", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-forward-link-arm-r"],
+      "applicability": "Polestar 2 right rear trailing arm, blade form only. Aleto lists 2021–25. SIDEM p. 141 gives 393 mm. The model has a roughly 369 mm bounding diagonal. The length convention and US MY24 Performance fit are unresolved.",
+      "references": [
+        {"type": "oe", "number": "32329031", "status": "candidate", "sources": ["mechanical_sidem", "mechanical_trailar"]},
+        {"type": "manufacturer", "number": "67775", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-blade-front-bracket-r"],
+      "applicability": "Polestar 2 right rear trailing arm pivot bracket, 2021–25. The modeled wrap represents its location. Some sellers include the cover. Separate sale of the wrap, cover identity and US Performance fit are unverified.",
+      "references": [
+        {"type": "oe", "number": "32221323", "status": "candidate", "sources": ["mechanical_br_r", "qa_coverR"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-lower-spring-arm-r"],
+      "applicability": "Polestar 2 right rear lower arm under the coil. Aleto lists 2021–25. SIDEM p. 141 shows a 580 mm spring arm under a different OE reference. Verify US MY24 AWD Performance revision. No interchange established.",
+      "references": [
+        {"type": "oe", "number": "32315279", "status": "candidate", "sources": ["mechanical_armra"]},
+        {"type": "oe", "number": "32246373", "status": "candidate", "sources": ["mechanical_sidem"]},
+        {"type": "manufacturer", "number": "67779", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "ids": ["brakes-front-splash-panel-l"],
+      "applicability": "Polestar 2, front left disc guard for the 19-inch brake system. Listed with Performance disc 32301143. Check US MY24 brake code. Brake size differs from road wheel size.",
+      "references": [
+        {"type": "oe", "number": "32373452", "status": "candidate", "sources": ["mechanical_shieldl"]}
+      ]
+    },
+    {
+      "ids": ["brakes-front-splash-panel-r"],
+      "applicability": "Polestar 2, front right disc guard for the 19-inch brake system. Paired with the left guard in the catalogue. Check US MY24 brake code. Brake size differs from road wheel size.",
+      "references": [
+        {"type": "oe", "number": "32373453", "status": "candidate", "sources": ["mechanical_shieldr", "mechanical_shieldl"]}
+      ]
+    },
+    {
+      "ids": [
+        "brakes-front-splash-high-screw-l",
+        "brakes-front-splash-high-screw-r",
+        "brakes-front-splash-aft-screw-l",
+        "brakes-front-splash-aft-screw-r",
+        "brakes-front-splash-low-screw-l",
+        "brakes-front-splash-low-screw-r"
+      ],
+      "applicability": "Front brake shield screw listed with the left guard. Six positions in the model. Confirm the fastener for both sides, the quantity and the US MY24 brake variant.",
+      "references": [
+        {"type": "oe", "number": "985203", "status": "candidate", "sources": ["mechanical_shield", "mechanical_shieldl", "mechanical_shieldr"]}
+      ]
+    },
+    {
+      "ids": ["wheel-wells-front-liner-l"],
+      "applicability": "Polestar 2 front left wheel arch liner, listed for 2021–25. Confirm US MY24 Performance revision and attachments.",
+      "references": [
+        {"type": "oe", "number": "31694435", "status": "candidate", "sources": ["body_linerFL", "body_linerFL2"]}
+      ]
+    },
+    {
+      "ids": ["wheel-wells-rear-liner-l"],
+      "applicability": "Polestar 2 rear left wheel arch liner. The 2024 donor listing gives 220 kW. Check US MY24 Performance damper access and liner revision. Excludes the separate flap.",
+      "references": [
+        {"type": "oe", "number": "32352544", "status": "candidate", "sources": ["body_linerRL", "body_linerRL2", "mechanical_damperus"]}
+      ]
+    },
+    {
+      "ids": ["wheel-wells-rear-air-deflector-l"],
+      "applicability": "Polestar 2 left air deflector ahead of the rear tire, listed for 2021–25. Check US MY24 Performance profile. Excludes the trailing mudflap kit and mounting shelf.",
+      "references": [
+        {"type": "oe", "number": "32260658", "status": "candidate", "sources": ["body_airL"]}
+      ]
+    },
+    {
+      "ids": ["front-bumper-fascia-wing-shoe-l"],
+      "applicability": "Polestar 2 left front bumper carrier, listed for 2021–25. The photos show a broad ribbed bracket. The model has a narrower two-boss spacer. Service scope and US MY24 mounting points are uncertain.",
+      "references": [
+        {"type": "oe", "number": "31663662", "status": "possible", "sources": ["body_frontEPC", "body_wingL"]}
+      ]
+    },
+    {
+      "ids": ["rear-bumper-reflector-bezel-l"],
+      "applicability": "Gloss black left rear bumper strip, listed for 2021–25. The model includes a backing behind the reflector. The listing may identify the outer strip alone. Excludes the lens and optics.",
+      "references": [
+        {"type": "oe", "number": "32227708", "status": "possible", "sources": ["body_blackL", "body_blackL2"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-bin-shoulder-cover-l"],
+      "applicability": "Polestar 2 left front trunk shoulder trim at the hood lock, listed for 2021–25. Verify US MY24 revision. Excludes latch, mask and fasteners.",
+      "references": [
+        {"type": "oe", "number": "31688394", "status": "candidate", "sources": ["body_shoulderL"]}
+      ]
+    },
+    {
+      "ids": ["bonnet-hardware-hood-rail-lug-l"],
+      "applicability": "Polestar 2 left hood strut bracket on the body, listed for 2021–25. Manufacturer marking only. Verify US MY24 service number. Excludes strut, pivot and hinge.",
+      "references": [
+        {"type": "manufacturer", "number": "32234554", "status": "candidate", "sources": ["body_lugL", "body_lugL2"]}
+      ]
+    },
+    {
+      "ids": ["cowl-hardware-wiper-washer-jet-l"],
+      "applicability": "Polestar 2 heated left windshield washer nozzle for left-hand drive. MY24 Plus equipment supports the heated version. Verify US build and connector. No feed hose or wiper arm number.",
+      "references": [
+        {"type": "oe", "number": "31699930", "status": "candidate", "sources": ["body_jetL", "body_capR", "body_plus"]}
+      ]
+    },
+    {
+      "ids": ["wheel-wells-front-liner-r"],
+      "applicability": "Polestar 2 front right wheel arch liner, listed for 2021–25. Confirm US MY24 Performance revision and attachments.",
+      "references": [
+        {"type": "oe", "number": "31694436", "status": "candidate", "sources": ["body_linerFR"]}
+      ]
+    },
+    {
+      "ids": ["wheel-wells-rear-liner-r"],
+      "applicability": "Polestar 2 rear right wheel arch liner. The 2024 donor listing gives 162 kW. Check US MY24 Performance damper access and liner revision. Excludes the separate flap.",
+      "references": [
+        {"type": "oe", "number": "32352545", "status": "candidate", "sources": ["body_linerRR", "body_linerRR2", "mechanical_damperus"]}
+      ]
+    },
+    {
+      "ids": ["wheel-wells-rear-air-deflector-r"],
+      "applicability": "Polestar 2 right air deflector ahead of the rear tire, listed for 2021–25. Check US MY24 Performance profile. Excludes the trailing mudflap kit and mounting shelf.",
+      "references": [
+        {"type": "oe", "number": "32260659", "status": "candidate", "sources": ["body_airR"]}
+      ]
+    },
+    {
+      "ids": ["front-bumper-fascia-wing-shoe-r"],
+      "applicability": "Polestar 2 right front bumper carrier, listed for 2021–25. The photos show a broad ribbed bracket. The model has a narrower two-boss spacer. Service scope and US MY24 mounting points are uncertain.",
+      "references": [
+        {"type": "oe", "number": "31663663", "status": "possible", "sources": ["body_frontEPC", "body_wingR"]}
+      ]
+    },
+    {
+      "ids": ["rear-bumper-reflector-bezel-r"],
+      "applicability": "Gloss black right rear bumper strip, listed for 2021–25. The model includes a backing behind the reflector. The listing may identify the outer strip alone. Excludes the lens and optics.",
+      "references": [
+        {"type": "oe", "number": "32227709", "status": "possible", "sources": ["body_blackR", "body_blackR2"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-bin-shoulder-cover-r"],
+      "applicability": "Polestar 2 right front trunk shoulder trim at the hood lock, listed for 2021–25. Verify US MY24 revision. Excludes latch, mask and fasteners.",
+      "references": [
+        {"type": "oe", "number": "31688395", "status": "candidate", "sources": ["body_shoulderR"]}
+      ]
+    },
+    {
+      "ids": ["bonnet-hardware-hood-rail-lug-r"],
+      "applicability": "Polestar 2 right hood strut bracket on the body, listed for 2021–25. Manufacturer marking only. Verify US MY24 service number. Excludes strut, pivot and hinge.",
+      "references": [
+        {"type": "manufacturer", "number": "32234555", "status": "candidate", "sources": ["body_lugR", "body_lugR2"]}
+      ]
+    },
+    {
+      "ids": ["cowl-hardware-wiper-washer-jet-r"],
+      "applicability": "Polestar 2 heated right windshield washer nozzle for left-hand drive. MY24 Plus equipment supports the heated version. Verify US build and connector. No feed hose or wiper arm number.",
+      "references": [
+        {"type": "oe", "number": "31699931", "status": "candidate", "sources": ["body_jetR", "body_jetR2", "body_plus"]}
+      ]
+    },
+    {
+      "ids": ["cladding-lower-front-lip"],
+      "applicability": "Polestar 2 lower front bumper spoiler, listed for 2020–26. Confirm US MY24 Performance finish and profile. Excludes grille inserts and bumper cover.",
+      "references": [
+        {"type": "oe", "number": "31663678", "status": "candidate", "sources": ["body_frontEPC", "body_lip"]}
+      ]
+    },
+    {
+      "ids": ["cladding-lower-rear-valance"],
+      "applicability": "Polestar 2 textured rear lower valance for parking sensors, 2021–25. Confirm US MY24 sensor pattern and finish. Excludes painted cover and electrics.",
+      "references": [
+        {"type": "oe", "number": "31663658", "status": "candidate", "sources": ["body_rearLip", "body_rearLip2"]}
+      ]
+    },
+    {
+      "ids": ["rear-bumper-apron-threshold-carrier"],
+      "applicability": "Polestar 2 central rear bumper mount below the liftback threshold, listed for 2021–25. Check US MY24 carrier profile. Excludes crash beam and side guides.",
+      "references": [
+        {"type": "oe", "number": "31663654", "status": "candidate", "sources": ["body_rail"]}
+      ]
+    },
+    {
+      "ids": ["end-supports-front-upper-tie-bar"],
+      "applicability": "Polestar 2 upper radiator support across the front, listed from 2020 and on a 2022 AWD donor. Check US MY24 revision and release opening. Excludes side supports.",
+      "references": [
+        {"type": "oe", "number": "31688080", "status": "candidate", "sources": ["body_upper", "body_upper2"], "aliases": ["3168-8080", "3168 8080"]}
+      ]
+    },
+    {
+      "ids": ["underbody-front-splash-shield"],
+      "applicability": "Polestar 2 front bumper air guide under the lip, listed for 2021–25. Verify US MY24 lower edge and fastening pattern. Excludes the separate service shield.",
+      "references": [
+        {"type": "oe", "number": "32132078", "status": "candidate", "sources": ["body_frontEPC", "body_frontGuide"]}
+      ]
+    },
+    {
+      "ids": ["underbody-rear-aerodynamic-shield"],
+      "applicability": "Polestar 2 rear bumper underside guard, 2021–25 listing on a 2022 donor. Check US MY24 rear panel revision. Excludes axle cover, bracket and valance.",
+      "references": [
+        {"type": "oe", "number": "31694426", "status": "candidate", "sources": ["body_rearGuide"]}
+      ]
+    },
+    {
+      "ids": ["underbody-rear-guard-support"],
+      "applicability": "Polestar 2 rear bumper guard support bracket, listed for 2021–25. Check US MY24 hanger and mounting pattern.",
+      "references": [
+        {"type": "oe", "number": "31694685", "status": "candidate", "sources": ["body_rearMount"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-front-compartment-surround"],
+      "applicability": "Polestar 2 rearward front trunk cover. A 2024 donor and a 2021–25 listing support this reference. Check US MY24 cover split. Excludes side covers and cowl.",
+      "references": [
+        {"type": "oe", "number": "32244365", "status": "candidate", "sources": ["body_surround", "body_surround2"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-lower-windscreen-cowl"],
+      "applicability": "Polestar 2 plastic windshield wiper cowl and drainage channel, 2021–25 listing and 2022 donor. Verify US MY24 LHD openings. Excludes separate seals and corner trim.",
+      "references": [
+        {"type": "oe", "number": "31694300", "status": "candidate", "sources": ["body_cowl", "body_cowl2"]}
+      ]
+    },
+    {
+      "ids": ["cowl-hardware-wiper-arm-cap-l", "cowl-hardware-wiper-arm-cap-r"],
+      "applicability": "Polestar 2 front wiper arm pivot cap. Catalogued with both left and right LHD arms. Confirm US MY24 diameter and revision. No nut, blade or arm reference.",
+      "references": [
+        {"type": "oe", "number": "30699630", "status": "candidate", "sources": ["body_cap", "body_cap2", "body_capL", "body_capR"]}
+      ]
+    },
+    {
+      "ids": [
+        "wheel-wells-front-liner-edge-1-screw-l",
+        "wheel-wells-front-liner-edge-2-screw-l",
+        "wheel-wells-front-liner-edge-3-screw-l",
+        "wheel-wells-front-liner-edge-4-screw-l",
+        "wheel-wells-front-liner-edge-5-screw-l",
+        "wheel-wells-rear-liner-edge-7-screw-l",
+        "wheel-wells-rear-liner-edge-8-screw-l",
+        "wheel-wells-rear-liner-edge-9-screw-l",
+        "wheel-wells-rear-liner-edge-10-screw-l",
+        "wheel-wells-rear-liner-edge-11-screw-l",
+        "wheel-wells-rear-liner-edge-12-screw-l",
+        "wheel-wells-front-liner-edge-1-screw-r",
+        "wheel-wells-front-liner-edge-2-screw-r",
+        "wheel-wells-front-liner-edge-3-screw-r",
+        "wheel-wells-front-liner-edge-4-screw-r",
+        "wheel-wells-front-liner-edge-5-screw-r",
+        "wheel-wells-rear-liner-edge-7-screw-r",
+        "wheel-wells-rear-liner-edge-8-screw-r",
+        "wheel-wells-rear-liner-edge-9-screw-r",
+        "wheel-wells-rear-liner-edge-10-screw-r",
+        "wheel-wells-rear-liner-edge-11-screw-r",
+        "wheel-wells-rear-liner-edge-12-screw-r"
+      ],
+      "applicability": "Wheel arch liner screw type listed for Polestar 2 from 2020. The model uses 22 smooth screws with illustrative Torx recesses. Positions and quantities for US MY24 are unverified. Excludes pins, collars, deflectors and damper flap screws.",
+      "references": [
+        {"type": "oe", "number": "30640602", "status": "candidate", "sources": ["body_fixings", "body_screw"]}
+      ]
+    },
+    {
+      "ids": [
+        "cladding-front-rocker-clip-1-l",
+        "cladding-front-rocker-clip-2-l",
+        "cladding-front-rocker-clip-3-l",
+        "cladding-front-rocker-clip-4-l",
+        "cladding-rear-rocker-clip-1-l",
+        "cladding-rear-rocker-clip-2-l",
+        "cladding-rear-rocker-clip-3-l",
+        "cladding-rear-rocker-clip-4-l",
+        "cladding-front-rocker-clip-1-r",
+        "cladding-front-rocker-clip-2-r",
+        "cladding-front-rocker-clip-3-r",
+        "cladding-front-rocker-clip-4-r",
+        "cladding-rear-rocker-clip-1-r",
+        "cladding-rear-rocker-clip-2-r",
+        "cladding-rear-rocker-clip-3-r",
+        "cladding-rear-rocker-clip-4-r"
+      ],
+      "applicability": "Sill cover clip for a 10 mm hole, selected Polestar 2 variants from 2020. The 16 modeled positions use a hypothetical profile. Verify holes and quantities on US MY24. Excludes heel and door moulding clips.",
+      "references": [
+        {"type": "oe", "number": "30622612", "status": "candidate", "sources": ["body_rocker", "body_rocker2", "body_fixings"]}
+      ]
+    },
+    {
+      "ids": ["wheel-wells-front-liner-abutment-1-nut-l", "wheel-wells-front-liner-abutment-2-nut-l", "wheel-wells-front-liner-abutment-1-nut-r", "wheel-wells-front-liner-abutment-2-nut-r"],
+      "applicability": "Synthetic inner fender nut for Polestar 2. The model uses generic hex nuts. The catalogue does not establish the position, material, thread or quantity on US MY24 cars.",
+      "references": [
+        {"type": "oe", "number": "30746744", "status": "possible", "sources": ["body_nuts"]}
+      ]
+    },
+    {
+      "ids": ["rear-bumper-kick-sensor-controller"],
+      "applicability": "Polestar 2 rear bumper foot movement controller. Listed for 2021–25 and on a Norwegian donor labeled 2024. Check US MY24 hands-free equipment and module revision. Excludes antenna, frame, base and plugs.",
+      "references": [
+        {"type": "oe", "number": "32137251", "status": "candidate", "sources": ["body_kick", "body_kickDonor", "body_kickLocation", "body_kickManual"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-front-side-service-shroud-l"],
+      "applicability": "Polestar 2 left fender to hood closeout, 2021–24 listing. Check US MY24 service openings and cover split. Excludes rubber seals, hinge slot trim and bin covers.",
+      "references": [
+        {"type": "oe", "number": "32234902", "status": "candidate", "sources": ["body_shroudL", "body_shroudL2"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-front-side-service-shroud-r"],
+      "applicability": "Polestar 2 right fender to hood closeout, listed from 2021. Check US MY24 service openings and cover split. Excludes rubber seals, hinge slot trim and bin covers.",
+      "references": [
+        {"type": "oe", "number": "32234903", "status": "candidate", "sources": ["body_shroudR"]}
+      ]
+    },
+    {
+      "ids": ["rear-bumper-apron-corner-carrier-l"],
+      "applicability": "Polestar 2 left rear bumper side bracket, listed from 2021. Verify US MY24 corner revision. Excludes the center mount, locators and guide liners.",
+      "references": [
+        {"type": "oe", "number": "31663650", "status": "candidate", "sources": ["body_cornerL", "body_cornerL2"]}
+      ]
+    },
+    {
+      "ids": ["rear-bumper-apron-corner-carrier-r"],
+      "applicability": "Polestar 2 right rear bumper side bracket, listed from 2021. Verify US MY24 corner revision. Excludes the center mount, locators and guide liners.",
+      "references": [
+        {"type": "oe", "number": "31663651", "status": "candidate", "sources": ["body_cornerR", "body_cornerR2"]}
+      ]
+    },
+    {
+      "ids": ["underbody-rocker-undertray-l"],
+      "applicability": "Polestar 2 left underbody panel along the sill. Listed for 2021–25. Profile, mounts and US MY24 coverage are unresolved. Excludes visible rocker trim and returns.",
+      "references": [
+        {"type": "oe", "number": "31694976", "status": "candidate", "sources": ["body_sideL", "body_sideL2", "qa_sideL"]}
+      ]
+    },
+    {
+      "ids": ["underbody-rocker-undertray-r"],
+      "applicability": "Polestar 2 right underbody panel along the sill. Listed for 2021–25. Profile, mounts and US MY24 coverage are unresolved. Excludes visible rocker trim and returns.",
+      "references": [
+        {"type": "oe", "number": "31694977", "status": "candidate", "sources": ["body_sideR", "body_sideR2", "qa_sideR"]}
+      ]
+    },
+    {
+      "ids": ["underbody-rear-axle-shield"],
+      "applicability": "Earlier rear underbody guard used as a shape reference. A 2022 front motor listing gives this code, while Aleto also names 32352816. Panel limits and the 2024 US dual motor revision are unresolved. No interchangeability is established.",
+      "references": [
+        {"type": "oe", "number": "31694427", "status": "possible", "sources": ["body_bridge", "body_bridge2", "qa_under22"]}
+      ]
+    },
+    {
+      "ids": ["overhead-a-pillar-lining-l"],
+      "applicability": "Left upper A-pillar lining. R&D lists charcoal for Polestar 2 from 2021 with K502 or K504. A 2024 donor carries the pair. Verify US MY24 PPP trim code.",
+      "references": [
+        {"type": "oe", "number": "31651879", "status": "candidate", "sources": ["cabin_aLeft", "cabin_aL", "cabin_A24"]}
+      ]
+    },
+    {
+      "ids": ["overhead-a-pillar-lining-r"],
+      "applicability": "Right upper A-pillar lining. Polestar 2 2021–25 listing and 2022 right-side donor. A 2024 pair includes this number. Check US MY24 PPP finish and trim code.",
+      "references": [
+        {"type": "oe", "number": "31651880", "status": "candidate", "sources": ["cabin_aR", "cabin_aRight", "cabin_A24"]}
+      ]
+    },
+    {
+      "ids": ["jambs-upper-b-post-trim-l"],
+      "applicability": "Left upper B-pillar trim. A 2024 Polestar 2 left pair and a separate left panel support this number. Verify US PPP trim and belt opening. Excludes the belt hardware.",
+      "references": [
+        {"type": "oe", "number": "31651891", "status": "candidate", "sources": ["cabin_buLeft", "cabin_B24L"]}
+      ]
+    },
+    {
+      "ids": ["jambs-upper-b-post-trim-r"],
+      "applicability": "Right upper B-pillar trim. A 2024 Polestar 2 right pair and a separate right panel support this number. Verify US PPP trim and belt opening. Excludes the belt hardware.",
+      "references": [
+        {"type": "oe", "number": "31651892", "status": "candidate", "sources": ["cabin_buRight", "cabin_B24R"]}
+      ]
+    },
+    {
+      "ids": ["jambs-lower-b-post-trim-l"],
+      "applicability": "Left lower B-pillar trim. Polestar 2 2021–25 listing, 2022–23 charcoal catalogue and 2024 donor. Check US MY24 PPP finish.",
+      "references": [
+        {"type": "oe", "number": "31651893", "status": "candidate", "sources": ["cabin_blL", "cabin_ingLb", "cabin_B24L"]}
+      ]
+    },
+    {
+      "ids": ["jambs-lower-b-post-trim-r"],
+      "applicability": "Right lower B-pillar trim. Polestar 2 2021–25 listing and 2024 right-side donor. Check US MY24 PPP finish.",
+      "references": [
+        {"type": "oe", "number": "31651894", "status": "candidate", "sources": ["cabin_blR", "cabin_B24R"]}
+      ]
+    },
+    {
+      "ids": ["jambs-upper-c-post-trim-l"],
+      "applicability": "Left upper C-pillar panel. Polestar 2 2021 onward listing and 2024 donor pair. Check US PPP speaker provision and trim. No identification of the speaker or hook.",
+      "references": [
+        {"type": "oe", "number": "31651897", "status": "candidate", "sources": ["cabin_cuL", "cabin_C24L", "cabin_ingCuL"]}
+      ]
+    },
+    {
+      "ids": ["jambs-upper-c-post-trim-r"],
+      "applicability": "Right upper C-pillar panel. Polestar 2 2021–25 listing and 2023 donor. Verify US MY24 PPP speaker provision and finish. Speaker and hook excluded.",
+      "references": [
+        {"type": "oe", "number": "31651898", "status": "candidate", "sources": ["cabin_cuR", "cabin_cRMot"]}
+      ]
+    },
+    {
+      "ids": ["jambs-lower-c-post-trim-l"],
+      "applicability": "Left lower C-pillar trim. Black Polestar 2 2021–25 listing and 2024 left-side donor. Check US MY24 PPP finish.",
+      "references": [
+        {"type": "oe", "number": "31651895", "status": "candidate", "sources": ["cabin_clL", "cabin_C24L"]}
+      ]
+    },
+    {
+      "ids": ["jambs-lower-c-post-trim-r"],
+      "applicability": "Right lower C-pillar trim. Black Polestar 2 2021–25 listing on a 2022 donor. Verify US MY24 PPP finish and revision.",
+      "references": [
+        {"type": "oe", "number": "31651896", "status": "candidate", "sources": ["cabin_clR", "cabin_C24R"]}
+      ]
+    },
+    {
+      "ids": ["jambs-front-scuff-trim-l"],
+      "applicability": "Front left inner sill trim. Black Polestar 2 2021–25 listing on a 2022 donor. Check US MY24 LHD PPP hood-release opening. Excludes the outer bright plate.",
+      "references": [
+        {"type": "oe", "number": "31672314", "status": "candidate", "sources": ["cabin_sfL", "cabin_sfSecond"]}
+      ]
+    },
+    {
+      "ids": ["jambs-front-scuff-trim-r"],
+      "applicability": "Front right inner sill trim. Black Polestar 2 2021–25 listing and 2022 right-side donor. Verify US MY24 LHD PPP plug and finish. Excludes the outer bright plate.",
+      "references": [
+        {"type": "oe", "number": "31672315", "status": "candidate", "sources": ["cabin_sfR", "cabin_sfRight"]}
+      ]
+    },
+    {
+      "ids": ["jambs-rear-scuff-trim-l"],
+      "applicability": "Rear left inner sill trim. Polestar 2 2021–25 listing and 2022 rear pair. Check US MY24 PPP color and revision.",
+      "references": [
+        {"type": "oe", "number": "31672318", "status": "candidate", "sources": ["cabin_srL", "cabin_srBoth"]}
+      ]
+    },
+    {
+      "ids": ["jambs-rear-scuff-trim-r"],
+      "applicability": "Rear right inner sill trim. Polestar 2 2021–25 listing on a 2022 donor. Check US MY24 PPP color and revision.",
+      "references": [
+        {"type": "oe", "number": "31672319", "status": "candidate", "sources": ["cabin_srR", "cabin_srBoth"]}
+      ]
+    },
+    {
+      "ids": ["overhead-visor-retainer-l", "overhead-visor-retainer-r"],
+      "applicability": "Black sun visor retaining hook. Separate Polestar 2 driver and passenger listings from 2021 give the same number. Check US MY24 LHD PPP revision. Excludes visor, bar and hinge.",
+      "references": [
+        {"type": "oe", "number": "32367959", "status": "candidate", "sources": ["cabin_vLeft", "cabin_vRight"]}
+      ]
+    },
+    {
+      "ids": ["overhead-headliner-surround"],
+      "applicability": "Panoramic headlining candidate. One listing describes gray cloth and an earlier donor is black. Confirm US MY24 Plus trim color, overhead openings and revision. Excludes glass, wiring and lamps.",
+      "references": [
+        {"type": "oe", "number": "32344456", "status": "candidate", "sources": ["cabin_liner", "cabin_liner2"]}
+      ]
+    },
+    {
+      "ids": ["cockpit-left-dash-end"],
+      "applicability": "Left dashboard end cover, black. Polestar 2 2021–25 listing and 2022–23 catalogue. Check US MY24 LHD PPP trim. Excludes air outlet.",
+      "references": [
+        {"type": "oe", "number": "31688752", "status": "candidate", "sources": ["cabin_dashL", "cabin_ingLD"]}
+      ]
+    },
+    {
+      "ids": ["cockpit-right-dash-end"],
+      "applicability": "Right dashboard end cover, black. Polestar 2 2021–25 listing and 2022–23 catalogue. Check US MY24 LHD PPP trim. Excludes air outlet.",
+      "references": [
+        {"type": "oe", "number": "31688753", "status": "candidate", "sources": ["cabin_dashR", "cabin_ingRD"]}
+      ]
+    },
+    {
+      "ids": ["cockpit-instrument-binnacle"],
+      "applicability": "Black instrument hood around the driver display. Polestar 2 from 2021 and left-side 2022 donor. Check US MY24 LHD PPP revision. Excludes display and electronics.",
+      "references": [
+        {"type": "oe", "number": "31688763", "status": "candidate", "sources": ["cabin_hood", "cabin_hoodPM"]}
+      ]
+    },
+    {
+      "ids": ["cockpit-left-switch"],
+      "applicability": "Earlier Polestar 2 dimmer and tailgate switch pack. US MY22 describes a thumbwheel. The US MY24 guide moves dimming to the center screen. The model represents the switch position only. The MY24 pack may be different.",
+      "references": [
+        {"type": "oe", "number": "31443873", "status": "possible", "sources": ["cabin_switch", "cabin_switchPart", "cabin_trigger", "qa_dimmer22", "qa_dimmer24"]}
+      ]
+    },
+    {
+      "ids": ["cockpit-brake-ribs"],
+      "applicability": "Brake pedal rubber tread only. Polestar 2 listing for either steering side, excluding R-Design. Variant code required. US MY24 Performance pedal trim unconfirmed. Excludes backing and arm.",
+      "references": [
+        {"type": "oe", "number": "31493237", "status": "candidate", "sources": ["cabin_pedSk", "cabin_brakeln"]}
+      ]
+    },
+    {
+      "ids": ["centre-console-selector-panel"],
+      "applicability": "Gloss-black panel around the gear selector and audio controls. MAMOPARTS lists Polestar 2 from 2021 for both steering positions. Check US MY24 PPP finish. Excludes the ash surround, switches and selector.",
+      "references": [
+        {"type": "oe", "number": "31694748", "status": "candidate", "sources": ["cabin_selector", "cabin_surround"]}
+      ]
+    },
+    {
+      "ids": ["centre-console-tunnel-pocket-l"],
+      "applicability": "Black left storage pocket on the side of the tunnel console. Polestar 2 2021–25 listing and 2022–23 catalogue. Verify US MY24 LHD PPP finish. Excludes back insert.",
+      "references": [
+        {"type": "oe", "number": "31694390", "status": "candidate", "sources": ["cabin_pocketL", "cabin_ingCpL"]}
+      ]
+    },
+    {
+      "ids": ["centre-console-tunnel-pocket-r"],
+      "applicability": "Black right storage pocket on the side of the tunnel console. Polestar 2 2021–25 listing and 2022–23 catalogue. Verify US MY24 LHD PPP finish. Excludes back insert.",
+      "references": [
+        {"type": "oe", "number": "31694392", "status": "candidate", "sources": ["cabin_pocketR", "cabin_ingCpR"]}
+      ]
+    },
+    {
+      "ids": ["cargo-side-liner-l"],
+      "applicability": "Left inner cargo side panel over the wheel arch. Polestar 2 2021 onward listing with a light and 2022–23 charcoal catalogue. Check US MY24 PPP lighting, finish and cutouts. Excludes lamp and shelf.",
+      "references": [
+        {"type": "oe", "number": "32344767", "status": "candidate", "sources": ["cabin_linerRL", "cabin_ingLc"]}
+      ]
+    },
+    {
+      "ids": ["cargo-side-liner-r"],
+      "applicability": "Right inner cargo side panel over the wheel arch. Polestar 2 2021–25 listing and 2022–23 charcoal catalogue. Check US MY24 PPP lighting, finish and cutouts. Excludes lamp, net and shelf.",
+      "references": [
+        {"type": "oe", "number": "32344768", "status": "candidate", "sources": ["cabin_linerRR", "cabin_ingRc"]}
+      ]
+    },
+    {
+      "ids": ["cargo-threshold"],
+      "applicability": "Black cargo opening sill molding below the liftback. A 2024 Polestar 2 donor and 2022–23 catalogue support this number. Verify US PPP floor and finish. Excludes catch, separate ribs and moving liftback trim.",
+      "references": [
+        {"type": "oe", "number": "32344516", "status": "candidate", "sources": ["cabin_cargMold", "cabin_ingScuff"]}
+      ]
+    },
+    {
+      "ids": ["rear-seats-rear-shoulder-guide-l"],
+      "applicability": "Polestar 2 left rear shoulder belt trim. One 2023 listing includes 31651956 and the other 2024 title shows a 2023 donor. Confirm the guide alone and US MY24 trim revision. Excludes the belt and reel.",
+      "references": [
+        {"type": "oe", "number": "32329689", "status": "candidate", "sources": ["cabin_gLMot", "cabin_rearGuideL2", "cabin_rearGuideL1", "qa_guideL"]}
+      ]
+    },
+    {
+      "ids": ["rear-seats-rear-shoulder-guide-r"],
+      "applicability": "Right outer rear seat belt guide trim. Polestar 2 2022–23 charcoal listing and 2020–24 rear-right listing. Check US MY24 PPP trim and belt variant. Excludes belt and reel.",
+      "references": [
+        {"type": "oe", "number": "32329692", "status": "candidate", "sources": ["cabin_ingGuide", "cabin_gRMot", "cabin_guideR"]}
+      ]
+    },
+    {
+      "ids": [
+        "door-hardware-front-door-post-clip-1-l",
+        "door-hardware-front-door-post-clip-2-l",
+        "door-hardware-front-door-post-clip-3-l",
+        "door-hardware-front-door-post-clip-1-r",
+        "door-hardware-front-door-post-clip-2-r",
+        "door-hardware-front-door-post-clip-3-r",
+        "door-hardware-rear-door-post-clip-1-l",
+        "door-hardware-rear-door-post-clip-2-l",
+        "door-hardware-rear-door-post-clip-3-l",
+        "door-hardware-rear-door-post-clip-1-r",
+        "door-hardware-rear-door-post-clip-2-r",
+        "door-hardware-rear-door-post-clip-3-r"
+      ],
+      "applicability": "Polestar 2 door B-pillar trim clip, listed from 2021. Three modeled seats per door. Confirm US MY24 clip profile, location and quantity.",
+      "references": [
+        {"type": "oe", "number": "31349957", "status": "candidate", "sources": ["hardware_clipM", "hardware_clipS"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-front-door-sash-inner-garnish-l"],
+      "applicability": "Polestar 2 front left black inner window arch, listed for 2021–25. Check US MY24 Zinc Nappa finish and attachment points. Excludes the metal frame.",
+      "references": [
+        {"type": "oe", "number": "31696220", "status": "candidate", "sources": ["hardware_flArchA", "hardware_flArchV"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-front-door-belt-moulding-l"],
+      "applicability": "Polestar 2 front left gloss black outer belt moulding. A 2024 donor supports the number. Check US MY24 finish and clip pattern. Excludes the upper rail and glass seal.",
+      "references": [
+        {"type": "oe", "number": "32372531", "status": "candidate", "sources": ["hardware_beltLB", "hardware_beltLV", "hardware_beltLE"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-front-door-sash-inner-garnish-r"],
+      "applicability": "Polestar 2 front right black inner window arch, listed for 2021–25. Check US MY24 Zinc Nappa finish and attachment points. Excludes the metal frame.",
+      "references": [
+        {"type": "oe", "number": "31696221", "status": "candidate", "sources": ["hardware_frArchA", "hardware_frArchV"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-front-door-belt-moulding-r"],
+      "applicability": "Polestar 2 front right gloss black outer belt moulding. A 2024 donor supports the number. Check US MY24 finish and clip pattern. Excludes the upper rail and glass seal.",
+      "references": [
+        {"type": "oe", "number": "32372532", "status": "candidate", "sources": ["hardware_beltRB", "hardware_beltRV"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-rear-door-sash-inner-garnish-l"],
+      "applicability": "Polestar 2 rear left black inner window arch, listed for 2021–25. Check US MY24 Zinc Nappa finish and attachment points. Excludes the metal frame.",
+      "references": [
+        {"type": "oe", "number": "31696222", "status": "candidate", "sources": ["hardware_rlArchA", "hardware_rlArchV"]}
+      ]
+    },
+    {
+      "ids": ["door-frames-rear-door-sash-inner-garnish-r"],
+      "applicability": "Polestar 2 rear right black inner window arch, listed for 2021–25. Check US MY24 Zinc Nappa finish and attachment points. Excludes the metal frame.",
+      "references": [
+        {"type": "oe", "number": "31696223", "status": "candidate", "sources": ["hardware_rrArchA", "hardware_rrArchV"]}
+      ]
+    },
+    {
+      "ids": ["handles-front-door-pull-rear-seal-r", "handles-rear-door-pull-rear-seal-l", "handles-rear-door-pull-rear-seal-r"],
+      "applicability": "Polestar 2 exterior handle gasket on the front right and both rear doors, listed for 2020–23. Aft seat inferred from the plug opening. Confirm US MY24 carryover and cutouts. Excludes the front left lock.",
+      "references": [
+        {"type": "oe", "number": "32239115", "status": "possible", "sources": ["hardware_sealP", "hardware_sealA"]}
+      ]
+    },
+    {
+      "ids": ["hood-fittings-hood-striker-cover-l", "hood-fittings-hood-striker-cover-r"],
+      "applicability": "Polestar 2 slotted cover at each hood striker, listed for 2021–25. One vendor names both sides. A 2024 RWD listing supports the trim number. Confirm US MY24 retention tabs. Excludes the loop, plate and latch.",
+      "references": [
+        {"type": "oe", "number": "32234444", "status": "candidate", "sources": ["hardware_coverL", "hardware_coverR", "hardware_coverE"]}
+      ]
+    },
+    {
+      "ids": ["front-compartment-bin-perimeter-seal"],
+      "applicability": "Polestar 2 front luggage bin perimeter seal. A 2024 RWD listing identifies the front compartment. An earlier listing says rear hatch. Verify US MY24 LRDM bin revision and seal profile.",
+      "references": [
+        {"type": "oe", "number": "31662791", "status": "possible", "sources": ["hardware_binV", "hardware_binA", "hardware_binD", "hardware_binConflict"]}
+      ]
+    },
+    {
+      "ids": ["cockpit-climate-face-branch-l"],
+      "applicability": "Polestar 2 left lateral dash duct on LHD cars. The 2023–26 diagram lists the driver duct at position 8. Confirm the US MY24 connection at the outer face vent. Excludes the vent and demister.",
+      "references": [
+        {"type": "oe", "number": "31688840", "status": "candidate", "sources": ["hardware_dashEPC", "hardware_ductL"]}
+      ]
+    },
+    {
+      "ids": ["cockpit-climate-face-branch-r"],
+      "applicability": "Polestar 2 right lateral dash duct on LHD cars. The 2023–26 diagram lists the passenger duct at position 9. Confirm the US MY24 connection at the outer face vent. Excludes the vent and demister.",
+      "references": [
+        {"type": "oe", "number": "31688842", "status": "candidate", "sources": ["hardware_dashEPC", "hardware_ductR"]}
+      ]
+    },
+    {
+      "ids": [
+        "pillar-hardware-front-striker-top-head-l",
+        "pillar-hardware-front-striker-bottom-head-l",
+        "pillar-hardware-front-striker-top-head-r",
+        "pillar-hardware-front-striker-bottom-head-r",
+        "pillar-hardware-rear-striker-top-head-l",
+        "pillar-hardware-rear-striker-bottom-head-l",
+        "pillar-hardware-rear-striker-top-head-r",
+        "pillar-hardware-rear-striker-bottom-head-r"
+      ],
+      "applicability": "Polestar 2 pillar-mounted door striker screws. Each modeled head includes its shank. Volvo diagrams show M8×22. Modeled depths differ. Confirm US MY24 lengths, locations and counts.",
+      "references": [
+        {"type": "oe", "number": "30640894", "status": "possible", "sources": ["hardware_doorFix", "hardware_doorPlate", "hardware_doorFixF", "hardware_doorFixR"]}
+      ]
+    },
+    {
+      "ids": ["hood-fittings-hood-striker-front-screw-l", "hood-fittings-hood-striker-rear-screw-l", "hood-fittings-hood-striker-front-screw-r", "hood-fittings-hood-striker-rear-screw-r"],
+      "applicability": "Polestar 2 hood lock flange screw. The upper striker position is inferred from the Volvo screw listing and the modeled 12 mm shank length. Check US MY24 position, head and quantity.",
+      "references": [
+        {"type": "oe", "number": "30622993", "status": "possible", "sources": ["hardware_hoodFix", "hardware_hoodFixV", "hardware_hoodFixD"]}
+      ]
+    },
+    {
+      "ids": ["cargo-sill-catch-screw-l", "cargo-sill-catch-screw-r"],
+      "applicability": "Polestar 2 liftback striker screws at the cargo sill. The catalogue specifies two internal Torx screws. The model uses a hex recess and a shorter shank. Verify US MY24 dimensions and drive.",
+      "references": [
+        {"type": "oe", "number": "30622925", "status": "possible", "sources": ["hardware_tailFix", "hardware_tailFixV", "hardware_tailFixD"]}
+      ]
     }
   ],
   "kits": [
@@ -600,14 +2005,14 @@
       "name": "Front mudflap kit",
       "applicability": "Optional front accessory in the US MY24 manual. Installation on this car is unconfirmed.",
       "references": [
-        {"type": "oe", "number": "32341467", "status": "known", "sources": ["manual"]}
+        {"type": "oe", "number": "32341467", "status": "known", "sources": ["manual", "extrasUS"]}
       ]
     },
     {
       "name": "Rear mudflap kit",
       "applicability": "Optional rear accessory in the US MY24 manual. Installation on this car is unconfirmed.",
       "references": [
-        {"type": "oe", "number": "32341471", "status": "known", "sources": ["manual"]}
+        {"type": "oe", "number": "32341471", "status": "known", "sources": ["manual", "extrasUS"]}
       ]
     },
     {
@@ -623,6 +2028,1104 @@
       "references": [
         {"type": "oe", "number": "32396438", "status": "candidate", "sources": ["ext32396438mamoparts", "ext32396438tms"]},
         {"type": "oe", "number": "32237342", "status": "candidate", "sources": ["ext32396438mamoparts"]}
+      ]
+    },
+    {
+      "name": "Swedish gold tyre valve cap set",
+      "applicability": "Polestar 2 Performance. Four caps sold together. Confirm US MY24 availability. No number for an individual cap, stem or valve core.",
+      "references": [
+        {"type": "oe", "number": "32410265", "status": "candidate", "sources": ["mechanical_capkit"]}
+      ]
+    },
+    {
+      "name": "Wheel bearing and hub repair kit",
+      "applicability": "GSP service kit for Polestar 2. A 2021–24 listing includes both axles, but a 2024 row specifies rear only. Verify axle and MY24 revision. The kit number identifies no individual modeled part.",
+      "references": [
+        {"type": "manufacturer", "number": "9340006K", "status": "candidate", "sources": ["mechanical_gsp"]}
+      ],
+      "service": true
+    },
+    {
+      "name": "Front Brembo brake pad set",
+      "applicability": "Four pads for Polestar 2 from 2021 with RE0C 19-inch Brembo brakes. Brembo lists its replacement for the European 350 kW car. Confirm US MY24 Performance brake code. The codes identify sets only.",
+      "references": [
+        {"type": "oe", "number": "32301133", "status": "candidate", "sources": ["mechanical_pfront"]},
+        {"type": "manufacturer", "number": "P 94 001", "status": "candidate", "sources": ["mechanical_padf", "mechanical_b350"]}
+      ],
+      "service": true
+    },
+    {
+      "name": "Rear brake pad set",
+      "applicability": "Four rear pads listed for Polestar 2 from 2023. Brembo lists a rear replacement for the European 350 kW car. Check US MY24 Performance rear brake variant. Each source identifies its own set.",
+      "references": [
+        {"type": "oe", "number": "32379535", "status": "candidate", "sources": ["mechanical_rearps"]},
+        {"type": "manufacturer", "number": "P 86 029", "status": "candidate", "sources": ["mechanical_padr", "mechanical_b350"]}
+      ],
+      "service": true
+    },
+    {
+      "name": "All-weather floor mat set",
+      "applicability": "Optional Polestar 2 set in the September 2023 US and Canadian bulletin. Check steering side. The model shows textile mats. No individual mat, pin or socket numbers.",
+      "references": [
+        {"type": "oe", "number": "32357445", "status": "known", "sources": ["extrasUS", "cabin_rubber", "cabin_matSK"]}
+      ]
+    },
+    {
+      "name": "SKF wheel bearing kit",
+      "applicability": "SKF identifies Polestar 2 among several applications. Contents vary by batch. Check axle, year and hub revision before using this reference.",
+      "references": [
+        {"type": "manufacturer", "number": "VKBA 7132", "status": "candidate", "sources": ["mechanical_bearingpdf"]}
+      ],
+      "service": true
+    },
+    {
+      "name": "Roof load bar set",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Check roof and model year. No individual clamp reference.",
+      "references": [
+        {"type": "oe", "number": "32296364", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Two-inch tow ball and mount",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Complete set only.",
+      "references": [
+        {"type": "oe", "number": "32207837", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Front lowering kit",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Performance Pack only. The kit number excludes factory springs.",
+      "references": [
+        {"type": "oe", "number": "32395039", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Rear lowering kit",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Performance Pack only. The kit number excludes factory springs.",
+      "references": [
+        {"type": "oe", "number": "32395040", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "First aid kit",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. No individual contents identified.",
+      "references": [
+        {"type": "oe", "number": "32403045", "status": "known", "sources": ["extrasUS"]}
+      ]
+    }
+  ],
+  "standalone": [
+    {
+      "name": "Front control arm and ball joint · left",
+      "applicability": "SIDEM p. 140 for Polestar 2 type 534 from April 2019. Complete arm with joint. Individual model pieces remain separate. Check US MY24 Performance revisions.",
+      "references": [
+        {"type": "oe", "number": "32333546", "status": "candidate", "sources": ["mechanical_sidem"]},
+        {"type": "manufacturer", "number": "67870", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "name": "Front control arm and ball joint · right",
+      "applicability": "SIDEM p. 140 for Polestar 2 type 534 from April 2019. Complete arm with joint. Individual model pieces remain separate. Check US MY24 Performance revisions.",
+      "references": [
+        {"type": "oe", "number": "32333547", "status": "candidate", "sources": ["mechanical_sidem"]},
+        {"type": "manufacturer", "number": "67871", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "name": "Front control arm bushing · 45.1 mm",
+      "applicability": "SIDEM p. 140 for Polestar 2 type 534 from April 2019. Complete bushing by nominal outside diameter. No separate rubber or sleeve number. Check US MY24 Performance revisions.",
+      "references": [
+        {"type": "oe", "number": "32283990", "status": "candidate", "sources": ["mechanical_sidem"]},
+        {"type": "manufacturer", "number": "867602", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "name": "Front control arm bushing · 65.1 mm",
+      "applicability": "SIDEM p. 140 for Polestar 2 type 534 from April 2019. Complete bushing by nominal outside diameter. No separate rubber or sleeve number. Check US MY24 Performance revisions.",
+      "references": [
+        {"type": "oe", "number": "32346249", "status": "candidate", "sources": ["mechanical_sidem"]},
+        {"type": "manufacturer", "number": "867603", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "name": "Rear lower control arm bushing · 36.3 mm",
+      "applicability": "SIDEM p. 141 for Polestar 2 type 534 from April 2019. Complete bushing by nominal outside diameter. No separate rubber or sleeve number. Check US MY24 Performance revisions.",
+      "references": [
+        {"type": "oe", "number": "32268170", "status": "candidate", "sources": ["mechanical_sidem"]},
+        {"type": "manufacturer", "number": "867725", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "name": "Rear lower control arm bushing · 37.1 mm",
+      "applicability": "SIDEM p. 141 for Polestar 2 type 534 from April 2019. Complete bushing by nominal outside diameter. No separate rubber or sleeve number. Check US MY24 Performance revisions.",
+      "references": [
+        {"type": "oe", "number": "32221447", "status": "candidate", "sources": ["mechanical_sidem"]},
+        {"type": "manufacturer", "number": "867722", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "name": "Front ball joint · left",
+      "applicability": "SIDEM p. 140 for Polestar 2 type 534 from April 2019. Side follows the catalogue diagram. No individual OE number given. Check US MY24 Performance revisions.",
+      "references": [
+        {"type": "manufacturer", "number": "67086", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "name": "Front ball joint · right",
+      "applicability": "SIDEM p. 140 for Polestar 2 type 534 from April 2019. Side follows the catalogue diagram. No individual OE number given. Check US MY24 Performance revisions.",
+      "references": [
+        {"type": "manufacturer", "number": "67087", "status": "candidate", "sources": ["mechanical_sidem"]}
+      ]
+    },
+    {
+      "name": "Wheel bearing assembly",
+      "applicability": "SKANDIX lists both axles and sides with model year, gearbox and axle restrictions for Polestar 2. Confirm the hub revision. The number does not identify the separate pieces inside the modeled hub.",
+      "references": [
+        {"type": "oe", "number": "32451846", "status": "candidate", "sources": ["hubSk"]}
+      ]
+    },
+    {
+      "name": "12 V battery tray",
+      "applicability": "Polestar 2. Ingenext lists 2022–23 and Aleto shows a 2022 donor. US 2024 fit and mounting points are unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32132632", "status": "candidate", "sources": ["batteryTray", "trayDonor"]}
+      ]
+    },
+    {
+      "name": "12 V battery negative terminal with monitoring sensor",
+      "applicability": "SKANDIX restricts this BMS terminal by model year and chassis on the Polestar 2. Confirm the exact car. This is separate from traction battery management.",
+      "references": [
+        {"type": "oe", "number": "31652054", "status": "candidate", "sources": ["terminalClamp"]}
+      ]
+    },
+    {
+      "name": "12 V battery positive terminal fuse box · 2021 donor",
+      "applicability": "Polestar 2 donor reference with cover. The seller also lists 32359043 in its catalogue description. Interchangeability and US MY24 fit are unknown. No individual fuse or slot identification.",
+      "references": [
+        {"type": "oe", "number": "32264198", "status": "candidate", "sources": ["fuse12donor", "posDonor"]}
+      ]
+    },
+    {
+      "name": "Front electric drive motor assembly",
+      "applicability": "2024 AWD donor, 310 kW total vehicle output. Norwegian C710 and Swedish listings. US Performance has a different front motor designation from standard dual motor. Gearbox and inverter scope open.",
+      "references": [
+        {"type": "oe", "number": "36003784", "status": "candidate", "sources": ["unit_drive_front_no", "unit_drive_front_ap", "unit_nomotors_ps", "unit_usmotors_ps"]}
+      ]
+    },
+    {
+      "name": "Rear electric drive motor assembly",
+      "applicability": "2024 AWD donor, 310 kW total vehicle output. Norwegian CI0A and Swedish listings. US rear motor model overlap alone does not establish Performance fit. Gearbox and inverter scope open.",
+      "references": [
+        {"type": "oe", "number": "36003824", "status": "candidate", "sources": ["unit_drive_rear_no", "unit_drive_rear_ap", "unit_nomotors_ps", "unit_usmotors_ps"]}
+      ]
+    },
+    {
+      "name": "High-voltage traction battery pack · 2024 Norwegian donor",
+      "applicability": "2024 Norwegian 310 kW long range dual motor, E400V20. Full pack only. Listing does not establish energy capacity, US pack revision or controller content.",
+      "references": [
+        {"type": "oe", "number": "36003806", "status": "candidate", "sources": ["unit_pack2024_no", "unit_pack2024_et"]}
+      ]
+    },
+    {
+      "name": "High-voltage traction battery pack · 78 kWh listing",
+      "applicability": "2022 Polestar 2 pack. US seller pairs this number with a second one on a 2024 pack. US 2024 dual motor capacity agrees. Pack revision and control hardware unverified.",
+      "references": [
+        {"type": "oe", "number": "36003338", "status": "candidate", "sources": ["unit_pack_al", "unit_pack_pm", "unit_uspack_ps"]}
+      ]
+    },
+    {
+      "name": "High-voltage on-board battery charger",
+      "applicability": "2024 Norwegian 310 kW donor lists 36003738 with 32383807 B2.8. A 2023 Swedish charger has 36003738. No interchange or US charging specification established.",
+      "references": [
+        {"type": "oe", "number": "32383807", "status": "candidate", "sources": ["unit_obc_br", "unit_obc_no"]},
+        {"type": "oe", "number": "36003738", "status": "candidate", "sources": ["unit_obc_no", "unit_obc_la"]}
+      ]
+    },
+    {
+      "name": "High-voltage battery charger assembly · E400V6",
+      "applicability": "2021 and 2022 Swedish Polestar 2 donors, E400V6. A separate seller uses the DC/DC category. Charging standard, converter content and US 2024 application unresolved.",
+      "references": [
+        {"type": "oe", "number": "36003802", "status": "candidate", "sources": ["unit_obc_early_la", "unit_obc_early_la_2"]}
+      ]
+    },
+    {
+      "name": "Front traction power inverter module",
+      "applicability": "2024 US listing places this inverter at the front. A Norwegian record reports the number as a marking. Confirm the US Performance service number. Harness excluded.",
+      "references": [
+        {"type": "manufacturer", "number": "32362862", "status": "candidate", "sources": ["unit_inverter_f_pm", "unit_inverter_f_no", "unit_inverter_f_br"]}
+      ]
+    },
+    {
+      "name": "Rear power inverter module",
+      "applicability": "2024 Polestar 2. Rear inverter in one listing. Another title also calls it a charger. Verify position and US Performance revision. Excludes the onboard charger.",
+      "references": [
+        {"type": "oe", "number": "32426251", "status": "candidate", "sources": ["unit_inverter_r_pm", "unit_inverter_r_ag", "review_366645985925"]}
+      ]
+    },
+    {
+      "name": "High-voltage charging connector harness assembly",
+      "applicability": "2022–23 Polestar 2 per a Canadian recycler. Complete high-voltage harness at the charge inlet. Socket, lock, connector standard and US 2024 application unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32340934", "status": "candidate", "sources": ["unit_inlet_ig", "unit_inlet_av"]}
+      ]
+    },
+    {
+      "name": "Electric air conditioning compressor",
+      "applicability": "2024 Norwegian and Swedish AWD listings. Norwegian donor codes BA03 and EP02. The number is a visible compressor marking. US Performance service number and cable scope remain open.",
+      "references": [
+        {"type": "manufacturer", "number": "32369660", "status": "candidate", "sources": ["unit_compressor_la", "unit_compressor_no"]}
+      ]
+    },
+    {
+      "name": "High-voltage coolant heater assembly",
+      "applicability": "Heater marking on earlier Polestar 2 units. Donor records give different original numbers. US 2024 heater revision and heat pump equipment are unconfirmed.",
+      "references": [
+        {"type": "hardware", "number": "32352953", "status": "candidate", "sources": ["unit_hvch_no", "unit_hvch_al", "review_312727", "review_482336"]}
+      ]
+    },
+    {
+      "name": "Driver instrument cluster assembly",
+      "applicability": "2024 Norwegian long range dual motor and Swedish AWD. The visible number is shared across listings with differing original numbers. US scale, language and revision unconfirmed.",
+      "references": [
+        {"type": "manufacturer", "number": "32374983", "status": "candidate", "sources": ["unit_cluster_la", "unit_cluster_no", "unit_cluster_no_2"]}
+      ]
+    },
+    {
+      "name": "Centre infotainment display assembly",
+      "applicability": "2024 Norwegian long range dual motor. A second 2024 donor lists the same display number. US hardware version unconfirmed. Covers the multimedia display only.",
+      "references": [
+        {"type": "oe", "number": "36012873", "status": "candidate", "sources": ["unit_display_no", "unit_display_no_2"]}
+      ]
+    },
+    {
+      "name": "Centre infotainment display assembly · 2022 donor",
+      "applicability": "2022 Polestar 2 from a US recycler. The manufacturer number identifies the complete dashboard monitor. US 2024 revision and interchange unverified.",
+      "references": [
+        {"type": "manufacturer", "number": "32316263", "status": "candidate", "sources": ["unit_display_early_pm"]}
+      ]
+    },
+    {
+      "name": "Infotainment radio and navigation head unit",
+      "applicability": "2024 Norwegian and Swedish AWD listings. One Norwegian donor specifies 8F11. The AA hardware code varies across donors. US radio and navigation revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "36011037", "status": "candidate", "sources": ["unit_radio_la", "unit_radio_no"]},
+        {"type": "manufacturer", "number": "32375206 AA", "status": "candidate", "sources": ["unit_radio_no", "unit_radio_no_2"]}
+      ]
+    },
+    {
+      "name": "Harman Kardon audio amplifier",
+      "applicability": "2024 US seller and Norwegian 310 kW donor, plus a 2022 Swedish Harman Kardon listing. Original number and visible marking are distinct. Confirm audio package and US revision.",
+      "references": [
+        {"type": "oe", "number": "36013039", "status": "candidate", "sources": ["unit_amp_la", "unit_amp_no"]},
+        {"type": "manufacturer", "number": "32359256", "status": "candidate", "sources": ["unit_amp_la", "unit_amp_pm", "unit_amp_no"]}
+      ]
+    },
+    {
+      "name": "Rear left audio subwoofer assembly",
+      "applicability": "2024 Polestar 2 from US and Norwegian sources. The US seller gives the rear left position. Audio package and enclosure contents remain unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32200183", "status": "candidate", "sources": ["unit_sub_pm", "unit_sub_no"]}
+      ]
+    },
+    {
+      "name": "Centre console multimedia switch assembly · LHD",
+      "applicability": "2024 Norwegian audio-panel donor and a Polestar 2 left-hand-drive listing from 2021 onward. US switch layout and trim unverified. Complete switch unit only.",
+      "references": [
+        {"type": "oe", "number": "32350222", "status": "candidate", "sources": ["unit_media_ctrl_no", "unit_media_ctrl_al"]}
+      ]
+    },
+    {
+      "name": "Centre console wireless phone charger module",
+      "applicability": "2024 Polestar 2 from a US recycler. Charger module only. The donor includes trim and USB ports. Charging mat and individual ports have separate identities. US revision unresolved.",
+      "references": [
+        {"type": "oe", "number": "32389379", "status": "candidate", "sources": ["unit_charger_pad_pm", "unit_charger_pad_mm"]}
+      ]
+    },
+    {
+      "name": "Tunnel console USB-C hub assembly · front listing",
+      "applicability": "Front KK05 applies to the 32375814 catalogue entry. 31682676 is a 2021 reference and appears as a marking under 32375814 in 2023. Verify position and US 2024 revision. Excludes the rear hub.",
+      "references": [
+        {"type": "oe", "number": "32375814", "status": "candidate", "sources": ["unit_usb_al", "unit_usb_sk", "unit_usb_no", "unit_ususb_ps"]},
+        {"type": "oe", "number": "31682676", "status": "candidate", "sources": ["unit_usb_al_2", "unit_usb_sk", "unit_usb_no", "review_80596437", "review_83243497"]}
+      ]
+    },
+    {
+      "name": "Centre console gear selector assembly",
+      "applicability": "2024 Polestar 2 from a US seller and Norwegian 310 kW donor. Selector unit only. Trim, adjacent controls and US option code unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32335832", "status": "candidate", "sources": ["unit_selector_pm", "unit_selector_no"]}
+      ]
+    },
+    {
+      "name": "Rear seat heater switch assembly · centre console",
+      "applicability": "Polestar 2 from 2021 and a 2021 Danish donor. Rear heater switch unit only. US 2024 Plus equipment and switch revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31456674", "status": "candidate", "sources": ["unit_rear_heat_al", "unit_rear_heat_si"]}
+      ]
+    },
+    {
+      "name": "Centre console climate control module",
+      "applicability": "2024 Polestar 2 from a US seller and Norwegian 310 kW donor. Climate controller only. US equipment configuration and control-panel contents unverified.",
+      "references": [
+        {"type": "oe", "number": "32296405", "status": "candidate", "sources": ["unit_climate_pm", "unit_climate_no"]}
+      ]
+    },
+    {
+      "name": "12 V battery positive terminal fuse box · 2022 donor",
+      "applicability": "Positive junction block on two 2022 listings. Confirm the US MY24 revision. No interchange with 32264198 or individual lead, fuse or slot number established.",
+      "references": [
+        {"type": "oe", "number": "32359043", "status": "candidate", "sources": ["unit_terminal_al", "unit_terminal_pm"]}
+      ]
+    },
+    {
+      "name": "Vehicle computational unit (VCU)",
+      "applicability": "2024 Polestar 2 from US and Norwegian recyclers. Complete vehicle computer only. US Performance hardware revision unverified.",
+      "references": [
+        {"type": "oe", "number": "32230520", "status": "candidate", "sources": ["unit_vcu_pm", "unit_vcu_br"]}
+      ]
+    },
+    {
+      "name": "Drive system control module (ECU)",
+      "applicability": "Controller marking from a 2024 Polestar 2. A separate original number is listed. Axle, software and US Performance revision are unverified.",
+      "references": [
+        {"type": "hardware", "number": "32349194", "status": "candidate", "sources": ["unit_ecu_pm", "unit_ecu_no", "review_88221055"]}
+      ]
+    },
+    {
+      "name": "Body control module (BCM) · seller designation",
+      "applicability": "US sellers call this a body control module. A Norwegian donor with suffix AA is listed under both comfort and climate. Exact function, equipment and revision remain open.",
+      "references": [
+        {"type": "oe", "number": "32400409", "status": "candidate", "sources": ["unit_bcm_pm", "unit_bcm_mm", "unit_bcm_no", "review_623648"]}
+      ]
+    },
+    {
+      "name": "Left front door control module",
+      "applicability": "2024 Norwegian 310 kW donor, front left. SKANDIX lists the driver door. Applies here only as a left-hand-drive candidate. US option codes unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31674755", "status": "candidate", "sources": ["unit_door_ctl_l_no", "unit_door_ctl_l_sk"]}
+      ]
+    },
+    {
+      "name": "Right front door control module",
+      "applicability": "2024 Norwegian 310 kW donor, front right. SKANDIX lists the passenger door. Applies here only as a left-hand-drive candidate. US option codes unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31674757", "status": "candidate", "sources": ["unit_door_ctl_r_no", "unit_door_ctl_r_sk"]}
+      ]
+    },
+    {
+      "name": "Driver door window switch panel",
+      "applicability": "2024 Norwegian 310 kW donor, driver door, code L302. Complete window switch panel. US left-hand-drive switch layout and equipment unverified.",
+      "references": [
+        {"type": "oe", "number": "32319766", "status": "candidate", "sources": ["unit_window_master_no"]}
+      ]
+    },
+    {
+      "name": "Power liftback control module",
+      "applicability": "Liftback controller marking on 2024 listings. The original number can differ. Verify the US revision. Excludes drives and switch.",
+      "references": [
+        {"type": "hardware", "number": "32357501", "status": "candidate", "sources": ["unit_power_gate_pm", "unit_power_gate_no", "review_1174613"]}
+      ]
+    },
+    {
+      "name": "Phone-as-key control module (PAKM)",
+      "applicability": "2024 Polestar 2 from a US recycler. Keyless entry controller only. Market and hardware revision require confirmation.",
+      "references": [
+        {"type": "oe", "number": "32364517", "status": "candidate", "sources": ["unit_pakm_pm", "unit_pakm_mm"]}
+      ]
+    },
+    {
+      "name": "Rear seat back heating control module",
+      "applicability": "2024 US seller and a 2021–25 Polestar 2 listing. Whole rear heating controller. Side, seat trim and US Plus revision unverified.",
+      "references": [
+        {"type": "oe", "number": "32214949", "status": "candidate", "sources": ["unit_rear_heat_ecu_pm", "unit_rear_heat_ecu_al"]}
+      ]
+    },
+    {
+      "name": "Active safety control module (ASDM)",
+      "applicability": "ASDM marking under multiple original numbers. US Pilot sensor configuration and module revision are unknown.",
+      "references": [
+        {"type": "hardware", "number": "32358766", "status": "candidate", "sources": ["unit_adas_no", "unit_adas_al", "review_82200451", "review_239932"]}
+      ]
+    },
+    {
+      "name": "Parking assistance control module",
+      "applicability": "2024 Norwegian 310 kW Polestar 2. A 2025 long range dual motor listing agrees. US Pilot version and camera support remain open.",
+      "references": [
+        {"type": "oe", "number": "32424213", "status": "candidate", "sources": ["unit_park_ecu_no", "unit_park_ecu_no_2"]}
+      ]
+    },
+    {
+      "name": "Parking camera module · front and rear listings",
+      "applicability": "2024 Norwegian 310 kW donor. Separate front and rear listings carry one number. US Pilot optics, mounting and interchange across positions unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32340119", "status": "candidate", "sources": ["unit_park_camera_no", "unit_park_camera_no_2", "unit_park_camera_la"]}
+      ]
+    },
+    {
+      "name": "Rear blind spot radar sensor module",
+      "applicability": "2024 Norwegian 310 kW donor and 2023 US listing. Norway lists one number for both sides. Side selection and US Pilot revision remain open.",
+      "references": [
+        {"type": "oe", "number": "32340780", "status": "candidate", "sources": ["unit_blind_no", "unit_blind_sg", "unit_blind_wb"]}
+      ]
+    },
+    {
+      "name": "Acoustic vehicle alerting system (AVAS) speaker",
+      "applicability": "2024 Norwegian long range dual motor. Complete exterior warning speaker. US specification and mounting position unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32344779", "status": "candidate", "sources": ["unit_avas_no"]}
+      ]
+    },
+    {
+      "name": "Rear bumper wiring harness assembly",
+      "applicability": "2022 Polestar 2 donor. Listed for parking and blind spot equipment, foot-operated liftback and lights. US 2024 harness option and revision unverified.",
+      "references": [
+        {"type": "oe", "number": "32264516", "status": "candidate", "sources": ["unit_rear_loom_al"]}
+      ]
+    },
+    {
+      "name": "Left LED headlamp assembly · JB11 / JB13 listing",
+      "applicability": "2021–25 Polestar 2 listing with JB11 and JB13. Left assembly with daytime running light. Markings vary by donor. US Pilot optics, beam specification and controller contents unverified.",
+      "references": [
+        {"type": "oe", "number": "32228751", "status": "candidate", "sources": ["unit_head_l_al", "unit_head_l_al_2", "unit_head_l_av"]},
+        {"type": "manufacturer", "number": "32337610", "status": "candidate", "sources": ["unit_head_l_al", "unit_head_l_ng"]},
+        {"type": "manufacturer", "number": "31698068", "status": "candidate", "sources": ["unit_head_l_al_2"]}
+      ]
+    },
+    {
+      "name": "Right LED headlamp assembly · JB11 / JB13 listing",
+      "applicability": "2021–25 Polestar 2 listing with JB11 and JB13. Right assembly with daytime running light. Markings vary by donor. US Pilot optics, beam specification and controller contents unverified.",
+      "references": [
+        {"type": "oe", "number": "32228752", "status": "candidate", "sources": ["unit_head_r_al", "unit_head_r_al_2", "unit_head_r_vg"]},
+        {"type": "manufacturer", "number": "32337611", "status": "candidate", "sources": ["unit_head_r_al"]},
+        {"type": "manufacturer", "number": "31698069", "status": "candidate", "sources": ["unit_head_r_al_2"]}
+      ]
+    },
+    {
+      "name": "Pixel LED headlamp control module",
+      "applicability": "2024 Norwegian long range dual motor. Vendor lists the module for either front side with Pixel LED. US Pilot lighting specification and hardware revision remain open.",
+      "references": [
+        {"type": "manufacturer", "number": "32337455-AA", "status": "candidate", "sources": ["unit_head_module_xe", "unit_head_module_no"]}
+      ]
+    },
+    {
+      "name": "Left front fog lamp assembly",
+      "applicability": "2024 Norwegian long range dual motor and 310 kW donors. One listing specifies JT02. A 2021 donor identifies an LED lamp. US Pilot lamp code unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31689174", "status": "candidate", "sources": ["unit_fog_l_no", "unit_fog_l_no_2", "unit_fog_l_al"]}
+      ]
+    },
+    {
+      "name": "Right front fog lamp assembly",
+      "applicability": "2024 Norwegian long range dual motor. SKANDIX requires a variant check. US Pilot lamp code unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31689175", "status": "candidate", "sources": ["unit_fog_r_no", "unit_fog_r_sk"]}
+      ]
+    },
+    {
+      "name": "Left rear outer quarter-panel lamp · JA01 listing",
+      "applicability": "2022 Polestar 2 donor. Aleto specifies JA01 and CH-13055. Canadian listing covers 2022–23. Chassis condition and US 2024 lamp specification remain open.",
+      "references": [
+        {"type": "oe", "number": "31108942", "status": "candidate", "sources": ["unit_rear_wing_l_al", "unit_rear_wing_l_ig"]}
+      ]
+    },
+    {
+      "name": "Right rear outer quarter-panel lamp · JA01 listing",
+      "applicability": "A US seller lists a 2024 donor. Aleto gives JA01 and CH-13055. Broad year claims leave this chassis condition unresolved. Confirm US lighting specification.",
+      "references": [
+        {"type": "oe", "number": "31108943", "status": "candidate", "sources": ["unit_rear_wing_r_el", "unit_rear_wing_r_al", "unit_rear_wing_r_ig", "unit_rear_wing_r_pm"]}
+      ]
+    },
+    {
+      "name": "Left outer rear lamp assembly · Norwegian listing",
+      "applicability": "Norwegian donor and UK left outer lamp listing. UK title says 2023 but the vehicle table shows MY24 RWD. US configuration and equivalence to JA01 remain open.",
+      "references": [
+        {"type": "oe", "number": "31108940", "status": "candidate", "sources": ["unit_rear_nor_l_no", "unit_rear_nor_l_is"]}
+      ]
+    },
+    {
+      "name": "Right outer rear lamp assembly · Norwegian listing",
+      "applicability": "2024 Norwegian Polestar 2, donor code EAD3.2. The listing gives the right outer position. Dual motor and US applicability unverified. No equivalence to the JA01 listing.",
+      "references": [
+        {"type": "oe", "number": "31108941", "status": "candidate", "sources": ["unit_rear_nor_r_no"]}
+      ]
+    },
+    {
+      "name": "Left inner liftback LED tail lamp assembly",
+      "applicability": "2024 Polestar 2 from a US seller. Aleto lists JA01. Left liftback unit only. US lighting code and build revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32133568", "status": "candidate", "sources": ["unit_inner_l_pm", "unit_inner_l_al"]}
+      ]
+    },
+    {
+      "name": "Right inner liftback LED tail lamp assembly",
+      "applicability": "2024 Polestar 2 from a US seller. Aleto lists JA01. Right liftback unit only. US lighting code and build revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32133569", "status": "candidate", "sources": ["unit_inner_r_pm", "unit_inner_r_al"]}
+      ]
+    },
+    {
+      "name": "Centre inner liftback tail lamp assembly",
+      "applicability": "Polestar 2 from 2021, code JA01. A Dutch listing includes this number on a 2021 long range dual motor light bar. US 2024 revision unconfirmed. Centre unit only.",
+      "references": [
+        {"type": "oe", "number": "32133570", "status": "candidate", "sources": ["unit_inner_c_al", "unit_inner_c_bk"]}
+      ]
+    },
+    {
+      "name": "Centre high-mounted LED stop lamp assembly",
+      "applicability": "2024 US seller and 2022 Swedish Polestar 2 donor. High-mounted brake lamp only. US production revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31698088", "status": "candidate", "sources": ["unit_stop_pm", "unit_stop_la"]}
+      ]
+    },
+    {
+      "name": "Left exterior mirror assembly · 2024 Norwegian donor",
+      "applicability": "2024 Norwegian long range dual motor. A separate 2021–25 listing describes a camera, blind spot monitoring and auto-dimming. US Pilot options and included parts unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32368361", "status": "candidate", "sources": ["unit_mirror24l_no", "unit_mirror24l_al"]}
+      ]
+    },
+    {
+      "name": "Right exterior mirror assembly · 2024 Norwegian donor",
+      "applicability": "2024 Norwegian long range dual motor. SKANDIX requires chassis and variant checks. Camera, glass, cap and US Pilot equipment unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32368363", "status": "candidate", "sources": ["unit_mirror24r_no", "unit_mirror24r_sk"]}
+      ]
+    },
+    {
+      "name": "Left exterior mirror housing module · LHD 360° camera",
+      "applicability": "Polestar 2 from 2021, left-hand drive with 360° camera, BLIS, auto-dimming and memory. Service housing excludes glass and cap. US 2024 chassis and option codes open.",
+      "references": [
+        {"type": "oe", "number": "32244585", "status": "candidate", "sources": ["unit_mirror_body_l_ma", "unit_mirror_body_l_al"]}
+      ]
+    },
+    {
+      "name": "Right exterior mirror housing module · LHD 360° camera",
+      "applicability": "Left-hand drive with 360° camera, BLIS, dimming and memory. The seller’s product field and a second listing give 32244587 for the right. The contents line conflicts. Check chassis and options. Excludes glass and cap.",
+      "references": [
+        {"type": "oe", "number": "32244587", "status": "candidate", "sources": ["unit_mirror_body_r_ma", "unit_mirror_body_r_al"]}
+      ]
+    },
+    {
+      "name": "Left exterior mirror LED turn signal unit",
+      "applicability": "Polestar 2 from 2021. Left mirror indicator only. US 2024 specification and housing revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32244600", "status": "candidate", "sources": ["unit_repeater_l_ma", "unit_mirror_body_l_ma"]}
+      ]
+    },
+    {
+      "name": "Right exterior mirror LED turn signal unit",
+      "applicability": "Polestar 2 from 2021. Right mirror indicator only. US 2024 specification and housing revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32244601", "status": "candidate", "sources": ["unit_repeater_r_ma", "unit_mirror_body_r_ma"]}
+      ]
+    },
+    {
+      "name": "Interior rearview mirror assembly",
+      "applicability": "2024 Norwegian 310 kW donor. Another Polestar 2 listing describes an auto-dimming mirror with HomeLink. US transmitter version and cover contents unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31688479", "status": "candidate", "sources": ["unit_inside_mirror_no", "unit_inside_mirror_al"]}
+      ]
+    },
+    {
+      "name": "Front overhead console with dome light and SOS switch",
+      "applicability": "2024 Polestar 2 from US and Norwegian sellers. The Norwegian listing gives a separate original number. Panoramic roof and US equipment revision unconfirmed.",
+      "references": [
+        {"type": "manufacturer", "number": "32366785", "status": "candidate", "sources": ["unit_overhead_pm", "unit_overhead_br", "unit_uslighting_ps"]}
+      ]
+    },
+    {
+      "name": "Left front drive shaft assembly",
+      "applicability": "2024 Polestar 2 catalogue, item 10. Exchange shaft 36003706 for production number 32324586. Swedish 2022 AWD donor agrees. US Performance revision unverified.",
+      "references": [
+        {"type": "oe", "number": "36003706", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_fl_la"]},
+        {"type": "manufacturer", "number": "32324586", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_fl_la"]}
+      ]
+    },
+    {
+      "name": "Right front drive shaft assembly",
+      "applicability": "2024 Polestar 2 catalogue, item 7. Exchange shaft 36003707 for production numbers 32324587 or 32324588. Motor, gearbox and US revision require confirmation.",
+      "references": [
+        {"type": "oe", "number": "36003707", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_fr_sk"]},
+        {"type": "manufacturer", "number": "32324587", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_fr_sk"]},
+        {"type": "manufacturer", "number": "32324588", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_fr_sk"]}
+      ]
+    },
+    {
+      "name": "Left rear drive shaft assembly",
+      "applicability": "2024 Polestar 2 catalogue, item 4. Exchange shaft 36003828 for production number 32339098. A Norwegian 310 kW donor lists both. US Performance revision unverified.",
+      "references": [
+        {"type": "oe", "number": "36003828", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_rl_no"]},
+        {"type": "manufacturer", "number": "32339098", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_rl_no"]}
+      ]
+    },
+    {
+      "name": "Right rear drive shaft assembly",
+      "applicability": "2024 Polestar 2 catalogue, item 1. Exchange shaft 36003829 for production numbers 32339099 or 32339100. A Norwegian 310 kW donor lists the former. US Performance revision unverified.",
+      "references": [
+        {"type": "oe", "number": "36003829", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_rr_no"]},
+        {"type": "manufacturer", "number": "32339099", "status": "candidate", "sources": ["mechanical_polsk", "unit_axle_rr_no"]},
+        {"type": "manufacturer", "number": "32339100", "status": "candidate", "sources": ["mechanical_polsk"]}
+      ]
+    },
+    {
+      "name": "Electric power steering rack and pinion assembly",
+      "applicability": "2024 steering rack marking. A separate original number is listed. Verify steering code and US Performance revision. No tie rod or boot allocation.",
+      "references": [
+        {"type": "hardware", "number": "32373205", "status": "candidate", "sources": ["unit_steering_pm", "unit_steering_no", "review_1299047"]}
+      ]
+    },
+    {
+      "name": "Front suspension subframe assembly",
+      "applicability": "2024 Polestar 2 from a US seller and a listing from 2021 onward. Front cradle only. US dual motor mounts and revision unverified.",
+      "references": [
+        {"type": "oe", "number": "32395141", "status": "candidate", "sources": ["unit_cradle_f_pm", "unit_cradle_f_al"]}
+      ]
+    },
+    {
+      "name": "Rear suspension subframe assembly",
+      "applicability": "2024 Norwegian 310 kW Polestar 2 and 2025 Danish listing. Rear cradle only. Included suspension pieces and US Performance revision unverified.",
+      "references": [
+        {"type": "oe", "number": "32346389", "status": "candidate", "sources": ["unit_cradle_r_no", "unit_cradle_r_di"]}
+      ]
+    },
+    {
+      "name": "Rear anti-roll bar assembly with bracket",
+      "applicability": "2024 Polestar 2 from a US recycler. Stabilizer bar assembly only. Bar diameter and US Performance specification unverified.",
+      "references": [
+        {"type": "oe", "number": "32346494", "status": "candidate", "sources": ["unit_steer_bar_pm"]}
+      ]
+    },
+    {
+      "name": "Left front Performance strut assembly",
+      "applicability": "2021 Norwegian Performance donor, code RA0A, and 2022 Performance take-off. Left strut only. Spring, mount and US 2024 calibration unverified.",
+      "references": [
+        {"type": "oe", "number": "32333158", "status": "candidate", "sources": ["unit_strut_l_no", "unit_strut_l_al"]}
+      ]
+    },
+    {
+      "name": "Right front Performance strut assembly",
+      "applicability": "2021 Norwegian Performance donor, code RA0A, and 2022 Performance take-off. Right strut only. Spring, mount and US 2024 calibration unverified.",
+      "references": [
+        {"type": "oe", "number": "32333159", "status": "candidate", "sources": ["unit_strut_r_no", "unit_strut_r_al"]}
+      ]
+    },
+    {
+      "name": "Left rear Öhlins Performance damper assembly",
+      "applicability": "2021 Norwegian and 2022 Performance donors. The number is also listed as a visible damper marking. US 2024 calibration, support and service number unverified.",
+      "references": [
+        {"type": "manufacturer", "number": "32269244", "status": "candidate", "sources": ["unit_damper_l_no", "unit_damper_l_al", "unit_damper_l_la"]}
+      ]
+    },
+    {
+      "name": "Right rear Öhlins Performance damper assembly",
+      "applicability": "2021 Norwegian and 2022 Performance donors. The number is also listed as a visible damper marking. US 2024 calibration, support and service number unverified.",
+      "references": [
+        {"type": "manufacturer", "number": "32269245", "status": "candidate", "sources": ["unit_damper_r_no", "unit_damper_r_al", "unit_damper_r_la"]}
+      ]
+    },
+    {
+      "name": "Brake hydraulic assembly · bundled listing",
+      "applicability": "US 2024 bundle includes booster, master cylinder and reservoir. The marking also appears on a booster. Individual ABS pump identity and US brake variant are unresolved.",
+      "references": [
+        {"type": "hardware", "number": "32373710", "status": "candidate", "sources": ["unit_abs_pm", "unit_abs_no", "review_907593"]}
+      ]
+    },
+    {
+      "name": "Left front Performance brake caliper assembly",
+      "applicability": "2021 Norwegian AWD and 2022 Performance donors. Full left front caliper. US 2024 brake code and production revision unverified.",
+      "references": [
+        {"type": "oe", "number": "36010541", "status": "candidate", "sources": ["unit_cal_fl_al", "unit_cal_fl_no"]}
+      ]
+    },
+    {
+      "name": "Right front Performance brake caliper assembly",
+      "applicability": "2021 Norwegian AWD and 2022 Performance donors. Full right front caliper. US 2024 brake code and production revision unverified.",
+      "references": [
+        {"type": "oe", "number": "36010542", "status": "candidate", "sources": ["unit_cal_fr_al", "unit_cal_fr_no"]}
+      ]
+    },
+    {
+      "name": "Left rear Performance brake caliper assembly",
+      "applicability": "2021 Norwegian gold ET02 and 2022 AWD Performance listings. Electric rear caliper only. US 2024 brake variant, finish and included attachments unverified.",
+      "references": [
+        {"type": "oe", "number": "36012909", "status": "candidate", "sources": ["unit_cal_rl_al", "unit_cal_rl_no", "unit_cal_rl_la"]}
+      ]
+    },
+    {
+      "name": "Right rear Performance brake caliper assembly",
+      "applicability": "2021 Norwegian gold ET02 and 2022 AWD Performance listings. Electric rear caliper only. US 2024 brake variant, finish and included attachments unverified.",
+      "references": [
+        {"type": "oe", "number": "36012908", "status": "candidate", "sources": ["unit_cal_rr_al", "unit_cal_rr_no", "unit_cal_rr_la"]}
+      ]
+    },
+    {
+      "name": "Left rear electric parking brake actuator · Polestar 2",
+      "applicability": "2021 Norwegian and 2023 Swedish records agree with the Polestar 2 exception at SKANDIX. Generic listings reverse the side. US 2024 caliper and actuator pairing require verification.",
+      "references": [
+        {"type": "oe", "number": "31400429", "status": "candidate", "sources": ["unit_epb_l_sk", "unit_epb_l_la", "unit_cal_rl_no"]}
+      ]
+    },
+    {
+      "name": "Right rear electric parking brake actuator · Polestar 2",
+      "applicability": "2021 Norwegian and 2023 Swedish records agree with the Polestar 2 exception at SKANDIX. Generic listings reverse the side. US 2024 caliper and actuator pairing require verification.",
+      "references": [
+        {"type": "oe", "number": "31400426", "status": "candidate", "sources": ["unit_epb_r_sk", "unit_epb_r_la", "unit_cal_rr_no"]}
+      ]
+    },
+    {
+      "name": "Radiator and condenser twin cooling fan assembly",
+      "applicability": "2023 US recycler and Polestar 2 listing from 2021. Twin fan unit with motors, blades and shroud. US 2024 cooling package unverified.",
+      "references": [
+        {"type": "oe", "number": "31686169", "status": "candidate", "sources": ["unit_dual_fan_wb", "unit_dual_fan_al"]}
+      ]
+    },
+    {
+      "name": "Electric drive cooling radiator assembly",
+      "applicability": "European Polestar 2 radiator listings. MAHLE application specifies 165 kW, XE09, April 2021 to December 2022. US 2024 dual motor application and dimensions unverified.",
+      "references": [
+        {"type": "oe", "number": "32339601", "status": "candidate", "sources": ["unit_rad_ad", "unit_rad_oc"]},
+        {"type": "manufacturer", "number": "607463", "status": "candidate", "sources": ["unit_rad_ad", "unit_rad_oc"]},
+        {"type": "manufacturer", "number": "CRE 12 000P", "status": "candidate", "sources": ["unit_rad_km", "unit_rad_ic"]}
+      ]
+    },
+    {
+      "name": "Heated leather steering wheel with controls",
+      "applicability": "2024 steering wheel marking. A US seller describes a black heated leather wheel with controls. Verify US Performance trim. No restraint contents identified.",
+      "references": [
+        {"type": "hardware", "number": "32333823", "status": "candidate", "sources": ["unit_wheel_pm", "unit_wheel_no", "review_89471420"]}
+      ]
+    },
+    {
+      "name": "Accelerator pedal assembly",
+      "applicability": "2024 Norwegian 310 kW donor and 2022–23 Canadian listing. Accelerator only. US Performance pedal finish and steering configuration unresolved.",
+      "references": [
+        {"type": "oe", "number": "32264188", "status": "candidate", "sources": ["unit_accel_no", "unit_accel_ig"]}
+      ]
+    },
+    {
+      "name": "Brake pedal assembly",
+      "applicability": "2022–23 Polestar 2 from a Canadian recycler. Full brake pedal only. US 2024 Performance finish and steering configuration unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32264200", "status": "candidate", "sources": ["unit_brake_pedal_ig", "review_339543"]}
+      ]
+    },
+    {
+      "name": "Charcoal dashboard glovebox assembly",
+      "applicability": "2024 Polestar 2 from a US seller. Complete compartment only. Confirm LHD dashboard version and Zinc Nappa interior combination.",
+      "references": [
+        {"type": "oe", "number": "31688606", "status": "candidate", "sources": ["unit_glove_pm"]}
+      ]
+    },
+    {
+      "name": "Left dashboard air outlet assembly",
+      "applicability": "2021–25 Polestar 2 listing and 2022 donor. Gloss black left outlet. US 2024 dashboard finish and equipment unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31688645", "status": "candidate", "sources": ["unit_vent_l_al"]}
+      ]
+    },
+    {
+      "name": "Right dashboard air outlet assembly",
+      "applicability": "2021–25 Polestar 2 listing and 2022 Norwegian long range dual motor. Gloss black right outlet. US 2024 finish and equipment unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31688646", "status": "candidate", "sources": ["unit_vent_r_al", "unit_vent_r_no"]}
+      ]
+    },
+    {
+      "name": "Rear centre console air outlet assembly",
+      "applicability": "2021 Norwegian donor and 2021–25 Polestar 2 listing. Black rear outlet with chrome trim. US 2024 console version unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31469033", "status": "candidate", "sources": ["unit_vent_rear_al", "unit_vent_rear_no"]}
+      ]
+    },
+    {
+      "name": "Passenger compartment blower motor assembly",
+      "applicability": "2024 Norwegian Polestar 2 and 2022 donor. Complete cabin blower motor unit. Resistor and US 2024 climate specification remain open.",
+      "references": [
+        {"type": "oe", "number": "31497510", "status": "candidate", "sources": ["unit_blower_no", "unit_blower_al"]}
+      ]
+    },
+    {
+      "name": "Left front gold seat belt assembly · EL01",
+      "applicability": "2023–26 Polestar 2 catalogue, item 1, EL01 with ET02 and EM02. A 2022 Performance donor supports the number. US 2024 restraint code and revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32131225", "status": "candidate", "sources": ["unit_belts_sp", "unit_belt_fl_al"]}
+      ]
+    },
+    {
+      "name": "Right front gold seat belt assembly · EL01",
+      "applicability": "2023–26 Polestar 2 catalogue, item 1, EL01 with ET02 and EM02. A 2022 Performance donor supports the number. US 2024 restraint code and revision unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "32131226", "status": "candidate", "sources": ["unit_belts_sp", "unit_belt_fr_al"]}
+      ]
+    },
+    {
+      "name": "Rear outer Performance seat belt assembly · left and right listings",
+      "applicability": "2022 Performance donor. Both rear outer positions carry this number at one recycler. US 2024 restraint variant and side interchange unverified. Centre belt excluded.",
+      "references": [
+        {"type": "oe", "number": "32131227", "status": "candidate", "sources": ["unit_belt_rear_al", "unit_belt_rear_al_2"]}
+      ]
+    },
+    {
+      "name": "Right rear seat belt buckle assembly with sensor",
+      "applicability": "Polestar 2 from 2021 with a 2022–23 Canadian rear-buckle listing. US 2024 side, warning sensor and restraint variant remain unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31675960", "status": "candidate", "sources": ["unit_rear_catch_r_al", "unit_rear_catch_r_ig"]}
+      ]
+    },
+    {
+      "name": "Rear double seat belt buckle assembly",
+      "applicability": "Rear buckle. Only the Canadian recycler describes a double catch. Exact seating positions and US 2024 restraint variant are unverified.",
+      "references": [
+        {"type": "oe", "number": "31675959", "status": "candidate", "sources": ["unit_rear_catch_double_ig", "review_U16417"]}
+      ]
+    },
+    {
+      "name": "Front windscreen wiper motor and linkage assembly",
+      "applicability": "2024 Polestar 2 from a US seller and a Norwegian 310 kW donor. Motor and linkage only. Confirm steering side, revision and US equipment.",
+      "references": [
+        {"type": "oe", "number": "32372746", "status": "candidate", "sources": ["unit_wiper_pm", "unit_wiper_no"]}
+      ]
+    },
+    {
+      "name": "Unpainted hood assembly",
+      "applicability": "Polestar 2 from 2021, German catalogue. Unpainted hood only. US 2024 revision, latches, hinges and finish unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31108719", "status": "candidate", "sources": ["unit_hood_ma"]}
+      ]
+    },
+    {
+      "name": "Left hood latch assembly with sensor",
+      "applicability": "Polestar 2 from 2021. Left hood lock with sensor. US 2024 switch arrangement and latch revision unverified.",
+      "references": [
+        {"type": "oe", "number": "31688337", "status": "candidate", "sources": ["unit_hood_latch_l_al"]}
+      ]
+    },
+    {
+      "name": "Right hood latch assembly",
+      "applicability": "2022 Polestar 2 donor, listed from 2021. Right hood lock only. Sensor provision and US 2024 revision unverified.",
+      "references": [
+        {"type": "oe", "number": "31688338", "status": "candidate", "sources": ["unit_hood_latch_r_al"]}
+      ]
+    },
+    {
+      "name": "Left front door lock actuator assembly",
+      "applicability": "2024 Norwegian 310 kW donor and 2022 Polestar 2 take-off with cable. Complete front left lock only. US locking option and cable contents unverified.",
+      "references": [
+        {"type": "oe", "number": "31349890", "status": "candidate", "sources": ["unit_lock_fl_al", "unit_lock_fl_no"]}
+      ]
+    },
+    {
+      "name": "Right front door lock actuator assembly",
+      "applicability": "2024 Norwegian 310 kW donor and 2022 Polestar 2 take-off with cable. Complete front right lock only. US locking option and cable contents unverified.",
+      "references": [
+        {"type": "oe", "number": "31349891", "status": "candidate", "sources": ["unit_lock_fr_al", "unit_lock_fr_no"]}
+      ]
+    },
+    {
+      "name": "Left power liftback drive unit",
+      "applicability": "2022 Polestar 2 take-off with electric liftback. Left drive assembly. SKANDIX lists a chassis restriction and an earlier revision condition. US 2024 version unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31690370", "status": "candidate", "sources": ["unit_hatch_l_al", "unit_hatch_l_sk"]},
+        {"type": "manufacturer", "number": "31689669", "status": "candidate", "sources": ["unit_hatch_l_al_2", "unit_hatch_l_sk"]}
+      ]
+    },
+    {
+      "name": "Right power liftback drive unit",
+      "applicability": "2024 US seller and 2022 Polestar 2 take-off with electric liftback. Right drive assembly. Chassis and revision restrictions apply. US 2024 configuration unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31690371", "status": "candidate", "sources": ["unit_hatch_r_al", "unit_hatch_r_al_2", "unit_hatch_r_sk"]},
+        {"type": "manufacturer", "number": "31689670", "status": "candidate", "sources": ["unit_hatch_r_pm", "unit_hatch_r_al_2", "unit_hatch_r_sk"]}
+      ]
+    },
+    {
+      "name": "Liftback close and lock switch assembly",
+      "applicability": "Polestar 2 from 2021. Combined switch for an electric liftback. The US 2024 manual describes the control options. Switch version and equipment codes unconfirmed.",
+      "references": [
+        {"type": "oe", "number": "31674801", "status": "candidate", "sources": ["unit_close_ctrl_al", "unit_usliftback_ps"]}
+      ]
+    },
+    {
+      "name": "All-weather cargo mat with bumper protector",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Separate from the carpeted cargo floor.",
+      "references": [
+        {"type": "oe", "number": "32261229", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Retractable tow hitch",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Hitch only. No module, bracket or control number implied.",
+      "references": [
+        {"type": "oe", "number": "32207227", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Trailer module for retractable hitch",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Accessory listing only. No interchange with other trailer modules established.",
+      "references": [
+        {"type": "oe", "number": "31454603", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Trailer module bracket",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Bracket for the optional hitch module.",
+      "references": [
+        {"type": "oe", "number": "31650476", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Towbar switch panel",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Control panel for the optional hitch.",
+      "references": [
+        {"type": "oe", "number": "31399328", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Tow ball storage bag",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. Bag only.",
+      "references": [
+        {"type": "oe", "number": "32296756", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Replacement charging cable",
+      "applicability": "Optional Polestar 2 accessory in the September 2023 US and Canadian bulletin. North American cable only. Confirm connector and cable specifications.",
+      "references": [
+        {"type": "oe", "number": "32324382", "status": "known", "sources": ["extrasUS"]}
+      ]
+    },
+    {
+      "name": "Onboard charger (OBC)",
+      "applicability": "US and Canada MY24 type 534, structure weeks 202317–202417. Spare module listed with board 32324662. Confirm hardware revision. The two numbers identify different items.",
+      "references": [
+        {"type": "oe", "number": "32324575", "status": "known", "sources": ["obc24"]}
+      ]
+    },
+    {
+      "name": "Onboard charger (OBC) circuit board",
+      "applicability": "US and Canada MY24 type 534, structure weeks 202317–202417. Board ID associated with OBC hardware 32324575. No separate service part or interchange confirmed.",
+      "references": [
+        {"type": "hardware", "number": "32324662", "status": "known", "sources": ["obc24"]}
+      ]
+    },
+    {
+      "name": "High to low voltage DC/DC converter (HLCM)",
+      "applicability": "US and Canada MY24 type 534, structure weeks 202317–202417. Spare module listed with board 32361036. Confirm hardware revision. The two numbers identify different items.",
+      "references": [
+        {"type": "oe", "number": "32361035", "status": "known", "sources": ["obc24"]}
+      ]
+    },
+    {
+      "name": "High to low voltage DC/DC converter (HLCM) circuit board",
+      "applicability": "US and Canada MY24 type 534, structure weeks 202317–202417. Board ID associated with HLCM hardware 32361035. No separate service part or interchange confirmed.",
+      "references": [
+        {"type": "hardware", "number": "32361036", "status": "known", "sources": ["obc24"]}
+      ]
+    },
+    {
+      "name": "Telematics and connectivity antenna module (TCAM)",
+      "applicability": "Hardware identifiers for type 534 in a US and Canadian Digital Key journal covering MY21 onward. Each identifies a distinct variant. Check the actual module. No interchange or orderable replacement established.",
+      "references": [
+        {"type": "hardware", "number": "32319557", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32319561", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32319562", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32319774", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32319775", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32319776", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32334072", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32334155", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32334156", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32364072", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32364074", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32364076", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32364078", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32364082", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32364084", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32387158", "status": "known", "sources": ["tcam24"]},
+        {"type": "hardware", "number": "32387159", "status": "known", "sources": ["tcam24"]}
+      ]
+    },
+    {
+      "name": "Towbar trailer module (TRM) · 32386674",
+      "applicability": "Optional hitch equipment on type 534 in the US and Canada from MY21. Module paired with board 32386672 in the journal. Check installed equipment. No interchange established.",
+      "references": [
+        {"type": "oe", "number": "32386674", "status": "known", "sources": ["trm24"]}
+      ]
+    },
+    {
+      "name": "Trailer module (TRM) board for 32386674",
+      "applicability": "Optional hitch equipment on type 534 in the US and Canada from MY21. Board ID for module 32386674 only. No separate service part confirmed.",
+      "references": [
+        {"type": "hardware", "number": "32386672", "status": "known", "sources": ["trm24"]}
+      ]
+    },
+    {
+      "name": "Towbar trailer module (TRM) · 32386675",
+      "applicability": "Optional hitch equipment on type 534 in the US and Canada from MY21. Module paired with board 32386673 in the journal. Check installed equipment. No interchange established.",
+      "references": [
+        {"type": "oe", "number": "32386675", "status": "known", "sources": ["trm24"]}
+      ]
+    },
+    {
+      "name": "Trailer module (TRM) board for 32386675",
+      "applicability": "Optional hitch equipment on type 534 in the US and Canada from MY21. Board ID for module 32386675 only. No separate service part confirmed.",
+      "references": [
+        {"type": "hardware", "number": "32386673", "status": "known", "sources": ["trm24"]}
+      ]
+    },
+    {
+      "name": "Towbar trailer module (TRM) · 32369968",
+      "applicability": "Optional hitch equipment on type 534 in the US and Canada from MY21. Module paired with board 32369969 in the journal. Check installed equipment. No interchange established.",
+      "references": [
+        {"type": "oe", "number": "32369968", "status": "known", "sources": ["trm24"]}
+      ]
+    },
+    {
+      "name": "Trailer module (TRM) board for 32369968",
+      "applicability": "Optional hitch equipment on type 534 in the US and Canada from MY21. Board ID for module 32369968 only. No separate service part confirmed.",
+      "references": [
+        {"type": "hardware", "number": "32369969", "status": "known", "sources": ["trm24"]}
+      ]
+    },
+    {
+      "name": "Towbar trailer module (TRM) · 32369970",
+      "applicability": "Optional hitch equipment on type 534 in the US and Canada from MY21. Module paired with board 32369971 in the journal. Check installed equipment. No interchange established.",
+      "references": [
+        {"type": "oe", "number": "32369970", "status": "known", "sources": ["trm24"]}
+      ]
+    },
+    {
+      "name": "Trailer module (TRM) board for 32369970",
+      "applicability": "Optional hitch equipment on type 534 in the US and Canada from MY21. Board ID for module 32369970 only. No separate service part confirmed.",
+      "references": [
+        {"type": "hardware", "number": "32369971", "status": "known", "sources": ["trm24"]}
+      ]
+    },
+    {
+      "name": "Rear driveshaft · left",
+      "applicability": "Complete left halfshaft. US and Canada type 534 MY24–25, plant 19, engines FD, FE, FF or FG, structure weeks 202335–202433. Service reference only. Confirm the vehicle code and build range.",
+      "references": [
+        {"type": "oe", "number": "36013414", "status": "known", "sources": ["halfshaft24"]}
+      ]
+    },
+    {
+      "name": "Rear driveshaft · right",
+      "applicability": "Complete right halfshaft. US and Canada type 534 MY24–25, plant 19, engines FD, FE, FF or FG, structure weeks 202335–202433. Service reference only. Confirm the vehicle code and build range.",
+      "references": [
+        {"type": "oe", "number": "36013415", "status": "known", "sources": ["halfshaft24"]}
+      ]
+    },
+    {
+      "name": "Driver seat inboard far-side airbag module",
+      "applicability": "US campaign RP1044 covers seven MY24 Polestar 2 vehicles. Campaign module in the driver’s front seat only. Applicability must be checked by Polestar.",
+      "references": [
+        {"type": "oe", "number": "32403043", "status": "known", "sources": ["rp1044"]}
+      ]
+    },
+    {
+      "name": "Driver seat far-side airbag clamp",
+      "applicability": "US campaign RP1044 covers seven MY24 Polestar 2 vehicles. Campaign clamp for the driver’s inboard airbag only. Applicability must be checked by Polestar.",
+      "references": [
+        {"type": "oe", "number": "95722", "status": "known", "sources": ["rp1044"]}
       ]
     }
   ]

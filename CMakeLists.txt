@@ -45,6 +45,9 @@ add_library(p2core STATIC
 target_include_directories(p2core PUBLIC include)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS config/part-numbers.json)
 file(READ config/part-numbers.json P2_REFERENCES)
+# A single raw literal would exceed the standard C++ string length limit.
+# Keep each JSON line in its own array element, including the final empty line.
+string(REPLACE "\n" ")catalogue\",\n        R\"catalogue(" P2_REFERENCES "${P2_REFERENCES}")
 configure_file(src/part-numbers.hpp.in part-numbers.hpp @ONLY)
 set_source_files_properties(src/catalogue.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(p2core PUBLIC manifold nlohmann_json::nlohmann_json ZLIB::ZLIB)

@@ -1,0 +1,482 @@
+[
+  {
+    "part": "hood:1",
+    "page": 7,
+    "id": "EF01_2",
+    "note": "ER01 supplies rear tunnel USB on the V331 branch. Separate from CF87. (p. 117)"
+  },
+  {
+    "part": "hood:4",
+    "page": 7,
+    "id": "EF04_2",
+    "note": "ER01 also serves the optional cargo outlet under REAR_12V. (p. 117)"
+  },
+  {
+    "part": "hood:5",
+    "page": 7,
+    "id": "EF05_2",
+    "note": "The BEV drawing uses ECM for this ER02 motor control feed. EF26 is separate. (p. 80)"
+  },
+  {
+    "part": "hood:6",
+    "page": 7,
+    "id": "EF06_2",
+    "note": "BEV shutoff valve group under ER02. Some valves depend on the heat pump. (p. 102)"
+  },
+  {
+    "part": "hood:7",
+    "page": 7,
+    "id": "EF07_2",
+    "note": "ER02 supplies the battery cooling valve. The pump is shown separately at EF49. (p. 85)"
+  },
+  {
+    "part": "hood:8",
+    "page": 7,
+    "id": "EF08_2",
+    "note": "The broad ER02 label resolves to V331 shutter modules under ACTGR. (p. 80)"
+  },
+  {
+    "part": "hood:12",
+    "page": 7,
+    "id": "EF12_2",
+    "note": "Right headlamp unit on ER03. Distinct from the EF56 relay feed. (p. 127)"
+  },
+  {
+    "part": "hood:13",
+    "page": 7,
+    "id": "EF13_2",
+    "note": "Left headlamp unit on ER03. Distinct from the EF55 relay feed. (p. 127)"
+  },
+  {
+    "part": "hood:14",
+    "page": 7,
+    "id": "EF14_2",
+    "note": "SRS and occupant sensing share the label. Sensor variants differ by equipment. (pp. 72, 77)"
+  },
+  {
+    "part": "hood:15",
+    "page": 7,
+    "id": "EF15_2",
+    "note": "ER03 supplies the accelerator sensor on the LHD BEV branch. (p. 80)"
+  },
+  {
+    "part": "hood:16",
+    "page": 7,
+    "id": "EF16_2",
+    "note": "ER03 switched electronics supply. The relay sheet does not resolve every manual load. (pp. 9, 70)"
+  },
+  {
+    "part": "hood:17",
+    "page": 7,
+    "id": "EF17_2",
+    "note": "ER03 feeds the BEV exterior sound module under ESM_3. Horns use EF29. (p. 133)"
+  },
+  {
+    "part": "hood:19",
+    "page": 7,
+    "id": "EF19_2",
+    "note": "ER03 feeds the V331 rear body lamps. CF12 serves a separate relay path. (p. 129)"
+  },
+  {
+    "part": "hood:20",
+    "page": 7,
+    "id": "EF20_2",
+    "note": "EJB relay coil supply. The relay sheet shows control context only. (p. 9)"
+  },
+  {
+    "part": "hood:22",
+    "page": 7,
+    "id": "EF22_2",
+    "note": "The LHD BEV branch identifies the brake pedal sensor alongside rear lighting. (p. 129)"
+  },
+  {
+    "part": "hood:23",
+    "page": 7,
+    "id": "EF23_2",
+    "note": "VCU1 supply B. Glove CF16 is the separate A supply. (p. 70)"
+  },
+  {
+    "part": "hood:24",
+    "page": 7,
+    "id": "EF24_2",
+    "note": "Low-voltage battery control supply on the BEV sheet. No traction fuse mapping. (p. 51)"
+  },
+  {
+    "part": "hood:26",
+    "page": 7,
+    "id": "EF26_2",
+    "note": "Separate ECM supply from the EJB bus. The motor control label also occurs at EF05. (p. 80)"
+  },
+  {
+    "part": "hood:27",
+    "page": 7,
+    "id": "EF27_2",
+    "note": "Both V331 charger variants mark this low-voltage fuse 5 A. Inlet version unresolved. (pp. 57, 58)"
+  },
+  {
+    "part": "hood:28",
+    "page": 7,
+    "id": "EF28_2",
+    "note": "Front inverter control supply on the AWD branch. Other drive variants differ. (p. 51)"
+  },
+  {
+    "part": "hood:29",
+    "page": 7,
+    "id": "EF29",
+    "note": "The horn fuse is drawn ahead of ER06. Distinct from exterior sound. (pp. 9, 133)"
+  },
+  {
+    "part": "hood:30",
+    "page": 7,
+    "id": "EF30_2",
+    "note": "Battery-backed siren on the LHD alarm branch. Alarm equipment is conditional. (p. 111)"
+  },
+  {
+    "part": "hood:31",
+    "page": 7,
+    "id": "EF31_2",
+    "note": "Front wiper module supply. V316 rear wiper branches do not apply. (p. 131)"
+  },
+  {
+    "part": "hood:35",
+    "page": 7,
+    "id": "EF35_2",
+    "note": "Brake controller supply. The separate battery box feed is outside the US slot list. (p. 67)"
+  },
+  {
+    "part": "hood:38",
+    "page": 7,
+    "id": "EF38_2",
+    "note": "Shared LED feed ahead of ER09. EF55 and EF56 remain distinct. (p. 127)"
+  },
+  {
+    "part": "hood:41",
+    "page": 7,
+    "id": "EF41_2",
+    "note": "One of two trailer module feeds. The towbar option is unconfirmed. (pp. 43, 44)"
+  },
+  {
+    "part": "hood:42",
+    "page": 7,
+    "id": "EF42_2",
+    "note": "Separate trailer module supply alongside EF41. The towbar option is unconfirmed. (pp. 43, 44)"
+  },
+  {
+    "part": "hood:46",
+    "page": 7,
+    "id": "EF46_2",
+    "note": "Heat pump valve group including a condenser bypass. Manual names the condenser. (p. 102)"
+  },
+  {
+    "part": "hood:47",
+    "page": 7,
+    "id": "EF47_2",
+    "note": "Climate controls and a conditional monitoring branch. Heater coverage is unclear. (pp. 16, 102)"
+  },
+  {
+    "part": "hood:48",
+    "page": 7,
+    "id": "EF48_2",
+    "note": "Shared low-voltage control branch for battery management and inverters on AWD. (p. 51)"
+  },
+  {
+    "part": "hood:49",
+    "page": 7,
+    "id": "EF49_2",
+    "note": "BEV battery coolant pump on ER04. The valve has a separate EF07 branch. (p. 85)"
+  },
+  {
+    "part": "hood:50",
+    "page": 7,
+    "id": "EF50_2",
+    "note": "BEV drivetrain coolant pump on ER04. Distinct from the battery coolant pump. (p. 85)"
+  },
+  {
+    "part": "hood:55",
+    "page": 7,
+    "id": "EF55_2",
+    "note": "Left LED branch from ER09. EF55_1 is the other label for this fuse. (p. 127)"
+  },
+  {
+    "part": "hood:56",
+    "page": 7,
+    "id": "EF56_2",
+    "note": "Right LED branch from ER09. EF56_1 is the other label for this fuse. (p. 127)"
+  },
+  {
+    "part": "glove:1",
+    "page": 5,
+    "id": "CF01_2",
+    "note": "External amplifier on the BEV audio branch. Audio variant remains conditional. (p. 118)"
+  },
+  {
+    "part": "glove:2",
+    "page": 5,
+    "id": "CF02_2",
+    "note": "Central electronics supply A. The drawing confirms the module feed only. (p. 15)"
+  },
+  {
+    "part": "glove:3",
+    "page": 5,
+    "id": "CF03_2",
+    "note": "Central electronics supply B. The drawing confirms the module feed only. (p. 15)"
+  },
+  {
+    "part": "glove:4",
+    "page": 5,
+    "id": "CF04_2",
+    "note": "Front blower electronics. The ground drawing separates LHD and RHD. (p. 101)"
+  },
+  {
+    "part": "glove:5",
+    "page": 5,
+    "id": "CF05_2",
+    "note": "Power tailgate module on a V331 TAILOPEN branch. Equipment dependent. (p. 116)"
+  },
+  {
+    "part": "glove:6",
+    "page": 5,
+    "id": "CF06_2",
+    "note": "Driver seat feed. Left for the specified LHD layout. Seat harness variants differ. (p. 104)"
+  },
+  {
+    "part": "glove:7",
+    "page": 5,
+    "id": "CF07_2",
+    "note": "Passenger seat feed. Right for the specified LHD layout. Seat harness variants differ. (p. 104)"
+  },
+  {
+    "part": "glove:9",
+    "page": 5,
+    "id": "CF09_2",
+    "note": "Right rear door module. Door switch examples indicate location only. (p. 109)"
+  },
+  {
+    "part": "glove:10",
+    "page": 5,
+    "id": "CF10_2",
+    "note": "Left rear door module. Door switch examples indicate location only. (p. 110)"
+  },
+  {
+    "part": "glove:11",
+    "page": 5,
+    "id": "CF11_2",
+    "note": "Left front door module. Door switch examples indicate location only. (p. 110)"
+  },
+  {
+    "part": "glove:12",
+    "page": 5,
+    "id": "CF12_2",
+    "note": "V331 rear lighting through CR15. A separate ER03 body lamp supply uses EF19. (p. 129)"
+  },
+  {
+    "part": "glove:13",
+    "page": 5,
+    "id": "CF13_2",
+    "note": "Right front door module. Door switch examples indicate location only. (p. 108)"
+  },
+  {
+    "part": "glove:14",
+    "page": 5,
+    "id": "CF14_2",
+    "note": "Rear seat heating module under RSHEAT. Optional equipment. (p. 105)"
+  },
+  {
+    "part": "glove:15",
+    "page": 5,
+    "id": "CF15_2",
+    "note": "BEV rear inverter and ASDM branches. The alternate box uses a different slot. (pp. 51, 95)"
+  },
+  {
+    "part": "glove:16",
+    "page": 5,
+    "id": "CF16_2",
+    "note": "VCU1 supply A. Hood EF23 is the separate B supply. (p. 70)"
+  },
+  {
+    "part": "glove:17",
+    "page": 5,
+    "id": "CF17_2",
+    "note": "Sun sensor shown. The toll equipment branch is market dependent. (pp. 102, 125)"
+  },
+  {
+    "part": "glove:19",
+    "page": 5,
+    "id": "CF19_2",
+    "note": "Climate controller on the BEV branch. Separate front blower supply at CF04. (p. 101)"
+  },
+  {
+    "part": "glove:20",
+    "page": 5,
+    "id": "CF20_2",
+    "note": "Cabin movement sensor shown. The manual treats this equipment as optional. (p. 111)"
+  },
+  {
+    "part": "glove:21",
+    "page": 5,
+    "id": "CF21_2",
+    "note": "Driver information module on the BEV instrument display branch. (p. 94)"
+  },
+  {
+    "part": "glove:22",
+    "page": 5,
+    "id": "CF22_2",
+    "note": "V331 console switch module supply. Individual keys are illustrative. (p. 101)"
+  },
+  {
+    "part": "glove:23",
+    "page": 5,
+    "id": "CF23_2",
+    "note": "Steering wheel module supply. Heating uses the separate CF53 feed. (p. 69)"
+  },
+  {
+    "part": "glove:24",
+    "page": 5,
+    "id": "CF24_2",
+    "note": "V331 selector supply. The selector wake branch appears separately at CF81. (p. 90)"
+  },
+  {
+    "part": "glove:25",
+    "page": 5,
+    "id": "CF25_2",
+    "note": "BEV center display supply. The head unit has a separate CF30 feed. (p. 120)"
+  },
+  {
+    "part": "glove:26",
+    "page": 5,
+    "id": "CF26_2",
+    "note": "The BEV sheet names a gateway. Manual connectivity terms are broader. (p. 120)"
+  },
+  {
+    "part": "glove:27",
+    "page": 5,
+    "id": "CF27_2",
+    "note": "TCAM on the BEV connectivity branch. Equipment depends on the telematics variant. (p. 121)"
+  },
+  {
+    "part": "glove:28",
+    "page": 5,
+    "id": "CF28_2",
+    "note": "CJB relay coil supply. The relay sheet shows control context only. (p. 9)"
+  },
+  {
+    "part": "glove:29",
+    "page": 5,
+    "id": "CF29_2",
+    "note": "V331 foot detection and phone key branches depend on optional equipment. (pp. 112, 116)"
+  },
+  {
+    "part": "glove:30",
+    "page": 5,
+    "id": "CF30_2",
+    "note": "Infotainment head unit supply. Separate from CF25 display and CF01 amplifier. (p. 120)"
+  },
+  {
+    "part": "glove:31",
+    "page": 5,
+    "id": "CF31_2",
+    "note": "BEV diagnostic socket supply. Ground references vary by steering side. (p. 16)"
+  },
+  {
+    "part": "glove:40",
+    "page": 5,
+    "id": "CF40",
+    "note": "Rear window heat via CR01. The BEV fuse label is on page 5. (p. 132)"
+  },
+  {
+    "part": "glove:41",
+    "page": 5,
+    "id": "CF41_2",
+    "note": "Left restraint module feed on the ERR equipment branch. (p. 79)"
+  },
+  {
+    "part": "glove:42",
+    "page": 5,
+    "id": "CF42_2",
+    "note": "Right restraint module feed on the ERR equipment branch. (p. 79)"
+  },
+  {
+    "part": "glove:52",
+    "page": 5,
+    "id": "CF52_2",
+    "note": "CR04 supplies the cabin coolant pump. Its branch return is incomplete. (p. 106)"
+  },
+  {
+    "part": "glove:53",
+    "page": 5,
+    "id": "CF53_2",
+    "note": "Optional steering wheel heat via CR04. Separate from CF23. (pp. 69, 107)"
+  },
+  {
+    "part": "glove:54",
+    "page": 5,
+    "id": "CF54_2",
+    "note": "APMS air particle sensor via CR04. Equipment dependent. (p. 102)"
+  },
+  {
+    "part": "glove:55",
+    "page": 5,
+    "id": "CF55",
+    "note": "CR06 headlamp washer feed. Pump branches show V316 and V317, with no V331 match. (p. 131)"
+  },
+  {
+    "part": "glove:56",
+    "page": 5,
+    "id": "CF56",
+    "note": "V331 shows a front washer. The combined front and rear pump is tagged V316. (p. 131)"
+  },
+  {
+    "part": "glove:64",
+    "page": 5,
+    "id": "CF64_2",
+    "note": "V331 blind spot modules on the conditional BLISCTA branch. (p. 98)"
+  },
+  {
+    "part": "glove:67",
+    "page": 5,
+    "id": "CF67_2",
+    "note": "BEV front radar via CR10. The alternate box shows a different position. (p. 73)"
+  },
+  {
+    "part": "glove:70",
+    "page": 5,
+    "id": "CF70_2",
+    "note": "Special vehicle provision in the drawing. US manual names Special Edition. Fit unresolved."
+  },
+  {
+    "part": "glove:71",
+    "page": 5,
+    "id": "CF71_2",
+    "note": "SRS controller feed under CR10. Distinct from the EF14 feed. (p. 77)"
+  },
+  {
+    "part": "glove:81",
+    "page": 5,
+    "id": "CF81_2",
+    "note": "Overhead console, selector wake and V331 parking module. SRS indicator unresolved. (pp. 90, 99, 134)"
+  },
+  {
+    "part": "glove:83",
+    "page": 5,
+    "id": "CF83_2",
+    "note": "Label sits off the page 5 bus. Branch sheets show CR11 lighting and sensor feeds. (pp. 102, 125, 126, 134, 137)"
+  },
+  {
+    "part": "glove:84",
+    "page": 5,
+    "id": "CF84_2",
+    "note": "Wireless phone charging on the V331 INCHARGE branch. Mat is illustrative. (p. 117)"
+  },
+  {
+    "part": "glove:85",
+    "page": 5,
+    "id": "CF85_2",
+    "note": "FLC2 uses the roof harness. The bumper parking camera is a different device. (pp. 73, 99)"
+  },
+  {
+    "part": "glove:87",
+    "page": 5,
+    "id": "CF87_2",
+    "note": "V331 USB hub on CR11. Separate from the rear tunnel USB supply at EF01. (p. 120)"
+  }
+]

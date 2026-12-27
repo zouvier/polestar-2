@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #13](https://github.com/zouvier/polestar-2/pull/13)
+
+Parts now has a Wiring tab. Search by name, device number or drawing page, then jump between a part in the car and its electrical drawing. Fuse details also link to the relevant pages.
+
+### Added
+
+- Search 58 system drawings and two power distribution sheets. Return to your place in the list after inspecting a model part.
+- Connect 80 listed fuse positions to their source pages. Keep the other 43 positions visible without assigning a function.
+
+### Checks and limits
+
+- Checked 223 device references against Polestar Service Journal 1001860P. Tested both directions on desktop and phone in the streamed and offline viewers.
+- The interim drawings cover multiple configurations. An assembly link shows the surrounding equipment. It cannot establish the fitted option, connector, pinout or cable route on an individual car.
+
 ## 2026-12-27 · [PR #12](https://github.com/zouvier/polestar-2/pull/12)
 
 The black trim now lines up with the door openings. The outer tail lamps sit against a continuous dark border, and the power labels stay legible in the first view.

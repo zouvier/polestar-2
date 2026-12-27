@@ -68,7 +68,7 @@
     },
     {
       "box": "hood", "slot": 19, "system": "lighting", "function": "Rear lighting", "amps": 10, "type": "Micro",
-      "examples": ["tail-lamps-liftback-light-bar"]
+      "examples": []
     },
     {
       "box": "hood", "slot": 20, "system": "power", "function": "Internal relay coils", "amps": 5, "type": "Micro",
@@ -300,7 +300,7 @@
     },
     {
       "box": "glove", "slot": 56, "system": "glass", "function": "Windshield and rear window washers", "amps": 25, "type": "MCase",
-      "examples": ["cowl-hardware-wiper-washer-jet-l", "cowl-hardware-wiper-washer-jet-r"]
+      "examples": []
     },
     {
       "box": "glove", "slot": 64, "system": "safety", "function": "Blind spot information (BLIS)", "amps": 5, "type": "Micro",
@@ -332,7 +332,7 @@
     },
     {
       "box": "glove", "slot": 85, "system": "safety", "function": "Front camera", "amps": 5, "type": "Micro",
-      "examples": ["smartzone-front-camera-case"]
+      "examples": []
     },
     {
       "box": "glove", "slot": 87, "system": "power", "function": "USB port", "amps": 5, "type": "Micro",

@@ -19,6 +19,12 @@ The [updated covers](PILLARS.md) preserve all 5,380 stock component IDs. The reb
 
 Newly generated GLB and 3MF files carry a short [model-use notice](MODEL-USE.txt) and project URL. Import or re-export tools can discard metadata. The original release files below remain unchanged.
 
+## Wiring lookup
+
+The [drawing list](../config/wiring.json) uses PDF page numbers for links and preserves printed sheet numbers for search. The [fuse cross-reference](../config/fuse-links.json) lists the two distribution diagrams separately. The US manual remains the source for ratings. A device can appear on several drawings. A 3D link may identify a component or its larger assembly. See [SJ 1001860P, p. 1](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=1) for the limits of the interim diagrams.
+
+Run `node --test viewer/*.test.mjs` and `node viewer/wiring-check.mjs http://127.0.0.1:8000/ review-model` against a local build. For the standalone viewer, replace the URL with the file URL of `Open model.html`. The browser checks verify PDF targets, search, selection and return navigation. They do not validate installed wiring, pinouts or repair procedures.
+
 ## v2.0.0 stock assembly
 
 The stock GLB has 5,380 separate meshes and 23,452,108 triangles. Its SHA-256 digest is `ab5713b8bb25804f03aed2833384660015b87efc712db42a96cae1695e430acf`. The [reference pack](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-reference.zip) includes the following records.

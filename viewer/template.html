@@ -60,9 +60,11 @@
       <button id="sectionFlag" hidden></button><button id="compareFlag" hidden>Overlay ×</button>
     </div>
     <details id="roadmap">
-      <summary>Coming next <span>Electrical mapping</span></summary>
-      <p>The US 2024 guide to 12 V fuses is in Parts. Next up are wiring harnesses, the high-voltage layout, charging, motors and sensors.</p>
-      <p>More verified part numbers, mechanical, interior and exterior refinements, interactive diagrams and more customization and export options are also planned.</p>
+      <summary>Coming next <span>Harness routing</span></summary>
+      <p>You can now look up 12 V fuses and wiring diagrams for charging, motors, sensors and more. Search by device ID, part name or PDF page.</p>
+      <button id="roadmapWiring" data-icon="next">Find wiring diagrams in Parts</button>
+      <p>Harness routing and the high-voltage layout still need verification.</p>
+      <p>We’re adding part numbers and refining the body and cabin.</p>
     </details>
     <details id="changes">
       <summary>What's changed</summary>
@@ -108,6 +110,19 @@
       </section>
       <section id="partsPanel" hidden>
         <div id="listBox">
+          <div id="wiringPanel" role="region" aria-label="Wiring diagrams" hidden>
+            <div id="findWiring">
+              <button id="wiringBack" data-icon="back" aria-label="Back to Parts">Back</button>
+              <label class="search"><span data-icon="search"></span><input type="search" id="wiringQuery" placeholder="Page, device, ID or part" aria-label="Search wiring by PDF page, device, abbreviation, ID or model part" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <div class="split">
+              <div><h3>Wiring</h3><small id="wiringCount" role="status"></small></div>
+              <select id="wiringSystem" aria-label="Wiring subsystem"><option value="">All systems</option></select>
+              <button id="wiringClear" class="link" aria-label="Clear wiring filters" hidden>Clear</button>
+            </div>
+            <small id="wiringScope">US/Canada MY24 · Interim CMA diagrams span variants. Equipment and routing unverified.</small>
+            <div id="wiringResults"></div>
+          </div>
           <div id="findParts">
             <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Name, number or ID" aria-label="Find parts by name, number, assembly or ID, or search 12 V battery and fuse references" autocomplete="off" spellcheck="false"></label>
             <button id="filtersButton" data-icon="filter" aria-expanded="false" aria-controls="refFilters">Filters</button>
@@ -141,6 +156,7 @@
               <div id="partShortcuts">
                 <button id="findKits">Kits &amp; units <b></b></button>
                 <button id="findFuses" aria-label="Electrical · 12 V battery and fuses">12 V fuses <b></b></button>
+                <button id="wiringShortcut" aria-label="Wiring diagrams">Wiring <b></b></button>
               </div>
             </div>
             <div id="categoryGuide" hidden>
@@ -169,6 +185,7 @@
               <div class="row partTabs" role="group" aria-label="US 2024 electrical references">
                 <button id="allFuses">12 V fuses</button>
                 <button id="auxBattery">12 V battery</button>
+                <button id="powerWiring">Wiring</button>
               </div>
               <div class="row" id="fuseScope" hidden>
                 <select id="fuseBox" aria-label="Fuse box">
@@ -228,6 +245,7 @@
           <small id="resolution" hidden>Full-detail selection · simplified surroundings</small>
           <div id="partReferences" class="references"></div>
           <div class="idrow"><code id="partId"></code><button class="icon" id="copyId" aria-label="Copy component ID" data-icon="copy"></button></div>
+          <div id="partWiring"></div>
           <details id="partFuses" hidden>
             <summary>12 V fuse references · Visual context only</summary>
             <div></div>

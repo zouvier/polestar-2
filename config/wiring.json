@@ -1,0 +1,2567 @@
+[
+  {
+    "page": 17,
+    "title": "Brake CAN and axle inverters",
+    "parts": [
+      "bulkhead-fittings-brake-unit-control-case",
+      "drivetrain-front-drive-electronics-case",
+      "drivetrain-rear-drive-electronics-case"
+    ],
+    "devices": [
+      {
+        "id": "4/17",
+        "label": "Brake controller (BCM2)",
+        "relationship": "group",
+        "parts": [
+          "bulkhead-fittings-brake-unit-control-case"
+        ]
+      },
+      {
+        "id": "4/378",
+        "label": "Front axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-front-drive-electronics-case"
+        ]
+      },
+      {
+        "id": "4/584",
+        "label": "Rear axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-rear-drive-electronics-case"
+        ]
+      }
+    ],
+    "note": "Use the BEV AWD branch. The three cases illustrate their assemblies only.",
+    "printed": "16/146"
+  },
+  {
+    "page": 18,
+    "title": "Headlamp CAN",
+    "parts": [
+      "headlights-headlamp-cover-l",
+      "headlights-lower-lamp-housing-l",
+      "headlights-headlamp-cover-r",
+      "headlights-lower-lamp-housing-r"
+    ],
+    "devices": [
+      {
+        "id": "10/1",
+        "label": "Left headlamp",
+        "relationship": "group",
+        "parts": [
+          "headlights-headlamp-cover-l",
+          "headlights-lower-lamp-housing-l"
+        ]
+      },
+      {
+        "id": "10/2",
+        "label": "Right headlamp",
+        "relationship": "group",
+        "parts": [
+          "headlights-headlamp-cover-r",
+          "headlights-lower-lamp-housing-r"
+        ]
+      },
+      {
+        "id": "4/56",
+        "label": "Central electronics (CEM)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "The BEV and V317 lines share this sheet. Lens and housing selections represent complete lamps.",
+    "printed": "18/146"
+  },
+  {
+    "page": 19,
+    "title": "Front doors on body CAN",
+    "parts": [
+      "window-lifts-front-door-lift-motor-drive-l",
+      "window-lifts-front-door-lift-motor-drive-r"
+    ],
+    "devices": [
+      {
+        "id": "4/213",
+        "label": "Left front door module",
+        "relationship": "group",
+        "parts": [
+          "window-lifts-front-door-lift-motor-drive-l"
+        ]
+      },
+      {
+        "id": "4/214",
+        "label": "Right front door module",
+        "relationship": "group",
+        "parts": [
+          "window-lifts-front-door-lift-motor-drive-r"
+        ]
+      },
+      {
+        "id": "4/56",
+        "label": "Central electronics (CEM)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Shared body network. Lift drives stand for front door modules, which contain motor symbols on pages 113 and 114.",
+    "printed": "17/146"
+  },
+  {
+    "page": 23,
+    "title": "Traction battery on front CAN",
+    "parts": [
+      "battery-battery-tray"
+    ],
+    "devices": [
+      {
+        "id": "1/4.2",
+        "label": "Traction battery",
+        "relationship": "group",
+        "parts": [
+          "battery-battery-tray"
+        ]
+      },
+      {
+        "id": "4/338",
+        "label": "Vehicle computer (VCU1)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the lower BEV circuit. The tray locates the traction pack as a whole.",
+    "printed": "22/146"
+  },
+  {
+    "page": 24,
+    "title": "Front inverter CAN",
+    "parts": [
+      "drivetrain-front-drive-electronics-case"
+    ],
+    "devices": [
+      {
+        "id": "4/378",
+        "label": "Front axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-front-drive-electronics-case"
+        ]
+      },
+      {
+        "id": "4/338",
+        "label": "Vehicle computer (VCU1)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "The AWD inverter and rear-drive converter are alternatives. Only the front electronics case is selected.",
+    "printed": "23/146"
+  },
+  {
+    "page": 25,
+    "title": "Forward radar CAN",
+    "parts": [
+      "smartzone-front-radar-case",
+      "smartzone-front-radar-face"
+    ],
+    "devices": [
+      {
+        "id": "4/291",
+        "label": "Forward radar",
+        "relationship": "group",
+        "parts": [
+          "smartzone-front-radar-case",
+          "smartzone-front-radar-face"
+        ]
+      },
+      {
+        "id": "4/184",
+        "label": "Active safety controller",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "The ARGUS branch includes BEVs. Radar selections exclude the separate bumper camera.",
+    "printed": "24/146"
+  },
+  {
+    "page": 26,
+    "title": "Steering assist and selector on CAN",
+    "parts": [
+      "suspension-front-rack-assist-barrel",
+      "suspension-front-steering-rack",
+      "centre-console-selector-housing",
+      "centre-console-hollow-gear-selector"
+    ],
+    "devices": [
+      {
+        "id": "6/163",
+        "label": "Electric steering assist",
+        "relationship": "group",
+        "parts": [
+          "suspension-front-rack-assist-barrel",
+          "suspension-front-steering-rack"
+        ]
+      },
+      {
+        "id": "4/197",
+        "label": "Electronic gear selector",
+        "relationship": "group",
+        "parts": [
+          "centre-console-selector-housing",
+          "centre-console-hollow-gear-selector"
+        ]
+      },
+      {
+        "id": "4/338",
+        "label": "Vehicle computer (VCU1)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the upper BEV network and V331 tunnel branch. The rack and selector represent assemblies.",
+    "printed": "25/146"
+  },
+  {
+    "page": 30,
+    "title": "Rear inverter and charger CAN",
+    "parts": [
+      "drivetrain-rear-drive-electronics-case"
+    ],
+    "devices": [
+      {
+        "id": "4/584",
+        "label": "Rear axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-rear-drive-electronics-case"
+        ]
+      },
+      {
+        "id": "4/238",
+        "label": "Onboard charger",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/338",
+        "label": "Vehicle computer (VCU1)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the BEV network. The rear electronics case illustrates the inverter only.",
+    "printed": "29/146"
+  },
+  {
+    "page": 34,
+    "title": "Driver display on the FlexRay backbone",
+    "parts": [
+      "cockpit-driver-display"
+    ],
+    "devices": [
+      {
+        "id": "5/1",
+        "label": "Driver information module",
+        "relationship": "group",
+        "parts": [
+          "cockpit-driver-display"
+        ]
+      },
+      {
+        "id": "4/185",
+        "label": "Infotainment head unit",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/56",
+        "label": "Central electronics (CEM)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Shared BEV and 48 V sheet. Only the instrument display represents a modeled endpoint here.",
+    "printed": "33/146"
+  },
+  {
+    "page": 36,
+    "title": "Brake control on FlexRay",
+    "parts": [
+      "bulkhead-fittings-brake-unit-control-case"
+    ],
+    "devices": [
+      {
+        "id": "4/17",
+        "label": "Brake controller (BCM2)",
+        "relationship": "group",
+        "parts": [
+          "bulkhead-fittings-brake-unit-control-case"
+        ]
+      },
+      {
+        "id": "4/338",
+        "label": "Vehicle computer (VCU1)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the BEV branch. The reconstructed brake unit case is a group reference.",
+    "printed": "35/146"
+  },
+  {
+    "page": 37,
+    "title": "Forward camera on FlexRay",
+    "parts": [
+      "greenhouse-upper-sensor-cluster"
+    ],
+    "devices": [
+      {
+        "id": "4/318",
+        "label": "Forward driver-assistance camera",
+        "relationship": "group",
+        "parts": [
+          "greenhouse-upper-sensor-cluster"
+        ]
+      },
+      {
+        "id": "4/184",
+        "label": "Active safety controller",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "The upper windshield housing is an approximate group reference. The parking camera is on page 99.",
+    "printed": "36/146"
+  },
+  {
+    "page": 38,
+    "title": "Body lighting and comfort on LIN",
+    "parts": [
+      "tail-lamps-outer-tail-lamp-cover-l",
+      "tail-lamps-outer-light-guide-l",
+      "tail-lamps-outer-tail-lamp-cover-r",
+      "tail-lamps-outer-light-guide-r",
+      "tail-lamps-liftback-light-bar",
+      "tail-lamps-liftback-lower-light-guide",
+      "cowl-hardware-wiper-motor-can",
+      "cowl-hardware-wiper-controller-cover",
+      "centre-console-charging-module-enclosure",
+      "centre-console-charging-mat",
+      "rear-bumper-kick-sensor-controller",
+      "centre-console-audio-switch-housing",
+      "centre-console-seat-heater-key-l",
+      "centre-console-seat-heater-key-r"
+    ],
+    "devices": [
+      {
+        "id": "10/314",
+        "label": "Left body lamp",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-outer-tail-lamp-cover-l",
+          "tail-lamps-outer-light-guide-l"
+        ]
+      },
+      {
+        "id": "10/315",
+        "label": "Right body lamp",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-outer-tail-lamp-cover-r",
+          "tail-lamps-outer-light-guide-r"
+        ]
+      },
+      {
+        "id": "10/416",
+        "label": "Lower liftgate lamp",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-liftback-light-bar",
+          "tail-lamps-liftback-lower-light-guide"
+        ]
+      },
+      {
+        "id": "4/250",
+        "label": "Windshield wiper drive",
+        "relationship": "group",
+        "parts": [
+          "cowl-hardware-wiper-motor-can",
+          "cowl-hardware-wiper-controller-cover"
+        ]
+      },
+      {
+        "id": "4/312",
+        "label": "Optional wireless phone charger",
+        "relationship": "group",
+        "parts": [
+          "centre-console-charging-module-enclosure",
+          "centre-console-charging-mat"
+        ]
+      },
+      {
+        "id": "4/172",
+        "label": "Optional hands-free liftgate sensor module",
+        "relationship": "component",
+        "parts": [
+          "rear-bumper-kick-sensor-controller"
+        ]
+      },
+      {
+        "id": "4/222",
+        "label": "Center console switch module",
+        "relationship": "group",
+        "parts": [
+          "centre-console-audio-switch-housing"
+        ]
+      },
+      {
+        "id": "4/170",
+        "label": "Rear console switch module",
+        "relationship": "group",
+        "parts": [
+          "centre-console-seat-heater-key-l",
+          "centre-console-seat-heater-key-r"
+        ]
+      },
+      {
+        "id": "4/56",
+        "label": "Central electronics (CEM)",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/185",
+        "label": "Infotainment head unit",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Separate branches include the V331 lamps and optional wireless charging, rear heat and hands-free opening.",
+    "printed": "38/146"
+  },
+  {
+    "page": 39,
+    "title": "Gear selector on body LIN",
+    "parts": [
+      "centre-console-selector-housing",
+      "centre-console-hollow-gear-selector"
+    ],
+    "devices": [
+      {
+        "id": "4/197",
+        "label": "Electronic gear selector",
+        "relationship": "group",
+        "parts": [
+          "centre-console-selector-housing",
+          "centre-console-hollow-gear-selector"
+        ]
+      },
+      {
+        "id": "4/338",
+        "label": "Vehicle computer (VCU1)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the V331 tunnel branch. Climate devices on other branches are outside this selection.",
+    "printed": "37/146"
+  },
+  {
+    "page": 40,
+    "title": "Blower and seat controllers on LIN",
+    "parts": [
+      "bulkhead-fittings-blower-motor-cover",
+      "bulkhead-fittings-blower-wheel",
+      "front-seats-seat-controller-l",
+      "front-seats-seat-controller-r"
+    ],
+    "devices": [
+      {
+        "id": "4/31",
+        "label": "Climate blower control",
+        "relationship": "group",
+        "parts": [
+          "bulkhead-fittings-blower-motor-cover",
+          "bulkhead-fittings-blower-wheel"
+        ]
+      },
+      {
+        "id": "4/276",
+        "label": "Left seat controller",
+        "relationship": "component",
+        "parts": [
+          "front-seats-seat-controller-l"
+        ]
+      },
+      {
+        "id": "4/277.1",
+        "label": "Right seat controller",
+        "relationship": "component",
+        "parts": [
+          "front-seats-seat-controller-r"
+        ]
+      },
+      {
+        "id": "4/154",
+        "label": "Climate controller",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "LHD power seats and rear heating depend on equipment. Pages 139 and 144 identify these seat modules.",
+    "printed": "39/146"
+  },
+  {
+    "page": 48,
+    "title": "AWD battery, inverters and charging inlet",
+    "parts": [
+      "battery-battery-tray",
+      "drivetrain-front-drive-electronics-case",
+      "drivetrain-front-asynchronous-motor-case",
+      "drivetrain-rear-drive-electronics-case",
+      "charging-inlet-base",
+      "charging-dc-recess"
+    ],
+    "devices": [
+      {
+        "id": "1/4.2",
+        "label": "Traction battery",
+        "relationship": "group",
+        "parts": [
+          "battery-battery-tray"
+        ]
+      },
+      {
+        "id": "4/378",
+        "label": "Front axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-front-drive-electronics-case"
+        ]
+      },
+      {
+        "id": "6/272.2",
+        "label": "Front electric drive",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-front-asynchronous-motor-case"
+        ]
+      },
+      {
+        "id": "4/584",
+        "label": "Rear axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-rear-drive-electronics-case"
+        ]
+      },
+      {
+        "id": "4/238",
+        "label": "Onboard charger",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "17/82",
+        "label": "Combined charging inlet",
+        "relationship": "group",
+        "parts": [
+          "charging-inlet-base",
+          "charging-dc-recess"
+        ]
+      }
+    ],
+    "note": "BEV AWD. Use only the EVI_1X example for the modeled inlet. Cases and tray represent assemblies.",
+    "printed": "47/146"
+  },
+  {
+    "page": 51,
+    "title": "Front and rear electric drive controls",
+    "parts": [
+      "drivetrain-front-drive-electronics-case",
+      "drivetrain-front-asynchronous-motor-case",
+      "drivetrain-rear-drive-electronics-case",
+      "drivetrain-rear-permanent-magnet-motor-case",
+      "battery-battery-tray"
+    ],
+    "devices": [
+      {
+        "id": "4/378",
+        "label": "Front axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-front-drive-electronics-case"
+        ]
+      },
+      {
+        "id": "6/272.2",
+        "label": "Front electric drive",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-front-asynchronous-motor-case"
+        ]
+      },
+      {
+        "id": "4/584",
+        "label": "Rear axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-rear-drive-electronics-case"
+        ]
+      },
+      {
+        "id": "6/183.1",
+        "label": "Rear electric drive",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-rear-permanent-magnet-motor-case"
+        ]
+      },
+      {
+        "id": "1/4.2",
+        "label": "Traction battery",
+        "relationship": "group",
+        "parts": [
+          "battery-battery-tray"
+        ]
+      }
+    ],
+    "note": "Use the BEV AWD front drive and common rear drive. The rear-drive-only converter is excluded.",
+    "printed": "50/146"
+  },
+  {
+    "page": 54,
+    "title": "Combined charging inlet and onboard charger",
+    "parts": [
+      "charging-inlet-base",
+      "charging-connector-face",
+      "charging-status-window"
+    ],
+    "devices": [
+      {
+        "id": "17/82",
+        "label": "Combined charging inlet",
+        "relationship": "group",
+        "parts": [
+          "charging-inlet-base",
+          "charging-connector-face",
+          "charging-status-window"
+        ]
+      },
+      {
+        "id": "4/238",
+        "label": "Onboard charger",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "The EVI_1X illustration resembles the US model. Market code and installed inlet remain unconfirmed.",
+    "printed": "53/146"
+  },
+  {
+    "page": 55,
+    "title": "Charging cable release switch",
+    "parts": [
+      "charging-release-button"
+    ],
+    "devices": [
+      {
+        "id": "3/447",
+        "label": "Charge cable release switch",
+        "relationship": "component",
+        "parts": [
+          "charging-release-button"
+        ]
+      }
+    ],
+    "note": "Only the shared V331 release branch applies as an example. The separate EVI_2X inlet is excluded.",
+    "printed": "54/146"
+  },
+  {
+    "page": 67,
+    "title": "Brake controller and rear parking brakes",
+    "parts": [
+      "brakes-rear-parking-brake-actuator-l",
+      "brakes-rear-parking-brake-actuator-r",
+      "bulkhead-fittings-brake-unit-control-case",
+      "centre-console-selector-housing",
+      "centre-console-hollow-gear-selector"
+    ],
+    "devices": [
+      {
+        "id": "6/146",
+        "label": "Left rear parking brake motor",
+        "relationship": "component",
+        "parts": [
+          "brakes-rear-parking-brake-actuator-l"
+        ]
+      },
+      {
+        "id": "6/147",
+        "label": "Right rear parking brake motor",
+        "relationship": "component",
+        "parts": [
+          "brakes-rear-parking-brake-actuator-r"
+        ]
+      },
+      {
+        "id": "4/17",
+        "label": "Brake controller (BCM2)",
+        "relationship": "group",
+        "parts": [
+          "bulkhead-fittings-brake-unit-control-case"
+        ]
+      },
+      {
+        "id": "4/197",
+        "label": "Electronic gear selector",
+        "relationship": "group",
+        "parts": [
+          "centre-console-selector-housing",
+          "centre-console-hollow-gear-selector"
+        ]
+      }
+    ],
+    "note": "Use BEV and V331 branches. The control case and selector represent assemblies. No wheel sensor geometry is assumed.",
+    "printed": "63/146"
+  },
+  {
+    "page": 68,
+    "title": "Electric steering assist",
+    "parts": [
+      "suspension-front-rack-assist-barrel",
+      "suspension-front-steering-rack"
+    ],
+    "devices": [
+      {
+        "id": "6/163",
+        "label": "Electric steering assist",
+        "relationship": "group",
+        "parts": [
+          "suspension-front-rack-assist-barrel",
+          "suspension-front-steering-rack"
+        ]
+      }
+    ],
+    "note": "Use the BEV branch. The rack and barrel illustrate the steering assembly.",
+    "printed": "68/146"
+  },
+  {
+    "page": 69,
+    "title": "Steering wheel controls",
+    "parts": [
+      "cockpit-steering-left-switch-base",
+      "cockpit-steering-right-switch-base",
+      "cockpit-steering-rim"
+    ],
+    "devices": [
+      {
+        "id": "3/133.1",
+        "label": "Left steering wheel switches",
+        "relationship": "group",
+        "parts": [
+          "cockpit-steering-left-switch-base"
+        ]
+      },
+      {
+        "id": "3/134.1",
+        "label": "Right steering wheel switches",
+        "relationship": "group",
+        "parts": [
+          "cockpit-steering-right-switch-base"
+        ]
+      },
+      {
+        "id": "4/247",
+        "label": "Steering wheel module",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "9/55",
+        "label": "Optional heated steering wheel",
+        "relationship": "group",
+        "parts": [
+          "cockpit-steering-rim"
+        ]
+      }
+    ],
+    "note": "Both switch banks are shown as groups. Wheel heat depends on equipment.",
+    "printed": "67/146"
+  },
+  {
+    "page": 72,
+    "title": "Seat belt reminder and buckle switches",
+    "parts": [
+      "front-seats-buckle-l",
+      "front-seats-buckle-r",
+      "rear-seats-rear-buckle-l",
+      "rear-seats-centre-rear-buckle",
+      "rear-seats-rear-buckle-r"
+    ],
+    "devices": [
+      {
+        "id": "3/93",
+        "label": "Driver buckle sensor",
+        "relationship": "group",
+        "parts": [
+          "front-seats-buckle-l"
+        ]
+      },
+      {
+        "id": "3/94",
+        "label": "Passenger buckle sensor",
+        "relationship": "group",
+        "parts": [
+          "front-seats-buckle-r"
+        ]
+      },
+      {
+        "id": "3/217.1",
+        "label": "Left rear buckle switch",
+        "relationship": "group",
+        "parts": [
+          "rear-seats-rear-buckle-l"
+        ]
+      },
+      {
+        "id": "3/218.1",
+        "label": "Center rear buckle switch",
+        "relationship": "group",
+        "parts": [
+          "rear-seats-centre-rear-buckle"
+        ]
+      },
+      {
+        "id": "3/219.1",
+        "label": "Right rear buckle switch",
+        "relationship": "group",
+        "parts": [
+          "rear-seats-rear-buckle-r"
+        ]
+      }
+    ],
+    "note": "LHD places the driver on the left. The three V331 rear branches use suffixed IDs. Buckles illustrate the switch locations.",
+    "printed": "71/146"
+  },
+  {
+    "page": 73,
+    "title": "Forward sensors and driver display",
+    "parts": [
+      "smartzone-front-radar-case",
+      "smartzone-front-radar-face",
+      "greenhouse-upper-sensor-cluster",
+      "cockpit-driver-display"
+    ],
+    "devices": [
+      {
+        "id": "4/291",
+        "label": "Forward radar",
+        "relationship": "group",
+        "parts": [
+          "smartzone-front-radar-case",
+          "smartzone-front-radar-face"
+        ]
+      },
+      {
+        "id": "4/318",
+        "label": "Forward driver-assistance camera",
+        "relationship": "group",
+        "parts": [
+          "greenhouse-upper-sensor-cluster"
+        ]
+      },
+      {
+        "id": "5/1",
+        "label": "Driver information module",
+        "relationship": "group",
+        "parts": [
+          "cockpit-driver-display"
+        ]
+      },
+      {
+        "id": "4/185",
+        "label": "Infotainment head unit",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the BEV camera and V331 radar branches. The windshield housing is only a group reference.",
+    "printed": "72/146"
+  },
+  {
+    "page": 87,
+    "title": "Electric cooling fans",
+    "parts": [
+      "cooling-cooling-fan-l",
+      "cooling-cooling-fan-r",
+      "cooling-fan-controller-l",
+      "cooling-fan-controller-r"
+    ],
+    "devices": [
+      {
+        "id": "4/71",
+        "label": "Cooling fan control assembly",
+        "relationship": "group",
+        "parts": [
+          "cooling-cooling-fan-l",
+          "cooling-cooling-fan-r",
+          "cooling-fan-controller-l",
+          "cooling-fan-controller-r"
+        ]
+      }
+    ],
+    "note": "One BEV controller reference covers the fan pair. The model splits the hardware into left and right pieces.",
+    "printed": "86/146"
+  },
+  {
+    "page": 90,
+    "title": "Electronic gear selector",
+    "parts": [
+      "centre-console-selector-housing",
+      "centre-console-hollow-gear-selector"
+    ],
+    "devices": [
+      {
+        "id": "4/197",
+        "label": "Electronic gear selector",
+        "relationship": "group",
+        "parts": [
+          "centre-console-selector-housing",
+          "centre-console-hollow-gear-selector"
+        ]
+      }
+    ],
+    "note": "Only the lower V331 and BEV selector circuit is used. The transmission controller above is excluded.",
+    "printed": "88/146"
+  },
+  {
+    "page": 94,
+    "title": "Driver display and hazard switch",
+    "parts": [
+      "cockpit-driver-display",
+      "centre-console-hazard-key",
+      "centre-console-audio-switch-housing"
+    ],
+    "devices": [
+      {
+        "id": "5/1",
+        "label": "Driver information module",
+        "relationship": "group",
+        "parts": [
+          "cockpit-driver-display"
+        ]
+      },
+      {
+        "id": "4/222",
+        "label": "Console switch module with hazard control",
+        "relationship": "group",
+        "parts": [
+          "centre-console-hazard-key",
+          "centre-console-audio-switch-housing"
+        ]
+      }
+    ],
+    "note": "Use the V331 hazard branch. The hazard key is part of a switch module. The driver display is separate.",
+    "printed": "93/146"
+  },
+  {
+    "page": 95,
+    "title": "Twelve parking sensors",
+    "parts": [
+      "front-bumper-inner-parking-sensor-l",
+      "front-bumper-inner-parking-sensor-r",
+      "front-bumper-corner-sensor-l",
+      "front-bumper-corner-sensor-r",
+      "front-bumper-front-flank-sensor-face-l",
+      "front-bumper-front-flank-sensor-face-r",
+      "rear-bumper-rear-inboard-sensor-face-l",
+      "rear-bumper-rear-inboard-sensor-face-r",
+      "rear-bumper-rear-outboard-sensor-face-l",
+      "rear-bumper-rear-outboard-sensor-face-r",
+      "rear-bumper-rear-flank-sensor-face-l",
+      "rear-bumper-rear-flank-sensor-face-r"
+    ],
+    "devices": [
+      {
+        "id": "7/349",
+        "label": "Front left inner sensor",
+        "relationship": "component",
+        "parts": [
+          "front-bumper-inner-parking-sensor-l"
+        ]
+      },
+      {
+        "id": "7/351",
+        "label": "Front right inner sensor",
+        "relationship": "component",
+        "parts": [
+          "front-bumper-inner-parking-sensor-r"
+        ]
+      },
+      {
+        "id": "7/348",
+        "label": "Front left outer sensor",
+        "relationship": "component",
+        "parts": [
+          "front-bumper-corner-sensor-l"
+        ]
+      },
+      {
+        "id": "7/350",
+        "label": "Front right outer sensor",
+        "relationship": "component",
+        "parts": [
+          "front-bumper-corner-sensor-r"
+        ]
+      },
+      {
+        "id": "7/352",
+        "label": "Front left side sensor",
+        "relationship": "group",
+        "parts": [
+          "front-bumper-front-flank-sensor-face-l"
+        ]
+      },
+      {
+        "id": "7/353",
+        "label": "Front right side sensor",
+        "relationship": "group",
+        "parts": [
+          "front-bumper-front-flank-sensor-face-r"
+        ]
+      },
+      {
+        "id": "7/345",
+        "label": "Rear left inner sensor",
+        "relationship": "group",
+        "parts": [
+          "rear-bumper-rear-inboard-sensor-face-l"
+        ]
+      },
+      {
+        "id": "7/347",
+        "label": "Rear right inner sensor",
+        "relationship": "group",
+        "parts": [
+          "rear-bumper-rear-inboard-sensor-face-r"
+        ]
+      },
+      {
+        "id": "7/344",
+        "label": "Rear left outer sensor",
+        "relationship": "group",
+        "parts": [
+          "rear-bumper-rear-outboard-sensor-face-l"
+        ]
+      },
+      {
+        "id": "7/346",
+        "label": "Rear right outer sensor",
+        "relationship": "group",
+        "parts": [
+          "rear-bumper-rear-outboard-sensor-face-r"
+        ]
+      },
+      {
+        "id": "7/354",
+        "label": "Rear left side sensor",
+        "relationship": "group",
+        "parts": [
+          "rear-bumper-rear-flank-sensor-face-l"
+        ]
+      },
+      {
+        "id": "7/355",
+        "label": "Rear right side sensor",
+        "relationship": "group",
+        "parts": [
+          "rear-bumper-rear-flank-sensor-face-r"
+        ]
+      },
+      {
+        "id": "4/184",
+        "label": "Active safety controller",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Optional PAS_3_G3 layout only. Positions match the model by side and order. The fitted sensor package is unknown.",
+    "printed": "94/146"
+  },
+  {
+    "page": 98,
+    "title": "Blind spot warnings in the mirrors",
+    "parts": [
+      "mirrors-mirror-blind-spot-window-l",
+      "mirrors-mirror-blind-spot-window-r"
+    ],
+    "devices": [
+      {
+        "id": "9/33",
+        "label": "Left mirror with warning indicator",
+        "relationship": "group",
+        "parts": [
+          "mirrors-mirror-blind-spot-window-l"
+        ]
+      },
+      {
+        "id": "9/34",
+        "label": "Right mirror with warning indicator",
+        "relationship": "group",
+        "parts": [
+          "mirrors-mirror-blind-spot-window-r"
+        ]
+      },
+      {
+        "id": "4/126",
+        "label": "Left blind spot module",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/127",
+        "label": "Right blind spot module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Optional BLISCTA. The windows locate the mirror indicators. The rear detection modules have no selected meshes.",
+    "printed": "97/146"
+  },
+  {
+    "page": 99,
+    "title": "Surround parking cameras",
+    "parts": [
+      "smartzone-front-camera-case",
+      "smartzone-front-camera-lens",
+      "mirrors-underside-optic-l",
+      "mirrors-underside-optic-r",
+      "rear-bumper-hatch-camera"
+    ],
+    "devices": [
+      {
+        "id": "27/8.2",
+        "label": "Front parking camera",
+        "relationship": "group",
+        "parts": [
+          "smartzone-front-camera-case",
+          "smartzone-front-camera-lens"
+        ]
+      },
+      {
+        "id": "27/11.1",
+        "label": "Driver mirror camera",
+        "relationship": "group",
+        "parts": [
+          "mirrors-underside-optic-l"
+        ]
+      },
+      {
+        "id": "27/7.1",
+        "label": "Passenger mirror camera",
+        "relationship": "group",
+        "parts": [
+          "mirrors-underside-optic-r"
+        ]
+      },
+      {
+        "id": "27/6.3",
+        "label": "Rear parking camera",
+        "relationship": "component",
+        "parts": [
+          "rear-bumper-hatch-camera"
+        ]
+      },
+      {
+        "id": "4/249.2",
+        "label": "Surround vision module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Optional PAC360. On this LHD model the driver camera is left. Use the V331 rear bumper branch only.",
+    "printed": "98/146"
+  },
+  {
+    "page": 101,
+    "title": "Cabin blower and climate controls",
+    "parts": [
+      "bulkhead-fittings-blower-motor-cover",
+      "bulkhead-fittings-blower-wheel",
+      "centre-console-audio-switch-housing"
+    ],
+    "devices": [
+      {
+        "id": "4/31",
+        "label": "Climate blower control",
+        "relationship": "group",
+        "parts": [
+          "bulkhead-fittings-blower-motor-cover",
+          "bulkhead-fittings-blower-wheel"
+        ]
+      },
+      {
+        "id": "4/154",
+        "label": "Climate controller",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/222",
+        "label": "Center console switch module",
+        "relationship": "group",
+        "parts": [
+          "centre-console-audio-switch-housing"
+        ]
+      }
+    ],
+    "note": "Use the LHD BEV and V331 examples. The blower and console pieces stand for assemblies. Heat pump options vary.",
+    "printed": "101/146"
+  },
+  {
+    "page": 102,
+    "title": "Climate sensing at the dash and windshield",
+    "parts": [
+      "cockpit-dash-sensor-cap",
+      "overhead-windscreen-sensor-shroud"
+    ],
+    "devices": [
+      {
+        "id": "4/165",
+        "label": "Sun sensor",
+        "relationship": "group",
+        "parts": [
+          "cockpit-dash-sensor-cap"
+        ]
+      },
+      {
+        "id": "4/229",
+        "label": "Humidity sensor",
+        "relationship": "group",
+        "parts": [
+          "overhead-windscreen-sensor-shroud"
+        ]
+      },
+      {
+        "id": "4/162",
+        "label": "Rain and light sensor",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Indicative sensor areas only. The model does not establish which sensors sit under these covers or confirm heat pump options.",
+    "printed": "99/146"
+  },
+  {
+    "page": 104,
+    "title": "Power seats and driver memory",
+    "parts": [
+      "front-seats-seat-controller-l",
+      "front-seats-seat-controller-r",
+      "door-trim-front-door-memory-m-l",
+      "door-trim-front-door-memory-1-l",
+      "door-trim-front-door-memory-2-l"
+    ],
+    "devices": [
+      {
+        "id": "4/276",
+        "label": "Left seat controller",
+        "relationship": "component",
+        "parts": [
+          "front-seats-seat-controller-l"
+        ]
+      },
+      {
+        "id": "4/277.1",
+        "label": "Right seat controller",
+        "relationship": "component",
+        "parts": [
+          "front-seats-seat-controller-r"
+        ]
+      },
+      {
+        "id": "3/335",
+        "label": "Optional driver memory switch bank",
+        "relationship": "group",
+        "parts": [
+          "door-trim-front-door-memory-m-l",
+          "door-trim-front-door-memory-1-l",
+          "door-trim-front-door-memory-2-l"
+        ]
+      },
+      {
+        "id": "4/213",
+        "label": "Left front door module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "LHD power seat example. Only the left door memory bank is selected. Equipment varies.",
+    "printed": "102/146"
+  },
+  {
+    "page": 105,
+    "title": "Rear seat heating controls",
+    "parts": [
+      "centre-console-seat-heater-key-l",
+      "centre-console-seat-heater-key-r"
+    ],
+    "devices": [
+      {
+        "id": "4/170",
+        "label": "Rear console switch module",
+        "relationship": "group",
+        "parts": [
+          "centre-console-seat-heater-key-l",
+          "centre-console-seat-heater-key-r"
+        ]
+      },
+      {
+        "id": "4/281",
+        "label": "Rear seat heating controller",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "9/8",
+        "label": "Left rear cushion heater",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "9/10",
+        "label": "Right rear cushion heater",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Optional rear heat. Both keys belong to one console group. No heater pads or powered head restraints are selected.",
+    "printed": "104/146"
+  },
+  {
+    "page": 107,
+    "title": "Heated steering wheel",
+    "parts": [
+      "cockpit-steering-rim"
+    ],
+    "devices": [
+      {
+        "id": "9/55",
+        "label": "Optional heated steering wheel",
+        "relationship": "group",
+        "parts": [
+          "cockpit-steering-rim"
+        ]
+      },
+      {
+        "id": "4/247",
+        "label": "Steering wheel module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Optional HEATSTER branch for BEV and left-hand drive. Only the rim stands for the heated wheel.",
+    "printed": "106/146"
+  },
+  {
+    "page": 108,
+    "title": "Right front door locking",
+    "parts": [
+      "door-trim-front-door-lock-key-r",
+      "door-trim-front-door-unlock-key-r",
+      "door-hardware-front-door-latch-case-r"
+    ],
+    "devices": [
+      {
+        "id": "3/82",
+        "label": "Right front lock control",
+        "relationship": "group",
+        "parts": [
+          "door-trim-front-door-lock-key-r",
+          "door-trim-front-door-unlock-key-r"
+        ]
+      },
+      {
+        "id": "6/55",
+        "label": "Right front lock motor",
+        "relationship": "group",
+        "parts": [
+          "door-hardware-front-door-latch-case-r"
+        ]
+      },
+      {
+        "id": "4/214",
+        "label": "Right front door module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "LHD passenger door. Use the right lock switch and exclude the alternate driver control bank. The latch case is a group reference.",
+    "printed": "108/146"
+  },
+  {
+    "page": 109,
+    "title": "Right rear door locking",
+    "parts": [
+      "door-trim-rear-door-lock-key-r",
+      "door-hardware-rear-door-latch-case-r"
+    ],
+    "devices": [
+      {
+        "id": "3/316",
+        "label": "Right rear lock switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-lock-key-r"
+        ]
+      },
+      {
+        "id": "6/56",
+        "label": "Right rear lock motor",
+        "relationship": "group",
+        "parts": [
+          "door-hardware-rear-door-latch-case-r"
+        ]
+      },
+      {
+        "id": "4/216",
+        "label": "Right rear door module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "V331 switch branch. The latch case represents the lock assembly. Child lock equipment varies.",
+    "printed": "109/146"
+  },
+  {
+    "page": 110,
+    "title": "Left front and rear door locking",
+    "parts": [
+      "door-trim-front-door-lock-key-l",
+      "door-trim-front-door-unlock-key-l",
+      "door-hardware-front-door-latch-case-l",
+      "door-trim-rear-door-lock-key-l",
+      "door-hardware-rear-door-latch-case-l"
+    ],
+    "devices": [
+      {
+        "id": "4/195",
+        "label": "Driver door switch bank",
+        "relationship": "group",
+        "parts": [
+          "door-trim-front-door-lock-key-l",
+          "door-trim-front-door-unlock-key-l"
+        ]
+      },
+      {
+        "id": "6/36",
+        "label": "Left front lock motor",
+        "relationship": "group",
+        "parts": [
+          "door-hardware-front-door-latch-case-l"
+        ]
+      },
+      {
+        "id": "3/315",
+        "label": "Left rear lock switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-lock-key-l"
+        ]
+      },
+      {
+        "id": "6/57",
+        "label": "Left rear lock motor",
+        "relationship": "group",
+        "parts": [
+          "door-hardware-rear-door-latch-case-l"
+        ]
+      },
+      {
+        "id": "4/213",
+        "label": "Left front door module",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/215",
+        "label": "Left rear door module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the LHD driver switch group and V331 rear switch. Latch cases illustrate lock assemblies. No fuel flap mapping.",
+    "printed": "107/146"
+  },
+  {
+    "page": 111,
+    "title": "Keyless door handles",
+    "parts": [
+      "handles-front-door-keyless-pad-l",
+      "handles-front-door-keyless-pad-r",
+      "handles-rear-door-keyless-pad-l",
+      "handles-rear-door-keyless-pad-r"
+    ],
+    "devices": [
+      {
+        "id": "3/273",
+        "label": "Left front handle switch",
+        "relationship": "group",
+        "parts": [
+          "handles-front-door-keyless-pad-l"
+        ]
+      },
+      {
+        "id": "3/274",
+        "label": "Right front handle switch",
+        "relationship": "group",
+        "parts": [
+          "handles-front-door-keyless-pad-r"
+        ]
+      },
+      {
+        "id": "3/275",
+        "label": "Left rear handle switch",
+        "relationship": "group",
+        "parts": [
+          "handles-rear-door-keyless-pad-l"
+        ]
+      },
+      {
+        "id": "3/276",
+        "label": "Right rear handle switch",
+        "relationship": "group",
+        "parts": [
+          "handles-rear-door-keyless-pad-r"
+        ]
+      }
+    ],
+    "note": "Optional KEYLESS4 branches. Left and right follow door labels and the matching page 126 insets.",
+    "printed": "111/146"
+  },
+  {
+    "page": 112,
+    "title": "Digital key mirror radios",
+    "parts": [
+      "mirrors-housing-l",
+      "mirrors-housing-r"
+    ],
+    "devices": [
+      {
+        "id": "16/290",
+        "label": "Left mirror Bluetooth radio",
+        "relationship": "group",
+        "parts": [
+          "mirrors-housing-l"
+        ]
+      },
+      {
+        "id": "16/291",
+        "label": "Right mirror Bluetooth radio",
+        "relationship": "group",
+        "parts": [
+          "mirrors-housing-r"
+        ]
+      },
+      {
+        "id": "4/358",
+        "label": "Phone key controller",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Optional V331 PHKEY4. Mirror housings locate the named groups only. The radios have no separate model geometry.",
+    "printed": "110/146"
+  },
+  {
+    "page": 113,
+    "title": "Left windows and mirror",
+    "parts": [
+      "door-trim-front-door-window-switch-1-l",
+      "door-trim-front-door-window-switch-2-l",
+      "door-trim-front-door-window-switch-3-l",
+      "door-trim-front-door-window-switch-4-l",
+      "door-trim-front-door-mirror-joystick-l",
+      "door-trim-rear-door-window-switch-1-l",
+      "window-lifts-front-door-lift-motor-drive-l",
+      "window-lifts-rear-door-lift-motor-drive-l",
+      "mirrors-mirror-drive-case-l",
+      "mirrors-mirror-fold-drive-l",
+      "mirrors-reflector-l"
+    ],
+    "devices": [
+      {
+        "id": "4/195",
+        "label": "Driver door switch bank",
+        "relationship": "group",
+        "parts": [
+          "door-trim-front-door-window-switch-1-l",
+          "door-trim-front-door-window-switch-2-l",
+          "door-trim-front-door-window-switch-3-l",
+          "door-trim-front-door-window-switch-4-l",
+          "door-trim-front-door-mirror-joystick-l"
+        ]
+      },
+      {
+        "id": "3/85",
+        "label": "Left rear window switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-window-switch-1-l"
+        ]
+      },
+      {
+        "id": "4/213",
+        "label": "Left front door module",
+        "relationship": "group",
+        "parts": [
+          "window-lifts-front-door-lift-motor-drive-l"
+        ]
+      },
+      {
+        "id": "4/215",
+        "label": "Left rear door module",
+        "relationship": "group",
+        "parts": [
+          "window-lifts-rear-door-lift-motor-drive-l"
+        ]
+      },
+      {
+        "id": "9/33",
+        "label": "Left exterior mirror",
+        "relationship": "group",
+        "parts": [
+          "mirrors-mirror-drive-case-l",
+          "mirrors-mirror-fold-drive-l",
+          "mirrors-reflector-l"
+        ]
+      }
+    ],
+    "note": "LHD driver bank and rear switch. Lift motors appear as symbols inside door modules. Mirror functions depend on equipment.",
+    "printed": "112/146"
+  },
+  {
+    "page": 114,
+    "title": "Right windows and mirror",
+    "parts": [
+      "door-trim-front-door-window-switch-1-r",
+      "door-trim-rear-door-window-switch-1-r",
+      "window-lifts-front-door-lift-motor-drive-r",
+      "window-lifts-rear-door-lift-motor-drive-r",
+      "mirrors-mirror-drive-case-r",
+      "mirrors-mirror-fold-drive-r",
+      "mirrors-reflector-r"
+    ],
+    "devices": [
+      {
+        "id": "3/20",
+        "label": "Front passenger window switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-front-door-window-switch-1-r"
+        ]
+      },
+      {
+        "id": "3/86",
+        "label": "Right rear window switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-window-switch-1-r"
+        ]
+      },
+      {
+        "id": "4/214",
+        "label": "Right front door module",
+        "relationship": "group",
+        "parts": [
+          "window-lifts-front-door-lift-motor-drive-r"
+        ]
+      },
+      {
+        "id": "4/216",
+        "label": "Right rear door module",
+        "relationship": "group",
+        "parts": [
+          "window-lifts-rear-door-lift-motor-drive-r"
+        ]
+      },
+      {
+        "id": "9/34",
+        "label": "Right exterior mirror",
+        "relationship": "group",
+        "parts": [
+          "mirrors-mirror-drive-case-r",
+          "mirrors-mirror-fold-drive-r",
+          "mirrors-reflector-r"
+        ]
+      }
+    ],
+    "note": "LHD passenger switch and right rear switch. Lift symbols belong to door modules. Mirror functions depend on equipment.",
+    "printed": "113/146"
+  },
+  {
+    "page": 116,
+    "title": "Powered liftgate, lock and foot sensor",
+    "parts": [
+      "hatch-linkage-gate-drive-barrel-l",
+      "hatch-linkage-gate-drive-barrel-r",
+      "closure-trim-liftback-close-switch",
+      "closure-trim-liftback-lock-switch",
+      "rear-bumper-kick-sensor-controller",
+      "closure-trim-liftback-lock-housing"
+    ],
+    "devices": [
+      {
+        "id": "6/165",
+        "label": "Left liftgate drive",
+        "relationship": "group",
+        "parts": [
+          "hatch-linkage-gate-drive-barrel-l"
+        ]
+      },
+      {
+        "id": "6/166",
+        "label": "Right liftgate drive",
+        "relationship": "group",
+        "parts": [
+          "hatch-linkage-gate-drive-barrel-r"
+        ]
+      },
+      {
+        "id": "3/347",
+        "label": "Liftgate close and lock control",
+        "relationship": "group",
+        "parts": [
+          "closure-trim-liftback-close-switch",
+          "closure-trim-liftback-lock-switch"
+        ]
+      },
+      {
+        "id": "4/172",
+        "label": "Optional hands-free liftgate sensor module",
+        "relationship": "component",
+        "parts": [
+          "rear-bumper-kick-sensor-controller"
+        ]
+      },
+      {
+        "id": "6/8",
+        "label": "Liftgate lock motor",
+        "relationship": "group",
+        "parts": [
+          "closure-trim-liftback-lock-housing"
+        ]
+      },
+      {
+        "id": "4/116",
+        "label": "Liftgate controller",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the V331 powered liftgate branches. Hands-free opening is optional. Drive barrels and lock housing are group references.",
+    "printed": "115/146"
+  },
+  {
+    "page": 117,
+    "title": "Wireless phone charging and rear USB",
+    "parts": [
+      "centre-console-charging-module-enclosure",
+      "centre-console-charging-mat",
+      "centre-console-rear-port-module",
+      "centre-console-rear-usb-lower",
+      "centre-console-rear-usb-upper"
+    ],
+    "devices": [
+      {
+        "id": "4/312",
+        "label": "Optional wireless phone charger",
+        "relationship": "group",
+        "parts": [
+          "centre-console-charging-module-enclosure",
+          "centre-console-charging-mat"
+        ]
+      },
+      {
+        "id": "17/60.2",
+        "label": "Rear tunnel USB charger",
+        "relationship": "group",
+        "parts": [
+          "centre-console-rear-port-module",
+          "centre-console-rear-usb-lower",
+          "centre-console-rear-usb-upper"
+        ]
+      }
+    ],
+    "note": "Use the V331 tunnel branches. Wireless charging is optional. The luggage outlet has no selected model part.",
+    "printed": "116/146"
+  },
+  {
+    "page": 118,
+    "title": "Amplifier and cabin speakers",
+    "parts": [
+      "cockpit-speaker-grille",
+      "door-trim-front-door-midrange-veil-l",
+      "door-trim-front-door-midrange-veil-r",
+      "door-trim-rear-door-lower-speaker-grille-l",
+      "door-trim-rear-door-lower-speaker-grille-r",
+      "door-trim-rear-door-upper-speaker-grille-l",
+      "door-trim-rear-door-upper-speaker-grille-r"
+    ],
+    "devices": [
+      {
+        "id": "16/105",
+        "label": "External audio amplifier",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "16/26",
+        "label": "Center dash speaker",
+        "relationship": "group",
+        "parts": [
+          "cockpit-speaker-grille"
+        ]
+      },
+      {
+        "id": "16/4",
+        "label": "Left front door speaker",
+        "relationship": "group",
+        "parts": [
+          "door-trim-front-door-midrange-veil-l"
+        ]
+      },
+      {
+        "id": "16/29",
+        "label": "Right front door speaker",
+        "relationship": "group",
+        "parts": [
+          "door-trim-front-door-midrange-veil-r"
+        ]
+      },
+      {
+        "id": "16/6",
+        "label": "Left rear door speaker",
+        "relationship": "group",
+        "parts": [
+          "door-trim-rear-door-lower-speaker-grille-l"
+        ]
+      },
+      {
+        "id": "16/5",
+        "label": "Right rear door speaker",
+        "relationship": "group",
+        "parts": [
+          "door-trim-rear-door-lower-speaker-grille-r"
+        ]
+      },
+      {
+        "id": "16/211",
+        "label": "Left rear tweeter",
+        "relationship": "group",
+        "parts": [
+          "door-trim-rear-door-upper-speaker-grille-l"
+        ]
+      },
+      {
+        "id": "16/137",
+        "label": "Right rear tweeter",
+        "relationship": "group",
+        "parts": [
+          "door-trim-rear-door-upper-speaker-grille-r"
+        ]
+      }
+    ],
+    "note": "Optional audio layouts include AUDIO_2+. Grilles illustrate positions only. Rear tweeter placement is inferred.",
+    "printed": "117/146"
+  },
+  {
+    "page": 120,
+    "title": "Center display and front USB",
+    "parts": [
+      "cockpit-centre-display",
+      "centre-console-front-socket-housing"
+    ],
+    "devices": [
+      {
+        "id": "16/202",
+        "label": "Center display",
+        "relationship": "component",
+        "parts": [
+          "cockpit-centre-display"
+        ]
+      },
+      {
+        "id": "17/42",
+        "label": "USB connection",
+        "relationship": "group",
+        "parts": [
+          "centre-console-front-socket-housing"
+        ]
+      },
+      {
+        "id": "4/185",
+        "label": "Infotainment head unit",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the V331 USB block in the iCUP example. The front housing represents the port group without assigning sockets.",
+    "printed": "118/146"
+  },
+  {
+    "page": 121,
+    "title": "Overhead console and telematics",
+    "parts": [
+      "overhead-console-control-plate",
+      "overhead-call-switch-l",
+      "overhead-call-switch-r"
+    ],
+    "devices": [
+      {
+        "id": "4/198",
+        "label": "Front overhead console",
+        "relationship": "group",
+        "parts": [
+          "overhead-console-control-plate",
+          "overhead-call-switch-l",
+          "overhead-call-switch-r"
+        ]
+      },
+      {
+        "id": "4/313",
+        "label": "Connectivity antenna module (TCAM)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "BEV with TCAM_X equipment. Call keys illustrate the console group. Individual switch functions are unspecified.",
+    "printed": "120/146"
+  },
+  {
+    "page": 126,
+    "title": "Front fog lamps and mirror indicators",
+    "parts": [
+      "front-bumper-fog-lamp-l",
+      "front-bumper-fog-lamp-r",
+      "mirrors-indicator-l",
+      "mirrors-indicator-r"
+    ],
+    "devices": [
+      {
+        "id": "10/5",
+        "label": "Left front fog lamp",
+        "relationship": "component",
+        "parts": [
+          "front-bumper-fog-lamp-l"
+        ]
+      },
+      {
+        "id": "10/6",
+        "label": "Right front fog lamp",
+        "relationship": "component",
+        "parts": [
+          "front-bumper-fog-lamp-r"
+        ]
+      },
+      {
+        "id": "9/33",
+        "label": "Left mirror with turn signal",
+        "relationship": "group",
+        "parts": [
+          "mirrors-indicator-l"
+        ]
+      },
+      {
+        "id": "9/34",
+        "label": "Right mirror with turn signal",
+        "relationship": "group",
+        "parts": [
+          "mirrors-indicator-r"
+        ]
+      }
+    ],
+    "note": "Use the optional V331 fog lamps. The turn indicators appear inside complete mirror groups.",
+    "printed": "125/146"
+  },
+  {
+    "page": 127,
+    "title": "LED headlamp assemblies",
+    "parts": [
+      "headlights-headlamp-cover-l",
+      "headlights-lower-lamp-housing-l",
+      "headlights-daytime-light-guide-l",
+      "headlights-headlamp-cover-r",
+      "headlights-lower-lamp-housing-r",
+      "headlights-daytime-light-guide-r"
+    ],
+    "devices": [
+      {
+        "id": "10/1",
+        "label": "Left headlamp",
+        "relationship": "group",
+        "parts": [
+          "headlights-headlamp-cover-l",
+          "headlights-lower-lamp-housing-l",
+          "headlights-daytime-light-guide-l"
+        ]
+      },
+      {
+        "id": "10/2",
+        "label": "Right headlamp",
+        "relationship": "group",
+        "parts": [
+          "headlights-headlamp-cover-r",
+          "headlights-lower-lamp-housing-r",
+          "headlights-daytime-light-guide-r"
+        ]
+      },
+      {
+        "id": "4/56",
+        "label": "Central electronics (CEM)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "Use the upper BEV branch. Covers and guides illustrate complete lamps. Internal LED options are unspecified.",
+    "printed": "126/146"
+  },
+  {
+    "page": 129,
+    "title": "Rear lamps, high stop light and plate light",
+    "parts": [
+      "tail-lamps-outer-tail-lamp-cover-l",
+      "tail-lamps-outer-light-guide-l",
+      "tail-lamps-outer-tail-lamp-cover-r",
+      "tail-lamps-outer-light-guide-r",
+      "tail-lamps-liftback-light-bar",
+      "tail-lamps-liftback-lower-light-guide",
+      "tail-lamps-liftback-upper-light-l",
+      "tail-lamps-liftback-upper-light-guide-l",
+      "tail-lamps-liftback-upper-light-r",
+      "tail-lamps-liftback-upper-light-guide-r",
+      "tail-lamps-liftback-high-stop-lens",
+      "tail-lamps-liftback-high-stop-light-guide",
+      "rear-bumper-plate-light-cassette",
+      "rear-bumper-plate-light-lens"
+    ],
+    "devices": [
+      {
+        "id": "10/314",
+        "label": "Left body lamp",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-outer-tail-lamp-cover-l",
+          "tail-lamps-outer-light-guide-l"
+        ]
+      },
+      {
+        "id": "10/315",
+        "label": "Right body lamp",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-outer-tail-lamp-cover-r",
+          "tail-lamps-outer-light-guide-r"
+        ]
+      },
+      {
+        "id": "10/416",
+        "label": "Lower liftgate lamp",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-liftback-light-bar",
+          "tail-lamps-liftback-lower-light-guide"
+        ]
+      },
+      {
+        "id": "10/415",
+        "label": "Upper left liftgate lamp",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-liftback-upper-light-l",
+          "tail-lamps-liftback-upper-light-guide-l"
+        ]
+      },
+      {
+        "id": "10/417",
+        "label": "Upper right liftgate lamp",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-liftback-upper-light-r",
+          "tail-lamps-liftback-upper-light-guide-r"
+        ]
+      },
+      {
+        "id": "10/19",
+        "label": "High brake light",
+        "relationship": "group",
+        "parts": [
+          "tail-lamps-liftback-high-stop-lens",
+          "tail-lamps-liftback-high-stop-light-guide"
+        ]
+      },
+      {
+        "id": "10/3",
+        "label": "License plate light",
+        "relationship": "group",
+        "parts": [
+          "rear-bumper-plate-light-cassette",
+          "rear-bumper-plate-light-lens"
+        ]
+      }
+    ],
+    "note": "Use the V331 body, liftgate and bumper branches. The V317 lid lamps and rear fog alternatives are excluded.",
+    "printed": "128/146"
+  },
+  {
+    "page": 131,
+    "title": "Windshield wiper drive",
+    "parts": [
+      "cowl-hardware-wiper-motor-can",
+      "cowl-hardware-wiper-controller-cover"
+    ],
+    "devices": [
+      {
+        "id": "4/250",
+        "label": "Windshield wiper drive",
+        "relationship": "group",
+        "parts": [
+          "cowl-hardware-wiper-motor-can",
+          "cowl-hardware-wiper-controller-cover"
+        ]
+      }
+    ],
+    "note": "Use the BEV wiper module. The separate V316 rear wiper is excluded.",
+    "printed": "129/146"
+  },
+  {
+    "page": 132,
+    "title": "Rear glass defroster",
+    "parts": [
+      "greenhouse-heated-rear-glass"
+    ],
+    "devices": [
+      {
+        "id": "9/2",
+        "label": "Heated rear window",
+        "relationship": "component",
+        "parts": [
+          "greenhouse-heated-rear-glass"
+        ]
+      }
+    ],
+    "note": "Use the common heated rear glass assembly. The separate heated windshield alternatives are excluded.",
+    "printed": "131/146"
+  },
+  {
+    "page": 134,
+    "title": "Overhead, visor and entry lights",
+    "parts": [
+      "overhead-console-control-plate",
+      "overhead-reading-light-l",
+      "overhead-reading-light-r",
+      "overhead-rear-ceiling-lens-l",
+      "overhead-rear-ceiling-lens-r",
+      "overhead-projection-lens-a",
+      "overhead-projection-lens-b",
+      "overhead-visor-vanity-lens-l",
+      "overhead-visor-vanity-lens-r",
+      "cockpit-footwell-lamp-lens-l",
+      "cockpit-footwell-lamp-lens-r"
+    ],
+    "devices": [
+      {
+        "id": "4/198",
+        "label": "Front overhead console",
+        "relationship": "group",
+        "parts": [
+          "overhead-console-control-plate",
+          "overhead-reading-light-l",
+          "overhead-reading-light-r"
+        ]
+      },
+      {
+        "id": "4/199",
+        "label": "Left rear overhead unit",
+        "relationship": "group",
+        "parts": [
+          "overhead-rear-ceiling-lens-l"
+        ]
+      },
+      {
+        "id": "4/200",
+        "label": "Right rear overhead unit",
+        "relationship": "group",
+        "parts": [
+          "overhead-rear-ceiling-lens-r"
+        ]
+      },
+      {
+        "id": "10/414",
+        "label": "Overhead logo light",
+        "relationship": "group",
+        "parts": [
+          "overhead-projection-lens-a",
+          "overhead-projection-lens-b"
+        ]
+      },
+      {
+        "id": "10/114",
+        "label": "Left visor lamp",
+        "relationship": "group",
+        "parts": [
+          "overhead-visor-vanity-lens-l"
+        ]
+      },
+      {
+        "id": "10/115",
+        "label": "Right visor lamp",
+        "relationship": "group",
+        "parts": [
+          "overhead-visor-vanity-lens-r"
+        ]
+      },
+      {
+        "id": "10/125",
+        "label": "Left front entry light",
+        "relationship": "group",
+        "parts": [
+          "cockpit-footwell-lamp-lens-l"
+        ]
+      },
+      {
+        "id": "10/126",
+        "label": "Right front entry light",
+        "relationship": "group",
+        "parts": [
+          "cockpit-footwell-lamp-lens-r"
+        ]
+      }
+    ],
+    "note": "V331 fixed roof example. Ceiling lamps, projected logo and entry lights vary. Footwell lenses are approximate entry areas.",
+    "printed": "133/146"
+  },
+  {
+    "page": 135,
+    "title": "Left door courtesy lights",
+    "parts": [
+      "door-trim-front-door-ground-light-l",
+      "door-trim-front-door-pocket-light-l",
+      "door-trim-rear-door-pocket-light-l",
+      "door-trim-front-door-memory-m-l",
+      "door-trim-front-door-memory-1-l",
+      "door-trim-front-door-memory-2-l"
+    ],
+    "devices": [
+      {
+        "id": "10/261",
+        "label": "Left front ground light",
+        "relationship": "component",
+        "parts": [
+          "door-trim-front-door-ground-light-l"
+        ]
+      },
+      {
+        "id": "10/309",
+        "label": "Left front pocket light",
+        "relationship": "component",
+        "parts": [
+          "door-trim-front-door-pocket-light-l"
+        ]
+      },
+      {
+        "id": "10/311",
+        "label": "Left rear pocket light",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-pocket-light-l"
+        ]
+      },
+      {
+        "id": "3/335",
+        "label": "Optional driver memory switch bank",
+        "relationship": "group",
+        "parts": [
+          "door-trim-front-door-memory-m-l",
+          "door-trim-front-door-memory-1-l",
+          "door-trim-front-door-memory-2-l"
+        ]
+      },
+      {
+        "id": "4/213",
+        "label": "Left front door module",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/215",
+        "label": "Left rear door module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "V331 ILLMID examples. Ground and pocket lamps depend on trim. The driver memory bank requires power seat equipment.",
+    "printed": "134/146"
+  },
+  {
+    "page": 136,
+    "title": "Right door courtesy lights",
+    "parts": [
+      "door-trim-front-door-ground-light-r",
+      "door-trim-front-door-pocket-light-r",
+      "door-trim-rear-door-pocket-light-r",
+      "door-trim-front-door-window-switch-1-r"
+    ],
+    "devices": [
+      {
+        "id": "10/262",
+        "label": "Right front ground light",
+        "relationship": "component",
+        "parts": [
+          "door-trim-front-door-ground-light-r"
+        ]
+      },
+      {
+        "id": "10/310",
+        "label": "Right front pocket light",
+        "relationship": "component",
+        "parts": [
+          "door-trim-front-door-pocket-light-r"
+        ]
+      },
+      {
+        "id": "10/312",
+        "label": "Right rear pocket light",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-pocket-light-r"
+        ]
+      },
+      {
+        "id": "3/20",
+        "label": "Front passenger window switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-front-door-window-switch-1-r"
+        ]
+      },
+      {
+        "id": "4/214",
+        "label": "Right front door module",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/216",
+        "label": "Right rear door module",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "V331 ILLMID examples. Ground and pocket lamps depend on trim. The LHD passenger window switch is separate.",
+    "printed": "135/146"
+  },
+  {
+    "page": 137,
+    "title": "Liftgate and console switch lighting",
+    "parts": [
+      "closure-trim-liftback-close-switch",
+      "closure-trim-liftback-lock-switch",
+      "centre-console-audio-switch-housing",
+      "overhead-rearview-back"
+    ],
+    "devices": [
+      {
+        "id": "3/347",
+        "label": "Liftgate close and lock control",
+        "relationship": "group",
+        "parts": [
+          "closure-trim-liftback-close-switch",
+          "closure-trim-liftback-lock-switch"
+        ]
+      },
+      {
+        "id": "4/222",
+        "label": "Center console switch module",
+        "relationship": "group",
+        "parts": [
+          "centre-console-audio-switch-housing"
+        ]
+      },
+      {
+        "id": "4/171",
+        "label": "Interior mirror module",
+        "relationship": "group",
+        "parts": [
+          "overhead-rearview-back"
+        ]
+      }
+    ],
+    "note": "Use V331 equipment branches. The two liftgate keys share one switch group. Mirror electronics are optional.",
+    "printed": "136/146"
+  },
+  {
+    "page": 139,
+    "title": "Left power seat and ventilation",
+    "parts": [
+      "front-seats-seat-controller-l",
+      "front-seats-track-motor-l",
+      "front-seats-cushion-switch-l",
+      "front-seats-backrest-switch-l",
+      "front-seats-lumbar-control-l"
+    ],
+    "devices": [
+      {
+        "id": "4/276",
+        "label": "Left seat controller",
+        "relationship": "component",
+        "parts": [
+          "front-seats-seat-controller-l"
+        ]
+      },
+      {
+        "id": "6/19",
+        "label": "Driver seat position motor",
+        "relationship": "component",
+        "parts": [
+          "front-seats-track-motor-l"
+        ]
+      },
+      {
+        "id": "3/344",
+        "label": "Left seat switch bank",
+        "relationship": "group",
+        "parts": [
+          "front-seats-cushion-switch-l",
+          "front-seats-backrest-switch-l",
+          "front-seats-lumbar-control-l"
+        ]
+      },
+      {
+        "id": "6/150",
+        "label": "Optional left cushion fan",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "6/151",
+        "label": "Optional left backrest fan",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "9/18",
+        "label": "Optional left cushion heater",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "LHD driver power seat. Ventilation and heat are optional drawing branches. The model has no individual fan or heater references.",
+    "printed": "138/146"
+  },
+  {
+    "page": 143,
+    "title": "Dual-zone climate flap controls",
+    "parts": [
+      "bulkhead-fittings-climate-flap-gear-l",
+      "bulkhead-fittings-climate-flap-gear-r",
+      "bulkhead-fittings-climate-distribution-box"
+    ],
+    "devices": [
+      {
+        "id": "6/95",
+        "label": "Left temperature flap actuator",
+        "relationship": "group",
+        "parts": [
+          "bulkhead-fittings-climate-flap-gear-l"
+        ]
+      },
+      {
+        "id": "6/96",
+        "label": "Right temperature flap actuator",
+        "relationship": "group",
+        "parts": [
+          "bulkhead-fittings-climate-flap-gear-r"
+        ]
+      },
+      {
+        "id": "6/69",
+        "label": "Air distribution motor",
+        "relationship": "group",
+        "parts": [
+          "bulkhead-fittings-climate-distribution-box"
+        ]
+      },
+      {
+        "id": "4/154",
+        "label": "Climate controller",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "ECC_2S option. Gears and case illustrate the flap group. Individual actuator functions and locations are unverified.",
+    "printed": "142/146"
+  },
+  {
+    "page": 144,
+    "title": "Right power seat and ventilation",
+    "parts": [
+      "front-seats-seat-controller-r",
+      "front-seats-track-motor-r",
+      "front-seats-cushion-switch-r",
+      "front-seats-backrest-switch-r",
+      "front-seats-lumbar-control-r"
+    ],
+    "devices": [
+      {
+        "id": "4/277.1",
+        "label": "Right seat controller",
+        "relationship": "component",
+        "parts": [
+          "front-seats-seat-controller-r"
+        ]
+      },
+      {
+        "id": "6/20",
+        "label": "Passenger seat position motor",
+        "relationship": "component",
+        "parts": [
+          "front-seats-track-motor-r"
+        ]
+      },
+      {
+        "id": "3/345",
+        "label": "Right seat switch bank",
+        "relationship": "group",
+        "parts": [
+          "front-seats-cushion-switch-r",
+          "front-seats-backrest-switch-r",
+          "front-seats-lumbar-control-r"
+        ]
+      },
+      {
+        "id": "6/152",
+        "label": "Optional right cushion fan",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "6/153",
+        "label": "Optional right backrest fan",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "9/19",
+        "label": "Optional right cushion heater",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "LHD passenger power seat. Ventilation and heat depend on equipment. No individual fans or heaters are selected.",
+    "printed": "143/146"
+  }
+]

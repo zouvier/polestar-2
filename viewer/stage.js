@@ -350,6 +350,7 @@ export function viewport(onPick,onMove,onFail){
       draw();
     },
     marker(mesh){marker=mesh?mesh.geometry.boundingBox.getCenter(vec()):null;draw();},
+    get manual(){return manual;},
     get underneath(){return camera.position.y<-.05;},get view(){return activeView;},get projection(){return projection;},
     stats(){return {...light.counts(),
       frameCount,strength,accents:accents.length,interactive:performance.now()<gestureUntil,view:activeView,projection,clip,plane:clip?plane.normal.toArray().concat(plane.constant):null,

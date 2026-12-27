@@ -534,6 +534,8 @@ async function main(){
     if(s.tool!==tool&&!["motion","key"].includes(tool))actuator?.stop();
     if(s.tool==="measure"&&tool!=="measure")clearPoints();
     const previous=s.tool;
+    const loomMotion=previous==="phone"&&trayCamera==="loom"&&s.mode==="cabin"&&tool==="motion";
+    stage.classList.toggle("loomView",loomMotion);
     s.tool=tool;
     if(tool!=="phone")show("trayScreen",false);
     stage.dataset.tool=tool;
@@ -543,6 +545,7 @@ async function main(){
     text("heading",headings[tool]||"");
     $("scroll").scrollTop=0;
     flags();retint();
+    if(loomMotion&&!view.manual)frameConsoleMotion();
     if(tool&&document.activeElement?.matches(":focus-visible"))$("closeTool").focus({preventScroll:true});
     if(!tool&&previous)document.querySelector('[data-tool="'+previous+'"]')?.focus({preventScroll:true});
   }
@@ -1258,17 +1261,37 @@ async function main(){
   const hasLoom=hasCharger&&layers.cabin.filter(r=>loomPart(r.component_id)).length===12;
   show("showLoom",hasLoom);
   const loomMeshes=()=>shown.filter(m=>loomPart(m.name));
+  function frameConsoleMotion(){
+    // Include the raised lid and holder when leaving the cutaway. Sample
+    // their travel for the camera without moving any of the displayed parts.
+    const raised=poseMatrices(src,{...s.channels,armrest:channels.armrest.max,
+      "armrest-slide":0,"cup-insert":channels["cup-insert"].max});
+    const travel=shown.filter(m=>m.userData.record?.motion_track)
+      .map(m=>({geometry:m.geometry,matrix:raised[m.userData.record.motion_track]}));
+    view.frame("keep","ortho",shown.concat(travel));
+  }
   function frameLoom(which){
     // Only crop the camera. All branches stay in their installed positions.
     const parts=loomMeshes();
     const front=which==="front",rear=which==="rear";
     const focus=front?parts.filter(m=>m.name.endsWith("-plug")):rear?parts.filter(m=>m.name.endsWith("-tail")):parts;
     const angle=front?[.24,.34,1]:rear?[.16,.74,1]:[-.08,.42,1];
-    // Reserve room for the orbit controls on short portrait screens.
-    const padding=stage.clientHeight<200?.71:.9;
     press("loom",which);
-    view.frame(angle,"ortho",focus,which==="all"?padding:padding-.1);
+    view.frame(angle,"ortho",focus,which==="all"?.9:.8);
   }
+  function revealLoom(){
+    if(!stage.classList.contains("loomView")||s.collapsed)return;
+    const scroll=$("scroll"),hardware=$("trayHardware"),active=document.activeElement;
+    if(scroll.contains(active)&&!hardware.contains(active)){
+      (active.closest(".slider")||active).scrollIntoView({block:"nearest"});return;
+    }
+    if(s.tool!=="phone")return;
+    const box=scroll.getBoundingClientRect();
+    if($("loomControls").getBoundingClientRect().bottom>box.bottom||hardware.getBoundingClientRect().top<box.top-1)
+      hardware.scrollIntoView({block:"start"});
+    if(hardware.contains(active))active.scrollIntoView({block:"nearest"});
+  }
+  new ResizeObserver(revealLoom).observe($("scroll"));
   for(const b of all("[data-loom]"))b.onclick=()=>frameLoom(b.dataset.loom);
   $("loomOnly").onchange=showContext;
   function selectorMeshes(){
@@ -1338,6 +1361,7 @@ async function main(){
     else if(trial&&!trial.stats().shown)trial.show();
     else trial?.leaveSection();
     trayCamera=which;
+    stage.classList.toggle("loomView",which==="loom");
     const hasScreen=shown.some(m=>screenPart(m.name));
     show("trayScreen",hasScreen&&!hardware&&which!=="trayTop");
     $("trayScreen").setAttribute("aria-pressed",String(screenInstalled));
@@ -1350,8 +1374,7 @@ async function main(){
     show("loomControls",which==="loom");
     if(which==="loom"){
       showContext();frameLoom("all");
-      if($("loomControls").getBoundingClientRect().bottom>$("scroll").getBoundingClientRect().bottom)
-        $("trayHardware").scrollIntoView({block:"start"});
+      revealLoom();
       return;
     }
     if(which==="selector"){

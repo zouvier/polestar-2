@@ -14,6 +14,12 @@ constexpr auto mechanism="Visible lid and single study pivot. Dimensions, slidin
 // The assembled and loose console views put the aspect closer to 1.13
 // than the longer first layout. Width still follows the loose insert.
 constexpr double frontCup=2110.,secondCup=2263.;
+// Both screws enter from below, through the same thin floor. The small
+// display separation keeps each bearing face distinct at float precision.
+constexpr double fixingU=20.,caseFloor=-42.,caseInside=-40.6,seatGap=.02;
+constexpr std::array fixingV{-56.,-37.};
+constexpr auto stripName="Front socket backing strip";
+constexpr auto stripStudy="Estimated internal screw seats. Smooth blind bores, no thread or fit data";
 // Origin on the open driver's edge, immediately forward of the controls.
 // U goes forward under the display and down. V points driver left on LHD.
 // Direction checked against installed photos. Pitch and origin are trials.
@@ -118,6 +124,27 @@ void wells(std::vector<Piece>& list){
     }
 }
 
+// The hub drawing shows an assembled unit. Estimate an internal nut
+// strip with its foot against the 1.4 mm floor. A single longitudinal
+// rib holds both seats on pitch, clear of the rear terminal.
+void backingStrip(Recipe& strip){
+    constexpr double foot=caseInside+seatGap,web=foot+1.4;
+    // Leave half a millimetre beyond the tip and a floor-thick cap.
+    constexpr double stop=foot+6.52,crown=stop+1.4;
+    auto [a,b]=fixingV;
+    level(strip,square(fixingU-3.1,a-3.2,fixingU+3.1,b+3.2,2.65),foot,web);
+    level(strip,square(fixingU-.7,a+1.7,fixingU+.7,b-1.7,.45),web-.5,web+2.4);
+    for(double v:fixingV){
+        // Turned profiles use XZ for the centre before the tray roll.
+        const P axis{fixingU,-v};
+        strip.add.push_back({profile::Feature::Turning,
+            {{0.,web-.5},{2.96,web-.5},{2.96,web},{2.74,web+.46},
+             {2.58,crown-.28},{2.32,crown},{0.,crown}},axis,0.,0.,40});
+        strip.bore({{0.,foot-.5},{1.44,foot-.5},{1.44,foot},{1.2,foot+.24},
+                    {1.2,stop},{0.,stop}},axis,40);
+    }
+}
+
 void shelf(std::vector<Piece>& list){
     auto item=[&](std::string name,Mat mat)->Recipe&{
         list.push_back({name,mat,tray,slope,{},90.,trayYaw});
@@ -182,10 +209,11 @@ void shelf(std::vector<Piece>& list){
     // External USB block. The raised socket hood on its rear face and
     // two screws are visible from below with the shelf removed.
     auto& usb=item("Front socket housing",Alloy);
-    level(usb,square(15.,-70.5,40.5,-23.5,1.9),-42.,-20.7);
-    relief(usb,square(16.35,-69.15,39.15,-24.85,1.3),-40.6,-20.);
+    level(usb,square(15.,-70.5,40.5,-23.5,1.9),caseFloor,-20.7);
+    relief(usb,square(16.35,-69.15,39.15,-24.85,1.3),caseInside,-20.);
     usb.bore(profile::axis(4.7,-44.,-39.),{31.,34.},40);
-    for(double y:{-56.,-37.})usb.bore(profile::axis(1.37,-44.,-39.),{20.,-y},32);
+    for(double v:fixingV)usb.bore(profile::axis(1.37,-44.,-39.),{fixingU,-v},32);
+    backingStrip(item(stripName,Graphite));
     auto& plates=item("Cup deck",Sill);
     // Use installed coordinates for this horizontal frame.
     list.back().origin={};list.back().tilt=list.back().yaw=0.;
@@ -522,12 +550,14 @@ void sockets(Model& m){
     put(m,"Front socket rear ferrule",Seal,seat(collar),bays);
     auto core=turn({{0.,-46.8},{1.2,-46.8},{1.2,-44.5},{2.75,-44.5},{2.75,-38.},{0.,-38.}},31.,-34.,40);
     put(m,"Front socket rear terminal",Alloy,seat(core),bays);
-    for(double y:{-56.,-37.}){
-        auto fastener=turn({{0.,-44.},{2.29,-44.},{2.51,-43.62},{2.51,-42.44},
-                            {1.,-42.44},{1.,-35.},{0.,-35.}},20.,y,36);
-        auto socket=Solid::Cylinder(1.25,1.,1.,{6}).Translate({20.,y,-44.3});
+    // Reference the underside of the head. Keep the original shank
+    // length, shoulder, bevel and hex recess together as one rigid part.
+    for(double y:fixingV){
+        auto fastener=turn({{0.,-1.56},{2.29,-1.56},{2.51,-1.18},{2.51,0.},
+                            {1.,0.},{1.,7.44},{0.,7.44}},fixingU,y,36);
+        auto socket=Solid::Cylinder(1.25,1.,1.,{6}).Translate({fixingU,y,-1.86});
         put(m,y< -45.?"Front socket housing screw outer":"Front socket housing screw inner",
-            Graphite,seat(fastener-socket),bays);
+            Graphite,seat((fastener-socket).Translate({0.,0.,caseFloor-seatGap})),stripStudy);
     }
 }
 void chargingModule(Model& m){
@@ -951,7 +981,7 @@ bool onLid(std::string_view name){
 void add(Model& m){
     for(const auto& p:profiles()){
         auto s=profile::mesh(p.shape).Rotate(p.roll,p.tilt,p.yaw).Translate(p.origin);
-        put(m,p.name,p.material,s,bays);
+        put(m,p.name,p.material,s,p.name==stripName?stripStudy:bays);
     }
 
     Model rear;

@@ -1,6 +1,8 @@
 #pragma once
 #include "p2/rolling.hpp"
 #include "p2/surface.hpp"
+#include "mount_fasteners.hpp"
+#include "moulded.hpp"
 
 namespace p2::pickup {
 // Sensor drawings indicate a top entry at the front and a leading entry
@@ -14,19 +16,21 @@ struct Seat {
     double station()const{return axle.face()-69.-4.5;}
     double reach()const{return axle.isFront?35.:32.;}
     double height()const{return 34.5+reach();}
-    Solid local(const Solid& part)const{
+    double angle()const{
         auto high=normalize(rolling::registerPoint(0))+normalize(rolling::registerPoint(1));
-        double angle=axle.isFront?std::atan2(high.x,high.y)/deg:-78.;
-        return part.Translate({0.,station(),height()}).Rotate(0.,angle);
+        return axle.isFront?std::atan2(high.x,high.y)/deg:-78.;
+    }
+    V offset()const{return {0.,station(),height()};}
+    V origin()const{return {axle.x(),0.,Car::centerZ};}
+    std::string prefix()const{return axle.isFront?"Front wheel speed ":"Rear wheel speed ";}
+    Solid local(const Solid& part)const{
+        return part.Translate(offset()).Rotate(0.,angle());
     }
 };
 
 constexpr double pitch=12.,faceGap=.24,eyeTop=4.2;
 inline V eye(){return {0.,-pitch,0.};}
 inline Solid turn(const Poly& rz,int n=48){return revolved(rz,n).Rotate(90.);}
-inline Solid mould(double x,double y,double r,double lo,double hi,double blend=.35){
-    return roundedPlate(rect(-x,-y,x,y,r,7),lo,hi,blend,3);
-}
 
 // The two buttresses grow together from the ring. Flare the inboard
 // heel beneath the eye, leaving a reduced waist between the two bosses.
@@ -53,7 +57,11 @@ inline Solid receiver(Seat s){
     return s.local(guide+mouth+pilot);
 }
 
-inline Solid sensor(Seat s){
+template<class Tools> auto sensorBody(Seat s){
+    auto mould=[](double x,double y,double r,double lo,double hi,double blend){
+        return Tools::plate(-x,-y,x,y,r,7,lo,hi,blend);
+    };
+    auto turn=[](const Poly& p){return Tools::turned(p,48);};
     // Radiused, flattened tip. Leave the end solid below the long
     // flute on each side and stop the flutes under the locating collar.
     double tip=-s.reach();
@@ -63,13 +71,13 @@ inline Solid sensor(Seat s){
         probe=probe-flute.Translate({0.,hand*3.17,0.});
     }
     auto collar=turn({{0.,-2.4},{4.38,-2.4},{4.85,-1.92},{4.85,1.7},{0.,1.7}});
-    auto tab=roundedPlate(rect(-6.32,-18.32,6.32,6.32,6.27,9),faceGap,3.32,.38);
+    auto tab=Tools::plate(-6.32,-18.32,6.32,6.32,6.27,9,faceGap,3.32,.38,4);
     auto eyelet=turn({{0.,2.7},{5.28,2.7},{5.28,3.64},{4.92,eyeTop},{0.,eyeTop}});
     auto bore=turn({{0.,-1.},{3.33,-1.},{3.33,faceGap},{2.81,.8},
                     {2.81,3.68},{3.27,eyeTop},{3.27,6.},{0.,6.}});
     auto shoulder=turn({{0.,2.74},{5.25,2.74},{5.25,4.05},{4.4,4.9},
                         {4.4,10.7},{5.4,11.85},{5.4,13.},{0.,13.}});
-    std::vector<Solid> ribs;
+    std::vector<typename Tools::Body> ribs;
     for(int i=0;i<10;++i)
         ribs.push_back(mould(.44,.46,.39,3.86,11.7,.21)
                        .Translate({4.34,0.,0.}).Rotate(0.,0.,i*36.));
@@ -77,36 +85,41 @@ inline Solid sensor(Seat s){
     auto mouth=mould(6.24,4.49,1.85,15.,29.,.35);
     auto lip=mould(7.96,6.25,3.,25.72,27.48,.34);
     // An open guide on the back of the shroud, no pins or key assignment.
-    std::vector<Solid> rails;
+    // Ease just the two rail entries around the swept head. The design
+    // stroke clears the eye before the transverse return. The mouth,
+    // bridge and inner guide faces at the return keep their positions.
+    auto relief=Tools::turned({{0.,12.},{5.26,12.},{5.26,17.8},{5.10,18.38},
+                      {4.55,19.2},{3.50,19.89},{0.,19.89}},96).Translate(eye());
+    std::vector<typename Tools::Body> rails;
     for(double x:{-3.4,3.4})
-        rails.push_back(mould(.72,1.92,.62,13.2,24.8,.32).Translate({x,-7.36,0.}));
+        rails.push_back(mould(.72,1.92,.62,13.2,24.8,.32).Translate({x,-7.36,0.})-relief);
     rails.push_back(mould(3.97,.72,.62,20.6,24.69,.3).Translate({0.,-8.56,0.}));
-    auto shroud=unite({body,lip,unite(rails)})-mouth;
-    return unite({probe,collar,tab,eyelet.Translate(eye()),shoulder,unite(ribs),shroud})
+    auto shroud=Tools::join({body,lip,Tools::join(rails)})-mouth;
+    return Tools::join({probe,collar,tab,eyelet.Translate(eye()),shoulder,Tools::join(ribs),shroud})
            -bore.Translate(eye());
 }
+inline Solid sensor(Seat s){return sensorBody<mounts::MeshTools>(s);}
 
-inline Solid fastener(){
+inline V screwSeat(){return eye()+V{0.,0.,eyeTop+.2};}
+inline mounts::Turning screwProfile(){
     // Nominal M5 x 12 study. Smooth shank and a shallow six-lobed recess.
     // Neither the drive form nor the third catalogue dimension is resolved.
-    auto head=turn({{0.,-12.},{1.85,-12.},{2.43,-11.37},{2.43,0.},
+    return {{{0.,-12.},{1.85,-12.},{2.43,-11.37},{2.43,0.},
                     {4.55,0.},{4.94,.28},{4.94,.91},{4.76,1.43},
-                    {4.26,2.18},{3.28,2.79},{2.72,2.94},{0.,2.94}},64);
-    Poly socket;
-    for(int i=0;i<72;++i){
-        double a=2.*pi*i/72.;
-        socket.push_back(polar(1.91+.28*std::cos(6.*a),a));
-    }
-    return (head-prism(socket,.89,2.7)).Translate(eye()+V{0.,0.,eyeTop+.2});
+                    {4.26,2.18},{3.28,2.79},{2.72,2.94},{0.,2.94}},
+                    mounts::lobes(1.91,.28),.89,2.7};
+}
+inline Solid fastener(){
+    auto screw=screwProfile();
+    return (turn(screw.section,64)-prism(screw.drive,screw.start,screw.depth)).Translate(screwSeat());
 }
 
 inline void add(Model& m,Seat s){
     auto both=[&](const char* label,Mat material,Solid item,const char* basis){
-        std::string prefix=s.axle.isFront?"Front wheel speed ":"Rear wheel speed ";
-        auto part=s.local(item).Translate({s.axle.x(),0.,Car::centerZ});
+        auto part=s.local(item).Translate(s.origin());
         // Resolve short edges in vehicle coordinates before mirroring.
         part=part.WithPrecision(3.e-7).RemoveDegenerates().WithPrecision(part.GetPrecision());
-        m.both("Suspension",prefix+label,material,part,Print::Skip,basis);
+        m.both("Suspension",s.prefix()+label,material,part,Print::Skip,basis);
     };
     both("sensor",Sensor,sensor(s),s.axle.isFront?
          "Estimated front pickup and open socket. No encoder, wiring or verified sensor position":

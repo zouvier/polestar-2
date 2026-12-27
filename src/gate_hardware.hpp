@@ -11,6 +11,7 @@ struct Piece {
     bool zFirst=false;
 };
 std::vector<Piece> fittings();
+void returns(const std::string&,std::vector<openings::Slot>&);
 void holes(const std::string&,std::vector<openings::Hole>&);
 void install(Model&);
 } // namespace p2::gate

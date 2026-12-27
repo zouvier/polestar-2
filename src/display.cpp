@@ -12,6 +12,7 @@ constexpr double halfW=107.2,halfH=135.9;
 constexpr double activeX=.30*11.15*inch,activeZ=.40*11.15*inch;
 constexpr double upper=83.6,lower=-87.85,side=50.8;
 constexpr double frontSeat=25.72,carrierFace=26.02,carrierRear=28.82;
+constexpr double postFace=8.77,castingTip=10.25;
 std::string end(double x){return x<0.?" R":" L";}
 std::string quadrant(P c){
     return std::string(c.y>0.?" upper":" lower")+end(c.x);
@@ -94,12 +95,16 @@ void electronics(Parts& out){
     slot(tray,panel(114.3,189.5,8.2,0.,-1.),5.16,13.07);
     slot(tray,panel(57.6,30.4,3.6,-7.4,19.),12.5,16.);
     for(P c:seats){
-        peg(tray,c,5.41,8.77,14.42);
+        peg(tray,c,5.41,postFace,14.42);
         hole(tray,c,2.55,8.6,15.34);
     }
+    // Hollow first. Each post then enters the 13.07 wall by .93 mm.
+    // Estimate a blind seat using the adjacent post plane and the case
+    // screw's .26 mm end relief. Leave the casting through-holes alone.
+    auto& posts=out.back().posts;
     for(P c:shield){
-        peg(tray,c,3.17,9.4,14.);
-        hole(tray,c,1.43,9.23,15.36);
+        peg(posts,c,3.17,postFace,14.);
+        hole(posts,c,1.43,castingTip-.26,15.36);
     }
     // A shallow raised lid separated from the actual rear radio casting.
     auto& casting=part(out," radio casting",Chrome);
@@ -119,7 +124,7 @@ void electronics(Parts& out){
             {4.46,24.84},{4.18,frontSeat},{2.73,frontSeat},{2.3,25.23},{2.3,15.83}});
     }
     for(int i=0;i<int(shield.size());++i)
-        screw(out," casting screw "+std::to_string(i+1),shield[i],10.25,17.18,1.22,2.84,1.72,Alloy);
+        screw(out," casting screw "+std::to_string(i+1),shield[i],castingTip,17.18,1.22,2.84,1.72,Alloy);
     for(double z:{upper,-67.}){
         auto& g=part(out,z>0.?" upper locator":" lower locator",Sensor);
         P c{0.,z};
@@ -280,8 +285,12 @@ Solid pierce(const Solid& original,Host type){
 void install(Model& model){
     for(const auto& p:profiles()){
         try{
-            auto s=place(profile::mesh(p.shape));
-            model.add("Cockpit",p.name,p.finish,s,Print::Skip,
+            auto s=profile::mesh(p.shape);
+            if(!p.posts.add.empty()){
+                s=(s+profile::collect(p.posts.add))-profile::collect(p.posts.cut);
+                if(s.Decompose().size()!=1)throw std::runtime_error("Disconnected display post");
+            }
+            model.add("Cockpit",p.name,p.finish,place(s),Print::Skip,
                 "11.15 inch nominal display. Removed display photos constrain proportions. "
                 "Case, fastener positions, detail and vehicle placement inferred. No fit measurement.");
         }catch(const std::exception& e){

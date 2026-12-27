@@ -141,8 +141,8 @@ function checkDrawingLinks(wheel,expected){
 }
 
 test("3D references agree on the drawing and number in both directions",()=>{
-  checkDrawingLinks("factory20",[1102,596,636,1229,656,1241]);
-  for(const wheel of ["square20","study19","study21"])checkDrawingLinks(wheel,[1066,590,630,1193,650,1205]);
+  checkDrawingLinks("factory20",[1118,609,650,1246,670,1258]);
+  for(const wheel of ["square20","study19","study21"])checkDrawingLinks(wheel,[1082,603,644,1210,664,1222]);
   const ref=drawingReferences(references("factory20").byId);
   const shared=findAssemblies("30746914");
   assert.equal(shared.length,2);
@@ -179,6 +179,41 @@ function expectAt(name,position,value,count,pattern,status){
   }
   return direct;
 }
+
+test("only the four pocket lights represent the possible PD03 lamp body",()=>{
+  const lamps=diagram("Cabin and door lighting"),code="32289274";
+  const expected=[
+    [135,"10/309","door-trim-front-door-pocket-light-l"],
+    [136,"10/310","door-trim-front-door-pocket-light-r"],
+    [135,"10/311","door-trim-rear-door-pocket-light-l"],
+    [136,"10/312","door-trim-rear-door-pocket-light-r"]
+  ];
+  assert.deepEqual(lamps.targets["10"][code],expected.map(row=>row[2]));
+  for(const [page,key,id] of expected){
+    const device=drawings.find(d=>d.page===page).devices.find(d=>d.id===key);
+    assert.deepEqual([device.relationship,device.parts],["component",[id]]);
+  }
+  for(const wheel of ["factory20","square20","study19","study21"]){
+    const index=references(wheel),ref=drawingReferences(index.byId);
+    assert.equal(index.search(code).standalone.length,0);
+    assert.deepEqual(ref.links(lamps,code,10),new Map(expected.map(([, ,id])=>[id,"possible"])));
+    for(const [, ,id] of expected){
+      const group=index.byId.get(id);
+      assert.match(group.applicability,/PD03.*lens.*ILLMID/);
+      assert.deepEqual(group.references,[{type:"oe",number:code,status:"possible",sources:["wiring13_e29","wiring13_journal"]}]);
+      assert.deepEqual(ref.related(id).filter(e=>e.hit).map(e=>[e.table.name,...e.positionHits.keys()]),[[lamps.name,"10"]]);
+    }
+    for(const [pos,values] of Object.entries(lamps.positions))for(const value of values){
+      const links=ref.links(lamps,value,pos);
+      if(pos==="10"&&value===code)assert.deepEqual(links,ref.links(lamps,code,10));
+      else if(pos==="7"&&value==="32289275")assert.deepEqual(links,new Map([["door-trim-rear-door-release-light-l","possible"]]));
+      else if(pos==="8"&&value==="32289276")assert.deepEqual(links,new Map([["door-trim-rear-door-release-light-r","possible"]]));
+      else assert.equal(links,undefined);
+    }
+    assert.equal(ref.links(diagram("Glove compartment"),"32289271",7),undefined);
+    assert.equal(ref.links(diagram("Mirror, lamp and audio connectors"),"9187023",1),undefined);
+  }
+});
 
 test("ABS location notes distinguish modeled pickups from missing leads",()=>{
   for(const axle of ["Front","Rear"]){
@@ -515,4 +550,86 @@ test("target maps require own enumerable keys and dense arrays of unique IDs",()
     assert.deepEqual([...drawingReferences(stock).links(table,code,"3").keys()].sort(),[...ids].sort());
   });
   check();
+});
+
+test("interior lighting items 7 and 8 select only the corresponding rear opener light",()=>{
+  const ref=drawingReferences(stock);
+  for(const [position,number,side,other] of [["7","32289275","l","r"],["8","32289276","r","l"]]){
+    const id="door-trim-rear-door-release-light-"+side;
+    const [{table}]=findAssemblies(number);
+    assert.deepEqual([...ref.links(table,number,position)],[[id,"possible"]]);
+    assert.equal(ref.links(table,number,position==="7"?"8":"7"),undefined);
+    const [reverse]=ref.related(id);
+    assert.equal(reverse.table,table);
+    assert.deepEqual([...reverse.positionHits.keys()],[position]);
+    changed(table.targets[position],number,["door-trim-rear-door-release-light-"+other],()=>{
+      assert.throws(check,/Invalid diagram targets/);
+    });
+  }
+});
+
+test("expansion tank variants share one estimate and the cap stays separate",()=>{
+  const sheet=diagram("Radiator and expansion tank");
+  const tank="cooling-expansion-tank-r",cap="cooling-expansion-tank-cap-r";
+  for(const wheel of ["factory20","square20","study19","study21"]){
+    const index=references(wheel),drawing=drawingReferences(index.byId);
+    for(const [position,code,id] of [["9","32138752",tank],["9","32382460",tank],["10","32382636",cap]]){
+      assert.deepEqual([...drawing.links(sheet,code,position)],[[id,"candidate"]]);
+      assert.equal(drawing.links(sheet,code,position==="9"?"10":"9"),undefined);
+      assert.equal(index.search(code).standalone.length,0);
+    }
+    assert.match(index.byId.get(tank).applicability,/32138752 through chassis 248443 or 32382460 from chassis 248444/);
+    assert(index.byId.get(cap).applicability.includes("241635/241636"));
+    assert(!index.byId.has("cooling-expansion-tank-cradle-r"));
+    assert.deepEqual([...index.byId.keys()].filter(id=>id.startsWith("cooling-expansion-tank-")).sort(),[cap,tank]);
+  }
+});
+
+test("Battery pump links keep the two ratings and circuit variants separate",()=>{
+  const name="Battery coolant circuit",table=diagram(name);
+  assert.equal(table.relation,"location");
+  assert.deepEqual(table.wiring,[39]);
+  assert.match(table.note,/EP01 return pipe or an EP02 valve.*Hose 24 is EP02/);
+  expectAt(name,1,"32238226",1,/^cooling-battery-pump-50-w$/,"candidate");
+  expectAt(name,2,"32238224",1,/^cooling-battery-pump-110-w$/,"candidate");
+  expectAt(name,18,"32252943",1,/^cooling-battery-pump-brace-110-w$/,"possible");
+  expectAt(name,19,"32208554",1,/^cooling-battery-pump-brace-50-w$/,"candidate");
+  for(const position of [20,21]){
+    for(const value of table.positions[position])expectAt(name,position,value,0);
+  }
+  expectAt(name,28,"32208553",1,/^cooling-battery-pump-carrier$/,"possible");
+  assert.equal(links.links(table,"32238225"),undefined);
+  expectAt(name,22,"32339884",0);
+  expectAt(name,22,"32339809",0);
+  expectAt(name,24,"32339878",0);
+});
+
+test("Drive pump positions keep separate circuits, valves and mounting hardware",()=>{
+  const name="Drive coolant pump and valves";
+  expectAt(name,1,"32238225",1,/^drivetrain-front-drive-coolant-pump-50-w-l$/,"candidate");
+  expectAt(name,2,"32208554",1,/^drivetrain-front-drive-coolant-pump-50-w-brace-l$/,"candidate");
+  expectAt(name,3,"32208557",1,/^drivetrain-front-drive-coolant-pump-bracket-l$/,"possible");
+  for(const position of [4,5,13]){
+    for(const value of diagram(name).positions[position])expectAt(name,position,value,0);
+  }
+  const brace="drivetrain-front-drive-coolant-pump-50-w-brace-l";
+  assert(!links.links(diagram("Battery coolant circuit"),"32208554","19")?.has(brace));
+  assert.equal(links.links(diagram(name),"32238226"),undefined);
+});
+
+test("The shared brace number resolves once per circuit and drawing",()=>{
+  for(const wheel of ["factory20","square20","study19","study21"]){
+    const index=references(wheel),drawing=drawingReferences(index.byId);
+    assert.equal(index.search("32208554").standalone.length,0);
+    for(const [name,position,source,id] of [
+      ["Battery coolant circuit","19","mech13_2601120","cooling-battery-pump-brace-50-w"],
+      ["Drive coolant pump and valves","2","mech13_2601072","drivetrain-front-drive-coolant-pump-50-w-brace-l"]
+    ]){
+      assert.deepEqual([...drawing.links(diagram(name),"32208554",position)],[[id,"candidate"]]);
+      assert.deepEqual(index.byId.get(id).references,[
+        {type:"oe",number:"32208554",status:"candidate",sources:[source]}
+      ]);
+      assert.deepEqual(drawing.related(id).filter(r=>r.hit?.has("32208554")).map(r=>r.table.name),[name]);
+    }
+  }
 });

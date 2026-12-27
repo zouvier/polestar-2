@@ -552,8 +552,10 @@ struct Sheet {
         return result;
     }
 };
-void twin(std::vector<BodyPanel>& dest,const Sheet& sheet,const std::string& name){
+void twin(std::vector<BodyPanel>& dest,const Sheet& sheet,const std::string& name,
+          void (*finish)(BodyPanel&)=nullptr){
     auto p=sheet.close(name+" R");
+    if(finish)finish(p);
     dest.push_back(p);
     p.name=name+" L";
     for(auto& face:p.faces)for(auto& row:face.poles)for(auto& v:row)v=mirrorY(v);
@@ -727,11 +729,11 @@ void doorReveal(Sheet& sheet,int cut,bool leading){
         // Start above the rocker or wheel arch and fade before the belt.
         // Narrow the central reveal above the trim. Leave a little
         // extra swing room at the bottom of the trailing return.
-        const double low=cut==2?770.:(cut==1?424.:430.);
+        const double low=cut==2?770.:(cut==1?421.:430.);
         const double high=cut==0?949.:(cut==1?1008.:1055.);
         if(p.z<=low||p.z>=high)return 0.;
         const double across=ease((42.-std::abs(p.x-post(cut,p.z)))/32.);
-        const double rise=cut==2?31.:(cut==1?13.:71.);
+        const double rise=cut==2?31.:(cut==1?8.:71.);
         const double fall=cut==0?44.:(cut==1?42.:39.);
         const double clearance=cut==1?1.-.027*ease((501.-p.z)/45.):1.;
         return clearance*across*ease((p.z-low)/rise)*ease((high-p.z)/fall);
@@ -753,7 +755,7 @@ void doorReveal(Sheet& sheet,int cut,bool leading){
             p.x+=w*(rake+(leading?-.92:1.45));
             if(!leading)p.y-=.21*w*ease((z-580.)/112.);
         }else if(cut==1){
-            const double rake=2.*sideBell((z-540.)/177.)-.54*sideBell((z-790.)/112.)
+            const double rake=2.*sideBell((z-540.)/177.)*ease((z-416.)/27.)-.54*sideBell((z-790.)/112.)
                               +3.55*ease((z-846.)/135.);
             // Preserve travel at the bottom of the return as the
             // rear door tip enters the front flange's swept region.
@@ -773,8 +775,11 @@ double doorCrownZ(double x){
     const double drop=3.+.022*(x-1400.);
     return swageZ(x)-drop*ease((x-1380.)/130.)*ease((2980.-x)/260.);
 }
+double doorLandZ(double x){
+    return 424.+2.*ease((x-1910.)/495.)-3.*ease((x-2650.)/245.);
+}
 double doorTroughZ(double x){
-    return 451.+.0175*(x-1470.)-41.*ease((x-2555.)/485.);
+    return 444.+.023*(x-1470.)-44.*ease((x-2530.)/420.);
 }
 
 // Work before rolling the rims so each return and backing follows
@@ -782,6 +787,10 @@ double doorTroughZ(double x){
 void lowerDoorBand(Patch& face){
     auto& net=face.poles;
     for(size_t j=0;j<net.front().size();++j){
+        // Tighten the row spacing near the bottom of the centre
+        // reveal without drawing material out of the pierced land.
+        const double atPost=ease((net[28][j].x-2240.)/120.)*ease((2500.-net[28][j].x)/48.);
+        for(int k:{29,28})net[k][j]=blend(net[k][j],net[k-1][j],.36*atPost);
         // Pick up the existing sill at station 26. The rows rise ahead
         // of the arch, so take the ramp back to station 24 there.
         const V toe=blend(net[28][j],net[26][j],ease((net[28][j].x-2520.)/193.));
@@ -802,15 +811,17 @@ void lowerDoorBand(Patch& face){
             const double x=p.x,z=p.z;
             if(x<=1380.||x>=3130.||z>=720.)continue;
             const double peak=doorCrownZ(x),low=doorTroughZ(x);
-            const double run=ease((x-1890.)/515.);
-            // Clear the cubic spans that contribute to the Z400 land.
-            const double foot=424.+2.*run-3.*ease((x-2650.)/245.);
-            if(z<=foot)continue;
+            const double run=ease((x-1910.)/495.);
+            // Leave every span supporting the clip lands alone. Start
+            // the forward ramp earlier, but fair it into those same rows.
+            const double land=doorLandZ(x);
+            if(z<=land)continue;
+            const double foot=land-7.*(1.-run);
             const double heel=ease((x-2490.)/370.);
-            const double valley=876.+9.*run-4.4*heel+.9*ease((1740.-x)/253.);
+            const double valley=874.35+10.55*run-3.2*heel+.9*ease((1740.-x)/253.);
             // Keep the crown inside the sweep past the front inner flange.
-            const double crown=valley+.106*(peak-low)+8.*ease((1550.-x)/145.)
-                                -4.*ease((x-2540.)/287.);
+            const double crown=valley+(.104+.014*(1.-run))*(peak-low)+8.*ease((1550.-x)/145.)
+                                -4.6*ease((x-2540.)/335.);
 
             // One straight chord between the two turns. Set the lower
             // ramp slope at the crease, then relax it towards the arch.
@@ -818,12 +829,12 @@ void lowerDoorBand(Patch& face){
             const double t=clamp((z-foot)/(low-foot));
             // Ease out of the sill under the power marking. Carry
             // that draw into the upper end of the oblique return.
-            const double slope=.465+.215*(1.-run)+.19*heel
-                              +.30*ease((1810.-x)/160.);
+            const double slope=.46+.26*(1.-run)+.20*heel
+                              +.14*ease((1810.-x)/160.);
             const double offset=valley-toe.y+slope*(low-foot);
             const double ramp=mix(toe.y,valley,t)+offset*t*(1.-t)*(1.-.9*heel);
             const double plane=mix(valley,crown,(z-low)/(peak-low));
-            const double stop=893.9+.010*(z-peak)-.150*std::max(0.,x-1406.);
+            const double stop=892.2+.024*(z-peak)-.157*std::max(0.,x-1408.);
             const double inset=std::max(z<low?ramp:plane,stop);
             const double top=crown+(.010-.002*run+.008*heel)*(z-peak);
 
@@ -835,12 +846,21 @@ void lowerDoorBand(Patch& face){
                 const double m=(tail-toe.y)/(650.-foot);
                 const double t=h-foot;
                 const double runout=(entry-m)*t*std::exp(-t/24.);
-                return toe.y+m*t+runout*ease((x-2720.)/173.);
+                const double exit=toe.y+m*t+runout*ease((x-2720.)/173.);
+                // Carry a shallow plane farther aft. Feed it from the
+                // same sill point as the main fold so the highlight can
+                // lose depth without a second break along the foot.
+                const double line=888.6+.015*(std::max(h,low)-450.);
+                const double facet=mix(toe.y,line,clamp((h-foot)/(low-foot)));
+                return mix(facet,exit,ease((x-2875.)/175.));
             };
-            const double fade=ease((x-2620.)/396.);
+            const double fade=ease((x-2640.)/330.);
             const double y=mix(z<peak?inset:top,release(z),fade);
             const double along=ease((x-1380.)/34.)*ease((3130.-x)/105.);
-            const double band=ease((z-foot)/7.)*ease((720.-z)/(711.-swageZ(x)+10.*run));
+            // The first row over the marking is closer to the land.
+            // Complete the blend there before the short ramp turns.
+            const double leadIn=7.-4.8*ease((1880.-x)/170.);
+            const double band=ease((z-land)/leadIn)*ease((720.-z)/(711.-swageZ(x)+10.*run));
             p.y=mix(p.y,y,along*band);
             // Carry the crown into the existing shoulder, easing back
             // into the parent surface below the pull pockets.
@@ -854,6 +874,37 @@ void lowerDoorBand(Patch& face){
                 p.y=mix(p.y,shoulder,carry*ease((720.-z)/34.));
             }
         }
+    }
+}
+
+// A lateral draw alone thins the foot of each steep ramp. Offset
+// the existing back net along the bisector of the two adjoining planes.
+// Its projection onto either unit normal is the original field draw.
+// Blend back to the straight draw before the cut, crown and clip lands.
+void followDoorRamp(BodyPanel& panel){
+    const auto& net=panel.faces.front().poles;
+    auto& back=panel.faces[1].poles;
+    for(size_t i=1;i+1<net.size();++i)for(size_t j=1;j+1<net[i].size();++j){
+        const V p=net[i][j];
+        // Carry the front offset through the hollow. Ease it out on
+        // the shallower section, clear of the trailing hem at X2290.
+        const double forward=ease((p.x-1390.)/25.)*ease((2275.-p.x)/60.);
+        const double aft=ease((p.x-2540.)/130.)*ease((3030.-p.x)/100.);
+        const double fade=ease((doorTroughZ(p.x)+20.-p.z)/16.);
+        const double weight=(forward+aft)*fade;
+        if(weight==0.||p.z<=doorLandZ(p.x))continue;
+        const V across=net[i][j+1]-net[i][j-1];
+        const V a=normalize(cross(across,p-net[i-1][j]));
+        const V b=normalize(cross(across,net[i+1][j]-p));
+        V& q=back[i][j];
+        const double draw=length(q-p);
+        V offset=(a+b)*(draw/(1.+dot(a,b)));
+        // At the first free pole the lower neighbour still draws sideways.
+        // Restore its missing normal component with the 1:4 ratio of
+        // neighbour to centre weights at a uniform cubic knot.
+        const V prev=net[i-1][j];
+        if(prev.z<=doorLandZ(prev.x))offset+=.25*(draw-dot(a,q-p))*a;
+        q=blend(q,p+offset,weight);
     }
 }
 
@@ -967,7 +1018,7 @@ void doors(std::vector<BodyPanel>& result,const Loft& s,bool finish) {
             doorReveal(shell,i,true);
             doorReveal(shell,i+1,false);
         }
-        twin(result,shell,i?"Rear door":"Front door");
+        twin(result,shell,i?"Rear door":"Front door",finish?followDoorRamp:nullptr);
     }
 }
 

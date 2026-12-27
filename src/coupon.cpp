@@ -56,7 +56,9 @@ Block build(const Crop& sheet,const Region& r,const Axes& ax,double base,bool ne
     }
     if(std::abs(area-width*height)>area*1e-8||std::abs(rim-2*(width+height))>1e-5)
         throw std::runtime_error("Incomplete coupon perimeter or projected area");
-    auto block=checked(net.solid("Contact region").WithPrecision(2e-7).RemoveDegenerates(),"Contact block");
+    // Keep the MeshGL64 precision. A coarser coplanarity test can flatten
+    // shallow bends in the contact sheet and change its integrated volume.
+    auto block=checked(net.solid("Contact region").RemoveDegenerates(),"Contact block");
     if(std::abs(integral-block.Volume())>std::max(.001,integral*1.e-8))
         throw std::runtime_error("Integral and constructed volume disagree");
     // Shallow registration pips are on the flat side only. Each block has
@@ -68,7 +70,9 @@ Block build(const Crop& sheet,const Region& r,const Axes& ax,double base,bool ne
         block=checked(block-dot,"Underside index");
     }
     auto installed=block.Transform({x,y,z,origin});
-    auto evaluate=[&](const Solid& body){
+    auto evaluate=[](const Solid& exact){
+        // Keep the binary32 degeneracy screen separate from construction.
+        auto body=exact.WithPrecision(manifold::kDefaultRelativePrecision);
         auto floats=checked(body.Warp([](V& p){for(int j=0;j<3;j++)p[j]=double(float(p[j]));}),
                             "Binary32 coupon");
         if(body.Genus()!=0||body.Decompose().size()!=1||body.NumDegenerateTris()||

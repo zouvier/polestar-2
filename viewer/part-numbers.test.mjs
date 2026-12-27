@@ -171,6 +171,24 @@ test("damper and hub fasteners keep their different evidence and limitations",()
   assert.match(bearing.applicability,/16 positions.*41.*55/);
 });
 
+test("door pocket lamp title and number keep the door and side filters",()=>{
+  const items=[];
+  for(const end of ["Front","Rear"])for(const side of ["L","R"]){
+    const stem="door-trim-"+end.toLowerCase()+"-door-",hand="-"+side.toLowerCase();
+    const door=end+" door";
+    items.push(indexed(stem+"pocket-light"+hand,door+" pocket light "+side,door+" "+side));
+    items.push(indexed(stem+"map-pocket"+hand,door+" map pocket "+side,door+" "+side));
+    if(end==="Front")items.push(indexed(stem+"ground-light"+hand,door+" ground light "+side,door+" "+side));
+  }
+  const hits=q=>items.filter(stock.search(q).accepts).map(r=>r.component);
+  const all=items.filter(r=>r.component.includes("pocket light")).map(r=>r.component);
+  for(const q of ["Door pocket lamp body","3228 9274","door pocket light 32289274"])assert.deepEqual(hits(q),all);
+  assert.deepEqual(hits("front right pocket lamp"),["Front door pocket light R"]);
+  assert.deepEqual(hits("rear left 3228-9274"),["Rear door pocket light L"]);
+  for(const q of ["ground 32289274","pocket 32289271","pocket lamp housing","door pocket lamp 9187023"])
+    assert.deepEqual(hits(q),[],q);
+});
+
 test("ABS title searches keep pickup sides, separate harnesses and both rear choices",()=>{
   const parts=[];
   for(const axle of ["Front","Rear"])for(const hand of ["L","R"]){
@@ -281,5 +299,123 @@ test("the selected number controls both the badge and its filter",()=>{
     const match=stock.search(query);
     assert.equal(stock.partition(rear,match)[level].length,2);
     for(const r of rear)assert.equal(match.matchingReference(stock.byId.get(r.component_id)).number,number);
+  }
+});
+
+test("rear opener lights keep the handed PD03 numbers and the release lamp title",()=>{
+  for(const [side,hand,opposite,code] of [["l","left","right","32289275"],["r","right","left","32289276"]]){
+    const id="door-trim-rear-door-release-light-"+side;
+    const record=indexed(id,"Rear door release light "+side.toUpperCase(),"Rear door "+side.toUpperCase());
+    const group=stock.byId.get(id);
+    assert.deepEqual(group.ids,[id]);
+    assert.equal(status(group),"possible");
+    assert.match(group.applicability,/PD03.*front and rear.*ILLMID/);
+    assert.deepEqual(rows.filter(stock.search(code).accepts).map(r=>r.component_id),[id]);
+    for(const text of ["door release lamp","inner door opener light","interior handle light",code+" "+hand]){
+      assert(stock.search(text).accepts(record));
+    }
+    for(const text of [opposite,"front","pocket","lock","connector"])assert(!stock.search(code+" "+text).accepts(record));
+    assert.equal(stock.search(code).standalone.length,0);
+  }
+});
+
+test("a local direction on a glide or mirror control is independent of its seat or door",()=>{
+  const items=[];
+  for(const hand of ["left","right"]){
+    for(const seat of ["L","R"])for(const end of ["Inner","Outer"])
+      items.push(indexed("front-seats-"+end.toLowerCase()+"-"+hand+"-glide-"+seat.toLowerCase(),
+        end+" "+hand+" glide "+seat,"Front seat "+seat));
+    for(const detail of [""," inlay"," foot"])
+      items.push(indexed("door-trim-front-door-mirror-"+hand+"-key"+detail.replace(" ","-")+"-l",
+        "Front door mirror "+hand+" key"+detail+" L","Front door L"));
+  }
+  const hits=text=>items.filter(stock.search(text).accepts);
+  for(const r of items)for(const text of [r.component,displayName(r.component)]){
+    assert.deepEqual(hits(text),[r],text);
+    assert.equal(stock.search(text).rank(r),0,text);
+  }
+  assert.equal(hits("inner left glide").length,2);
+  assert.equal(hits("left mirror right key").length,3);
+  assert.deepEqual(hits("right mirror left key"),[]);
+  assert.equal(hits("left mirror key").length,6);
+  assert.deepEqual(hits("right glide"),items.filter(r=>r.assembly==="Front seat R"));
+  assert.deepEqual(hits("mirror right key R"),[]);
+});
+
+function numbersFor(text){
+  const q=stock.search(text);
+  const groups=[...rows.filter(q.accepts).map(r=>stock.byId.get(r.component_id)),...q.kits,...q.standalone];
+  return [...new Set(groups.map(g=>q.matchingReference(g).number))].sort();
+}
+
+test("a parking query must fit a single position, equipment option and chassis branch",()=>{
+  for(const [text,numbers] of [
+    ["VP07 parking sensors",["31680784","32271064","32271066","32327111"]],
+    ["fb02+VP07",["32271066","32327111"]],
+    ["rear side FB02 and VP07 through chassis 25261",["32327111"]],
+    ["rear side FB02 + VP07 from 25262",["32271066"]],
+    ["VP09 rear side 25262",["32327111"]],
+    ["3232-7111 VP07",["32327111"]],
+    ["31680784 center VP09",["31680784"]],
+    ["Rear outer parking sensor · VP09",["31680782"]],
+    ["VP0A or VP07",["32271064","32271066"]]
+  ])assert.deepEqual(numbersFor(text),numbers,text);
+  for(const text of ["VP07 VP09","VP0A VP07","VP09 FB02","VP07 25261 25262","32327111 VP07 front",
+    "32327111 VP09 25261","32327111 VP07 25262","32327111 VP09 rear outer","32271066 VP07 25261",
+    "32271066 front outer FB02","31680784 outer VP09","31680782 centre VP09","32271064 rear VP07",
+    "32327111 VP07 plug","32327111 VP07 MY21","32327111 VP07 SG01","31682642 VP07"])
+    assert.deepEqual(numbersFor(text),[],text);
+});
+
+test("option searches keep lamp identity, side and grade and reject adjacent uses",()=>{
+  const expected=["32289274","32289275","32289276"];
+  const lamps=rows.filter(r=>expected.includes(stock.byId.get(r.component_id).references[0].number))
+    .map(({component_id:id})=>{
+      const end=id.includes("-rear-")?"Rear":"Front",side=id.at(-1).toUpperCase();
+      return indexed(id,end+" door "+(id.includes("pocket")?"pocket":"release")+" light "+side,end+" door "+side);
+    });
+  const matches=text=>lamps.filter(stock.search(text).accepts);
+  assert.equal(matches("PD03").length,6);
+  assert.equal(matches("rear left PD03").length,2);
+  for(const code of expected){
+    const q=stock.search("pd03 "+code),selected=lamps.filter(q.accepts);
+    assert.equal(selected.length,code==="32289274"?4:1);
+    assert.deepEqual(stock.partition(selected,q).possible,selected);
+    assert.equal(q.kits.length+q.standalone.length,0);
+  }
+  for(const text of ["32289275 PD03 right","32289276 PD03 L","32289275 front PD03","32289274 PD03 opener",
+    "32289274 PD01","32289274 connector PD03","32289276 PD03 V331"])assert.deepEqual(matches(text),[],text);
+  for(const text of ["32289271 PD03 glovebox","32289271 PD03 courtesy","30622905 PD03 panel",
+    "32389127 PD01 from 410000","32389129 PD03 410000","32389130 NN01 PD03","PD01 PD03"])
+    assert.deepEqual(numbersFor(text),[],text);
+  assert.deepEqual(numbersFor("K902 NN01 PD03 409999"),["32389129"]);
+  assert.deepEqual(numbersFor("K902 NN01 from 410000"),["32389127"]);
+});
+
+test("a search boundary selects its own reference and never a sibling, donor or excluded kit",()=>{
+  for(const [text,code] of [
+    ["left liftback drive chassis 66480","31689669"],["right liftback drive through 66479","31690371"],
+    ["exchange steering gear chassis 318855–419918","36011990"],["FC19 416944","32424276"],
+    ["3074 6991 from chassis 410000","30746991"],["36011917 VP07 TV02","36011917"],
+    ["from chassis 323491","32427254"],["chassis 322948","32407148"],["323491","32349194"],
+    ["EP02 32373351 through 248443","32373351"],["rear frame from 410000","31109412"],
+    ["JT02 VP07 TV01","36011910"],["rear anti roll bar RA0A","32346680"],["32294899 R15C","32294899"]
+  ])assert.deepEqual(numbersFor(text),[code],text);
+  for(const text of ["31690370 66480","31689669 66479","31689669 right 66480","36003597 318855",
+    "36011990 419919","31362355 FC19 416944","32424276 416943","30741325 410000","30746991 409999",
+    "31109412 front 410000","999231 drive 409999","32373351 EP03","32373351 EP02 248444",
+    "36011917 VP07 FK6F","36011922 TV01","36011910 TV02","32346494 RA0A","32281624 RA03",
+    "32395039 RA0A","32395040 RA0A","32134984 R15C","PO-028001 R15C"])
+    assert.deepEqual(numbersFor(text),[],text);
+});
+
+test("switching wheels cannot reinterpret a rim prefix as a chassis condition",()=>{
+  for(const wheel of ["factory20","square20","study19","study21"]){
+    const ix=references(wheel),prefix=ix.search("322948"),boundary=ix.search("chassis 322948");
+    assert.equal(rows.filter(prefix.accepts).length,wheel==="factory20"?8:0,wheel);
+    assert.equal(prefix.kits.length+prefix.standalone.length,0);
+    const [door]=rows.filter(boundary.accepts);
+    assert.equal(door.component_id,"panels-rear-door-r");
+    assert.equal(boundary.matchingReference(ix.byId.get(door.component_id)).number,"32407148");
   }
 });

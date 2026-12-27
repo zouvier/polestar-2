@@ -4,6 +4,9 @@
 #include "p2/openings.hpp"
 #include "../src/fascia_retention.hpp"
 #include "../src/roof_return.hpp"
+#ifdef P2_HAS_STEP
+#include "mount_cad.hpp"
+#endif
 #include <algorithm>
 #include <cmath>
 #include <chrono>
@@ -626,6 +629,19 @@ void vehicleCad(const Skin& skin,const Setup& setup,const fs::path& dir){
             std::equal(bodyNames.begin(),bodyNames.end(),names.begin())&&
             std::equal(wheelNames.begin(),wheelNames.end(),names.begin()+bodyNames.size()),
             "Modular CAD product list");
+    mountTest::check(cad,bodyNames,names);
+    const auto& lamps=checked("rear-release-lights.step");
+    const auto pair=Json::array({"Rear door release light R","Rear door release light L"});
+    require(lamps.at("products")==pair&&lamps.at("solids")==2,"Rear opener lamp pair");
+    for(const auto& label:pair){
+        int owners=0;
+        for(const auto& file:cad){
+            if(file.at("file")=="vehicle.step"||file.at("file")=="body-and-discs.step")continue;
+            if(file.contains("products"))owners+=std::count(file.at("products").begin(),file.at("products").end(),label);
+        }
+        require(owners==1&&std::count(bodyNames.begin(),bodyNames.end(),label)==1&&
+                std::count(names.begin(),names.end(),label)==1,"Duplicate or missing opener lamp");
+    }
     const auto body=reopen(dir/"base-envelope.step",checked("base-envelope.step"));
     require(body["solids"]==1,"Separate bare STEP body");
     const auto rear=reopen(dir/"rear_disc_reference.step",checked("rear_disc_reference.step"));

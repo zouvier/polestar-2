@@ -1,5 +1,6 @@
 #include "p2/closures.hpp"
 #include "p2/surface.hpp"
+#include "release_light.hpp"
 #include <manifold/polygon.h>
 #include <algorithm>
 #include <cmath>
@@ -57,6 +58,14 @@ Poly move(Poly p,P centre){
     return p;
 }
 
+P releaseCentre(bool rear){return rear?P{2800.,950.}:P{1860.,950.};}
+void formPoint(V& v,bool aft){
+    double center=aft?2895.:1900.;
+    // Return the front arm pad towards the backing as the doorway
+    // narrows by the B post. Preserve the switch recess.
+    if(!aft)v.y+=.26*std::max(667.-v.y,0.)*ease((v.x-1995.)/195.);
+    v.y+=3.2*sqr((v.x-center)/450.)+2.4*sqr((v.z-704.)/320.)-2.5;
+}
 struct Card {
     Model& model;
     bool rear;
@@ -65,20 +74,14 @@ struct Card {
     P arm,handle;
     double length;
     Card(Model& m,bool aft):model(m),rear(aft),title(aft?"Rear door ":"Front door "),
-        arm(aft?P{2649.,737.}:P{1672.,730.}),handle(aft?P{2800.,950.}:P{1860.,950.}),
+        arm(aft?P{2649.,737.}:P{1672.,730.}),handle(releaseCentre(aft)),
         length(aft?422.:580.){}
 
     // Short freeform panels share a gentle longitudinal bow. The relief
     // behind the trim stays in a separate plane near the inner pressing.
     Solid form(Solid s,double step=0.)const{
         if(step>0.)s=s.RefineToLength(step);
-        double center=rear?2895.:1900.;
-        return s.Warp([center,aft=rear](V& v){
-            // Return the end of the arm pad towards the backing as the
-            // doorway narrows by the B post. Preserve the switch recess.
-            if(!aft) v.y+=.26*std::max(667.-v.y,0.)*ease((v.x-1995.)/195.);
-            v.y+=3.2*sqr((v.x-center)/450.)+2.4*sqr((v.z-704.)/320.)-2.5;
-        });
+        return s.Warp([aft=rear](V& v){formPoint(v,aft);});
     }
     void both(const std::string& name,Mat mat,Solid shape,double step=0.,const char* note=visual)const{
         model.both("Door trim",title+name,mat,form(shape,step),Print::Skip,note);
@@ -139,6 +142,7 @@ struct Card {
     void pocket()const;
     void sound()const;
     void release()const;
+    void releaseLight()const;
     void grab()const;
     double switchStart()const{return rear?175.:231.;}
     double switchEnd()const{return rear?295.:386.;}
@@ -297,6 +301,69 @@ void Card::pocket()const{
     both("map pocket",Sill,rim.RefineToLength(20.).Warp([&](V& v){
         v.y+=crown(v.x,v.z)*ease((679.45-v.y)/2.6);
     }));
+}
+
+// Possible PD03 opener lights. The Sweden Parts interior lighting drawing,
+// items 7 and 8, lists left and right bodies for both rows. Interim SJ
+// 1001860P pp. 135-136 distinguishes rear functions 10/243 and 10/244.
+// Neither establishes installed equipment, a mount or dimensions. One
+// unlit solid per rear door. No separate connector, screw or panel piercing.
+Bands lightSections(P handle){
+    // The top of pullWell rises .033 per mm aft. The inside of the cup is
+    // inset 5.4 + 3.1 normal to that line. Leave .02 vertical relief at the
+    // broad shoe so that independent float exports keep distinct surfaces.
+    constexpr double rise=.033;
+    const double roof=handle.y+30.-(5.4+3.1)*std::hypot(1.,rise);
+    // Stay at the leading end of the ceiling, behind the thickened
+    // nose of the pull. Turn towards the front as the neck recedes.
+    const double face=handle.x-33.4,heel=face-8.6;
+    Bands rows;
+    // Rounded sections turn from the cabin-facing diffuser to a short heel
+    // against the back of the bowl. The terminal plane is below the fillet.
+    auto section=[&](double x,double y,double z,double width,double depth,double r,double turn=0.){
+        auto& row=rows.emplace_back();
+        for(auto p:rect(-width*.5,-depth*.5,width*.5,depth*.5,r,6)){
+            double u=x+p.x;
+            row.emplace_back(u,y+p.y*std::sin(turn),
+                roof+rise*(u-handle.x)+z+p.y*std::cos(turn));
+        }
+    };
+    // Light window, reveal, then a rolled shoulder bearing on the ceiling.
+    section(face,665.1,-2.8,12.4,2.4,.85);
+    section(face,665.3,-2.8,12.9,2.9,1.1);
+    section(face,666.0,-2.8,13.3,3.3,1.3);
+    section(face,666.0,-2.6,15.4,4.0,1.4);
+    section(face,666.3,-2.6,16.2,4.8,1.8);
+    section(face,666.9,-2.6,16.56,5.16,1.98);
+    section(face,671.0,-2.6,16.56,5.16,1.98);
+    section(face-.15,672.5,-2.55,16.2,5.06,1.9);
+    section(face-.85,674.0,-2.5,14.4,4.90,1.75);
+    section(face-2.8,676.0,-2.5,11.4,4.7,1.6);
+    section(heel+1.85,679.5,-2.5,8.6,4.5,1.5);
+    section(heel+.2,683.0,-2.5,7.6,4.4,1.4);
+    // Keep the outer bend inside the cup's three-segment radius return.
+    // Its straight back lies at 696 - 3.1 before the card is bowed.
+    for(int i=0;i<=12;++i){
+        double a=i*pi/24.;
+        section(heel,685.82+4.70*std::sin(a),-7.20+4.70*std::cos(a),
+                7.6,4.4,1.4,a);
+    }
+    section(heel,690.52,-9.6,7.6,4.4,1.4,pi*.5);
+    section(heel,690.52,-11.0,7.6,4.4,1.4,pi*.5);
+    section(heel,690.52,-11.7,7.,3.8,1.1,pi*.5);
+    section(heel,690.52,-12.0,5.6,2.4,.7,pi*.5);
+    return rows;
+}
+void Card::releaseLight()const{
+    auto first=model.parts.size();
+    both("release light",NeutralPlastic,loftRings(lightSections(handle)),0.,
+         "Possible PD03 rear opener lamp. Estimated cup seat, no verified fit, retention or wiring");
+    // After form(), the bright window ends below |Y| 664.8 and the
+    // dark reveal starts beyond 665.3. Keep a single selectable mesh.
+    for(auto i=first;i<model.parts.size();++i)
+        model.parts[i].tone=[](V p,V)->uint8_t{
+            return opener::window(p.y)?255:10;
+        };
 }
 
 // The pull is a tapered loop. Its forward wall sweeps back from the
@@ -653,6 +720,11 @@ void Card::backing()const{
 }
 
 } // namespace
+Bands opener::formedLightSections(){
+    auto sections=lightSections(releaseCentre(true));
+    for(auto& row:sections)for(auto& p:row)formPoint(p,true);
+    return sections;
+}
 void addDoorCards(Model& model){
     for(bool rear:{false,true}){
         Card d(model,rear);
@@ -664,6 +736,7 @@ void addDoorCards(Model& model){
         d.switches(true);
         d.grab();
         d.release();
+        if(rear)d.releaseLight();
         d.sound();
     }
 }

@@ -50,7 +50,7 @@ test("only the exact reference owns its 3D links, including shared group keys",(
       }
     }
   }
-  assert.equal(keys.size,269);
+  assert.equal(keys.size,271);
   assert.deepEqual(relatedDrawings("panels-front-door-r"),[]);
   assert.deepEqual(relatedDrawings(bar).map(d=>d.page),[38,129]);
   assert.deepEqual(numbers("4 / 17"),[17,36,67]);
@@ -289,4 +289,16 @@ test("fuse drawings augment assigned US slots only and preserve the remaining vi
   assert.equal(find("12 V fuses").flatMap(s=>s.devices).length,fuses.length);
   assert.deepEqual(numbers("ef01"),[7]);
   assert.deepEqual(numbers("TCAM"),[5,121]);
+});
+
+test("rear opener lighting has its own device on each courtesy drawing",()=>{
+  for(const [id,side,page,printed] of [["10/243","l",135,"134/146"],["10/244","r",136,"135/146"]]){
+    const key="door-trim-rear-door-release-light-"+side;
+    const hits=find(id,"Lighting");
+    assert.deepEqual(hits.map(s=>[s.page,s.printed,s.devices.map(d=>[d.id,d.relationship,d.parts])]),
+      [[page,printed,[[id,"component",[key]]]]]);
+    assert.deepEqual(relatedDrawings(key).map(s=>s.page),[page]);
+    assert.deepEqual(find(key).flatMap(s=>s.devices.map(d=>d.id)),[id]);
+  }
+  for(const front of ["10/241","10/242"])assert.deepEqual(numbers(front),[]);
 });

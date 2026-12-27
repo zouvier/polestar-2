@@ -274,6 +274,87 @@ void edgeKeeper(profile::Recipe& nut){
     for(double x:{-7.6,7.6})
         nut.cut.push_back({profile::Feature::Extrusion,rect(x-1.5,-9.,x+1.5,9.),{},14.,17.});
 }
+// The forward clip straddles the existing 4.1 splash return, just
+// outboard of the main seat. A short jog drops the barrel behind the
+// edge. Its counterbore locates the bridge without piercing the guard.
+// Release aft with the service shield and its bridge lowered.
+void sideClip(Fastener& part,double hand){
+    auto p=sideFix.front();
+    P c{p.x,-hand*p.y};
+    part.y.extrude(roundCorners({{445.6,164.72},{454.,164.72},{463.,161.24},
+        {494.,161.24},{494.,164.35},{467.,164.35},{455.5,172.42},
+        {445.6,172.42},{445.6,170.8},{452.55,170.8},{452.55,165.9},
+        {445.6,165.9}},.56,5),hand>0.?495.:-511.,hand>0.?511.:-495.);
+    part.z.turn({{0.,163.4},{7.45,163.4},{7.45,165.1},{6.85,168.05},
+                 {6.50,168.4},{0.,168.4}},48);
+    part.z.add.back().center=c;
+    part.z.bore({{0.,160.},{5.32,160.},{5.32,162.78},{3.25,162.78},
+                 {3.08,162.95},{3.08,168.18},{3.30,168.4},{3.30,169.},{0.,169.}},c,48);
+}
+// Index the forward bearing faces to the local tray slope. Keep the
+// screw axis vertical through both faces. Dimensions in vehicle mm.
+double sideLand(double dx){
+    auto p=sideFix.front();
+    double slope=(serviceZ(p.x+8.,p.y)-serviceZ(p.x-8.,p.y))/16.;
+    return serviceZ(p.x,p.y)+slope*dx;
+}
+// Removable top hats like the aft guides. Shorten the neck to avoid
+// bottoming on the bridge before the two faces can approach the tray.
+void sideGuide(Fastener& part,bool front){
+    if(!front){
+        part.z.turn({{3.32,.16},{7.25,.16},{7.45,.36},{7.45,.66},{3.66,.66},
+                     {3.66,4.82},{3.53,4.95},{3.18,4.95},{3.18,.30}},48);
+        return;
+    }
+    double head=sideLand(0.)-.88;
+    part.y.extrude({{-8.,.32},{8.,.32},{8.,sideLand(8.)-head-.18},
+                    {-8.,sideLand(-8.)-head-.18}},-8.,8.);
+    part.z.turn({{0.,.16},{7.31,.16},{7.45,.30},{7.45,.38},{3.66,.38},
+                 {3.66,4.67},{3.53,4.8},{0.,4.8}},48);
+    part.z.bore({{7.45,0.},{12.,0.},{12.,1.2},{7.45,1.2}},{},48);
+    part.z.bore({{0.,0.},{3.32,0.},{3.32,.16},{3.18,.30},{3.18,5.},{0.,5.}},{},48);
+}
+// One ribbed bridge per side travels with the service shield. The step
+// bears under the rail end, without a hook inside the rail. Smooth envelope
+// estimates only. No spring, thread, preload or capacity is inferred.
+void sideKeeper(Fastener& part,double hand){
+    auto pad=[&](Poly shape,double fillet,double lo,double hi){
+        auto plan=roundCorners(shape,fillet,5);
+        for(auto& p:plan)p.y*=-hand;
+        if(hand>0.)std::reverse(plan.begin(),plan.end());
+        part.z.extrude(plan,lo,hi);
+    };
+    pad({{475.,492.},{509.,492.},{580.,449.},{658.,447.},{659.,467.},
+         {584.,470.},{506.,513.},{475.,513.}},4.,159.35,160.97);
+    auto nose=sideFix.front();
+    part.y.extrude(roundCorners({{nose.x-8.5,sideLand(-8.5)+4.82},
+        {nose.x+8.5,sideLand(8.5)+4.82},{nose.x+9.4,159.7},{nose.x-8.5,159.7}},.32,4),
+        hand*nose.y-8.3,hand*nose.y+8.3);
+    pad({{510.,492.},{580.,449.},{658.,447.},{659.,467.},
+         {584.,470.},{510.,510.}},4.,160.,162.46);
+    pad({{512.,501.},{582.,460.},{662.,456.},{662.,459.},
+         {583.,463.},{512.,504.}},1.2,161.,165.6);
+    // A broad saddle transfers the middle pad to the bottom of the rail.
+    // The flared rear arm tapers to the last screw, clear of the arch.
+    pad({{646.,447.},{662.,429.},{662.,370.},{695.,370.},{695.,419.},
+          {711.,435.},{810.,433.},{810.,457.},{675.,473.},{646.,466.}},5.,157.2,161.2);
+    pad({{666.,376.},{691.,376.},{691.,409.},{684.,416.},{666.,416.}},3.,160.,166.54);
+    pad({{663.,406.},{667.,406.},{667.,431.},{684.,442.},{800.,436.},
+         {800.,439.},{683.,445.},{663.,433.}},1.35,160.,165.7);
+    pad({{670.,392.3},{687.,392.3},{687.,396.},{670.,396.}},1.25,164.,172.);
+    for(auto at:sideFix){
+        const bool first=at.x==sideFix.front().x;
+        const P c{at.x,-hand*at.y};
+        double foot=first?sideLand(0.)+4.68:157.2,end=first?162.49:166.20;
+        if(first)part.z.pin(5.05,160.6,end,c,48);
+        else{
+            part.z.turn({{0.,160.},{7.15,160.},{7.15,161.6},{6.65,165.8},{6.25,end},{0.,end}},48);
+            part.z.add.back().center=c;
+        }
+        part.z.bore({{0.,foot-1.},{3.22,foot-1.},{3.22,foot},{3.08,foot+.14},
+                     {3.08,end-.22},{3.30,end},{3.30,end+1.},{0.,end+1.}},c,48);
+    }
+}
 void fixings(Model& m){
     for(const auto& item:hardware()){
         bool chin=item.label.starts_with("Chin screw ");
@@ -282,6 +363,8 @@ void fixings(Model& m){
         m.add("Underbody",item.label,item.finish,
               profile::fromAxes(item.x,item.y,item.z,item.label).Transform(item.frame),Print::Skip,
               chin?"Eight lower screws. PF5x20 catalogue candidate. Seats, receiver, drive and shank relief inferred. No threads":
+              item.label.starts_with("Tray side ")?
+              "Original estimate for side clip, bridge or guide. Smooth clearances. No verified hardware, material or retention":
               edge?"Estimated removable guide, spacer and flanged receiver. Smooth clearance only. No verified hardware or thread":
               keeper?"Estimated service collar and support sleeve stack. No verified part, material or thread form":
               item.label.starts_with("Tray seat screw ")?"Front guard M6x21.5 candidate. Drive and seats inferred. Smooth shank":
@@ -343,6 +426,18 @@ std::vector<Fastener> hardware(){
     fixture("Tray centre retainer",{1014.,84.},152.05).turn({{0.,-2.8},{5.6,-2.8},{8.,-1.4},{8.,0.},{3.5,0.},
                         {3.5,12.},{4.,13.},{2.3,16.2},{0.,16.2}},36);
     parts.back().finish=Black;
+    i=0;
+    bothSides(sideFix,[&](P at){
+        fixture("Tray side service collar "+std::to_string(++i),at,serviceZ(at.x,std::abs(at.y))-.88);
+        sideGuide(parts.back(),at.x==sideFix.front().x);
+        parts.back().finish=Washer;
+    });
+    for(int n:{1,2}){
+        fixture("Tray side keeper "+std::to_string(n),{},0.);
+        sideClip(parts.back(),n==1?1.:-1.);
+        fixture("Tray side service keeper "+std::to_string(n),{},0.);
+        sideKeeper(parts.back(),n==1?1.:-1.);
+    }
     return parts;
 }
 void bosses(const std::string& part,std::vector<openings::Slot>& additions){

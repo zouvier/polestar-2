@@ -10,6 +10,10 @@ using profile::axis;
 constexpr V X{1,0,0},Y{0,1,0},Z{0,0,1};
 constexpr double hingeY=341.;
 Frame hinge(){return {X,Y,Z,links::gateAxis+hingeY*Y};}
+constexpr double footX=-28.,clearRadius=4.9,seat=-51.3;
+constexpr double tabBottom=seat+.24,tabTop=tabBottom+2.;
+const V draw=normalize(V{1.,.044,0.});
+V foot(){return hinge()[3]+footX*X;}
 Frame at(Frame f,V p){
     f[3]+=f[0]*p.x+f[1]*p.y+f[2]*p.z;
     return f;
@@ -41,17 +45,20 @@ void knuckle(Items& kit){
     post.z.extrude(rect(-59.,-24.,8.,24.,4.,5),-53.5,-49.3);
     // Follow the taper and draw of the upper opening flange. Turn the
     // pressed seat about its foot stud, leaving the stud and fork square.
-    const V ux=normalize(V{1.,.044,0.}),uy=cross(Z,ux);
-    post.frame=Frame{ux,uy,Z,f[3]+28.*(ux-X)};
+    post.frame=Frame{draw,cross(Z,draw),Z,f[3]-footX*(draw-X)};
     post.y.extrude(roundCorners({{-63.36,-49.88},{-54.,-49.88},{-54.,-52.96},
                     {-59.19,-52.96},{-54.64,-70.12},{-57.99,-70.12}},1.25,5),-22.88,22.88);
     for(double y:{-22.8,20.0})
         post.y.extrude(roundCorners({{-59.67,-52.},{6.,-52.},{1.,-58.6},
                         {-56.08,-68.55}},1.72,5),y,y+2.8);
-    post.z.bore(axis(4.9,-56.,-48.),{-28.,0.},48);
+    // Rebate only the receiving pad. Keep the downturned nose, side
+    // gussets and 2.2 of floor under the through hole.
+    post.z.cut.push_back({profile::Feature::Extrusion,
+        rect(footX-26.,-17.65,footX+15.75,17.65,1.45,5),{},seat,-48.});
+    post.z.bore(axis(clearRadius,-56.,-48.),{footX,0.},48);
     auto& clevis=put("fork",Alloy);clevis.zFirst=true;
     clevis.z.extrude(rect(-41.,-15.4,7.,15.4,5.,5),-48.82,-43.2);
-    clevis.z.bore(axis(4.9,-50.,-41.),{-28.,0.},48);
+    clevis.z.bore(axis(clearRadius,-50.,-41.),{footX,0.},48);
     auto rib=roundCorners({{-14.8,-46.},{5.3,-46.},{5.7,0.},{-5.7,0.},
                   {-8.2,-17.},{-9.,-31.},{-14.8,-40.}},2.,5);
     for(double y:{-14.9,7.45}){
@@ -60,12 +67,12 @@ void knuckle(Items& kit){
     }
     clevis.y.bore(axis(3.6,-18.,18.),{0,0},48);
     auto& stud=put("foot screw",Brake);
-    stud.z.pin(4.24,-61.55,-42.6,{-28.,0.},48);
-    stud.z.pin(10.,-42.72,-40.7,{-28.,0.},48);
-    stud.z.extrude(ellipse({-28.,0.},{7.8,7.8},6),-41.5,-36.06);
+    stud.z.pin(4.24,-61.55,-42.6,{footX,0.},48);
+    stud.z.pin(10.,-42.72,-40.7,{footX,0.},48);
+    stud.z.extrude(ellipse({footX,0.},{7.8,7.8},6),-41.5,-36.06);
     auto& nut=put("foot nut",Alloy);
-    nut.z.extrude(ellipse({-28.,0.},{8.,8.},6),-60.4,-54.02);
-    nut.z.bore(axis(4.64,-62.,-52.),{-28.,0.},48);
+    nut.z.extrude(ellipse({footX,0.},{8.,8.},6),-60.4,-54.02);
+    nut.z.bore(axis(4.64,-62.,-52.),{footX,0.},48);
     auto& pin=put("pivot",Chrome);
     pin.y.turn({{0.,-17.2},{4.21,-17.2},{5.21,-16.53},{5.21,-15.33},{3.18,-15.33},
                 {3.18,15.33},{5.21,15.33},{5.21,16.57},{4.24,17.21},{0.,17.21}},56);
@@ -156,7 +163,34 @@ std::vector<Piece> fittings(){
     knuckle(items);drive(items);
     return items;
 }
+// Estimated integral saddles on the lower rear arch. The local parts
+// view shows paired hinges and separate fasteners, not the hidden joint.
+// Rise on the aft web, clear the rolled jamb and drop between fork and
+// support. Local X follows the support draw, local Z stays vertical.
+void returns(const std::string& part,std::vector<openings::Slot>& list){
+    if(part!="Rear roof crossmember base")return;
+    const auto fold=roundCorners({{-53.32,-43.},{-50.72,-43.},{-50.72,-37.9},
+        {-36.6,-37.9},{-19.,tabBottom},{14.8,tabBottom},{14.8,tabTop},
+        {-18.33,tabTop},{-36.,-35.85},{-53.32,-35.85}},1.85,5);
+    // Turn up both edges across the free span. Taper the cheeks out
+    // before the fixed fork and the opposed flanges of the arch.
+    const auto edge=roundCorners({{-47.,-36.9},{-36.4,-36.9},{-18.65,tabBottom+1.},
+        {-15.2,tabBottom+1.},{-18.6,-44.2},{-35.2,-31.6},{-41.8,-31.6}},1.25,5);
+    for(bool left:{false,true}){
+        V along=left?mirrorY(draw):draw;
+        openings::Plane plane(left?mirrorY(foot()):foot(),cross(along,Z));
+        plane.u=along; // Override the end-panel convention on the left.
+        plane.v=Z;
+        list.push_back({plane,fold,-17.,17.});
+        for(double y:{-17.,15.})list.push_back({plane,edge,y,y+2.});
+    }
+}
 void holes(const std::string& part,std::vector<openings::Hole>& list){
+    if(part=="Rear roof crossmember base"){
+        auto centre=foot()+(.5*(tabBottom+tabTop))*Z;
+        for(auto p:{centre,mirrorY(centre)})list.push_back({p,Z,clearRadius,5.,48});
+        return;
+    }
     bool gate=part=="Liftback inner pressing";
     for(bool left:{false,true}){
         if(!gate&&part!=(left?"Tailgate channel L":"Tailgate channel R"))continue;

@@ -1,4 +1,5 @@
 #include "p2/pulls.hpp"
+#include "mount_fasteners.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -53,33 +54,22 @@ Poly tailHole(bool front){
 constexpr double root=9.35, relief=.28;
 constexpr P stud{-76.7,.05};
 constexpr double studRadius=2.18;
-constexpr P ears[]={{-104.,27.},{-104.,-27.}};
 Poly pivot(double g=0.){return rect(-108.-g,-8.25-g,-87.1+g,8.25+g,2.2+g,4);}
 Poly finger(double g=0.){return rect(56.2-g,-10.-g,66.4+g,10.+g,1.4+g,4);}
 Poly locator(bool front,double g=0.){return rect(82.-g,-6.-g,(front?105.:96.)+g,6.+g,2.6+g,4);}
 
-// A flanged pilot study. The lock drawings separate the bracket screw
-// (986062, rear item 5 lists PF5 x 16) from grip hardware. Use the nominal
-// length and diameter only. Two seats, insertion sense, register, drive
-// and smooth receiver are inferred from this model. No thread or clamp.
 Solid earPilot(){
-    Poly profile={{0.,-3.},{3.7,-3.},{4.14,-2.82},{4.45,-2.4},{4.6,-1.25},
-        {5.25,-1.1},{5.5,-.85},{5.5,-.14},{5.36,0.},{2.96,0.},
-        {2.96,7.96},{2.78,8.14},{2.5,8.14},{2.5,15.45},{2.08,16.},{0.,16.}};
-    Poly drive;
-    for(int i=0;i<72;++i){
-        double a=2.*pi*i/72.;
-        drive.push_back(polar(2.04+.26*std::cos(6.*a),a));
-    }
-    return Solid::Revolve({profile},{48})-prism(drive,-3.5,2.5);
+    auto part=pilotProfile();
+    return Solid::Revolve({part.section},{48})-prism(part.drive,part.start,part.depth);
 }
+} // namespace
 
 // Inferred removable return over each long edge of the two existing
 // openings. Section in (V, depth), from behind the carrier to the gap
 // under the seal. Both legs bear on existing lands after a little play.
 // The operating tongue limits inward travel across the opening. With it
 // removed the return can slide toward centre and out through the slot.
-Solid retainer(bool pivotEnd){
+Bands retainerSections(bool pivotEnd){
     const double centre=pivotEnd?-98.05:61.35,half=pivotEnd?10.2:5.15;
     const double web=pivotEnd?9.4:11.64,lip=pivotEnd?14.5:18.9;
     constexpr double halfGauge=.24,bend=.94,rear=-24.62,front=.41,corner=1.1;
@@ -108,8 +98,7 @@ Solid retainer(bool pivotEnd){
             if(h<0.)std::reverse(ring.begin()+start,ring.end());
         }
     }
-    return loftRings(sections);
-}
+    return sections;
 }
 void slots(const std::string& part,std::vector<openings::Slot>& list){
     bool front=part.starts_with("Front");
@@ -223,14 +212,14 @@ void add(Model& car){
         add("pull stud",Chrome,Solid::Cylinder(root+23.1,studRadius,studRadius,{32}).Translate({stud.x,stud.y,-23.1}));
         auto pilot=earPilot();
         for(auto p:ears)
-            car.both("Handles",tag+(p.y>0.?"upper":"lower")+" carrier pilot",Graphite,
-                pilot.Translate({p.x,p.y,-24.32}).Transform(seatR.matrix()),Print::Skip,
+            car.both("Handles",earName(front,p),Graphite,
+                pilot.Translate({p.x,p.y,earDepth}).Transform(seatR.matrix()),Print::Skip,
                 "Estimated inboard pilot and flange. Position and count inferred. No thread, retention or fit claim");
         for(bool pivotEnd:{true,false}){
-            auto upper=retainer(pivotEnd);
+            auto upper=loftRings(retainerSections(pivotEnd));
             for(bool top:{true,false}){
                 auto clip=top?upper:upper.Mirror({0.,1.,0.});
-                auto name=tag+(top?"upper ":"lower ")+(pivotEnd?"pivot":"release")+" retainer";
+                auto name=retainerName(front,top,pivotEnd);
                 car.both("Door hardware",name,Graphite,clip.Transform(seatR.matrix()),Print::Skip,
                     "Removable formed return study. Geometry and count inferred. No measured fit or load data");
             }

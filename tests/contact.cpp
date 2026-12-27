@@ -25,7 +25,28 @@ Model sample(const Solid& plate) {
 }
 auto picked(const Solid& p){return contact::select(sample(p),setup(),key,false);}
 auto all(const Model& m){return contact::select(m,setup(),"all",true);}
+void shallowCoupon(){
+    // A low square pyramid on a plate. The tip is two binary32 steps
+    // above 50 mm. Losing it changes the integral by area * rise / 3.
+    constexpr double rise=0x1p-17,area=180.*180.;
+    V a{0,0,50},tip{90,90,50+rise},down{0,0,10};
+    Net plate;
+    for(V b:{V{180,0,50},V{180,180,50},V{0,180,50},V{0,0,50}}){
+        plate.quad(a,b,tip,a);
+        plate.quad(b,a,a-down,b-down);
+        a=b;
+    }
+    plate.quad({0,0,40},{0,180,40},{180,180,40},{180,0,40});
+    writeStl("shallow.stl",plate.solid("Shallow peak"));
+    Json region={{"units","mm"},{"plane","xy"},{"minimum_mm",{0,0,45}},
+                 {"maximum_mm",{180,180,55}},{"spacing_mm",2},{"max_error_mm",.1}};
+    auto pair=contact::coupons("shallow",{},"shallow.stl","top",region,3.);
+    double pip=.6*16.*1.8*1.8*std::sin(pi/16.);
+    near(pair["positive"]["volume_mm3"],area*(3.+rise/3.)-pip);
+    near(pair["negative"]["volume_mm3"],area*(3.+2.*rise/3.)-2.*pip);
+}
 void fixture(){
+    shallowCoupon();
     const auto large=box({50,0,50},{100,80,100});
     auto t=picked(large);
     auto crop=[](int axis){

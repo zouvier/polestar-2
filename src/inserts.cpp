@@ -443,6 +443,17 @@ void rearElectrics(Model& m){
           {4416,-316,318},{4425,-339,319},{4432,-344,316},{4436,-344,312}},6),3.3,14));
     assist::rearLeads(m);
 }
+// Local plate coordinates. Use the four existing raised lands of the
+// H carrier. Only its two centre studs go through the bumper. Keep the
+// slot adjustment in the plate independent of the smaller screw pilot.
+Solid plateSeat(Solid bar,P centre){
+    auto land=prism(rect(centre.x-12.8,centre.y-7.6,centre.x+12.8,centre.y+7.6,2.4),3.,10.);
+    // Smooth tapered entrance and exit. The represented shank is
+    // radius 2.9. No thread geometry or physical grip is implied.
+    auto bore=revolved({{0.,1.},{3.53,1.},{3.53,2.},{3.20,2.42},
+                        {3.20,12.5},{3.60,13.},{3.60,14.},{0.,14.}},56).Rotate(90.);
+    return (bar+land)-bore.Translate({centre.x,centre.y,0.});
+}
 // The US carrier is a separate H-shaped metal part. Derive the
 // blank from the nominal North American 12 by 6 inch design field.
 // Slot sizes, shell holes and the mounting transform are trial values.
@@ -474,11 +485,10 @@ void rearPlate(Model& m){
         for(double v:{-29.,-21.,17.,25.})bar=bar-post(2.9,0.,6.,{u,v});
         for(double sign:{-1.,1.}){
             P c{u,63.5*sign};
-            bar=bar+prism(rect(u-12.8,c.y-7.6,u+12.8,c.y+7.6,2.4),3.,9.55);
-            bar=bar-post(3.8,0.,13.,c);
+            bar=plateSeat(bar,c);
             blank=blank-prism(rect(u-6.9,c.y-4.1,u+6.9,c.y+4.1,3.1),12.,5.);
             local(std::string("Plate ")+(sign>0?"upper":"lower")+" screw"+(side>0?" R":" L"),
-                    Graphite,screw(c,15.,11.));
+                    Graphite,screw(c,15.,14.));
         }
         carrier=(carrier+bar)-post(3.8,0.,6.,{u,0.});
         auto sign=side>0?" R":" L";

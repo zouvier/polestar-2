@@ -4,7 +4,7 @@
 
 ## What changed
 
-These matched browser views use the same camera and Magnesium paint. The left column shows the [previous online model](https://github.com/zouvier/polestar-2/commit/6cd1eded1e0567f3a86b5b3eefdeab2179c8ac7e). The right column shows the revision.
+These matched browser views show the [earlier door trim and lamp revision](VERIFICATION.md#door-trim-and-lamp-revision). The left column shows the [preceding online model](https://github.com/zouvier/polestar-2/commit/6cd1eded1e0567f3a86b5b3eefdeab2179c8ac7e). The right column shows that revision with the same camera and Magnesium paint. The measurements below belong to that comparison. For a fresh export, use the [closed seam and motion checks](VERIFICATION.md#seams-and-roof-openings).
 
 | Before | After |
 | --- | --- |
@@ -34,10 +34,10 @@ These values come from cuts through the full-size model. For the doors, compare 
 | Upper mask to rear quarter, 745 mm from the centerline | 6.57 | 0.50 |
 | Lower mask to bumper, 745 mm from the centerline | 6.37 | 0.60 |
 
-From the repository root, use an installed model generated with the [build instructions](../README.md#generate-the-viewer-and-verify-the-set). Set `model` to that output folder.
+Use an installed model generated with the [build instructions](../README.md#generate-the-viewer-and-verify-the-set). Run the check from the repository root.
 
 ```sh
-.venv/bin/python tools/panel-joints-check.py "$model"
+.venv/bin/python tools/panel-joints-check.py review-model
 ```
 
 The [section check](../tools/panel-joints-check.py) samples 17 trim sections per side plus the rear lamp openings, fog surrounds and duct. It saves `reports/panel-joints-check.json`. The [browser check](../viewer/stream-check.mjs) also traces sightlines through the reduced preview at both front door gaps. See the [verification record](VERIFICATION.md) for the model identity and assembly checks.

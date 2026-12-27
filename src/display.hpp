@@ -11,6 +11,8 @@ struct Piece {
     std::string name;
     Mat finish;
     profile::Recipe shape;
+    // Fused and bored after hollowing the receiver tray.
+    profile::Recipe posts{};
 };
 std::vector<Piece> profiles();
 enum class Host { Facing, Channel, Stack, Hem };

@@ -1,6 +1,7 @@
 import { stepFiles } from "./step-files.js";
 import {meshCache} from "./mesh-cache.js";
 import {partBrowser} from "./catalogue.js";
+import {availableUnit,inIsolation} from "./unit-views.js";
 import {displayName} from "./categories.js";
 import {indexPart} from "./part-numbers.js";
 import * as T from "three";
@@ -45,16 +46,19 @@ function table(id,rows,header=true){
     tr.append(...cells.map(s=>node(header&&!i?"th":"td",s)));return tr;
   }));
 }
-let timer;
-function message(s){
-  text("toast",s);show("toast",true);clearTimeout(timer);timer=setTimeout(()=>show("toast",false),3400);
+let timer,copyRequest;
+function message(s="",request){
+  if(copyRequest!==request)copyRequest?.abort();
+  copyRequest=request;
+  clearTimeout(timer);text("toast",s);show("toast",!!s);
+  if(s)timer=setTimeout(()=>message(),3400);
 }
 function fatal(e,retry=false){
   console.error(e);
   $("stage").dataset.busy="error";
   $("loading").querySelector("span").hidden=true;
-  text("progress",retry?e.message+". Try the action again or reload the page.":
-    "Model unavailable. "+e.message+" Use a current WebGL 2 browser with gzip support.");
+  if(retry)$("progress").replaceChildren(node("strong",e.message+".")," Try the action again.");
+  else text("progress","Model unavailable. "+e.message+" Use a current WebGL 2 browser with gzip support.");
   show("loading",true);
 }
 function save(blob,name){
@@ -219,7 +223,7 @@ async function main(){
   }
   function visible(r){
     if(s.hidden.has(r.component_id))return false;
-    if(s.isolated)return r[s.isolated.field]===s.isolated.id;
+    if(s.isolated)return inIsolation(s.isolated,r);
     return baseScope(r)&&(!r.hiddenStructure||roof?.active()||ducts()||leaf?.active()||full()||r.component_id===s.selected||s.mode==="battery"&&isPack(r));
   }
   function material(r){
@@ -415,7 +419,7 @@ async function main(){
     if(s.tool==="parts")catalogue(sameWheel?row:null);
     flags();
   }
-  async function sync(focus=null,row){
+  async function sync(focus=null,row,unit){
     clearInspection();trial?.hide();
     // A saved study always belongs to the bundle's as-generated wheel layer.
     if(s.compare&&overlay.selected?.study&&s.wheel!==src.selected){
@@ -425,10 +429,13 @@ async function main(){
     cached.begin();
     // Preview meshes live separately. A selection replaces only its proxy with
     // the exact component. All cuts, measurements and motion use original data.
-    const quick=!!preview&&installed()&&s.wheel===src.selected&&!full()&&
+    const quick=!unit&&!!preview&&installed()&&s.wheel===src.selected&&!full()&&
       !["measure","inlet","cargo"].includes(s.tool);
-    const chosen=current();
-    const needed=records.filter(r=>quick?r===chosen||!!preview.ranges[r.blob]:visible(r));
+    const chosen=unit?null:current();
+    // Stage a related view without changing the selected ID, open drawing or
+    // previous isolation. A failed or superseded request leaves them intact.
+    const needed=unit?records.filter(r=>inIsolation(unit.scope,r)):
+      records.filter(r=>quick?r===chosen||!!preview.ranges[r.blob]:visible(r));
     const exact=quick?(chosen?[chosen]:[]):needed;
     const todo=exact.filter(r=>!cached.get(r));
     stage.dataset.busy="true";
@@ -462,6 +469,12 @@ async function main(){
         for(const r of records)if(preview.ranges[r.blob])
           proxies.set(r,meshFor(r,previewGeometry(r,bytes,preview.ranges[r.blob],preview.indexEncoding)));
       }
+      if(unit){
+        const hadHidden=s.hidden.size>0;
+        returnToVehicle();
+        s.isolated=unit.scope;
+        if(hadHidden&&s.tool==="parts")browser.clearHiddenLabels();
+      }
       showingPreview=quick;
       shown=needed.map(r=>quick&&r!==chosen?proxies.get(r):cached.get(r));
       for(const m of shown)if(screenPart(m.name))m.visible=true;
@@ -478,8 +491,10 @@ async function main(){
       cached.commit(exact,chosen,s.wheel);
       browser.drawings.commit();
       if(s.section)clip(false);
-      if(focus)frame(focus);
+      stage.toggleAttribute("data-part-only",s.isolated?.field==="component_id");
+      stage.toggleAttribute("data-unit-only",s.isolated?.field==="unit");
       flags();
+      if(focus)frame(focus);
       stage.dataset.shown=String(shown.length);
       stage.dataset.ready=(s.compare?"compare":s.mode)+"-"+s.wheel;
       stage.dataset.busy="false";
@@ -496,7 +511,8 @@ async function main(){
       ++epoch; // Stop the other loaders before they request another group.
       cached.abort();
       if(first)previewData=undefined;
-      restoreDetailControls(row);
+      if(unit)show("quickView",showingPreview);
+      else restoreDetailControls(row);
       fatal(e,shown.length>0||s.tool==="phone");
       return false;
     }
@@ -509,7 +525,8 @@ async function main(){
     const mixed=!!s.isolated||!!s.hidden.size;
     stage.toggleAttribute("data-altered",mixed||posed()||expanded()||s.section||s.compare);
     show("visibilityFlag",mixed);
-    text("visibilityFlag",s.isolated?(s.isolated.field==="component_id"?"Part only ×":"Assembly only ×"):s.hidden.size+" hidden ×");
+    text("visibilityFlag",s.isolated?.field==="unit"?"Related model ×":
+      s.isolated?(s.isolated.field==="component_id"?"Part only ×":"Assembly only ×"):s.hidden.size+" hidden ×");
     show("positionFlag",posed()||expanded());text("positionFlag",expanded()?"Spread ×":"Posed ×");
     show("sectionFlag",s.section);
     text("sectionFlag",s.axis.toUpperCase()+" "+s.at+" ×");
@@ -626,13 +643,18 @@ async function main(){
     s.selected="";s.isolated=null;s.hidden.clear();
   }
   function restore(){
+    const keepList=s.isolated?.field==="unit"&&!current()&&!s.hidden.size;
     s.isolated=null;s.hidden.clear();clearPoints();flags();
-    if(s.tool==="parts")catalogue();sync(defaultView());
+    if(s.tool==="parts"&&!keepList)catalogue();sync(defaultView());
   }
   let fromExample=false;
   const browser=partBrowser({$,show,text,node,click,press,save,copyText,
     inView:r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r)),
     hidden:r=>s.hidden.has(r.component_id),
+    showUnit:unit=>{
+      if(!current()&&s.tool==="parts"&&browser.unitScope(unit.scope.id)===unit.scope&&availableUnit(unit.scope,lookup))
+        sync(unit.camera,null,unit);
+    },
     select:(r,example=false,row)=>{scrollList=$("scroll").scrollTop;fromExample=example;select(r,true,row);}
   });
   const resetList=browser.reset;
@@ -666,7 +688,7 @@ async function main(){
     if(!fromList){scrollList=0;fromExample=false;browser.drawings.clearSelection();}
     const sameScope=baseScope(r);
     if(!sameScope){s.mode="car";s.compare=false;views();}
-    if(s.isolated&&r[s.isolated.field]!==s.isolated.id)s.isolated=null;
+    if(s.isolated&&!inIsolation(s.isolated,r))s.isolated=null;
     s.hidden.delete(r.component_id);s.selected=r.component_id;
     drawer("parts");catalogue();clearPoints();
     $("partData").open=false;
@@ -757,11 +779,42 @@ async function main(){
     if(row)row.focus({preventScroll:true});else browser.focusSearch();
   });
   async function copyText(el,confirmation){
-    try{await navigator.clipboard.writeText(el.textContent);message(confirmation);}
-    catch{
-      const selection=getSelection(),range=document.createRange();
-      range.selectNodeContents(el);selection.removeAllRanges();selection.addRange(range);message("Text selected. Use Copy.");
+    // A late clipboard result must not replace a newer notice or selection.
+    const request=new AbortController(),{signal}=request;
+    const value=el.textContent,source=el.firstChild,focus=document.activeElement;
+    const selection=getSelection(),range=()=>selection?.rangeCount?selection.getRangeAt(0):null;
+    const before=range();
+    let manual=false;
+    message("",request);
+    function current(){
+      if(signal.aborted)return false;
+      if(!document.hidden&&document.activeElement===focus&&el.firstChild===source&&
+        el.textContent===value&&el.getClientRects().length&&
+        (manual?el.contains(selection.anchorNode)&&el.contains(selection.focusNode)&&selection.toString()===value:
+          range()===before))return true;
+      message();return false;
     }
+    // Hiding a drawer can leave the browser's selection intact.
+    const observer=new MutationObserver(current);
+    if(source)observer.observe(source,{characterData:true});
+    for(let p=el;p;p=p.parentElement)
+      observer.observe(p,{childList:true,attributeFilter:["hidden","open","class","style"]});
+    signal.addEventListener("abort",()=>observer.disconnect());
+    for(const event of ["selectionchange","focusin","focusout","visibilitychange"])
+      document.addEventListener(event,current,{signal});
+    document.addEventListener("copy",()=>message(),{signal});
+    window.addEventListener("pagehide",()=>message(),{signal});
+    try{await navigator.clipboard.writeText(value);}
+    catch{
+      if(!current())return;
+      if(!selection)return message();
+      const contents=document.createRange();
+      contents.selectNodeContents(el);selection.removeAllRanges();selection.addRange(contents);
+      manual=true;
+      if(current())message("Text selected. Use Copy.",request);
+      return;
+    }
+    if(current())message(confirmation);
   }
   click("copyId",()=>copyText($("partId"),"Component ID copied"));
   click("export",async()=>{
@@ -1063,6 +1116,8 @@ async function main(){
       // Compare with the displayed mesh in case a previous swap is still loading.
       if(next?.layer===s.wheel&&next.blob!==shown[0]?.userData.record?.blob)focus="keep";
       s.isolated=id?{field:"component_id",id}:null;
+    }else if(s.isolated?.field==="unit"){
+      s.isolated=browser.unitScope(s.isolated.id)||null;
     }else if(s.isolated&&!records.some(r=>r.assembly_id===s.isolated.id))s.isolated=null;
     clearPoints();wheelInfo();catalogue();sync(focus);
   }

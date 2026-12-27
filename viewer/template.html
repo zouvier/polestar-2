@@ -17,6 +17,10 @@
         <path d="M1 1 21 16 21 22ZM1 42 21 22 21 28ZM43 2 23 16 23 22ZM43 43 23 22 23 28Z" fill="#879095"/>
       </svg>
       <div><h1>Polestar 2 <small>Unofficial</small></h1><span class="sub">MY24 <span> / </span> Long range Dual motor<span class="packages"> · Pilot · Plus · Performance</span></span></div>
+      <div id="feedback">
+        <div id="loading" role="status"><span></span><div id="progress">Opening model…</div></div>
+        <div id="toast" role="status" hidden></div>
+      </div>
     </div>
     <nav id="modes" aria-label="Model">
       <button data-mode="car" aria-pressed="true">Vehicle</button>
@@ -72,8 +76,6 @@
       <p><a href="https://github.com/zouvier/polestar-2/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Full changelog ↗</a></p>
     </details>
     <button id="quickView" hidden>Exterior preview <span>Load full detail</span></button>
-    <div id="loading" role="status"><span></span><div id="progress">Opening model…</div></div>
-    <div id="toast" role="status" hidden></div>
   </div>
   <aside id="drawer" class="surface" hidden aria-label="Inspection tools">
     <div class="drawerTitle"><h2 aria-live="polite" id="heading"></h2><button id="back" class="link" data-icon="back" hidden>Results</button>

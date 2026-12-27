@@ -5,10 +5,15 @@
 #include <zlib.h>
 #include <bit>
 #include <algorithm>
+#include <cerrno>
+#include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
-#include <sstream>
+#include <random>
+#include <streambuf>
+#include <system_error>
+#include <utility>
 #include <stdexcept>
 
 namespace p2 {
@@ -33,48 +38,134 @@ struct Bytes:std::vector<uint8_t> {
         f.close();
     }
 };
+// Only the three OPC records and a pair of DEFLATE buffers are retained.
+// Keep the existing ZIP32 limits and never emit ZIP64 sentinel values.
+uint32_t zipSize(uint32_t before,size_t count,uint32_t limit=0xfffffffeu){
+    if(before>limit||count>limit-before)throw std::runtime_error("3MF entry too large");
+    return before+uint32_t(count);
+}
+void zipWrite(std::FILE* out,const void* data,size_t size){
+    if(std::fwrite(data,1,size,out)!=size||std::ferror(out))
+        throw std::runtime_error("3MF write failed");
+}
 struct ZipItem {
     std::string name;
-    Bytes data;
-    uint32_t crc,offset,size;
+    uint32_t offset=0,crc=0,compressed=0,size=0;
+    void sizes(Bytes& b)const{b.put(crc);b.put(compressed);b.put(size);}
 };
-// One standard OPC package, with raw DEFLATE entries and no zip64 extension.
-void zip(const fs::path& file,const std::vector<std::pair<std::string,std::string>>& entries){
-    std::vector<ZipItem> items;
-    Bytes out;
-    for(const auto& [name,s]:entries) {
-        if(s.size()>0x7fffffffu) throw std::runtime_error("3MF entry too large");
-        auto data=reinterpret_cast<const Bytef*>(s.data());
-        ZipItem item{name,{},uint32_t(crc32(0,data,uInt(s.size()))),uint32_t(out.size()),uint32_t(s.size())};
-        z_stream z{};
-        if(deflateInit2(&z,6,Z_DEFLATED,-MAX_WBITS,8,Z_DEFAULT_STRATEGY)!=Z_OK)throw std::runtime_error("Deflate initialization failed");
-        item.data.resize(deflateBound(&z,uLong(s.size())));
-        z.next_in=const_cast<Bytef*>(data);z.avail_in=uInt(s.size());
-        z.next_out=item.data.data();z.avail_out=uInt(item.data.size());
-        auto rc=deflate(&z,Z_FINISH);
-        deflateEnd(&z);
-        if(rc!=Z_STREAM_END)throw std::runtime_error("3MF compression failed");
-        item.data.resize(z.total_out);
-        out.put<uint32_t>(0x04034b50);out.put<uint16_t>(20);out.put<uint16_t>(0);
-        out.put<uint16_t>(8);out.put<uint16_t>(0);out.put<uint16_t>(33);
-        out.put(item.crc);out.put<uint32_t>(item.data.size());out.put(item.size);
-        out.put<uint16_t>(name.size());out.put<uint16_t>(0);out.text(name);
-        out.insert(out.end(),item.data.begin(),item.data.end());
-        items.push_back(std::move(item));
+
+// NO_FLUSH across buffer boundaries keeps the same raw stream as a single
+// Z_FINISH. Finish explicitly: a destructor must not publish a partial entry.
+class DeflateBuffer final:public std::streambuf {
+    std::FILE* out;
+    ZipItem& item;
+    z_stream z{};
+    bool active=true;
+    char input[32768];
+    Bytef output[32768];
+    void drain(int mode){
+        const auto n=size_t(pptr()-pbase());
+        if(!n&&mode==Z_NO_FLUSH)return;
+        item.size=zipSize(item.size,n,0x7fffffffu);
+        z.next_in=reinterpret_cast<Bytef*>(input);
+        z.avail_in=uInt(n);
+        item.crc=uint32_t(crc32(item.crc,z.next_in,z.avail_in));
+        do{
+            z.next_out=output;
+            z.avail_out=sizeof(output);
+            const auto pending=z.avail_in;
+            const int rc=deflate(&z,mode);
+            const auto bytes=sizeof(output)-z.avail_out;
+            if(rc!=Z_OK&&rc!=Z_STREAM_END)throw std::runtime_error("3MF compression failed");
+            if(bytes){
+                item.compressed=zipSize(item.compressed,bytes);
+                zipWrite(out,output,bytes);
+            }
+            if(rc==Z_STREAM_END){
+                if(mode!=Z_FINISH||z.avail_in)throw std::runtime_error("3MF short compression");
+                break;
+            }
+            if(pending==z.avail_in&&!bytes)throw std::runtime_error("3MF compression stalled");
+        }while(z.avail_in||mode==Z_FINISH);
+        setp(input,input+sizeof(input));
     }
-    auto cd=uint32_t(out.size());
-    for(auto& item:items){
-        out.put<uint32_t>(0x02014b50);out.put<uint16_t>(20);out.put<uint16_t>(20);out.put<uint16_t>(0);
-        out.put<uint16_t>(8);out.put<uint16_t>(0);out.put<uint16_t>(33);
-        out.put(item.crc);out.put<uint32_t>(item.data.size());out.put(item.size);
-        out.put<uint16_t>(item.name.size());
-        for(int j=0;j<4;j++)out.put<uint16_t>(0);
-        out.put<uint32_t>(0);out.put(item.offset);out.text(item.name);
+    int_type overflow(int_type c)override{
+        drain(Z_NO_FLUSH);
+        if(!traits_type::eq_int_type(c,traits_type::eof()))sputc(traits_type::to_char_type(c));
+        return traits_type::not_eof(c);
     }
-    auto len=uint32_t(out.size())-cd;
-    out.put<uint32_t>(0x06054b50);out.put<uint16_t>(0);out.put<uint16_t>(0);
-    out.put<uint16_t>(items.size());out.put<uint16_t>(items.size());out.put(len);out.put(cd);
-    out.put<uint16_t>(0);out.save(file);
+    int sync()override{drain(Z_NO_FLUSH);return 0;}
+public:
+    DeflateBuffer(std::FILE* out,ZipItem& item):out(out),item(item){
+        if(deflateInit2(&z,6,Z_DEFLATED,-MAX_WBITS,8,Z_DEFAULT_STRATEGY)!=Z_OK)
+            throw std::runtime_error("Deflate initialization failed");
+        setp(input,input+sizeof(input));
+    }
+    DeflateBuffer(const DeflateBuffer&)=delete;
+    DeflateBuffer& operator=(const DeflateBuffer&)=delete;
+    ~DeflateBuffer()override{if(active)deflateEnd(&z);}
+    void finish(){
+        drain(Z_FINISH);
+        const bool complete=z.total_in==item.size&&z.total_out==item.compressed;
+        active=false;
+        if(deflateEnd(&z)!=Z_OK||!complete)throw std::runtime_error("3MF compression finalization failed");
+    }
+};
+
+// Backpatch each local header so flags stay zero and there is no data
+// descriptor. fpos_t also works where long cannot represent the file size.
+template<class Emit>
+void zip(std::FILE* out,Emit emit){
+    std::array items{ZipItem{"[Content_Types].xml"},ZipItem{"_rels/.rels"},ZipItem{"3D/3dmodel.model"}};
+    uint32_t offset=0;
+    auto append=[&](const Bytes& bytes){
+        offset=zipSize(offset,bytes.size());
+        zipWrite(out,bytes.data(),bytes.size());
+    };
+    auto entry=[&](ZipItem& item,auto write){
+        if(item.name.size()>0xffffu)throw std::runtime_error("3MF entry name too long");
+        item.offset=offset;
+        std::fpos_t start,end;
+        if(std::fgetpos(out,&start))throw std::runtime_error("3MF position failed");
+        auto header=[&]{
+            Bytes b;
+            b.put<uint32_t>(0x04034b50);b.put<uint16_t>(20);b.put<uint16_t>(0);
+            b.put<uint16_t>(8);b.put<uint16_t>(0);b.put<uint16_t>(33);
+            item.sizes(b);b.put<uint16_t>(item.name.size());b.put<uint16_t>(0);b.text(item.name);
+            return b;
+        };
+        append(header());
+        DeflateBuffer buffer(out,item);
+        std::ostream xml(&buffer);
+        xml.exceptions(std::ios::badbit|std::ios::failbit);
+        write(xml);
+        buffer.finish();
+        offset=zipSize(offset,item.compressed);
+        if(std::fgetpos(out,&end)||std::fsetpos(out,&start))throw std::runtime_error("3MF seek failed");
+        const auto finalHeader=header();
+        zipWrite(out,finalHeader.data(),finalHeader.size());
+        if(std::fsetpos(out,&end))throw std::runtime_error("3MF seek failed");
+    };
+    entry(items[0],[](std::ostream& xml){xml<<R"(<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>)";});
+    entry(items[1],[](std::ostream& xml){xml<<R"(<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>)";});
+    entry(items[2],emit);
+
+    const auto cd=offset;
+    for(const auto& item:items){
+        Bytes b;
+        b.put<uint32_t>(0x02014b50);b.put<uint16_t>(20);b.put<uint16_t>(20);b.put<uint16_t>(0);
+        b.put<uint16_t>(8);b.put<uint16_t>(0);b.put<uint16_t>(33);
+        item.sizes(b);b.put<uint16_t>(item.name.size());
+        for(int j=0;j<4;j++)b.put<uint16_t>(0);
+        b.put<uint32_t>(0);b.put(item.offset);b.text(item.name);
+        append(b);
+    }
+    static_assert(std::tuple_size_v<decltype(items)><0xffffu);
+    Bytes end;
+    end.put<uint32_t>(0x06054b50);end.put<uint16_t>(0);end.put<uint16_t>(0);
+    end.put<uint16_t>(items.size());end.put<uint16_t>(items.size());
+    end.put(offset-cd);end.put(cd);end.put<uint16_t>(0);
+    append(end);
 }
 V vertex(const Mesh& m,size_t i){
     return V(&m.vertProperties[i*m.numProp]);
@@ -224,7 +315,7 @@ void writeStl(const fs::path& file,const Solid& s,double scale){
 }
 
 namespace {
-void meshXML(std::ostringstream& xml,const Mesh& m,double scale){
+void meshXML(std::ostream& xml,const Mesh& m,double scale){
     for(size_t i=0;i<m.vertProperties.size()/m.numProp;i++){
         V p=vertex(m,i)*scale;
         for(int k=0;k<3;k++)p[k]=float(p[k]);
@@ -236,11 +327,44 @@ void meshXML(std::ostringstream& xml,const Mesh& m,double scale){
     }
     xml<<"</triangles></mesh>";
 }
-void modelPackage(const fs::path& file,std::ostringstream& xml){
-    zip(file,{
-        {"[Content_Types].xml",R"(<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>)"},
-        {"_rels/.rels",R"(<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>)"},
-        {"3D/3dmodel.model",std::move(xml).str()}});
+// Reserve a sibling exclusively. Only a closed, complete archive may replace
+// an older result. Never truncate the destination or reuse a stale partial.
+template<class Emit>
+void modelPackage(const fs::path& file,Emit emit){
+    const auto old=fs::symlink_status(file);
+    if(fs::exists(old)){
+        // Renaming over a directory entry must not bypass write protection.
+        constexpr auto writable=fs::perms::owner_write|fs::perms::group_write|fs::perms::others_write;
+        if(!fs::is_regular_file(old)||(old.permissions()&writable)==fs::perms::none||
+           !std::fstream(file,std::ios::binary|std::ios::in|std::ios::out))
+            throw std::runtime_error("Cannot replace 3MF destination");
+    }
+    std::random_device random;
+    fs::path stage;
+    std::FILE* out=nullptr;
+    for(int tries=0;tries<16&&!out;++tries){
+        stage=file.parent_path()/(".p2-"+std::to_string(random())+".tmp");
+        if(stage==file)continue;
+#ifdef _WIN32
+        out=_wfopen(stage.c_str(),L"wbx");
+#else
+        out=std::fopen(stage.c_str(),"wbx");
+#endif
+        if(!out&&errno!=EEXIST)throw std::system_error(errno,std::generic_category(),"Create 3MF");
+    }
+    if(!out)throw std::runtime_error("Cannot reserve 3MF temporary file");
+    try{
+        if(fs::exists(old))fs::permissions(stage,old.permissions()&fs::perms::all);
+        zip(out,emit);
+        if(std::fflush(out)||std::ferror(out))throw std::runtime_error("3MF flush failed");
+        if(std::fclose(std::exchange(out,nullptr)))throw std::runtime_error("3MF close failed");
+        fs::rename(stage,file);
+    }catch(...){
+        if(out)std::fclose(out);
+        std::error_code ignored;
+        fs::remove(stage,ignored);
+        throw;
+    }
 }
 std::string xmlName(const std::string& s) {
     std::string out;
@@ -253,11 +377,8 @@ std::string xmlName(const std::string& s) {
     }
     return out;
 }
-} // namespace
-void write3mf(const fs::path& file,const Solid& s,double scale,bool gauge){
+void solidXML(std::ostream& xml,const Mesh& m,double scale,bool gauge){
     std::string name=gauge?"1:1 reference gauge | verify reference surface":"MY24 P2 PPP | display model";
-    auto m=checked(s,file.filename().string()).GetMeshGL64();
-    std::ostringstream xml;
     // Serialize exactly the binary32 positions used by the STL writer. 17
     // decimal digits preserve them even when an importer parses as double.
     xml<<std::setprecision(17)<<R"(<?xml version="1.0" encoding="UTF-8"?>
@@ -269,12 +390,9 @@ void write3mf(const fs::path& file,const Solid& s,double scale,bool gauge){
 )";
     meshXML(xml,m,scale);
     xml<<"</object></resources><build><item objectid=\"1\"/></build></model>\n";
-    modelPackage(file,xml);
 }
 
-void writeAssembly3mf(const fs::path& file,const Model& model,double scale){
-    if(model.parts.empty())throw std::invalid_argument("The assembly is empty");
-    std::ostringstream xml;
+void assemblyXML(std::ostream& xml,const Model& model,double scale){
     xml<<std::setprecision(17)<<R"(<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
 <metadata name="Title">P2 MY24 PPP | separate components</metadata>
@@ -317,7 +435,17 @@ void writeAssembly3mf(const fs::path& file,const Model& model,double scale){
     for(auto& [name,items]:groups)refs.push_back(compound(name,items));
     int vehicle=compound("P2 MY24 | reference",refs);
     xml<<"</resources><build><item objectid=\""<<vehicle<<"\"/></build></model>\n";
-    modelPackage(file,xml);
+}
+} // namespace
+
+void write3mf(const fs::path& file,const Solid& s,double scale,bool gauge){
+    auto m=checked(s,file.filename().string()).GetMeshGL64();
+    modelPackage(file,[&](std::ostream& xml){solidXML(xml,m,scale,gauge);});
+}
+
+void writeAssembly3mf(const fs::path& file,const Model& model,double scale){
+    if(model.parts.empty())throw std::invalid_argument("The assembly is empty");
+    modelPackage(file,[&](std::ostream& xml){assemblyXML(xml,model,scale);});
 }
 void writeGlb(const fs::path& file,const Model& model,const Json& inspection) {
     Json doc={{"asset",{{"version","2.0"},{"generator","P2 reference | C++20"}}},{"scene",0},

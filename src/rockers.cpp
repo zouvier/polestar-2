@@ -29,11 +29,14 @@ double clipZ(double x){return mid(x)-2.2;}
 constexpr std::array<double,2> heel{1320.,1362.};
 constexpr double heelZ=274.32;
 profile::Recipe shortClip(double x){
+    // Both wells use the same estimated 45-degree cap bevel. The second
+    // limits clearance. Keep the shoulder, pin and bearing face fixed.
+    constexpr double relief=.19;
     profile::Recipe p;
     Poly section{{0.,806.64},{1.66,806.64},{4.87,806.86},{5.30,807.12},
       {5.30,807.37},{3.59,807.37},{3.59,810.56},{6.4,810.56},{7.43,811.26},
-      {7.43,811.86},{3.39,811.86},{3.39,816.19},{7.3,816.19},{7.3,817.6},
-      {6.6,818.3},{3.72,818.3},{3.72,819.2},{3.,819.66},{0.,819.66}};
+      {7.43,811.86},{3.39,811.86},{3.39,816.19},{7.3,816.19},{7.3,817.6-relief},
+      {6.6-relief,818.3},{3.72,818.3},{3.72,819.2},{3.,819.66},{0.,819.66}};
     p.add.push_back({profile::Feature::Turning,section,{x,heelZ},0.,0.,48});
     return p;
 }

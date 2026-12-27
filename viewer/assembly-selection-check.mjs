@@ -47,6 +47,19 @@ try{
     const pick=async b=>{if(touch)await b.tap();else await b.click();await ready();};
     const scroll=()=>el("#scroll").evaluate(e=>e.scrollTop);
     const shot=name=>page.screenshot({path:path.join(dest,width+"-"+name+".png"),animations:"disabled"});
+    // Hit testing alone misses the pointer-transparent status surface.
+    // Keep it outside the whole canvas, including on a retained, zoomed part.
+    const checkFeedback=async()=>{
+      assert(await el("#feedback").evaluate(box=>{
+        const r=box.getBoundingClientRect();
+        const clear=b=>!b.width||!b.height||b.right<=r.left||b.left>=r.right||b.bottom<=r.top||b.top>=r.bottom;
+        const rows=[...box.querySelectorAll('[role="status"]:not([hidden])')].map(e=>e.getBoundingClientRect());
+        return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&
+          rows.length&&rows.every(b=>b.height>0&&b.top>=r.top&&b.bottom<=r.bottom&&b.left>=r.left&&b.right<=r.right)&&
+          (rows.length===1||rows[0].top>=rows[1].bottom||rows[1].top>=rows[0].bottom)&&
+          [...document.querySelectorAll("#car,#bar button,#orbit button,#rail button,#flags button")].every(e=>clear(e.getBoundingClientRect()));
+      }),"Keep feedback readable and clear of the scene and controls");
+    };
     const query=el("#assemblyQuery");
     let blocking=false;
     page.on("request",r=>{if(r.url().includes("/blocks/"))blocks.push(r.url());});
@@ -167,7 +180,7 @@ try{
       await pick(sheet.locator("summary"));
       for(const p of [5,pos])await pick(sheet.locator('[data-position="'+p+'"] .drawingRefs button.link'));
       await checkPosition(id,pos,code,"possible",{fail:!offline});
-      if(!offline&&width!==320){
+      if(!offline){
         // A failed wheel load must restore even a nested reference list that
         // disappeared entirely while the study wheels were being requested.
         const cap="front-wheels-front-centre-cap-l";
@@ -186,9 +199,112 @@ try{
         const parts=el('[data-tool="parts"]');
         if(touch)await parts.tap();else await parts.press("Enter");
         await checkBadge(cap,"32294899","candidate");
+        // Copy must leave the failed load readable and the camera controls clear.
+        const copy=el("#partReferences .numberLine button");
+        if(touch)await copy.tap();else await copy.press("Enter");
+        await el('#toast[role="status"]').waitFor();
+        assert.deepEqual(await page.evaluate(()=>window.copies.splice(0)),["32294899"]);
+        assert.equal(await el("#toast").innerText(),"Reference copied");
+        assert.match(await el("#progress").innerText(),/Geometry group unavailable.*Try the action again/);
+        await checkFeedback();
+        if(width===320){
+          await shot("copy-retry");
+          await el("#toast").waitFor({state:"hidden"});
+          assert(await el("#stage[data-busy=error]").isVisible());
+          assert(await el('#loading[role="status"]').isVisible());
+          await checkFeedback();
+        }
         await pick(el("#back"));blocking=false;
         assert(await choice.evaluate(b=>document.activeElement===b));
         assert(Math.abs(await scroll()-top)<=1);
+      }
+      if(width===320){
+        const rim="front-wheels-front-performance-rim-l";
+        await query.fill("32294897");
+        const sheet=el("#assemblyResults details").filter({hasText:"20-inch alloy rims"});
+        if(!await sheet.evaluate(e=>e.open))await pick(sheet.locator("summary"));
+        await pick(sheet.locator('.drawingRefs [data-near="'+rim+'"]'));await pick(el("#isolate"));
+        await pick(el("#partReferences .numberLine button"));
+        assert.deepEqual(await page.evaluate(()=>window.copies.splice(0)),["32294897"]);
+        await checkFeedback();
+        const copy=el("#partReferences .numberLine button"),toast=el("#toast");
+        const chosen=()=>page.evaluate(()=>getSelection().toString());
+        const deny=async()=>{
+          await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error("Clipboard denied");};});
+          await copy.tap();
+          assert.equal(await chosen(),"32294897");
+          assert.equal(await toast.innerText(),"Text selected. Use Copy.");
+          await checkFeedback();
+        };
+        // Repeated taps can settle in either order. A stale denial must
+        // neither steal the selection nor replace a newer confirmation.
+        await page.evaluate(()=>{
+          window.pending=[];
+          navigator.clipboard.writeText=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}));
+        });
+        await copy.tap();await copy.tap();
+        await page.evaluate(()=>pending[1].resolve());
+        await page.evaluate(()=>pending[0].reject());
+        assert.equal(await toast.innerText(),"Reference copied");
+        assert.equal(await chosen(),"");
+        await copy.tap();
+        await pick(el('[data-tool="views"]'));
+        await page.evaluate(()=>pending[2].reject());
+        assert(await toast.isHidden());
+        assert.equal(await chosen(),"");
+        await pick(el('[data-tool="parts"]'));
+        await deny();
+        await page.evaluate(()=>new Promise(resolve=>{
+          document.addEventListener("selectionchange",()=>resolve(),{once:true});
+          getSelection().removeAllRanges();
+        }));
+        assert(await toast.isHidden(),"Losing the selection cancels the manual Copy instruction");
+        await page.evaluate(()=>{navigator.clipboard.writeText=async text=>window.copies.push(text);});
+        await pick(copy);
+        if(!offline){
+          await pick(el('[data-tool="views"]'));await pick(el("#chooseWheels"));
+          blocking=true;
+          const gate=Promise.withResolvers();
+          await page.route("**/blocks/*.bin",async route=>{await gate.promise;await route.fulfill({status:503});},{times:1});
+          await el("#wheel").selectOption("study19");
+          try{await el("#loading").waitFor();await checkFeedback();}finally{gate.resolve();}
+          await el("#stage[data-busy=error]").waitFor();await checkFeedback();
+          await el('[data-tool="parts"]').tap();await el("#partReferences .numberLine button").tap();
+          await el("#toast").waitFor();await checkFeedback();
+          await el("#toast").waitFor({state:"hidden"});await checkFeedback();
+          await el("#car").press("f");await checkFeedback();
+          assert.match(await el("#progress").innerText(),/Try the action again/);
+          assert.equal(await page.evaluate(()=>p2Inspect().isolated.id),rim);
+          await deny();
+          await el("#collapse").tap();
+          assert(await toast.isHidden());
+          await el("#reveal").tap();await checkFeedback();
+          await page.evaluate(()=>{navigator.clipboard.writeText=async text=>window.copies.push(text);});
+          await copy.tap();
+          assert.equal(await toast.innerText(),"Reference copied");
+          await el("#collapse").tap();
+          for(const viewport of [{width:568,height:320},{width,height}]){
+            await page.setViewportSize(viewport);
+            assert(await toast.isVisible()&&await el("#loading").isVisible());
+            assert(await el("#feedback").evaluate(e=>{
+              const r=e.getBoundingClientRect(),show=document.getElementById("reveal").getBoundingClientRect();
+              return r.height>0&&r.top>=0&&r.bottom<=35&&r.right<=show.left;
+            }),"Fit both messages in the upper margin when the controls are hidden");
+          }
+          await el("#reveal").tap();await checkFeedback();
+          await deny();
+          await el('[data-tool="views"]').tap();await el("#chooseWheels").tap();
+          assert(await toast.isHidden());
+          assert.match(await el("#progress").innerText(),/Try the action again/);
+          await el("#wheel").selectOption("study19");await ready();
+          assert.equal(await page.evaluate(()=>p2Inspect().isolated.id),"front-wheels-front-study-rim-l");
+          assert(await el("#loading").isHidden());
+          await pick(el('[data-tool="parts"]'));
+          assert.match(await el("#partReferences").innerText(),/Choose a reference/);
+          assert.equal(await copy.count(),0);
+          assert.equal(await chosen(),"");
+          assert(await toast.isHidden());
+        }
       }
       if(offline)assert.equal(blocks.length,0);
       assert.deepEqual(errors,[]);

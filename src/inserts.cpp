@@ -3,7 +3,11 @@
 #include "chin.hpp"
 #include "p2/rim.hpp"
 #include "front_sections.hpp"
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <map>
+#include <stdexcept>
 #include "p2/openings.hpp"
 
 namespace p2 {
@@ -251,8 +255,57 @@ std::vector<BodyPanel> inserts(const Skin& s,const FasciaOpenings& e){
     for(int i=0;i<3;++i)parts.push_back(blade(s,i));
     return parts;
 }
-void fogOptics(Model& m,const Patch& surface){
-    rim::Face face{surface,normalize(V{-.76,.65,0}),320.,[](double z){return z+33.;}};
+// Sample full diameters in the original insert charts. This follows
+// the local surface when the intake moves, without changing the discs.
+constexpr P outerCentre{121.,372.7};
+constexpr double outerRadius=8.5,outerFace=2.7,outerDepth=.49;
+rim::Face bezelFace(const Patch& surface,bool left=false){
+    return {surface,normalize(V{-.76,left?-.65:.65,0}),320.,[](double z){return z+33.;}};
+}
+openings::Hole seatBore(P c,double radius,double bore,int sides,const auto& point){
+    P u{radius,0.},v{0.,radius};
+    V a=point(c+u)-point(c-u),b=point(c+v)-point(c-v);
+    return {point(c),normalize(cross(b,a)),bore,10.,sides};
+}
+Solid piercedSeat(const Solid& host,const openings::Hole& h){
+    openings::Plane axis{h.origin,h.axis};
+    auto tool=Solid::Cylinder(2.*h.halfLength,h.radius,h.radius,{h.segments})
+                 .Translate({0.,0.,-h.halfLength}).Transform(axis.matrix()).AsOriginal();
+    auto mesh=(host-tool).GetMeshGL64();
+    // Each cut crosses one thin sheet. A fan along either lip produces
+    // slivers when the curved trim narrows to a few float units. Join
+    // the same lip vertices across the wall in increasing azimuth.
+    for(size_t k=0;k<mesh.NumRun();++k)if(mesh.runOriginalID[k]==uint32_t(tool.OriginalID())){
+        size_t first=mesh.runIndex[k],last=mesh.runIndex[k+1];
+        std::map<uint64_t,P> polar;
+        double lo=h.halfLength,hi=-lo;
+        for(size_t j=first;j<last;++j){
+            auto id=mesh.triVerts[j];
+            V v=mesh.GetVertPos(id)-h.origin;
+            double z=dot(v,h.axis);
+            polar[id]={std::atan2(dot(v,cross(h.axis,axis.u)),dot(v,axis.u)),z};
+            lo=std::min(lo,z);hi=std::max(hi,z);
+        }
+        std::vector<std::pair<double,uint64_t>> order;
+        for(auto [id,p]:polar)order.emplace_back(p.x,id);
+        std::sort(order.begin(),order.end());
+        auto side=[&](uint64_t id){return polar.at(id).y>(lo+hi)*.5;};
+        uint64_t lip[2]={mesh.NumVert(),mesh.NumVert()};
+        for(auto [t,id]:order)lip[side(id)]=id;
+        if(lip[0]==mesh.NumVert()||lip[1]==mesh.NumVert()||3*order.size()!=last-first)
+            throw std::logic_error("Check parking seat lips");
+        for(auto [t,id]:order){
+            mesh.triVerts[first++]=lip[0];
+            mesh.triVerts[first++]=lip[1];
+            mesh.triVerts[first++]=id;
+            lip[side(id)]=id;
+        }
+        return Solid(mesh);
+    }
+    throw std::logic_error("Missing parking bore wall");
+}
+void fogOptics(Model& m,const Patch& surface,const openings::Hole& hole){
+    auto face=bezelFace(surface);
     auto add=[&](std::string id,Mat material,Poly outline,double h,double d){
         m.both("Front bumper",id,material,face.piece(outline,h,d,4.7));
     };
@@ -281,10 +334,12 @@ void fogOptics(Model& m,const Patch& surface){
     }
     ribs.push_back(face.piece(rect(254.,422.1,313.,424.2,.71),2.64,1.3,4.));
     m.both("Front bumper","Air curtain ribs",Graphite,unite(ribs));
-    add("Corner sensor ring",Seal,ellipse({121.,372.7},{10.5,10.5}),1.96,1.45);
-    add("Corner sensor",Sensor,ellipse({121.,372.7},{8.5,8.5}),2.7,.49);
+    auto ring=face.piece(ellipse(outerCentre,{10.5,10.5}),1.96,1.45,4.7);
+    m.both("Front bumper","Corner sensor ring",Seal,piercedSeat(ring,hole),Print::Skip,
+           "Illustrative sensor seat. Bore and section estimated.");
+    add("Corner sensor",Sensor,ellipse(outerCentre,{outerRadius,outerRadius}),outerFace,outerDepth);
 }
-void inlet(Model& m,const Skin& skin){
+openings::Hole inlet(Model& m,const Skin& skin){
     Project nose{skin.raw,View::Nose};
     auto add=[&](std::string id,Mat mat,Solid s){
         m.add("Front bumper",id,mat,s,Print::Skip,
@@ -319,12 +374,17 @@ void inlet(Model& m,const Skin& skin){
     for(double z:{314.,379.})fins.push_back(box({165.,0.,z},{5.6,904.,2.45}));
     add("Recessed cooling fins",WheelWell,unite(fins));
     // Through-flow is open into the dedicated radiator inlet chute.
-    auto pad=[](Solid s){return s.Translate({0.,0.,p2::nose::barRise});};
-    m.both("Front bumper","Inner sensor carrier",Graphite,
-           pad(nose.badge(roundCorners({{331,361.8},{475,362.3},{449,383.1},{332,383.4}},3),-4.3,3.,7.)));
+    constexpr P centre{356.,372.9};
+    constexpr double radius=8.9,height=-2.3;
+    V rise{0.,0.,p2::nose::barRise};
+    // Stagger the cutter vertices away from the carrier's narrow trim triangles.
+    auto hole=seatBore(centre,radius,6.25,56,[&](P p){return nose.point(p,height)+rise;});
+    auto carrier=nose.badge(roundCorners({{331,361.8},{475,362.3},{449,383.1},{332,383.4}},3),-4.3,3.,7.);
+    m.both("Front bumper","Inner sensor carrier",Graphite,piercedSeat(carrier.Translate(rise),hole),
+           Print::Skip,"Illustrative sensor carrier. Bore and section estimated.");
     m.both("Front bumper","Inner parking sensor",Black,
-           pad(nose.badge(ellipse({356,372.9},{8.9,8.9}),-2.3,1.5,4.)));
-
+           nose.badge(ellipse(centre,{radius,radius}),height,1.5,4.).Translate(rise));
+    return hole;
 }
 void rearElectrics(Model& m){
     // Loose US rear fascia viewed from the body side. The long antenna
@@ -527,15 +587,31 @@ void addRearTrim(Model& m,const Patch& back){rearTrim(m,back);}
 std::vector<BodyPanel> insertPatches(const Skin& skin){
     return inserts(skin,fasciaOpenings(skin));
 }
+openings::Hole assist::cornerBore(const Patch& surface,bool left){
+    auto face=bezelFace(surface,left);
+    auto hole=seatBore(outerCentre,outerRadius,7.,48,[&](P p){return face.point(p,outerFace-outerDepth*.5);});
+    if(left)hole.axis=-hole.axis;
+    return hole;
+}
 void addInserts(Model& m,const Skin& skin){
-    inlet(m,skin);
+    auto inner=inlet(m,skin);
     for(auto& p:insertPatches(skin)){
-        if(p.name=="Fog bezel R")fogOptics(m,p.faces.front());
         auto solid=p.name=="Lower grille duct"?adaptiveBand(p.faces,.024):sampleBand(p.faces,3,3);
+        const bool bezel=p.name.starts_with("Fog bezel ");
+        if(bezel){
+            bool left=p.name.ends_with(" L");
+            auto corner=assist::cornerBore(p.faces.front(),left);
+            solid=piercedSeat(solid,corner);
+            if(!left){
+                fogOptics(m,p.faces.front(),corner);
+                assist::frontLeads(m,inner,corner);
+            }
+        }
         if(p.name.starts_with("Chin "))solid=openings::pierce(solid,p.name);
         m.add("Front bumper",p.name,
             p.name.starts_with("Intake")?Graphite:p.name=="Chin inlet"?WheelWell:Black,solid,Print::Skip,
-            "Insert fitted to the reconstructed bumper cutout. Shape estimated");
+            bezel?"Illustrative fog bezel. Sensor bore and section estimated.":
+                  "Insert fitted to the reconstructed bumper cutout. Shape estimated");
     }
 }
 } // namespace p2

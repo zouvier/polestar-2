@@ -62,6 +62,46 @@ test("drawing links lead only to existing stock parts and journal pages",()=>{
   assert.deepEqual(findAssemblies("32301649")[0].table.wiring,[95,99,126]);
 });
 
+test("parking loom shortcuts preserve whole harness options and plug reference limits",()=>{
+  const stock=references("factory20").byId,ref=drawingReferences(stock);
+  const parking=drawings.find(s=>s.page===95);
+  const table=name=>tables.find(t=>t.name===name);
+  const housings=table("Sensor connector housings");
+  const plugs=ref.links(housings,"31682642");
+  assert.equal(plugs.size,8);
+  assert.equal(housings.relation,"location");
+  assert.equal(housings.near.length,12);
+  const harnessPlugs=parking.parts.filter(id=>id.includes("-plug-"));
+  assert.deepEqual(new Set(housings.near),new Set(harnessPlugs));
+  assert(table("Inline harness connectors").wiring.includes(95));
+  for(const [end,count,span] of [["Front",11,"front-bumper-parking-loom-crossover"],
+                                  ["Rear",9,"rear-bumper-rear-parking-harness-bridge"]]){
+    const harness=table(end+" bumper harness"),sensors=table(end+" parking sensors");
+    assert.equal(harness.relation,"assembly");
+    assert.deepEqual(Object.keys(harness.positions),["1"]);
+    assert.equal(harness.positions["1"].length,count);
+    for(const number of harness.positions["1"])assert.equal(ref.links(harness,number),undefined);
+    assert.equal(harness.near[0],span);
+    assert(harness.wiring.includes(95)&&sensors.wiring.includes(95));
+    const loom=parking.devices.find(d=>d.id===end+"_Bumper");
+    const extras=end==="Front"?["front-bumper-inner-parking-sensor-l","front-bumper-fog-lamp-r","smartzone-front-camera-case"]:[];
+    assert.deepEqual(harness.near,[...loom.parts,...extras]);
+    for(const id of loom.parts){
+      if(!plugs.has(id))assert(!stock.has(id),id);
+    }
+    for(const d of parking.devices.filter(d=>d.label.startsWith(end+" "))){
+      for(const id of d.parts){
+        const target=d.id===end+"_Bumper"?harness:sensors;
+        assert(ref.related(id).some(e=>e.table===target&&!e.hit),id);
+        if(!id.includes("-plug-"))continue;
+        assert(housings.near.includes(id));
+        if(/^front-bumper-(inner|corner)-parking-plug-/.test(id))assert(!stock.has(id));
+        else assert.equal(plugs.get(id),"candidate");
+      }
+    }
+  }
+});
+
 test("3D references agree on the drawing and number in both directions",()=>{
   const ref=drawingReferences(references("factory20").byId);
   const ids=new Set(),values=new Set();

@@ -135,11 +135,40 @@ try{
       await page.keyboard.press("Escape");await wait();assert.equal(await el("#wiringQuery").inputValue(),"95");
       await page.keyboard.press("Escape");assert.equal(await el("#wiringQuery").inputValue(),"");
       await page.keyboard.press("Escape");assert(await el("#wiringShortcut").isVisible());
+      // Going through the inspector replaces the finder. Back must return to
+      // the original Parts shortcut, even when the other panel is earlier in the DOM.
+      const crossover="front-bumper-parking-loom-crossover";
+      for(const [from,to] of [["wiring","assembly"],["assembly","wiring"]]){
+        const shortcut="#"+from+"Shortcut";
+        await el(shortcut).scrollIntoViewIfNeeded();
+        const prior=await scroll();
+        await pick(shortcut);
+        if(from==="wiring"){
+          await seek("Front_Bumper");await pick('[data-model="'+crossover+'"]');
+          await pick("#partAssemblies");
+        }else{
+          await el("#assemblyQuery").fill("front bumper harness");
+          await pick('[data-near="'+crossover+'"]');
+          if(!await el("#partWiring details[open]").count())await pick("#partWiring summary");
+          await pick("#partWiring button");
+        }
+        assert(await el("#"+to+"Panel").isVisible(),from+" should open "+to);
+        assert(await el("#"+from+"Panel").evaluate(panel=>panel.hidden),from+" remained active");
+        if(to==="assembly")assert.equal(await el("#assemblyResults summary strong").innerText(),"Front bumper harness");
+        else assert.deepEqual(await pages(),[95]);
+        assert(await focus("#"+to+(touch?"Back":"Query")));assert.equal(await scroll(),0);
+        await pick("#"+to+"Back");
+        assert(await el("#search").isVisible());assert(await focus(shortcut));assert.equal(await scroll(),prior);
+      }
       await page.goto(new URL("#wiring?q=4%2F56",entry).href);await wait();
       assert.equal(await el("#wiringQuery").inputValue(),"4/56");
       await pick('[data-page="18"] summary');await el(".wireDevice").waitFor();
       assert.match(await el(".wireDevice").innerText(),/no 3D link/);
       assert.equal(await el(".wireDevice button").count(),0);await shot("context");
+      // A deep link has no Parts shortcut. Keep phone focus off the text input.
+      await seek("Front_Bumper");await pick('[data-model="'+crossover+'"]');
+      await pick("#partAssemblies");await pick("#assemblyBack");
+      assert(await focus(touch?"#filtersButton":"#search"));
       await page.goto(new URL("#parts?q=panels-front-door-r",entry).href);await wait();
       await pick('#results [data-id="panels-front-door-r"]');
       assert.match(await el("#partWiring").innerText(),/No wiring drawing linked/);

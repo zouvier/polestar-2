@@ -5,10 +5,10 @@ import {icon} from "./icons.js";
 import {pdfPage} from "./wiring.js";
 
 const quantity=(n,name)=>n.toLocaleString("en-US")+" "+name+(n===1?"":"s");
-export function assemblyPanel({$,node,select,focus,copyText}){
+export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFinder}){
   const panel=$("assemblyPanel"),search=$("assemblyQuery"),system=$("assemblySystem");
   const results=$("assemblyResults"),scroll=$("scroll"),hint=$("assemblyHint");
-  let ids,crossref,origin,prior=0,selection,part;
+  let ids,crossref,selection,part;
   for(const key of systems)system.add(new Option(key,key));
   const active=()=>!panel.hidden;
   function focusSearch(){focus(matchMedia("(pointer: coarse)").matches?$("assemblyBack"):search);}
@@ -150,13 +150,9 @@ export function assemblyPanel({$,node,select,focus,copyText}){
     search.value=system.value="";results.replaceChildren();
   }
   function open(from,q="",id=""){
-    if(!active()){origin=from;prior=scroll.scrollTop;}
+    if(!active())enterFinder(from,reset);
     panel.hidden=false;part=id;search.value=q;system.value="";
     render();focusSearch();
-  }
-  function close(){
-    reset();scroll.scrollTop=prior;
-    focus(origin?.isConnected?origin:$("search"));
   }
   function resume(){
     if(!active())return false;
@@ -166,13 +162,13 @@ export function assemblyPanel({$,node,select,focus,copyText}){
   function escape(){
     if(search.value||part){part=search.value="";render();focusSearch();}
     else if(system.value){system.value="";render();focus(system);}
-    else close();
+    else closeFinder();
     return true;
   }
   const shortcut=$("assemblyShortcut");
   shortcut.querySelector("b").textContent=assemblyCount;
   shortcut.onclick=()=>open(shortcut);
-  $("assemblyBack").onclick=close;
+  $("assemblyBack").onclick=closeFinder;
   $("assemblyClear").onclick=()=>{part=system.value=search.value="";render();focusSearch();};
   system.onchange=search.oninput=()=>{part="";render();};
   search.onkeydown=e=>{
@@ -198,5 +194,5 @@ export function assemblyPanel({$,node,select,focus,copyText}){
       if(!active())open(null,"",id);
     };
   }
-  return {setup,active,open,reset,resume,escape,focusSearch,suggest,inspector};
+  return {setup,active,open,resume,escape,focusSearch,suggest,inspector};
 }

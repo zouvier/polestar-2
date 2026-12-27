@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #16](https://github.com/zouvier/polestar-2/pull/16)
+
+In Parts, open Wiring and search for Front_Bumper or Rear_Bumper to follow the estimated parking sensor harness across each bumper. Select a sensor separately to see its position.
+
+### Added
+
+- Inspect four new sockets behind the lower front sensors. A bridge joins the two rear branches. The stock model gains 41 parts.
+- Find both harness groups on page 95 alongside the twelve sensor positions. The two connections to the car have no known 3D location.
+
+### Checks and limits
+
+- Checked four front sensor seats, six rear bores and 59 harness interfaces in the model. Tested Wiring and Diagrams on desktop and phone, including offline use.
+- The geometry and wiring routes are illustrative. Physical fit, fitted equipment and pin assignments remain unverified. The rear cap marks where the model ends.
+
 ## 2026-12-27 · [PR #15](https://github.com/zouvier/polestar-2/pull/15)
 
 Parts now includes **Diagrams**. Look up 4,139 numbers on 237 assembly drawings, copy the number at a position and follow a 3D reference or wiring link.

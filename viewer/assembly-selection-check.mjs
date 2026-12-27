@@ -39,6 +39,10 @@ try{
       errors.push("Unexpected request "+u.href);return route.abort();
     });
     const page=await context.newPage(),el=s=>page.locator(s);
+    await page.addInitScript(()=>{
+      window.copies=[];
+      Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>window.copies.push(text)}});
+    });
     const ready=()=>el("#stage[data-busy=false]").waitFor({timeout:90000});
     const pick=async b=>{if(touch)await b.tap();else await b.click();await ready();};
     const scroll=()=>el("#scroll").evaluate(e=>e.scrollTop);
@@ -56,11 +60,17 @@ try{
       assert.equal(await badge.innerText(),code+"\nOE · "+(status==="candidate"?"Candidate":statusName[status]));
       assert.equal(await badge.locator("button").getAttribute("aria-label"),"Copy OE reference "+code);
     };
-    async function checkPosition(id,pos,code,status,fail=false){
+    async function wheels(next){
+      await pick(el('[data-tool="views"]'));await pick(el("#chooseWheels"));
+      if(next){await el("#wheel").selectOption(next);await ready();}
+      await pick(el('[data-tool="parts"]'));
+    }
+    async function checkPosition(id,pos,code,status,{fail=false,swap=false}={}){
       const button=el('[data-position="'+pos+'"] .drawingRefs [data-near="'+id+'"]').filter({hasText:code});
       assert.equal(await button.locator("small").textContent(),code+" · "+statusName[status]);
       await button.evaluate(b=>b.scrollIntoView({block:"center",behavior:"instant"}));
-      const before=await scroll(),term=await query.inputValue();
+      const before=await scroll(),term=await query.inputValue(),system=await el("#assemblySystem").inputValue();
+      const parts=await el("#search").inputValue(),hash=new URL(page.url()).hash;
       async function returned(){
         assert(await button.evaluate(b=>{
           const r=b.getBoundingClientRect();
@@ -69,6 +79,9 @@ try{
         }),"Return focus to the visible button for "+id+" "+code);
         assert(Math.abs(await scroll()-before)<=1,"Keep drawing scroll for "+id);
         assert.equal(await query.inputValue(),term);
+        assert.equal(await el("#assemblySystem").inputValue(),system);
+        assert.equal(await el("#search").inputValue(),parts);
+        assert.equal(new URL(page.url()).hash,hash);
       }
       if(fail){
         assert(before>1000);
@@ -90,6 +103,17 @@ try{
       }
       assert(await el("#back").evaluate(b=>document.activeElement===b));
       await checkBadge(id,code,status);
+      if(swap&&width!==320){
+        // The second pick came from Show all, against a different Parts query.
+        for(const next of ["","square20","study19","study21","factory20"]){
+          await wheels(next);
+          assert.deepEqual(await page.evaluate(()=>[p2Inspect().wheel,p2Inspect().selected]),[next||"factory20",id]);
+          await checkBadge(id,code,status);
+          await pick(el("#partReferences .numberLine button"));
+          assert.deepEqual(await page.evaluate(()=>window.copies.splice(0)),[code]);
+          if(next==="square20"){await pick(el("#back"));await returned();await pick(button);}
+        }
+      }
       if(id===screw){
         assert.deepEqual(await el("#partReferences .reference").evaluateAll(rows=>rows.map(r=>
           [r.querySelector("code").textContent,r.querySelector("small").textContent])),[
@@ -106,12 +130,30 @@ try{
     }
     try{
       await page.goto(new URL("#diagrams?q=30622925",entry).href,{timeout:90000});await ready();
-      await checkPosition(screw,5,"30622925","possible");
+      await checkPosition(screw,5,"30622925","possible",{swap:true});
       await pick(el("#assemblyBack"));await el("#search").fill("30622925");await pick(el("#assemblyHint"));
       // The hidden Parts query still names the old number. Reuse the same ID.
+      await el("#assemblySystem").selectOption("Body & interior");
       await pick(el(".callouts > button.link"));await pick(el('[data-position="5"] .drawingRefs button.link'));
-      await checkPosition(screw,5,"31308581","candidate");
+      await checkPosition(screw,5,"31308581","candidate",{swap:true});
       await checkPosition(screw,5,"30622925","possible");
+      if(width!==320){
+        // A study rim has a different ID. Going back to stock must not revive
+        // the old drawing selection or give Copy a replacement number.
+        await el("#assemblySystem").selectOption("");await query.fill("32294897");
+        await pick(el("#assemblyResults details").filter({hasText:"20-inch alloy rims"}).locator("summary"));
+        const rim="front-wheels-front-performance-rim-l";
+        const target=el('.drawingRefs [data-near="'+rim+'"]');
+        await pick(target);await checkBadge(rim,"32294897","candidate");
+        for(const next of ["square20","factory20"]){
+          await wheels(next);
+          assert.equal(await el("#partId").innerText(),next==="factory20"?rim:"front-wheels-front-study-rim-l");
+          assert.match(await el("#partReferences").innerText(),/Choose a reference/);
+          assert.equal(await el("#partReferences button, #partReferences code").count(),0);
+        }
+        await pick(el("#back"));assert(!await target.evaluate(b=>document.activeElement===b));
+        await pick(target);await checkBadge(rim,"32294897","candidate");await pick(el("#back"));
+      }
       await pick(el("#assemblyBack"));assert.equal(await el("#search").inputValue(),"30622925");
       await el("#search").fill(screw);await pick(el('#results [data-id="'+screw+'"]'));
       await checkBadge(screw,"31308581","candidate");
@@ -124,7 +166,30 @@ try{
       const sheet=el("#assemblyResults details").filter({hasText:name});
       await pick(sheet.locator("summary"));
       for(const p of [5,pos])await pick(sheet.locator('[data-position="'+p+'"] .drawingRefs button.link'));
-      await checkPosition(id,pos,code,"possible",!offline);
+      await checkPosition(id,pos,code,"possible",{fail:!offline});
+      if(!offline&&width!==320){
+        // A failed wheel load must restore even a nested reference list that
+        // disappeared entirely while the study wheels were being requested.
+        const cap="front-wheels-front-centre-cap-l";
+        await query.fill("32294899");
+        await pick(el('[data-position="1"] .drawingRefs button.link'));
+        const choice=el('.drawingRefs [data-near="'+cap+'"]');
+        await choice.evaluate(b=>b.scrollIntoView({block:"center",behavior:"instant"}));
+        const top=await scroll();
+        await pick(choice);await checkBadge(cap,"32294899","candidate");
+        await pick(el('[data-tool="views"]'));await pick(el("#chooseWheels"));
+        blocking=true;
+        await page.route("**/blocks/*.bin",route=>route.fulfill({status:503}),{times:1});
+        await el("#wheel").selectOption("square20");
+        await el("#stage[data-busy=error]").waitFor();
+        assert.equal(await el("#wheel").inputValue(),"factory20");
+        const parts=el('[data-tool="parts"]');
+        if(touch)await parts.tap();else await parts.press("Enter");
+        await checkBadge(cap,"32294899","candidate");
+        await pick(el("#back"));blocking=false;
+        assert(await choice.evaluate(b=>document.activeElement===b));
+        assert(Math.abs(await scroll()-top)<=1);
+      }
       if(offline)assert.equal(blocks.length,0);
       assert.deepEqual(errors,[]);
     }finally{await context.close();}

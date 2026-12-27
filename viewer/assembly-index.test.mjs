@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import tables from "../config/assemblies.json" with {type:"json"};
 import drawings from "../config/wiring.json" with {type:"json"};
-import {references} from "./part-numbers.js";
+import {references,sources} from "./part-numbers.js";
 import {drawingReferences,findAssemblies,relatedAssemblies,systems,sourceLink,validateAssemblies} from "./assembly-index.js";
 
 test("every catalogue position is reachable without merging shared numbers",()=>{
@@ -141,8 +141,8 @@ function checkDrawingLinks(wheel,expected){
 }
 
 test("3D references agree on the drawing and number in both directions",()=>{
-  checkDrawingLinks("factory20",[1094,593,631,1219,651,1231]);
-  for(const wheel of ["square20","study19","study21"])checkDrawingLinks(wheel,[1058,587,625,1183,645,1195]);
+  checkDrawingLinks("factory20",[1102,596,636,1229,656,1241]);
+  for(const wheel of ["square20","study19","study21"])checkDrawingLinks(wheel,[1066,590,630,1193,650,1205]);
   const ref=drawingReferences(references("factory20").byId);
   const shared=findAssemblies("30746914");
   assert.equal(shared.length,2);
@@ -180,12 +180,50 @@ function expectAt(name,position,value,count,pattern,status){
   return direct;
 }
 
-test("ABS, audio and unrelated mounting citations stay searchable without direct targets",()=>{
-  for(const name of ["Front ABS wheel speed sensors","Rear ABS wheel speed sensors"]){
-    expectAt(name,2,"30640964",0);
-    assert.equal(links.links(diagram(name),"30640964"),undefined);
+test("ABS location notes distinguish modeled pickups from missing leads",()=>{
+  for(const axle of ["Front","Rear"]){
+    const t=diagram(axle+" ABS wheel speed sensors");
+    assert.equal(t.relation,"location");
+    assert.deepEqual(t.wiring,[67]);
+    const base="suspension-"+axle.toLowerCase()+"-";
+    assert.deepEqual(t.near,["l","r"].flatMap(s=>[base+"upright-"+s,base+"bearing-envelope-"+s]));
+    assert.match(t.note,/modeled seat, sensor and separate screw/);
+    assert.match(t.note,/axes are unmeasured/);
+    assert.match(t.note,/Leads and encoders are missing/);
+    assert.doesNotMatch(t.note,/sensors, leads and mounts are missing|lack meshes/i);
   }
-  expectAt("Rear axle inverter",6,"30640964",7,/^drivetrain-rear-cover-head-[1-7]$/,"possible");
+  assert.match(diagram("Rear ABS wheel speed sensors").note,/FC19.*416944.*Factory, chassis and fit are unconfirmed/);
+});
+
+test("ABS variants share the pickup pair while each screw stays on its own drawing",()=>{
+  const front=diagram("Front ABS wheel speed sensors"),rear=diagram("Rear ABS wheel speed sensors");
+  const pair=(axle,kind="")=>["l","r"].map(side=>"suspension-"+axle+"-wheel-speed-sensor"+kind+"-"+side);
+  const heads=Array.from({length:7},(_,i)=>"drivetrain-rear-cover-head-"+(i+1));
+  assert.match(rear.note,/FC19 lists 31362355 through chassis 416943 and 32424276 from 416944/);
+  assert.match(stock.get(heads[0]).applicability,/IHRA cover, item 6.*fit are unverified/);
+  for(const [table,key,pos,codes,ids,level] of [
+    [front,"mech13_5903920","1",["32279594"],pair("front"),"candidate"],
+    [rear,"mech13_5903940","1",["31362355","32424276"],pair("rear"),"candidate"],
+    [front,"mech13_5903920","2",["30640964"],pair("front","-screw"),"possible"],
+    [rear,"mech13_5903940","2",["30640964"],pair("rear","-screw"),"possible"],
+    [diagram("Rear axle inverter"),"wiring13_e14","6",["30640964"],heads,"possible"]
+  ]){
+    assert.equal(sourceLink(table.sheet),sources[key][1]);
+    assert.deepEqual(table.positions[pos],codes);
+    for(const code of codes){
+      assert.deepEqual(table.targets[pos][code],ids);
+      assert.deepEqual(links.links(table,code,pos),new Map(ids.map(id=>[id,level])));
+    }
+    for(const id of ids){
+      assert.deepEqual(stock.get(id).references,codes.map(number=>({type:"oe",number,status:level,sources:[key]})));
+      const hits=links.related(id).filter(e=>e.hit);
+      assert.deepEqual(hits.map(e=>e.table),[table]);
+      assert.deepEqual(hits[0].positionHits,new Map([[pos,new Set(codes)]]));
+    }
+  }
+});
+
+test("audio and unrelated mounting citations stay searchable without direct targets",()=>{
   expectAt("Cabin speakers and subwoofer",15,"999404",0);
   expectAt("Steering column and lock",15,"32221099",0);
   expectAt("Electric steering rack",6,"32221099",1,/^cockpit-column-rack-wiper$/);
@@ -415,10 +453,16 @@ test("a variant needs its own approval and the same documented part on a cited a
 test("an eligible citation cannot borrow another position's targets",()=>{
   const regulators=diagram("Window regulators");
   const inverter=diagram("Rear axle inverter");
+  const front=diagram("Front ABS wheel speed sensors"),rear=diagram("Rear ABS wheel speed sensors");
   for(const [table,pos,code,wrong] of [
     [regulators,"3","999404",regulators.targets["11"]["999404"]],
     [diagram("Cabin speakers and subwoofer"),"15","999404",regulators.targets["3"]["999404"]],
-    [diagram("Front ABS wheel speed sensors"),"2","30640964",inverter.targets["6"]["30640964"]],
+    [front,"2","30640964",inverter.targets["6"]["30640964"]],
+    [rear,"2","30640964",inverter.targets["6"]["30640964"]],
+    [inverter,"6","30640964",front.targets["2"]["30640964"]],
+    [inverter,"6","30640964",rear.targets["2"]["30640964"]],
+    [front,"2","30640964",rear.targets["2"]["30640964"]],
+    [rear,"2","30640964",front.targets["2"]["30640964"]],
     [regulators,"5","30622725",regulators.targets["13"]["30622725"]],
     [diagram("Traction battery through chassis 241237"),"49","30622725",regulators.targets["5"]["30622725"]]
   ]){

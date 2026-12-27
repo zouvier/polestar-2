@@ -69,6 +69,13 @@ export function indexPart(r,material){
   r.index=canonical([r.component,r.component_id,r.assembly,r.assembly_id,r.class,r.role,material,...sides,...aliases].join(" "));
 }
 
+// Exact ABS titles belong to the pickup bodies only. A substring alias
+// would also add them to unrelated partial searches such as "ab".
+const absTitles=new Map();
+for(const axle of ["front","rear"])for(const hand of ["left","right"]){
+  absTitles.set("suspension-"+axle+"-wheel-speed-sensor-"+hand[0],axle+" abs wheel speed sensor "+hand);
+}
+
 const kitSet=new Set(catalogue.kits);
 const entries=/** @type {(ComponentGroup|SeparateReference)[]} */([...catalogue.components,...catalogue.kits,...catalogue.standalone]);
 
@@ -153,7 +160,13 @@ export function references(wheel){
     return {number,words:[...tokens.slice(0,start),...tokens.slice(end)]};
   }
   function search(query){
-    const {number,words}=splitCode(canonical(query).split(" ")),phrase=words.join(" ");
+    const {number,words}=splitCode(canonical(query).split(" "));
+    const abs=words.includes("abs");
+    if(abs)for(const [i,w] of words.entries()){
+      if(w==="sensors")words[i]="sensor";
+      if(w==="l"||w==="r")words[i]=w==="l"?"left":"right";
+    }
+    const phrase=words.join(" ");
     const exact=byNumber.get(number);
     const hasCode=ref=>keys(ref).some(key=>exact?key===number:key.startsWith(number));
     const matches=(group,text,side)=>{
@@ -165,6 +178,8 @@ export function references(wheel){
       if(words.includes("a")&&words.includes("pillar")&&!text.includes("a pillar"))return false;
       const evidence=evidenceText.get(group);
       return words.every(w=>{
+        // Keep ABS harness titles separate from absorbers and source descriptions.
+        if(w==="abs")return text.split(" ").includes(w);
         // A shared listing may mention both hands. "Upright" is not a side.
         if(w==="left"||w==="right")return side?side===w:text.split(" ").includes(w);
         // A partial number in a citation must not match a different code.
@@ -179,9 +194,9 @@ export function references(wheel){
       return items.filter(g=>matches(g,names.get(g)));
     };
     return {
-      accepts:r=>matches(byId.get(r.component_id),r.index,r.searchSide),
+      accepts:r=>matches(byId.get(r.component_id),abs?absTitles.get(r.component_id)||"":r.index,r.searchSide),
       rank:r=>{
-        let score=rank(r.searchName,phrase,words);
+        let score=rank(abs?absTitles.get(r.component_id)||"":r.searchName,phrase,words);
         for(const alias of r.searchAliases||[])score=Math.min(score,rank(alias,phrase,words));
         return score;
       },

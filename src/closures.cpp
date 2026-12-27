@@ -43,6 +43,14 @@ const Aperture rearFrame{
 };
 const char* estimated="Reconstructed from exterior and donor photos. Thickness and joins unmeasured";
 
+// Retain the section basis of the folded door inner, the bonded
+// weatherstrip seat and the B-post clip shelf. The moving pane has a
+// separate cylindrical guide. Their separation sizes the daylight return.
+constexpr links::Window frontSeat{2449.,775.,1945.,.267,.051,0.,0.};
+constexpr links::Window rearSeat{2524.,775.,1945.,.267,-.021,0.,0.};
+double seatDepth(P p){
+    return mix(frontSeat.breadth(p),rearSeat.breadth(p),ease((p.x-2510.)/75.));
+}
 // Each pane has its own bent glass profile. Blend between the exposed
 // edges only within the intervening black B-pillar trim.
 double sideDepth(P p){
@@ -74,7 +82,7 @@ std::pair<Loop,Loop> innerLimits(const std::string& name,const Loop& outside,con
         double f=ease((at+70.-q.z)/60.);
         auto reveal=[&](V a,V b,double minimum,double thickness){
             double low=std::min(a.y-1.55,std::max(a.y-thickness,
-                                    sideDepth({a.x,a.z})+minimum));
+                                    (frame?seatDepth:sideDepth)({a.x,a.z})+minimum));
             b.y=mix(b.y,low,f);
             return b;
         };
@@ -83,13 +91,17 @@ std::pair<Loop,Loop> innerLimits(const std::string& name,const Loop& outside,con
     }
     return {l,r};
 }
-std::vector<Patch> ring(const std::string& name,const Loop& outside,const Loop& inside,
-                        double outerDepth,double innerDepth,double radius) {
-    auto [l,r]=innerLimits(name,outside,inside,outerDepth,innerDepth);
+// Keep the edge on the glass side of the metal return. The shoulder
+// sits under the post trim. A separate bead rolls over the wiping lip.
+std::vector<Patch> glassRun(const std::string& name,const Loop& outside,const Loop& inside,
+                            const Loop& shoulder,const Loop& toe){
+    auto [l,r]=innerLimits(name,outside,inside,14.,11.);
     auto backOutside=between(l,r,.04),backInside=between(l,r,.94);
-    auto a=shifted(outside,-radius),b=shifted(inside,-radius);
+    auto a=shifted(outside,-.8),b=shifted(inside,-.8);
     return rolledBand(name,{
-        {a,outside,between(outside,inside,.10,radius*.24),between(outside,inside,.90,radius*.24),inside,b},
+        {a,between(outside,shoulder,.74,-.48),shoulder,shifted(between(shoulder,inside,.28),.50),
+         between(shoulder,inside,.56),shifted(toe,2.53),shifted(toe,.73),
+         shifted(inside,.64),b},
         {b,between(inside,r,.59),r,backInside},
         {backInside,between(l,r,.71),between(l,r,.30),backOutside},
         {backOutside,l,between(outside,l,.5),a}
@@ -151,13 +163,21 @@ struct SashStation {
         land=along*ease((b.z-1034.)/32.)*ease((1344.-b.z)/28.);
         if(land<=0.)return;
         P seam{2483.+.216*(a.z-1016.),a.z};
-        double y=(links::frontGlass.breadth(seam)+links::rearGlass.breadth(seam))*.5;
+        double y=(frontSeat.breadth(seam)+rearSeat.breadth(seam))*.5;
         double span=a.y-c.y,light=b.y-d.y;
         double out=land;
         a.y=mix(a.y,y+9.65,out);
-        b.y=mix(b.y,(front?links::frontGlass:links::rearGlass).breadth({b.x,b.z})+8.5,land);
+        b.y=mix(b.y,(front?frontSeat:rearSeat).breadth({b.x,b.z})+8.5,land);
         c.y=a.y-mix(span,std::max(25.,span),land);
         d.y=b.y-mix(light,std::max(23.5,light),land);
+    }
+    // Roll the daylight edge down to the guide, leaving the outer
+    // sheet return and the tab eyes on their common pillar land.
+    double draw(double t) const {
+        P p{b.x,b.z};
+        double draw=seatDepth(p)-sideDepth(p);
+        double rise=ease((b.z-1090.)/100.);
+        return draw*rise*ease((depth(1.)-9.)/10.)*ease(t)*(1.-land);
     }
     double width() const{return length(P{b.x-a.x,b.z-a.z});}
     double depth(double t) const{return mix(a.y-c.y,b.y-d.y,t);}
@@ -210,7 +230,7 @@ std::vector<BodyPanel> splitSash(const std::string& door,bool front,
     // The broad gap under the crown stays empty. The side walls return
     // towards a separate narrow closing plate. These gauge and section
     // choices are illustrative. No stock gauge or joining method is known.
-    auto hat=[](const SashStation& q,bool back){
+    auto hat=[front](const SashStation& q,bool back){
         Loop v;
         double w=std::min(.097,1.14/q.width());
         double high=back?2.61:1.61;
@@ -219,10 +239,11 @@ std::vector<BodyPanel> splitSash(const std::string& door,bool front,
             double wall=.008+(back?w:0.);
             double r=back?.45:1.45;
             double edge=q.plate(at(wall))-.27;
-            double fillet=std::min((edge-high)*.42,r);
-            Loop pts{q.point(at(wall),edge),q.point(at(wall),mix(edge,high,.38)),
-                     q.point(at(wall),high+fillet),q.point(at(wall),high),
-                     q.point(at(wall+r/q.width()),high)};
+            double crown=high+q.draw(at(wall));
+            double fillet=std::min((edge-crown)*.42,r);
+            Loop pts{q.point(at(wall),edge),q.point(at(wall),mix(edge,crown,.38)),
+                     q.point(at(wall),crown+fillet),q.point(at(wall),crown),
+                     q.point(at(wall+r/q.width()),crown)};
             if(right)std::reverse(pts.begin(),pts.end());
             v.insert(v.end(),pts.begin(),pts.end());
         };
@@ -230,10 +251,16 @@ std::vector<BodyPanel> splitSash(const std::string& door,bool front,
         double inset=.008+(back?w:0.)+(back?.45:1.45)/q.width();
         // Offset the clip shelf in the metal, leaving the rear of the
         // surrounding stiffener hollow. The returns meet the same rails.
+        // At the rear B post the wider trim spans round the eased draw
+        // toward its chord. Carry part of that draw into both faces of
+        // the pressing under the outer half of the cover. Fade it out
+        // over the first header interval, clear of the clip land.
+        double relief=front?0.:.28*q.draw(1.)*ease((2638.-q.b.x)/22.);
         for(auto [s,f]:Poly{{.12,0.},{.26,.006},{.32,.08},{.37,.50},{.45,.948},
                             {.51,1.},{.65,1.},{.81,1.},{.89,1.},{.92,.86},{.96,.27}}){
             double t=mix(inset,1.-inset,s);
-            v.push_back(q.point(t,high+8.8*q.land*f));
+            double crown=high+q.draw(t)+relief*std::max(0.,s-ease(s));
+            v.push_back(q.point(t,crown+8.8*q.land*f));
         }
         shoulder(true);
         return v;
@@ -266,7 +293,7 @@ std::vector<BodyPanel> splitSash(const std::string& door,bool front,
                 double roll=ease((std::abs(v-.50)-.44)/.06);
                 double t=mix(p,q,v);
                 double z=back?1.24-.19*roll:.40*roll-.17*std::sin(v*pi);
-                pts.push_back(s.point(t,z));
+                pts.push_back(s.point(t,z+s.draw(t)));
             }
             return pts;
         });
@@ -307,19 +334,20 @@ std::vector<BodyPanel> upperFrame(const Aperture& spec,const Skin& s){
         // The glossy post runs in the glass plane, transitioning at its
         // toe to the reveal atop the door skin.
         if(p.x>=2450&&p.x<=2605&&p.y>1010 && p.y<1386)
-            foot.y=mix(foot.y,sideDepth(p)+9.,ease((p.y-1010)/84.));
+            foot.y=mix(foot.y,seatDepth(p)+9.,ease((p.y-1010)/84.));
         outside.push_back(foot);
         double neck=(&spec==&frontFrame)?1040.+.044*(q.x-1500.):1080.+.097*(q.x-2540.);
         double f=ease((neck+52.-q.y)/56.);
-        inside.push_back(lightPoint(q,6.8+6.*f));
-        outside.back().y=std::max(foot.y,sideDepth(p)+12.*f);
+        inside.push_back({q.x,seatDepth(q)+6.8+6.*f,q.y});
+        outside.back().y=std::max(foot.y,seatDepth(p)+12.*f);
     }
     auto [l,r]=innerLimits(spec.name+" frame",outside,inside,31.,24.);
     return splitSash(spec.name,&spec==&frontFrame,outside,inside,l,r);
 }
 void glazing(Model& model,const Aperture& spec){
-    auto contour=closedSpline(spec.light,8);
-    Loop gasketOuter,gasketInner;
+    const bool front=&spec==&frontFrame;
+    auto contour=closedSpline(spec.light,refinement);
+    Loop gasketOuter,gasketInner,shoulder,toe;
     Poly wipeOuter,wipeInner;
     for(size_t i=0;i<contour.size();i++){
         auto p=contour[i];
@@ -328,20 +356,32 @@ void glazing(Model& model,const Aperture& spec){
         P inward{tang.y,-tang.x};
         gasketOuter.push_back(lightPoint(p+inward*.34,5.9));
         gasketInner.push_back(lightPoint(p+inward*3.9,2.8));
+        // Lift the shoulder with the post shelf and ease it back into
+        // the guide where the shelf ends. Keep the original inner wall.
+        double land=front?ease((p.x-2280.)/102.):ease((2780.-p.x)/96.);
+        land*=ease((p.y-1028.)/28.)*ease((1344.-p.y)/28.);
+        auto step=lightPoint(p+inward*(.34-.71*land),5.9);
+        step.y+=land*(seatDepth(p)-sideDepth(p)+.43);
+        shoulder.push_back(step);
+        // Retract the bead through the tight bends. Its offset must
+        // fall before the inner radius collapses at the front header.
+        double curvature=2.*std::abs(cross(normalize(p-a),normalize(b-p)))/length(b-a);
+        double roll=1.-ease((curvature-.065)/.105);
+        toe.push_back(lightPoint(p+inward*(3.95+1.58*roll),2.8));
         wipeOuter.push_back(p+inward*4.31);
         wipeInner.push_back(p+inward*6.15);
     }
     // A closed profiled rubber channel in the aperture. A small modeling
     // allowance separates the pane, its glass run and the structural frame.
-    auto section=ring(spec.name+" glass run",gasketOuter,gasketInner,14.,11.,.8);
+    auto section=glassRun(spec.name+" glass run",gasketOuter,gasketInner,shoulder,toe);
     model.both("Door seals",spec.name+" glass run",Seal,sampleBand(section,1,2),Print::Skip,estimated);
     // An outboard wiping lip projects past the run. It is attached
     // to the sash, leaving the drop pane free to slide behind it.
     // An offset wider than the radius at the tight rear corner of
     // the front sash doubles back. Trim it to its straight inner chord.
-    if(&spec==&frontFrame)wipeInner.erase(wipeInner.begin()+79,wipeInner.begin()+83);
+    if(front)wipeInner.erase(wipeInner.begin()+79,wipeInner.begin()+83);
     auto profile=prism(wipeOuter,0.,1.)-prism(wipeInner,-1.,3.);
-    if(&spec==&frontFrame){
+    if(front){
         // Close the triangular land forward of the straight pane guide.
         // The sail remains on the door when the glass is lowered.
         auto n=wipeOuter.size();
@@ -354,7 +394,7 @@ void glazing(Model& model,const Aperture& spec){
     // Independently warping refined rim triangles can fold a thin edge.
     auto wipe=drapeRegion(profile,9.,[](P p){return lightPoint(p,.83);},V{0,-1.48,0});
     model.both("Door seals",spec.name+" glass wiper",Seal,wipe,Print::Skip,estimated);
-    auto glass=drape(sideGlassOutline(&spec==&frontFrame),15.,[](P p){return lightPoint(p);},{0,4.8,0});
+    auto glass=drape(sideGlassOutline(front),15.,[](P p){return lightPoint(p);},{0,4.8,0});
     model.both("Side glass",spec.name+" glass",Glass,openings::pierce(glass,spec.name+" glass R"),Print::Skip,
                "Loose-pane photo study. Curvature, thickness, bore size and installed points unmeasured");
 }
@@ -493,6 +533,22 @@ BodyPanel pressing(const Pressing& p,const Skin& s,const Solid& skin){
         if(j>1)target=std::min(target,pt.y+1.5);
         pt.y=mix(pt.y,target,f);
     }
+    // Estimated lower return beside the B cut. Fold the adjacent lips
+    // inward below the chamfer before generating the back and caps.
+    constexpr std::array<double,3> returnDepth{0.,.9,4.3};
+    // Leave the third rear row untouched. Its cubic support
+    // extends into the lower hinge land.
+    const size_t rows=&p==&frontInner?returnDepth.size():2;
+    for(size_t j=0;j<rows;++j)for(auto& v:outside[j]){
+        const double around=ease((v.x-2330.)/50.)*ease((2540.-v.x)/50.);
+        const double end=ease((v.z-415.)/50.)*ease((535.-v.z)/46.);
+        if(around==0.)continue;
+        const double limit=876.3+21.5*(1.-ease((v.z-415.)/45.))
+                                  +3.8*ease((v.z-471.)/43.)-returnDepth[j];
+        v.y=mix(v.y,std::min(v.y,limit),around*end);
+        // Sweep the latch end forward to clear the rear leading return.
+        if(&p==&frontInner)v.x-=1.85*around*ease((v.z-418.)/31.)*ease((625.-v.z)/44.);
+    }
     // At the belt the inner panel turns towards the cabin, leaving
     // a real channel for the hidden portion of each drop pane.
     for(auto& row:outside)for(auto& v:row){
@@ -508,7 +564,7 @@ BodyPanel pressing(const Pressing& p,const Skin& s,const Solid& skin){
         double s=&p==&frontInner?
              ease((v.x-1426.)/88.)*ease((2432.-v.x)/48.):
              ease((v.x-2520.)/54.)*ease((3402.-v.x)/60.);
-        double lim=sideDepth({v.x,v.z})-12.8;
+        double lim=seatDepth({v.x,v.z})-12.8;
         v.y=mix(v.y,std::min(lim,v.y),s*ease((v.z-745.)/95.));
         if(&p==&frontInner){
             // The trailing flange lands on the skin. Curve the web

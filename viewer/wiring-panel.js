@@ -30,15 +30,26 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
   const panel=$("wiringPanel"),scroll=$("scroll"),query=$("wiringQuery"),system=$("wiringSystem"),results=$("wiringResults");
   const active=()=>!panel.hidden;
   const focusSearch=()=>focus(matchMedia("(pointer: coarse)").matches?$("wiringBack"):query);
-  let ids,find,selectedButton;
+  const offset=button=>button.getBoundingClientRect().top-scroll.getBoundingClientRect().top;
+  let ids,find,selection;
   for(const name of subsystems)system.add(new Option(name,name));
   $("wiringShortcut").querySelector("b").textContent=drawingCount;
   $("wiringScope").prepend(pdf(node,1,"SJ 1001860P")," · Online PDF · ");
   function setup(records){
     ids=records;find=null;
-    if(active())render();
+    if(!active())return;
+    // Wheel changes replace the records and buttons. The same device and
+    // component can appear on several physical pages of the journal.
+    const prior=selection;
+    if(!prior||!ids.has(prior.id)||query.value!==prior.query||system.value!==prior.system)return render();
+    const pages=new Set([...results.querySelectorAll("details[open]")].map(row=>+row.dataset.page));
+    render(pages);
+    const button=[...results.querySelectorAll("details[open] [data-model]")].find(b=>
+      b.dataset.model===prior.id&&b.closest("[data-device]").dataset.device===prior.device&&
+      +b.closest("details").dataset.page===prior.page);
+    if(button)selection={...prior,button};
   }
-  function deviceRow(d){
+  function deviceRow(d,page){
     const row=node("div",undefined,"wireDevice");
     row.dataset.device=d.id;row.dataset.relationship=d.relationship;
     row.append(node("code",d.id)," ",node("strong",d.label),node("small",relationship[d.relationship]));
@@ -49,7 +60,11 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
       button.dataset.model=id;button.title=id;
       button.setAttribute("aria-label",button.textContent+" · "+relationship[d.relationship]+" · "+d.id);
       button.append(icon("next"));
-      button.onclick=()=>{selectedButton=button;select(part);};
+      button.onclick=()=>{
+        if(!results.contains(button))return;
+        selection={button,id,page,device:d.id,query:query.value,system:system.value,offset:offset(button)};
+        select(part);
+      };
       row.append(button);
     }
     return row;
@@ -72,7 +87,7 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
       body.append(link);
       if(sheet.box)body.append(node("p",sheet.id+" · Use the US manual for ratings and equipment limits."),
         linkedFuses(sheet.devices.map(d=>d.fuse),node));
-      else body.append(node("p",sheet.note),...sheet.devices.map(deviceRow));
+      else body.append(node("p",sheet.note),...sheet.devices.map(d=>deviceRow(d,sheet.page)));
       body.append(node("small","Week 202317 onward · US dual motor, left-hand drive. Shared drawings may contain errors. Model links illustrate device types or groups. Fit and connections are unverified."));
       row.append(body);
     };
@@ -83,12 +98,13 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
     if(expand){row.open=true;fill();}
     return row;
   }
-  function render(){
+  function render(pages){
+    selection=null;
     find??=wiringIndex(ids);
     const matches=find(query.value,system.value);
     $("wiringClear").hidden=!query.value&&!system.value;
     $("wiringCount").textContent=quantity(matches.length,"drawing");
-    results.replaceChildren(...matches.map(sheet=>drawing(sheet,matches.length===1)));
+    results.replaceChildren(...matches.map(sheet=>drawing(sheet,pages?pages.has(sheet.page):matches.length===1)));
     if(!matches.length){
       const hint=system.value?"No matching drawing in "+system.value+".":
         "No match in this index. Try a part name, a device ID or a PDF page number. Some sheets have no model links.";
@@ -102,7 +118,7 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
     scroll.scrollTop=0;
   }
   function reset(){
-    panel.hidden=true;selectedButton=null;
+    panel.hidden=true;selection=null;
     query.value=system.value="";
     results.replaceChildren();
   }
@@ -121,21 +137,29 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
   }
   function resume(){
     if(!active())return false;
-    if(selectedButton?.isConnected)focus(selectedButton);
-    else focusSearch();
-    selectedButton=null;
+    const button=selection?.button;
+    if(button?.isConnected){
+      // Keep the row in place even if an earlier result changed height.
+      scroll.scrollTop+=offset(button)-selection.offset;
+      focus(button);
+      const r=button.getBoundingClientRect();
+      if(r.top<$("findWiring").getBoundingClientRect().bottom||r.bottom>scroll.getBoundingClientRect().bottom)
+        button.scrollIntoView({block:"center"});
+    }else{scroll.scrollTop=0;focusSearch();}
+    selection=null;
     return true;
   }
   $("wiringShortcut").onclick=$("powerWiring").onclick=e=>open(e.currentTarget);
   $("wiringBack").onclick=closeFinder;
   $("wiringClear").onclick=()=>{system.value=query.value="";render();focusSearch();};
-  system.onchange=query.oninput=render;
+  system.onchange=query.oninput=()=>render();
   query.onkeydown=e=>{
     if(e.key!=="Enter"||e.isComposing)return;
     e.preventDefault();results.querySelector("summary,button")?.focus();
   };
 
   function inspector(id){
+    if(selection&&selection.id!==id)selection=null;
     const box=$("partWiring");
     const pages=relatedDrawings(id);
     const label=active()?"Back to wiring":pages.length?"Show in wiring finder":"Browse wiring";

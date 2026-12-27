@@ -32,6 +32,72 @@ function checkPreviewSeams(html,block){
     }
     geo.dispose();
     mesh.material.dispose();
+
+    // Check the packed pocket faces against their displayed vertex normals.
+    const trim=layers.exterior.find(row=>row.component_id==="jambs-lamp-pocket-trim-"+side);
+    assert(trim&&preview.ranges[trim.blob],"Missing lamp pocket on "+side);
+    const pocket=previewGeometry(trim,bytes,preview.ranges[trim.blob],preview.indexEncoding);
+    const {position,normal}=pocket.attributes,indices=pocket.index.array;
+    assert(indices.length>0&&indices.length%3===0&&indices.length<trim.i,"Expected reduced lamp pocket on "+side);
+    for(let i=0;i<indices.length;i+=3){
+      const [a,b,c]=Array.from(indices.subarray(i,i+3),j=>new Vector3().fromBufferAttribute(position,j));
+      const sum=new Vector3();
+      for(let j=i;j<i+3;j++)sum.add(new Vector3().fromBufferAttribute(normal,indices[j]));
+      assert(b.sub(a).cross(c.sub(a)).dot(sum)>0,`Invalid lamp pocket face ${i/3} on ${side}`);
+    }
+    pocket.dispose();
+  }
+
+  // Check both sides on the decoded display grid. The post sections
+  // sample the 2.4 mm toe and the roof stations follow screen_return.
+  for(const id of ["glazing-seals-windscreen-seal","panels-roof-leading-panel"]){
+    const row=layers.exterior.find(r=>r.component_id===id);
+    assert(row&&preview.ranges[row.blob],"Missing preview "+id);
+    const geo=previewGeometry(row,bytes,preview.ranges[row.blob],preview.indexEncoding);
+    const {position,normal}=geo.attributes,ix=geo.index.array;
+    assert(ix.length>0&&ix.length%3===0&&ix.length<row.i/2,"Expected compact "+id);
+    const mesh=new Mesh(geo,new MeshBasicMaterial({side:DoubleSide}));
+    const rubber=row.role==="seal";
+    const cuts=rubber?[[1350.0625,682.8125],[1400.0625,676.875],[1450.0625,671.0625],
+      [1500.0625,665.25],[1550.0625,659.4375],[1600.0625,653.25],[1700.0625,639.5625],[1800.0625,623.4375]]
+      :[[1931.4375,518.9375],[1937.1875,527.8125],[1921.5625,474.1875]];
+    for(const sign of [-1,1])for(const [x,y] of cuts){
+      const ray=new Raycaster(world([x,sign*y,1430]),new Vector3(0,-1,0),0,rubber ? .48 : .09);
+      const hits=ray.intersectObject(mesh);
+      assert(hits.length===2&&hits[1].distance-hits[0].distance>(rubber ? .002 : .0009),
+        `Thin or missing ${id} at ${x}, ${sign*y} mm`);
+    }
+    for(let i=0;i<ix.length;i+=3){
+      const [a,b,c]=Array.from(ix.subarray(i,i+3),j=>new Vector3().fromBufferAttribute(position,j));
+      const sum=new Vector3();
+      for(let j=i;j<i+3;j++)sum.add(new Vector3().fromBufferAttribute(normal,ix[j]));
+      assert(b.sub(a).cross(c.sub(a)).dot(sum)>0,`Invalid ${id} face ${i/3}`);
+    }
+    geo.dispose();
+    mesh.material.dispose();
+  }
+
+  // Neither full-detail edge crosses these screen_post lines of sight.
+  // A long chord at the corner can hit the glass or trim before the bead.
+  for(const [id,hand,x,y,u,v,inside] of [
+    ["greenhouse-windscreen",1,1020.529,687.190,.8,0,-1],
+    ["greenhouse-windscreen",-1,1020.529,687.190,.8,0,-1],
+    ["glazing-seals-a-pillar-applique-l",-1,1957.7834992,608.3098399,-.8,.25,1]
+  ]){
+    const row=layers.exterior.find(r=>r.component_id===id);
+    assert(row&&preview.ranges[row.blob],"Missing preview "+id);
+    const geo=previewGeometry(row,bytes,preview.ranges[row.blob],preview.indexEncoding);
+    const mesh=new Mesh(geo,new MeshBasicMaterial({side:DoubleSide}));
+    // A parallel ray 1/16 mm inside the same edge must still hit both faces.
+    for(const offset of [0,inside/16]){
+      const at=z=>world([x-u*(z-1378),hand*(y+offset-v*(z-1378)),z]);
+      const start=at(1450),dir=at(950).sub(start),far=dir.length();
+      const ray=new Raycaster(start,dir.normalize(),0,far);
+      assert.equal(ray.intersectObject(mesh).length,offset ? 2 : 0,
+        (offset ? "Missing screen edge at " : "False screen mask at ")+id);
+    }
+    geo.dispose();
+    mesh.material.dispose();
   }
 }
 

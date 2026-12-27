@@ -605,6 +605,12 @@ std::vector<tracks::Member> trimFittings(){
 }
 
 namespace {
+// Each post, guide and stepped blind socket shares one raked axis.
+// The radii describe horizontal sections of the model.
+constexpr double postX=-24.5,postOffset=51.;
+Solid post(int side,double radius,double bottom,double top){
+    return prism(ellipse({postX,side*postOffset},{radius,radius},44),bottom,top-bottom);
+}
 void frame(const Seat& seat){
     // Open pressed channels, a low stretcher and a pierced upper receiver.
     // Omit unseen adjustment hardware and internal restraint mechanisms.
@@ -627,73 +633,77 @@ void frame(const Seat& seat){
     // Neck plate, pressed apertures above and below the gap. Stays
     // continue through individual collars instead of ending in mid-air.
     auto neck=[](double z){
-        auto plate=box({-24.5,0.,z},{18.5,128.,3.});
-        for(int s:{-1,1})plate-=prism(ellipse({-24.5,s*51.},{8.3,8.3},44),z-4.,8.);
+        auto plate=box({postX,0.,z},{18.5,128.,3.});
+        for(int s:{-1,1})plate-=post(s,8.3,z-4.,z+4.);
         return rake(plate);
     };
     seat.part("Restraint lower bridge",Graphite,neck(935.));
     seat.part("Restraint upper bridge",Graphite,neck(960.));
     auto neckRoll=roundedPlate(rect(-34.8,-62.,-15.2,62.,4.),1040.,1046.5,2.,4);
     for(int s:{-1,1}){
-        double y=s*51.;
-        auto pole=[&](double r,double z,double w){return prism(ellipse({-24.5,y},{r,r},44),z,w-z);};
-        auto ferrule=(pole(7.75,929.,1048.9)+pole(11.9,1048.45,1054.))-pole(5.88,928.,1055.);
+        auto ferrule=(post(s,7.75,929.,1048.9)+post(s,11.9,1048.45,1054.))-post(s,5.88,928.,1055.);
         seat.part(flank(s)+"restraint collar",Seal,rake(ferrule));
-        seat.part(flank(s)+"head restraint stay",Chrome,rake(pole(5.27,931.,1086.)));
-        neckRoll-=pole(8.4,1037.,1049.);
+        seat.part(flank(s)+"head restraint stay",Chrome,rake(post(s,5.27,931.,1086.)));
+        neckRoll-=post(s,8.4,1037.,1049.);
     }
     seat.part("Crown bridge",Fabric,rake(neckRoll));
 }
 
+constexpr double weltBase=1059.,weltRise=headTop-weltBase-16.,weltShape=.56,weltHalf=.403;
 double headWidth(double z){
-    return ordinate(z,{{1050,76},{1053,93},{1063,109},{1087,114},
-                       {1152,104},{1197,92},{1217,78},{1226,61},{1228,42}})-2.;
+    return ordinate(z,{{1050,72},{1053,88},{1063,105},{1087,108},
+                       {1160,105},{1240,94},{headTop-22.,84},
+                       {headTop-6.,73},{headTop-2.,63},{headTop,48}});
 }
 
 void restraint(const Seat& seat){
-    // Zinc side views show a hooked rear foot over the collars,
-    // tapering towards a narrow brow. Keep the installed post axes,
-    // height and width. Section depths are image-led, not measured.
-    auto block=[](double x,double z){
+    // Keep the hooked foot over the original collars. Carry more of
+    // the pad width up the face and ease the upper brow rearward to
+    // clear the swinging visor at the forward limit of the runners.
+    // Ease the whole upper section aft, including the narrow
+    // side returns of the former crown. Keep its wall depth.
+    auto setback=[](double z){return 10.*ease(std::clamp((z-1190.)/40.,0.,1.));};
+    auto block=[&](double x,double z){
         double w=headWidth(z);
-        double parting=ordinate(z,{{1050,2374},{1062,2375},{1084,2366},
-                                {1111,2349},{1144,2337},{1197,2339},{1228,2351}});
-        double brow=ordinate(z,{{1050,2345},{1060,2329},{1087,2317},{1124,2312},
-                               {1161,2314},{1196,2321},{1215,2330},{1228,2342}});
+        double parting=setback(z)+ordinate(z,{{1050,2374},{1062,2375},{1084,2366},
+                                {1111,2357},{1144,2352},{1205,2358},
+                                {1230,2362},{headTop-22.,2363},{headTop,2368}});
+        double brow=setback(z)+ordinate(z,{{1050,2365},{1060,2354},{1087,2341},{1124,2332},
+                               {1161,2331},{1202,2336},{1228,2344},
+                               {headTop-18.,2346},{headTop,2352}});
         double t=2.*x-1.,y=w*t;
         double inset=std::sqrt(std::max(0.,1.-std::pow(std::abs(t),5.)));
         return Section{{parting-(parting-brow)*inset-1.,y,z},{parting-.4,y,z}};
     };
     auto half=[&](double u,double v,bool aft){
-        double z=mix(1050.5,1228.,v);
+        double z=mix(1050.5,headTop,v);
         auto p=block(u,z);
         if(!aft)return p;
         auto mid=p.under;
         mid.x+=.72;
-        double tail=ordinate(z,{{1050,2426},{1058,2438},{1073,2440},
-                              {1091,2435},{1137,2406},{1177,2391},
-                              {1203,2382},{1219,2372},{1228,2358}});
+        double tail=setback(z)+ordinate(z,{{1050,2426},{1058,2438},{1073,2440},
+                              {1091,2435},{1137,2406},{1180,2399},
+                              {1240,2398},{headTop-18.,2394},{headTop,2381}});
         double full=std::sqrt(std::max(0.,1.-std::pow(std::abs(2.*u-1.),4.)));
         return Section{{mid.x+.73+(tail-mid.x)*full,mid.y,z},mid};
     };
-    seat.part("Head restraint",Fabric,sheet(42,41,[&](double u,double v){return half(u,v,false);}));
-    auto rear=sheet(42,41,[&](double u,double v){return half(u,v,true);});
+    // Match the section spacing through the longer top return.
+    constexpr int rows=58;
+    seat.part("Head restraint",Fabric,sheet(42,rows,[&](double u,double v){return half(u,v,false);}));
+    auto rear=sheet(42,rows,[&](double u,double v){return half(u,v,true);});
     // Separate shallow collar reliefs and smaller blind post seats.
     for(int s:{-1,1}){
-        auto bore=[&](double r,double end){
-            return rake(prism(ellipse({-24.5,s*51.},{r,r},44),1047.,end-1047.));
-        };
-        rear-=bore(12.76,1055.1);
-        rear-=bore(6.25,1087.3);
+        rear-=rake(post(s,12.76,1047.,1055.1));
+        rear-=rake(post(s,6.25,1047.,1087.3));
     }
     seat.part("Head restraint back",Fabric,rear);
     for(int row:{0,1}){
         // Continuous welt courses turn over the upper corners.
         auto run=path(120,[&](double f){
             double angle=pi*ease(f);
-            auto power=[](double v){return std::copysign(std::pow(std::abs(v),.49),v);};
-            double t=power(std::cos(angle))*(.403+.030*row);
-            double z=1059.+(153.+4.*row)*power(std::sin(angle));
+            auto power=[](double v){return std::copysign(std::pow(std::abs(v),weltShape),v);};
+            double t=power(std::cos(angle))*(weltHalf+.030*row);
+            double z=weltBase+(weltRise+4.*row)*power(std::sin(angle));
             auto p=block(.5+t,z).show;
             return p-V{1.52,0.,0.};
         });
@@ -827,9 +837,9 @@ double perforationLimit(bool headrest,double z){
     // Invert the inner welt curve in the same transverse plane used by
     // the front trim. Leave a strip of smooth hide inside the piping.
     if(headrest){
-        if(z<1059.||z>1209.)return 0.;
-        double v=std::pow((z-1059.)/153.,2./.49);
-        return .806*headWidth(z)*std::pow(1.-v,.49/2.)-2.6;
+        if(z<weltBase||z>weltBase+weltRise-3.)return 0.;
+        double v=std::pow((z-weltBase)/weltRise,2./weltShape);
+        return 2.*weltHalf*headWidth(z)*std::pow(1.-v,weltShape/2.)-2.6;
     }
     if(z<846.||z>1033.)return 0.;
     double u=ordinate(z,{{846.,1.68},{910.,1.68},{989.,1.598},{1027.,1.35},{1035.5,.85},{1036.,0.}});

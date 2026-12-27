@@ -118,3 +118,44 @@ add_test(NAME sheet_contract COMMAND p2_sheets 3)
 add_executable(p2_clearance_tests tests/clearance.cpp)
 target_link_libraries(p2_clearance_tests PRIVATE p2core)
 add_test(NAME clearance_contract COMMAND p2_clearance_tests)
+
+# Independent checks on reconstructed attachment interfaces.
+foreach(fixture IN ITEMS tray_seats lamp_seats fan_seats tray_edge pull_seats door_loom
+    antenna_seat liftback_gutter screen_return sash_return rear_strap
+    blade_roots tray_draws screen_post paint_return)
+  add_executable(p2_${fixture} tests/${fixture}.cpp)
+  target_link_libraries(p2_${fixture} PRIVATE p2core)
+  add_test(NAME ${fixture}_contract COMMAND p2_${fixture})
+endforeach()
+target_include_directories(p2_rear_strap PRIVATE src)
+
+# This comparison needs a vehicle GLB from before the pickups were added,
+# config/wheels.json and an empty output directory, in that order.
+add_executable(p2_wheel_speed tests/wheel_speed.cpp)
+target_link_libraries(p2_wheel_speed PRIVATE p2core)
+
+# The wheel display regression uses an existing all-wheels generation.
+add_executable(p2_wheel_motion tests/wheel_motion.cpp)
+target_link_libraries(p2_wheel_motion PRIVATE p2core)
+set(P2_WHEEL_MOTION_MODEL "" CACHE PATH "Generated vehicle and wheel layers for the display test")
+if(P2_WHEEL_MOTION_MODEL)
+  foreach(asset IN ITEMS vehicle.glb layers/factory20.glb layers/square20.glb
+      layers/study19.glb layers/study21.glb)
+    if(NOT EXISTS "${P2_WHEEL_MOTION_MODEL}/${asset}")
+      message(FATAL_ERROR "Wheel display test requires ${P2_WHEEL_MOTION_MODEL}/${asset}")
+    endif()
+  endforeach()
+  add_test(NAME wheel_motion_contract COMMAND p2_wheel_motion
+    "${P2_WHEEL_MOTION_MODEL}" "${CMAKE_CURRENT_SOURCE_DIR}/config/wheels.json")
+endif()
+
+# The pickup display test reads a generated vehicle with staged sensor paths.
+add_executable(p2_pickup_motion tests/pickup_motion.cpp)
+target_link_libraries(p2_pickup_motion PRIVATE p2core)
+set(P2_PICKUP_MOTION_GLB "" CACHE FILEPATH "Generated vehicle GLB with staged wheel speed sensors")
+if(P2_PICKUP_MOTION_GLB)
+  if(NOT EXISTS "${P2_PICKUP_MOTION_GLB}" OR IS_DIRECTORY "${P2_PICKUP_MOTION_GLB}")
+    message(FATAL_ERROR "Pickup display test requires a vehicle GLB at ${P2_PICKUP_MOTION_GLB}")
+  endif()
+  add_test(NAME pickup_motion_contract COMMAND p2_pickup_motion "${P2_PICKUP_MOTION_GLB}")
+endif()

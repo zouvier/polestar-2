@@ -8,6 +8,11 @@ namespace {
 // Two nominal stations from loose 31686169 shrouds and the 2024
 // donor's motor/impeller. Single-core reference, no fluid paths.
 constexpr double center=169.,height=423.;
+// Retain the existing shroud datum. The fan listing covers the complete
+// unit only. The four joints below are a packaging estimate in vehicle mm.
+constexpr double tabY=360.,tabFront=292.,tabBack=302.;
+struct Tab {double rise;const char* level;};
+constexpr Tab tabs[]={{-118.,"lower"},{121.,"upper"}};
 using Solids=std::vector<Solid>;
 Solid face(Poly p,double a,double b,double roll){
     return roundedPlate(p,a,b,roll).Rotate(90.,0.,90.);
@@ -15,8 +20,38 @@ Solid face(Poly p,double a,double b,double roll){
 Solid bore(double r,double lo,double hi,P at=P(0.),int n=64){
     return Solid::Cylinder(hi-lo,r,r,{n}).Rotate(0,90.,0).Translate({lo,at.x,at.y});
 }
-Solid turn(Poly section){
-    return revolved(section,120).Rotate(0,0,-90.);
+Solid turn(Poly section,int segments=120){
+    return revolved(section,segments).Rotate(0,0,-90.);
+}
+// Only 4 mm separate each bore axis from the outside of the rail.
+// Carry a full wall around the blind receiver, over the rolled edge,
+// then taper it back into the rail ahead of the pocket floor. Two webs
+// spread the seat vertically without reaching the back of the tab.
+Solid tabSeats(Solid frame){
+    auto boss=turn({{0.,271.},{3.35,271.},{6.45,274.1},{6.85,275.1},
+                    {6.85,287.3},{6.65,289.3},{6.65,tabFront-.35},
+                    {6.3,tabFront},{0.,tabFront}},60);
+    auto web=sectionPrism(roundCorners({{283.,5.4},{290.65,5.4},{290.65,7.},
+                                      {287.2,13.},{283.,13.}},.65),-1.2,1.2);
+    boss=unite({boss,web,web.Mirror({0.,0.,1.})});
+    auto pocket=turn({{0.,277.5},{2.85,277.5},{3.25,277.9},{3.25,tabFront-.55},
+                      {3.8,tabFront},{3.8,tabFront+1.},{0.,tabFront+1.}},60);
+    Solids rails{frame},holes;
+    for(double side:{-1.,1.})for(auto tab:tabs){
+        V offset{0.,side*tabY,height+tab.rise};
+        rails.push_back(boss.Translate(offset));
+        holes.push_back(pocket.Translate(offset));
+    }
+    return unite(rails)-unite(holes);
+}
+// The flange and the seat bear on opposite flats of the 10 mm tab.
+// The smooth stem reaches 12 mm into the boss and clears its blind end.
+// Neither the hex recess nor the shank implies a fastener specification.
+Solid tabScrew(){
+    return turn({{0.,-22.},{2.4,-22.},{3.,-21.4},{3.,-.4},{3.4,0.},
+                 {6.3,0.},{6.55,.25},{6.55,1.35},{6.1,1.8},{5.25,1.8},
+                 {4.95,2.1},{4.95,5.3},{4.35,5.9},{0.,5.9}},60)
+           -bore(2.65,2.7,7.,{},6);
 }
 Solid fan(){
     // The two rotors have the same handedness. Blades carry their own
@@ -76,9 +111,10 @@ Solid spider(){
             const P c=stud(j);
             parts.push_back(bore(10.7,348.,359.7,c,52).Translate(delta));
         }
-        for(double h:{-118.,121.}){
-            auto pad=face(rect(348,h-15.,369.,h+15.,3.),292.,302.,2.1)
-                    -bore(3.95,288.,310.,{360.,h},28);
+        for(auto tab:tabs){
+            auto h=tab.rise;
+            auto pad=face(rect(348,h-15.,369.,h+15.,3.),tabFront,tabBack,2.1)
+                    -bore(3.95,288.,310.,{tabY,h},28);
             parts.push_back(side>0?pad:mirror(pad));
         }
     }
@@ -214,8 +250,13 @@ void add(Model& m){
         "Assumed transition behind the separate lower intake. Airflow and fasteners unknown");
     auto frame=face(rect(-364.,242.,364.,604.,12.),242.,288.,5.)
                 -prism(rect(-341.9,251.,341.9,595.,4.),239.,54.).Rotate(90.,0.,90.);
-    m.add("Cooling","Front Heat exchanger frame",WheelWell,frame,Print::Skip,
-          "Upper and lower tank references. Single-core packaging study");
+    m.add("Cooling","Front Heat exchanger frame",WheelWell,tabSeats(frame),Print::Skip,
+          "Upper and lower tank references. Single-core study with estimated blind fan tab seats");
     fans(m);
+    auto screw=tabScrew();
+    for(auto tab:tabs)
+        m.both("Cooling",std::string("Fan tab screw ")+tab.level,Graphite,
+               screw.Translate({tabBack,tabY,height+tab.rise}),Print::Skip,
+               "Estimated shroud fastening. Smooth receiver and stem. Thread, retention and fit unverified");
 }
 } // namespace p2::cooling

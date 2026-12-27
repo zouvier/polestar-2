@@ -195,7 +195,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
       const section=sections.find(c=>c.key===r.class)?.label||r.class;
       b.append(node("small",label===name||label===section?section:label+" · "+section));
     }
-    b.onclick=()=>select(r);
+    b.onclick=()=>select(r,false,b);
     return b;
   }
   function filterPanel(lists,total){
@@ -422,10 +422,12 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
       context.querySelector("div").replaceChildren(...(rows.length?[linkedFuses(rows,node)]:[]));
     }
     const box=$("partReferences"),group=numbers.byId.get(id);
-    const ref=group&&numbers.search(drawings.selectedNumber(id)||search.value).matchingReference(group);
+    const chosen=drawings.selectedReference(id,group);
+    const ref=chosen===undefined&&group?numbers.search(search.value).matchingReference(group):chosen;
     // Put an uncertain identification before the 3D controls, even on a phone.
     const anchor=ref?.status==="possible"?$("partName"):$("resolution");
     if(box.previousElementSibling!==anchor)anchor.after(box);
+    if(ref===null)return box.replaceChildren(node("small","Wheel setup changed. Choose a reference on the diagram again."));
     if(!ref)return evidence(box,null,node);
     const line=node("div",undefined,"numberLine");
     const number=node("code",ref.number),copy=node("button",undefined,"icon");

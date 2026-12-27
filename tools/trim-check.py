@@ -139,7 +139,7 @@ def meshes(file, tiles, zinc):
                 )
                 err = np.max(np.abs(uv * np.array([47.2, 49.44]) - expected))
             elif tile in ("headrest", "yoke"):
-                w, h, top = (240, 200, 1240) if tile == "headrest" else (480, 240, 1060)
+                w, h, top = (240, 270, 1310) if tile == "headrest" else (480, 240, 1060)
                 require(np.min(uv) > 0 and np.max(uv) < 1, key + " chart bounds")
                 y = -ny - np.copysign(379.0, -ny)
                 err = np.max(np.abs(uv * np.array([w, h]) - np.stack([w / 2 + y, top - z], axis=1)))

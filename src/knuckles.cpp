@@ -1,4 +1,5 @@
 #include "knuckles.hpp"
+#include "wheel_speed_seats.hpp"
 #include "brake_mounts.hpp"
 #include "p2/rolling.hpp"
 #include "p2/shocks.hpp"
@@ -92,6 +93,11 @@ struct Knuckle {
         voids.push_back(rim({{0.,645.},{41.8,645.},{41.8,lo-1.},{39.4,lo+2.},
                  {39.4,766.},{41.,769.},{48.55,775.8},
                  {48.55,mount-1.2},{49.75,mount},{49.75,818.},{0.,818.}}, {},112));
+
+        // Use the same local frame for both the cast lug and its two passages.
+        pickup::Seat seat{axle};
+        casting.push_back(pickup::lug(seat));
+        voids.push_back(pickup::receiver(seat));
 
         // Counterbores reach the inboard face. The shared, asymmetrical
         // pattern carries through the flange in both the CAD and mesh models.
@@ -377,5 +383,6 @@ struct Knuckle {
 void addKnuckles(Model& model,bool front){
     Knuckle k{model,Axle{front,{}},{},{}};
     k.build();
+    pickup::add(model,{k.axle});
 }
 } // namespace p2

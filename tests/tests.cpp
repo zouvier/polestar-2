@@ -1,4 +1,5 @@
 #include "p2/assembly.hpp"
+#include <manifold/cross_section.h>
 #include "p2/contact.hpp"
 #include "p2/openings.hpp"
 #include "../src/fascia_retention.hpp"
@@ -390,6 +391,119 @@ void gaugeTests(const fs::path& temp){
     }
     reject([&]{writeGauge(temp/"from_scan",{"right",50,25,75},{},temp/"from_scan"/"gauge.stl");});
 }
+// These guard the reconstruction geometry only. Section depth is measured
+// along Y on the door glass and along Z on the panorama.
+void greenhouse(const Model& m){
+    auto part=[&](const std::string& name)->const Solid&{
+        for(auto& p:m.parts)if(p.name==name)return p.solid;
+        throw std::runtime_error("Missing greenhouse part "+name);
+    };
+    auto section=[&](const Solid& pane,V start,V end,double depth){
+        auto hits=pane.RayCast(start,end);
+        require(hits.size()==2,"Expected both pane faces");
+        near(length(hits[0].position-hits[1].position),depth,.06);
+        return hits[0].distance<hits[1].distance?hits[0].position:hits[1].position;
+    };
+    const auto& roof=part("Plus panoramic glass");
+    const auto& seal=part("Plus panoramic glass seal");
+    near(high(roof).z,1467.,.6);
+    const auto& bridge=part("Roof header");
+    require(seal.MinGap(bridge,2.)>.8,"Panorama seal at rear header");
+    require(seal.MinGap(roof,2.)>.55,"Panorama seal through glass");
+    // Test the rear aperture as an area. A few stations across the
+    // glass alone can miss both long slits beside the seal and a short
+    // diagonal gap where the return hands off to the quarter panel.
+    using Section=manifold::CrossSection;
+    auto opening=Section::Square({880.,1150.}).Translate({2500.,-575.});
+    for(auto s:{&roof,&seal,&bridge})opening-=Section::NonZero(s->Project());
+    for(int hand:{-1,1}){
+        const auto& rail=part(hand<0?"Rear quarter and roof rail L":"Rear quarter and roof rail R");
+        require(bridge.MinGap(rail,2.)>.9,"Header lap through roof rail");
+        // Exclude lower quarter surfaces from the projection.
+        opening-=Section::NonZero(rail.TrimByPlane({0.,0.,1.},1350.).Project());
+    }
+    require(opening.IsEmpty(),"Unbacked gap around rear panorama");
+    // Follow the actual forward outline including both turns. A plan
+    // view alone can miss the channel under the end of a short lip.
+    // Count only the glass, seal and upper painted returns as cover.
+    require(seal.Genus()==1&&seal.Decompose().size()==1,"Continuous panorama seal");
+    const auto& leading=part("Roof leading panel");
+    require(seal.MinGap(leading,2.)>.9,"Panorama seal at leading panel");
+    const auto forward=Section::Square({620.,1300.}).Translate({1980.,-650.});
+    for(P slope:Poly{{0.,0.},{-.4,-.4},{-.4,.4}}){
+        auto plan=[&](const Solid& solid){
+            auto tilt=solid.Transform({{1.,0.,0.},{0.,1.,0.},{slope.x,slope.y,1.},
+                                       {-1430.*slope.x,-1430.*slope.y,0.}});
+            return Section::NonZero(tilt.Project());
+        };
+        auto glass=plan(roof);
+        auto gap=((glass.Offset(12.)-glass)^forward)-plan(seal)-plan(leading);
+        for(auto side:{" L"," R"}){
+            const auto& rail=part(std::string("Rear quarter and roof rail")+side);
+            gap-=plan(rail.TrimByPlane({0.,0.,1.},1350.));
+        }
+        require(gap.IsEmpty(),"Unbacked gap around forward panorama");
+    }
+    for(int hand:{-1,1}){
+        std::string suffix=hand<0?" L":" R";
+        require(seal.MinGap(part("Inner roof rail"+suffix),2.)>1.1,"Panorama seal at inner rail");
+        require(seal.MinGap(part("Roof side channel"+suffix),2.)>.9,"Panorama seal at side channel");
+        for(double x:{2490.,2780.,3070.}){
+            double y=hand*485.;
+            section(roof,{x,y,1500.},{x,y,1350.},6.4);
+            y=hand*540.;
+            require(roof.RayCast({x,y,1500.},{x,y,1350.}).empty(),"Panorama side taper");
+        }
+        require(seal.MinGap(part("Rear quarter and roof rail"+suffix),2.)>1.25,"Panorama seal at rail");
+        for(bool front:{true,false}){
+            std::string door=front?"Front door ":"Rear door ";
+            const auto& glass=part(door+"glass"+suffix);
+            require(glass.Genus()==(front?2:1),"Window carriage bores");
+            // A centre ray can still pass through a displaced carrier.
+            // Check the annulus of each tilted guide fixing on both hands.
+            auto label=door+"service cover"+suffix;
+            const auto& cover=part(label);
+            int fixings=0;
+            for(auto& h:openings::holes(label)){
+                if(std::abs(h.radius-4.42)>1.e-6)continue;
+                ++fixings;
+                openings::Plane plane(h.origin,h.axis);
+                for(int i=0;i<16;++i){
+                    auto hits=[&](double r){
+                        auto p=polar(r,i*pi/8.);
+                        return cover.RayCast(plane.at(p,-6.),plane.at(p,6.)).size();
+                    };
+                    require(hits(4.22)==0&&hits(4.67)==2,"Obstructed guide bore or broken land on "+label);
+                }
+            }
+            require(fixings==(front?4:2),"Missing guide fixings on "+label);
+            for(double x:{front?2150.:2760.,front?2310.:2950.}){
+                auto y=[&](double z){
+                    return hand*section(glass,{x,hand*900.,z},{x,hand*500.,z},4.8).y;
+                };
+                near(y(1050.)-y(1300.),front?94.3:96.0,1.);
+            }
+            for(auto trim:{"glass run","glass wiper"}){
+                double gap=glass.MinGap(part(door+trim+suffix),2.);
+                require(gap>.65&&gap<1.,"Window seal separated from its pane");
+            }
+        }
+    }
+}
+void printAntenna(const Model& outer,const Solid& print){
+    auto fin=std::find_if(outer.parts.begin(),outer.parts.end(),[](const Part& p){
+        return p.name=="Roof antenna";
+    });
+    require(fin!=outer.parts.end(),"Missing roof antenna");
+    // The forward right ray crossed an extra shell inside the print.
+    // The ridge must follow the cover and stay solid through the roof.
+    for(double x:{3295.,3365.25,3445.25})for(double y:{-.2,.2}){
+        V a{x,y,1500.},b{x,y,1350.};
+        auto cover=fin->solid.RayCast(a,b),body=print.RayCast(a,b);
+        require(cover.size()==2&&body.size()==1,"Unexpected antenna or internal print boundary");
+        near(body.front().position.z,std::max(cover[0].position.z,cover[1].position.z),.002);
+    }
+}
 void vehicle(const Skin& skin,const std::vector<Setup>& sets){
     require(skin.patches.size()==10&&skin.cut.Genus()==0,"Closed symmetric B-spline body");
     for(auto& p:skin.patches){
@@ -416,6 +530,7 @@ void vehicle(const Skin& skin,const std::vector<Setup>& sets){
             !trial.at("fit_verified").get<bool>(),"Roof survey status");
     auto outer=buildExterior(skin);
     require(outer.parts.size()>150,"Exterior missing features");
+    greenhouse(outer);
     auto cabin=buildCockpit();
     require(cabin.parts.size()>100,"Cabin missing features");
     Model ambiguous;
@@ -456,6 +571,7 @@ void vehicle(const Skin& skin,const std::vector<Setup>& sets){
         near(hi.z,1473);
         near(lo.z,-s.front.nominalDelta(),.001);
         auto print=buildPrint(skin,outer,s);
+        printAntenna(outer,print);
         auto result=inspectMesh(print);
         require(result["genus"]==0&&result["shells"]==1&&result["degenerate_triangles"]==0,"Printable topology");
         near(high(print).x-low(print).x,4606,.002);

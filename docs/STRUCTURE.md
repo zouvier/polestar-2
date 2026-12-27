@@ -4,6 +4,19 @@ This is a reconstruction of the US 2024 Polestar 2 Long range Dual motor with Pi
 
 The model separates a removable panel, its closeout, the adjoining support, trim and hardware where these are represented. A **separate file does not mean a detachable part**. A wheel tub, rail or backing can be part of the welded body. Small gaps in this assembly keep part boundaries explicit. They say nothing about real adhesive thickness, bolt engagement, spot welds or load paths. The steel appearance is a display finish. No production material or strength is assigned.
 
+## Mounting holes and fasteners
+
+There is no vehicle survey for these holes. Their centres, axes, seats and depths are estimates. The [catalogue](../config/part-numbers.json) supplies possible part numbers and nominal sizes. The tests compare both sides of selected joints in the model. A screw can clear the bore without its head resting on the support. Check the bearing faces and withdrawal path separately. See the [clearance and movement limits](VERIFICATION.md#clearance-and-movement-limits) before interpreting a gap. Measure the actual interfaces before making a prototype. Never use these coordinates to drill a car.
+
+| Location | Evidence and limits |
+| --- | --- |
+| Front guard | [Underfloor shields, item 35](https://sweden-parts.pl/schemat/panele-podlogowe-p-033108603200-20900c8af8a3cd3e8) lists seven M6 × 21.5 screws, possible `31479387`. The [seven tray seats](../tests/tray_seats.cpp) and [four edge positions](../tests/tray_edge.cpp) use 26 estimated collars, spacers and keepers. The [forward keeper check](../tests/tray_draws.cpp) tests both faces of the lower radiator support at the first five seats. The screw number applies only to the seven seat screws. |
+| Front supports and cooling | Each [front wing support](../src/fascia_retention.cpp) has two sockets, two washers and two screws. Four fan screws sit on separate tabs. The [fan check](../tests/fan_seats.cpp) covers bearing faces, blind holes and the staged display path. With assembly spacing at zero, full separation within the group moves each screw 25 mm relative to the shroud and 129 mm relative to the frame. |
+| Outer rear lamps | [Body and liftback lamps, item 6](https://sweden-parts.pl/schemat/oswietlenie-tyl-p-033103503100-10900c8af88fcbc04) lists two M6 × 24.7 screws. Whether that covers one lamp or both is unclear. Possible `31656618` appears at four model positions. The [seat check](../tests/lamp_seats.cpp) covers the local guides. |
+| Rear stabilizer | [Rear anti-roll bar, item 2](https://sweden-parts.pl/schemat/stabilizator-poprzeczny-tylny-p-033107602200-30900c8af8c0f109d) lists four M10 × 30 screws. The four fasteners labelled as studs show that size without threads. Each has the possible reference `987515`. The [strap test](../tests/rear_strap.cpp) checks 30 mm of reach with 2.5 mm left to the bottom of the hole. The fasteners can still cross the crossmember in the [exploded view](VERIFICATION.md#clearance-and-movement-limits). |
+| Rear subframe | [Item 12](https://sweden-parts.pl/schemat/rama-pomocnicza-p-033106502105-10900c8af8a4bb21a) lists M14 × 130 screws. Possible `30746667` stays on four shorter rail studs. A nominal 14 × 130 mm gauge intersects the collar and side member at all four seats. The shorter forward studs meet the stabilizer after about 56.17 mm of simulated withdrawal. |
+| Roof antenna | [Item 2](https://sweden-parts.pl/schemat/system-anteny-p-033103902010-10900c8af8a71e0fb) gives candidate cover `39826456` in color 714. Check the finish separately. Item 3 gives possible tape `31383678`. **Roof antenna gasket** shows an estimated tape loop. The [seat test](../tests/antenna_seat.cpp) found minimum tape gaps of about 0.0043 mm to the roof and 0.1104 mm to the cover. These numerical separations do not specify adhesive thickness. The bond, cutout, fasteners and electronics are unknown. The panoramic seal has no assigned number. [Strip 31108665](https://sweden-parts.pl/schemat/dach-szklany-p-033108307000-10900c8af89fddbb0) remains a separate entry. |
+
 ## Rear body and luggage floor
 
 | Evidence | What it changes | Limits |
@@ -118,6 +131,8 @@ Removing a door takes its inner pressing, window frame, sashes, glass, regulator
 
 The [glass study](../tools/glass-study/README.md) includes the pixel measurements, perspective fit and sensitivity tests. The two front guide rails per door and one rear share the cylindrical window paths. The levers and carriers remain behind separate inner panels. The projection reproduces the spacing of the lower front holes more reliably than their position in the vehicle. Rotating the rear registration just four degrees changes the inferred longitudinal position by about **36 mm**. Earlier sources disagree on the rear hole count. We used the single visible pickup. `tools/lift-check.py` tests all six guides through 101 poses each and checks 50 carrier joints and 24 rail fasteners. The cable path is static.
 
+Each front regulator plate has 13 modeled bolt and insert pairs. Each rear plate has 12. All 50 pairs line up in X and Z in the exported model and move with their own door. The [drawing positions](VERIFICATION.md#assembly-diagrams) support a possible reference for the bolts only. Alignment does not establish thread engagement or the fasteners fitted to a particular car.
+
 ### Front door mirrors and Pilot cameras
 
 Open the left or right mirror group to separate its gasket, carrier and screws from the door. The fixed stalk has a lower cover, a camera bezel and a recessed optic. A hollow spindle and a sleeve separate it from the rotating assembly. The painted cap, lower shroud, outboard repeater and light guide are individual pieces. Behind the glass are a backing, drive case and cradle. A branched loom passes through the door to separate main and camera connectors. Wire terminations, sealing details, lens optics, motor internals and circuit functions are unresolved.
@@ -143,6 +158,8 @@ Open the left or right mirror group to separate its gasket, carrier and screws f
 The [front diagram](https://aletoparts.com/uploads/plan/287/31349890_3.jpg), [rear diagram](https://aletoparts.com/uploads/plan/703/32131414_2.jpg), [loose front face](https://da8h1v3w8q6n5.cloudfront.net/qq91/inventory/2613/0000025474_10.jpg) and [loose rear assembly](https://aletoparts.com/uploads/detail/6af31c775bdce.jpg) distinguish the body loop and foot from the lock and guide within the door. Listings for a [MY24 AWD rear lock](https://www.bildelsbasen.se/en-se/pb/Search/Car-parts/s1/Polestar/POLESTAR-2/2020_2027/Lock-%26-Alarm/Lock-case-Door-lock/_/ID-63618983/32310949) and [front lock](https://www.autoparts-24.com/item/D_0067_2209194/?pos=15) identify parts. The close-up is from an earlier car. The [US manual](https://www.polestar.com/us/manual/polestar-2/2024/article/16711c81f18b85cdc0a80151358f3d2d/) distinguishes rear child-lock variants.
 
 Each inner pressing is pierced for the wire, guide and four model screw stacks. The rotating fork sits between two cheeks on a journal. A buffer, receiver, cover, connector recess, seats and anchors complete the 34-piece latch at each door. Both ends of each wire enter the plate collars by about 2.19 mm. The extra 5.65 mm of straight leg at the rear makes room for the rear door to move past the arch. The particular reach, cheek thicknesses, screw count and attachment coordinates are choices made to fit these model parts together. The evidence does not establish an actual lock mounting pattern.
+
+Each door also carries two handle pilots, four retainers, a lock plug and its keeper. These eight parts are separate from the 34 latch pieces. The [handle](../tests/pull_seats.cpp) and [plug](../tests/door_loom.cpp) checks cover the guides, stops and approach paths. The [lock group](VERIFICATION.md#wheel-speed-and-door-locks) includes the plug. Its cable route is unknown.
 
 `tools/door-latch-check.py` examines each screw through ten pierced layers and each pivot through three. It sweeps 24 rays around each joint and tests an 8 × 70 mm inspection cylinder in front of each screw with the door open and glass at both limits. Holding the fork fixed to the door while opening it tests whether it truly captures the striker.
 
@@ -174,11 +191,19 @@ The [front hub](https://aletoparts.com/uploads/detail-hd/a41/665d7846c9a41.jpeg)
 
 `src/rolling.cpp` defines the shared hub, 40-lobed joint and hardware profiles for the meshes and `hub-references.step`. `src/knuckles.cpp` models each upright as a single mesh casting with separate attachments. The rear slider carrier is bored after its webs are joined. `tools/wheel-end-check.py` checks the two holes per brake support, register seats, axle screw path, front split clamp and spline engagement at three stations per corner. The sampled clearances give model consistency only. There is no steering sweep, wheel hop, full droop or road-load validation.
 
+### Wheel speed sensors
+
+Each upright has an estimated sensor seat and a separate smooth screw. The [front ABS drawing](https://sweden-parts.pl/schemat/przedni-czujnik-ukladu-abs-p-033105903920-10900c8af88fcb386) lists candidate `32279594` at item 1. For FC19, [rear item 1](https://sweden-parts.pl/schemat/tylny-czujnik-ukladu-abs-p-033105903940-10900c8af88fcb428) lists `31362355` through chassis 416943 and `32424276` from 416944. Both candidates select the same rear pair. The default badge shows `31362355`. It makes no chassis selection. Neither drawing distinguishes sides. Factory, chassis, socket fit and sensing clearance are unconfirmed. The leads and encoders are absent.
+
+Possible `30640964` points to two screws at item 2 on each sensor drawing. On the [rear axle inverter drawing](https://sweden-parts.pl/schemat/falownik-wysokiego-napiecia-os-tylna-ihra-p-033103202905-10900c8af8b34b089), item 6 points only to seven cover heads. The listing gives M5 × 12 × 14.9. The last dimension, drive and thread remain unresolved. [Housing 8688180](https://sweden-parts.pl/schemat/obudowy-i-zaciski-7-1-8-999-p-033103703144-20900c8af89176fd6) remains a possible housing reference with no 3D match. See the [wheel speed comparison](VERIFICATION.md#wheel-speed-comparison).
+
 ### Separate mouldings and rocker end returns
 
 The [removed MY24 left cover 31672591](https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/left-driver-side-rocker-panel-side-skirt-trim-molding-31672591-polestar-2-2024) shows the underside cutbacks, the pair of short fixings at the forward end, a ribbed carrier and the rear air blade still attached. The stamp is visible on [the second photo](https://cdn.pacificmotors.com/parts/286933989590/left-driver-side-rocker-panel-side-skirt-trim-molding-31672591-polestar-2-2024-2.jpg). See [the forward heel](https://cdn.pacificmotors.com/parts/286933989590/left-driver-side-rocker-panel-side-skirt-trim-molding-31672591-polestar-2-2024-6.jpg) and [the aft face](https://cdn.pacificmotors.com/parts/286933989590/left-driver-side-rocker-panel-side-skirt-trim-molding-31672591-polestar-2-2024-7.jpg). The [front arch moulding](https://aletoparts.com/detail/front-left-wing-arch-trim-polestar-2-21-25-structure/) has a wider foot than the [rear](https://aletoparts.com/detail/rear-left-wing-arch-trim-polestar-2-21-25-structure/).
 
 `src/cladding.cpp` wraps the outside edge past each liner. `src/rockers.cpp` adds integral returns behind the trim, relief for the rear jamb, two pierced heels with separate short clips on each side and the two long carriers per side. Both render and STEP use the same opening tools. The receiving gusset, clip shape, end offsets, widths of the cutbacks, and mirrored application to the other side are design assumptions. Carrier and liner interfaces include modelling gaps. `tools/sill-check.py` exercises the clip passages, formed ends and underside reliefs. It cannot establish preload, fastener type, real clearance or structural performance.
+
+Each lower door moulding has two support ribs at each clip seat. The [rib check](../tests/blade_roots.cpp) cuts through all 88 ribs across four doors to detect local breaks that a single connected solid can hide. The sections test continuity only. Clip force and strength are unknown.
 
 ## Performance brakes and wheel clearance
 
@@ -193,11 +218,11 @@ The sleeves, lip depths, helical relief, ports, boots, hose guides and local hos
 
 `tools/brake-mount-check.py` samples the eight caliper joints, six front guard screws, fourteen shield seats and four hose paths. Moving a fastener axially by half the model pitch without rotation must cause interference. A 96-sided straight probe extends from 79 to 30.9 mm inboard of the model seats, excluding the pin itself. A radius of 11 mm clears all eight locations. At radius 13 mm, both upper fronts and all four rears touch the nearby upright. This is a digital access diagnostic with an arbitrary gauge.
 
-`src/wheel_study.cpp` bounds rim-to-brake distance through rotation. These values, rounded outwards for the interval, depend strongly on the unknown depth of the caliper and on the assumed inner wheel profile.
+The [wheel study](../src/wheel_study.cpp) compares each right rim with the caliper, pads, fittings and shield at rest and through a full turn. It excludes the disc, which touches the rim at its mounting face. Each rotation column gives lower and upper bounds on the smallest gap during the turn. The bounds are rounded outwards. The hub axis stays fixed, with no steering or suspension travel. All four setups showed separation in `reports/wheels.json`. Only `factory20` represents this car’s staggered setup. The assumed caliper depth and inner wheel profile affect every result.
 
 | Setup | Front at rest, mm | Front rotating, mm | Rear at rest, mm | Rear rotating, mm |
 | --- | ---: | ---: | ---: | ---: |
-| `factory20` | 3.823 | 3.662–3.855 | 4.846 | 4.646–4.837 |
+| `factory20` | 3.829 | 3.662–3.855 | 4.840 | 4.646–4.837 |
 | `square20` | 7.019 | 6.857–7.048 | 4.480 | 4.284–4.477 |
 | `study19` | 6.041 | 6.031–6.033 | 7.838 | 7.622–7.809 |
 | `study21` | 4.661 | 4.473–4.666 | 3.405 | 3.209–3.404 |

@@ -19,9 +19,15 @@ Bands stalk(const Plane& f){
             V root=f.at(b*q.y,q.x);
             V tip=hinge+V{a.x*34.6,-a.y*33.,6.9};
             auto p=root*(1.-q.z)+tip*q.z;
-            double w=4.*q.z*(1.-q.z)*ease(-a.y+.18);
-            p.y+=w*15.;
-            p.z-=w*8.1;
+            // Roll the outer support up to a thin horizontal seat. A
+            // gentler curve below it leaves room for the camera boss.
+            double low=ease((-a.y+.15)/1.15);
+            double w=4.*q.z*(1.-q.z)*low;
+            double lip=ease((q.z-.59)/.345);
+            p.y+=w*12.+lip*(20.*low+5.);
+            // The last loop caps the solid at the flat swivel seat.
+            p.z-=w*6.6+lip*(1.-ease((q.z-.83)/.17))*low*4.5;
+            p.x-=a.x*3.5*w;
             section.push_back(p);
         }
     }
@@ -84,8 +90,19 @@ Solid sample(const Form& form){
     // Refinement through the maximum half-breadth of the domed surface.
     return net.size()==9?sampleCapped(net,13,12):sampleCapped(net,7,12);
 }
+// Taper the nose and lower the windward crown progressively into the
+// leading edge. Share the deformation with the cavity. The glass bed,
+// drive axis and outer flank at maximum span stay on their datums.
+Bands headProfile(const std::vector<Station>& stations){
+    auto net=profile(stations);
+    for(auto& loop:net)for(auto& p:loop){
+        p.z-=.285*std::max(0.,p.z-1028.)*ease((1695.-p.x)/99.);
+        p.z+=8.*ease((1620.-p.x)/37.)*ease((1041.-p.z)/23.);
+    }
+    return net;
+}
 Bands headBlank(){
-    return profile({{1578.,880.,1053.,.049,.042},{1580.,883.,1054.,.259,.278},
+    return headProfile({{1578.,880.,1053.,.049,.042},{1580.,883.,1054.,.259,.278},
         {1596.,888.,1055.,.587,.614},{1620.,895.,1057.,.826,.827},
         {1652.,903.,1060.,.944,.953},{1693.,909.5,1062.,1.014,1.034},
         {1717.,912.,1062.,1.041,1.054},{1723.,912.4,1062.,1.038,1.052},
@@ -128,7 +145,7 @@ std::vector<Piece> pieces(){
     put("Mirror swivel",Seal,pivot(-5.8,7.6,24.16),{pivot(-10.,10.,10.65)});
 
     auto shell=headBlank();
-    auto cavity=profile({{1587.,881.,1053.,.054,.052},{1588.,884.,1054.,.241,.232},
+    auto cavity=headProfile({{1587.,881.,1053.,.054,.052},{1588.,884.,1054.,.241,.232},
         {1603.,889.,1055.,.545,.547},{1627.,896.,1057.,.789,.760},
         {1657.,904.,1060.,.904,.884},{1694.,910.,1062.,.963,.964},
         {1717.,912.,1062.,.982,.983},{1725.,912.5,1062.,.981,.981},

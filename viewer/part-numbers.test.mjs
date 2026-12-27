@@ -171,16 +171,82 @@ test("damper and hub fasteners keep their different evidence and limitations",()
   assert.match(bearing.applicability,/16 positions.*41.*55/);
 });
 
-test("a shared screw has one search hit per modeled head with both sources",()=>{
-  const q=stock.search("30640964"),heads=rows.filter(q.accepts);
-  assert.equal(heads.length,7);
-  assert(!q.standalone.length&&!q.kits.length);
-  for(const {component_id} of heads){
-    const group=stock.byId.get(component_id);
-    assert.equal(status(group),"possible");
-    assert.match(group.applicability,/IHRA.*ABS/);
-    assert(q.matchingReference(group).sources.length>=3);
+test("ABS title searches keep pickup sides, separate harnesses and both rear choices",()=>{
+  const parts=[];
+  for(const axle of ["Front","Rear"])for(const hand of ["L","R"]){
+    const base="suspension-"+axle.toLowerCase()+"-wheel-speed-sensor",side="-"+hand.toLowerCase();
+    const name=axle+" wheel speed sensor",assembly=axle+" suspension "+hand;
+    parts.push(indexed(base+side,name+" "+hand,assembly),indexed(base+"-screw"+side,name+" screw "+hand,assembly));
   }
+  parts.push(indexed("drivetrain-rear-cover-head-1","Rear Cover head 1","Rear drive"));
+  const hits=q=>parts.filter(stock.search(q).accepts).map(r=>r.component);
+  const [fl,fr,rl,rr]=parts.filter(r=>r.component.includes("speed sensor ")&&!r.component.includes("screw")).map(r=>r.component);
+  assert.deepEqual(hits("ABS"),[fl,fr,rl,rr]);
+  assert.deepEqual(hits("front abs"),[fl,fr]);
+  assert.deepEqual(hits("rear ABS"),[rl,rr]);
+  assert.equal(rows.filter(stock.search("ABS").accepts).length,4);
+  assert.deepEqual(hits("Rear ABS wheel speed sensor"),[rl,rr]);
+  assert.deepEqual(hits("ABS sensors right"),[fr,rr]);
+  assert.deepEqual(hits("left-hand front ABS wheel speed sensor"),[fl]);
+  assert.deepEqual(hits("Rear ABS R"),[rr]);
+  assert.equal(stock.search("Front ABS wheel speed sensors L").rank(parts[0]),0);
+  for(const code of ["31362355","32424276"]){
+    const query="rear ABS left "+code;
+    assert.deepEqual(hits(query),[rl]);
+    assert.equal(stock.search(query).matchingReference(stock.byId.get("suspension-rear-wheel-speed-sensor-l")).number,code);
+  }
+  for(const q of ["abs screw","ABS 30640964","rear ABS 32279594","front ABS harness","ABS housing","ab","bs"])assert.deepEqual(hits(q),[],q);
+  assert.deepEqual(stock.search("ABS").standalone.map(g=>g.name),[
+    "Front ABS harness grommet","Left front ABS harness","Right front ABS harness"
+  ]);
+  assert(stock.search("absorber").standalone.some(g=>g.name==="Steering column absorber"));
+});
+
+test("ABS numbers filter modeled sides without choosing a rear chassis",()=>{
+  const screw=stock.search("30640964"),matches=rows.filter(screw.accepts);
+  assert.equal(matches.length,11);
+  assert(!screw.standalone.length&&!screw.kits.length);
+  assert(matches.every(r=>status(stock.byId.get(r.component_id))==="possible"));
+  for(const [axle,codes] of [["Front",["32279594"]],["Rear",["31362355","32424276"]]]){
+    for(const [letter,hand,other] of [["L","left","right"],["R","right","left"]]){
+      const prefix="suspension-"+axle.toLowerCase()+"-wheel-speed-sensor";
+      const side="-"+letter.toLowerCase(),assembly=axle+" suspension "+letter;
+      const sensor=indexed(prefix+side,axle+" wheel speed sensor "+letter,assembly);
+      const bolt=indexed(prefix+"-screw"+side,axle+" wheel speed sensor screw "+letter,assembly);
+      const group=stock.byId.get(sensor.component_id);
+      assert.match(group.applicability,/does not distinguish sides/);
+      if(axle==="Rear")assert.match(group.applicability,/FC19 lists 31362355 through chassis 416943, 32424276 from 416944.*unconfirmed/);
+      for(const code of codes){
+        const match=stock.search(code+" "+hand);
+        assert(match.accepts(sensor)&&!match.accepts(bolt));
+        assert(!stock.search(code+" "+other).accepts(sensor));
+        assert.equal(match.matchingReference(group).number,code);
+        assert(!match.standalone.length&&!match.kits.length);
+      }
+      assert(stock.search("30640964 "+hand).accepts(bolt));
+      assert(!stock.search("30640964 "+other).accepts(bolt));
+      assert.match(stock.byId.get(bolt.component_id).applicability,/smooth shank.*thread and fit are unverified/);
+    }
+  }
+});
+
+test("rear strap screws keep four stud IDs and a possible match",()=>{
+  const ids=["lower","upper"].flatMap(end=>["l","r"].map(side=>"suspension-rear-stabilizer-strap-"+end+"-stud-"+side));
+  assert.deepEqual(rows.filter(stock.search("987 515").accepts).map(r=>r.component_id).sort(),ids);
+  const group=stock.byId.get(ids[0]);
+  assert(ids.every(id=>stock.byId.get(id)===group));
+  assert.equal(status(group),"possible");
+  assert.doesNotMatch(group.applicability,/short studs/i);
+  assert.match(group.applicability,/M10 × 30.*nominal.*without threads/);
+});
+
+test("roof antenna tape stays a possible match for the gasket label",()=>{
+  const id="body-roof-antenna-gasket";
+  assert.deepEqual(rows.filter(stock.search("31383678").accepts).map(r=>r.component_id),[id]);
+  const group=stock.byId.get(id);
+  assert.equal(status(group),"possible");
+  assert.doesNotMatch(group.applicability,/model represents a gasket/i);
+  assert.match(group.applicability,/estimated perimeter tape.*fit unverified/i);
 });
 
 test("a shared glass drawing does not turn its title into part names",()=>{

@@ -728,13 +728,17 @@
   },
   {
     "page": 67,
-    "title": "Brake controller and rear parking brakes",
+    "title": "Brake controller, rear parking brakes and wheel speed sensors",
     "parts": [
       "brakes-rear-parking-brake-actuator-l",
       "brakes-rear-parking-brake-actuator-r",
       "bulkhead-fittings-brake-unit-control-case",
       "centre-console-selector-housing",
-      "centre-console-hollow-gear-selector"
+      "centre-console-hollow-gear-selector",
+      "suspension-front-wheel-speed-sensor-l",
+      "suspension-front-wheel-speed-sensor-r",
+      "suspension-rear-wheel-speed-sensor-l",
+      "suspension-rear-wheel-speed-sensor-r"
     ],
     "devices": [
       {
@@ -769,9 +773,41 @@
           "centre-console-selector-housing",
           "centre-console-hollow-gear-selector"
         ]
+      },
+      {
+        "id": "7/31",
+        "label": "Left front wheel speed sensor (ABS)",
+        "relationship": "component",
+        "parts": [
+          "suspension-front-wheel-speed-sensor-l"
+        ]
+      },
+      {
+        "id": "7/32",
+        "label": "Right front wheel speed sensor (ABS)",
+        "relationship": "component",
+        "parts": [
+          "suspension-front-wheel-speed-sensor-r"
+        ]
+      },
+      {
+        "id": "7/56",
+        "label": "Left rear wheel speed sensor (ABS)",
+        "relationship": "component",
+        "parts": [
+          "suspension-rear-wheel-speed-sensor-l"
+        ]
+      },
+      {
+        "id": "7/57",
+        "label": "Right rear wheel speed sensor (ABS)",
+        "relationship": "component",
+        "parts": [
+          "suspension-rear-wheel-speed-sensor-r"
+        ]
       }
     ],
-    "note": "Use BEV and V331 branches. The control case and selector represent assemblies. No wheel sensor geometry is assumed.",
+    "note": "The model shows four estimated pickups. The shared BEV/V317 drawing identifies each wheel. V331 applicability, rear variant, pinout and fit are unverified. No sensor wiring or encoders are modeled. The case and selector represent assemblies.",
     "printed": "63/146"
   },
   {
@@ -1634,7 +1670,9 @@
     "parts": [
       "door-trim-front-door-lock-key-r",
       "door-trim-front-door-unlock-key-r",
-      "door-hardware-front-door-latch-case-r"
+      "door-hardware-front-door-latch-case-r",
+      "door-hardware-front-door-latch-socket-r",
+      "door-hardware-front-door-lock-loom-plug-r"
     ],
     "devices": [
       {
@@ -1651,7 +1689,9 @@
         "label": "Right front lock motor",
         "relationship": "group",
         "parts": [
-          "door-hardware-front-door-latch-case-r"
+          "door-hardware-front-door-latch-case-r",
+          "door-hardware-front-door-latch-socket-r",
+          "door-hardware-front-door-lock-loom-plug-r"
         ]
       },
       {
@@ -1661,7 +1701,7 @@
         "parts": []
       }
     ],
-    "note": "LHD passenger door. Use the right lock switch and exclude the alternate driver control bank. The latch case is a group reference.",
+    "note": "LHD passenger switch only. The case, socket and plug illustrate the right front latch group. Double locking is unconfirmed. No pinout or cable route is established.",
     "printed": "108/146"
   },
   {
@@ -1669,7 +1709,9 @@
     "title": "Right rear door locking",
     "parts": [
       "door-trim-rear-door-lock-key-r",
-      "door-hardware-rear-door-latch-case-r"
+      "door-hardware-rear-door-latch-case-r",
+      "door-hardware-rear-door-latch-socket-r",
+      "door-hardware-rear-door-lock-loom-plug-r"
     ],
     "devices": [
       {
@@ -1685,7 +1727,9 @@
         "label": "Right rear lock motor",
         "relationship": "group",
         "parts": [
-          "door-hardware-rear-door-latch-case-r"
+          "door-hardware-rear-door-latch-case-r",
+          "door-hardware-rear-door-latch-socket-r",
+          "door-hardware-rear-door-lock-loom-plug-r"
         ]
       },
       {
@@ -1695,7 +1739,7 @@
         "parts": []
       }
     ],
-    "note": "V331 switch branch. The latch case represents the lock assembly. Child lock equipment varies.",
+    "note": "V331 right rear switch. The case, socket and plug illustrate the latch group. Child lock equipment varies. No pinout or cable route is established.",
     "printed": "109/146"
   },
   {
@@ -1705,8 +1749,12 @@
       "door-trim-front-door-lock-key-l",
       "door-trim-front-door-unlock-key-l",
       "door-hardware-front-door-latch-case-l",
+      "door-hardware-front-door-latch-socket-l",
+      "door-hardware-front-door-lock-loom-plug-l",
       "door-trim-rear-door-lock-key-l",
-      "door-hardware-rear-door-latch-case-l"
+      "door-hardware-rear-door-latch-case-l",
+      "door-hardware-rear-door-latch-socket-l",
+      "door-hardware-rear-door-lock-loom-plug-l"
     ],
     "devices": [
       {
@@ -1723,7 +1771,9 @@
         "label": "Left front lock motor",
         "relationship": "group",
         "parts": [
-          "door-hardware-front-door-latch-case-l"
+          "door-hardware-front-door-latch-case-l",
+          "door-hardware-front-door-latch-socket-l",
+          "door-hardware-front-door-lock-loom-plug-l"
         ]
       },
       {
@@ -1739,7 +1789,9 @@
         "label": "Left rear lock motor",
         "relationship": "group",
         "parts": [
-          "door-hardware-rear-door-latch-case-l"
+          "door-hardware-rear-door-latch-case-l",
+          "door-hardware-rear-door-latch-socket-l",
+          "door-hardware-rear-door-lock-loom-plug-l"
         ]
       },
       {
@@ -1755,7 +1807,7 @@
         "parts": []
       }
     ],
-    "note": "Use the LHD driver switch group and V331 rear switch. Latch cases illustrate lock assemblies. No fuel flap mapping.",
+    "note": "LHD driver bank and V331 rear switch. Each left latch group shows its own case, socket and plug. Double locking and child locks vary. No pinout, cable route or fuel flap link.",
     "printed": "107/146"
   },
   {
@@ -2649,6 +2701,8 @@
       "door-trim-front-door-pocket-light-r",
       "door-trim-rear-door-pocket-light-r",
       "door-trim-front-door-window-switch-1-r",
+      "door-trim-front-door-lock-key-r",
+      "door-trim-front-door-unlock-key-r",
       "door-trim-rear-door-lock-key-r",
       "door-trim-rear-door-window-switch-1-r"
     ],
@@ -2686,6 +2740,15 @@
         ]
       },
       {
+        "id": "3/82",
+        "label": "Right front lock control",
+        "relationship": "group",
+        "parts": [
+          "door-trim-front-door-lock-key-r",
+          "door-trim-front-door-unlock-key-r"
+        ]
+      },
+      {
         "id": "3/316",
         "label": "Right rear lock switch",
         "relationship": "component",
@@ -2714,7 +2777,7 @@
         "parts": []
       }
     ],
-    "note": "V331 ILLMID examples. Ground and pocket lamps depend on trim. The LHD passenger window switch is separate. Rear lock and window switches also appear here for illumination.",
+    "note": "V331 ILLMID lamps depend on trim. The LHD passenger lock keys represent the same control as on PDF p. 108. Front and rear switch links here show illumination only. Individual LEDs are unverified.",
     "printed": "135/146"
   },
   {

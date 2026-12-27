@@ -27,6 +27,12 @@ V outer(bool aft){return aft?V{3857.,472.,380.}:V{3369.,472.,355.};}
 // The eye on each side follows the independently drawn rear drive.
 V inner(bool left){return left?V{3697.,-322.,428.}:V{3694.,322.,451.};}
 constexpr V crossSeat{3361.,155.,302.};
+// Static section of the rear bar bracket. Frame X is the screw axis.
+// Only the nominal fastener envelope has a catalogue basis. The pocket,
+// bearing lands and closed end are estimates in this casting.
+constexpr V barSeat{3294.,313.,289.};
+constexpr double earOffset=32.,headSeat=14.,shoulderRoot=22.,tabSeat=34.;
+constexpr double screwLength=30.,endOfSocket=headSeat+screwLength+2.5;
 struct Station {double s,lo,hi,base,top;};
 using Stations=std::vector<Station>;
 
@@ -126,6 +132,16 @@ void holes(const string& name,std::vector<openings::Hole>& out){
             out.push_back({{3859.,d*400.,354.},Z,11.8,106.});
             out.push_back({{3844.,d*94.,278.},Z,13.,84.});
         }else{
+            for(double sign:{-1.,1.}){
+                V p{barSeat.x,d*barSeat.y,barSeat.z+sign*earOffset};
+                // Recess and blind receiver use the same tools in mesh and CAD.
+                auto recess=[&](double radius,double end){
+                    double half=(end-shoulderRoot)*.5;
+                    out.push_back({p+X*(end-half),X,radius,half,64});
+                };
+                recess(9.3,tabSeat);
+                recess(5.2,endOfSocket);
+            }
             V c=crossSeat;c.y*=d;
             out.push_back({c,X,40.,74.,72});
             out.push_back({{3367.,d*269.,310.},Z,12.,101.});
@@ -207,6 +223,18 @@ struct AxleStudy {
     void bolt(const string& label,Basis f,double r,double a,double b)const{
         suspension(label+" pin",Alloy,pin(r,a,b).Transform(f),joint);
         suspension(label+" nut",Graphite,nut(r,b).Transform(f),joint);
+    }
+    // Keep the current model head envelope independent of the smooth grip.
+    // The terminal diameter bounds a nominal thread. No helix or pitch.
+    static Solid seatScrew(double headScale,double radius,double seat,double grip,double reach){
+        const double step=seat+grip,tip=seat+reach,r=headScale;
+        auto shank=ring({{0.,seat-2.4},{2.18*r,seat-2.4},{2.25*r,seat-1.6},
+                         {2.25*r,seat-.3},{2.*r,seat},{radius-.1,seat},
+                         {radius-.1,step-.5},{radius,step},{radius,tip-1.},
+                         {radius-1.,tip},{0.,tip}},64);
+        auto cap=ring({{0.,seat-10.},{1.65*r,seat-10.},{1.88*r,seat-9.},
+                       {1.88*r,seat-1.},{0.,seat-1.}},6);
+        return shank+cap;
     }
     void outerMount(bool rear)const{
         // The paired loops are at the apron end. The other row has the
@@ -557,17 +585,21 @@ struct AxleStudy {
     }
     void saddle()const{
         // Ring within a returned strap and a pierced tab at each end.
-        const V p{3294.,313.,289.};
+        const V p=barSeat;
         suspension("Stabilizer bush",Seal,tubeWall(11.9,17.6,-15.,15.).Translate(p),joint);
         auto cheek=sectionPrism(roundCorners({{-23.,-13.},{-10.,-21.},{10.,-25.},
           {12.,-42.},{25.,-42.},{25.,42.},{12.,42.},{10.,25.},{-10.,21.},
           {-23.,13.}},3.5),-13.,13.)-cylinderY(18.4,-20.,20.,0.,0.,56);
         for(double d:{-1.,1.}){
-            V c=Z*(d*32.);
+            V c=Z*(d*earOffset);
             auto f=axis(c,X);
-            cheek=cheek-cylinderY(10.4,-30.,11.8,0.,0.,48).Transform(f);
-            cheek=cheek-cylinderY(4.9,-30.,30.,0.,0.,32).Transform(f);
-            auto plug=pin(4.1,10.75,12.).Transform(f).Translate(p);
+            // Form a full annular shoulder in the tab opposite each head.
+            auto boss=ring({{0.,shoulderRoot},{8.9,shoulderRoot},{8.9,tabSeat-.45},
+                            {8.45,tabSeat},{0.,tabSeat}},64);
+            cheek=cheek+boss.Transform(f);
+            cheek=cheek-cylinderY(10.4,-30.,headSeat,0.,0.,48).Transform(f);
+            cheek=cheek-cylinderY(5.35,-30.,tabSeat+1.,0.,0.,64).Transform(f);
+            auto plug=seatScrew(4.1,5.,headSeat,tabSeat-headSeat,screwLength).Transform(f).Translate(p);
             suspension(d<0?"Stabilizer strap lower stud":"Stabilizer strap upper stud",Alloy,plug,joint);
         }
         support("Bar strap",Graphite,cleaned(cheek.Translate(p)),joint);

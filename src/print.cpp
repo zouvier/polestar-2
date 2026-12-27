@@ -79,7 +79,16 @@ void trim(const Skin& skin,const Model& exterior,Solids& add){
     Project side{skin.raw,View::Side};
     for(auto& p:exterior.parts){
         if(p.name=="Roof antenna"){
-            add.push_back(Solid::Hull({p.solid,p.solid.Translate({0,0,-35})}));
+            // The 35 mm downward sweep can yield a second positive shell
+            // inside the convex envelope. Union every shell before the roof
+            // clips the fin. Never discard a disconnected piece by size.
+            auto hull=checked(Solid::Hull({p.solid,p.solid.Translate({0,0,-35})}),"Roof antenna hull");
+            auto shells=hull.Decompose();
+            for(auto& shell:shells)checked(shell,"Roof antenna hull shell");
+            auto fin=checked(unite(shells),"Roof antenna print");
+            if(fin.Decompose().size()!=1||fin.Genus()!=0)
+                throw std::runtime_error("Roof antenna print must be one genus-zero solid");
+            add.push_back(fin);
         }
         if(p.name=="Housing R"){
             addBoth(add,mirrors::printHead());

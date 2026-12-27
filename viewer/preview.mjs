@@ -6,15 +6,18 @@ import {gzipSync,gunzipSync} from "node:zlib";
 import assert from "node:assert/strict";
 import {packIndices,unpackIndices} from "./preview-indices.js";
 import {decodeGeometry} from "./geometry.js";
+import {exposedCowl} from "./layers.js";
 
 const exterior=new Set(["Panels","Front bumper","Rear bumper","Markings","Door frames",
   "Side glass","Door trim","Closure trim","Roof hardware","Cladding","Greenhouse",
   "Glazing seals","Cowl hardware","Tail lamps","Body","Mirrors","Handles","Badges",
   "Headlights","SmartZone"]);
+const pocket=/^jambs-lamp-pocket-trim-[lr]$/,pressing="closure-structure-liftback-inner-pressing";
 function include(layer,r){
   const span=Math.max(...r.max.map((x,i)=>x-r.min[i]));
   if(layer==="cabin")return r.max[1]>.79&&span>.085;
   if(layer==="exterior"){
+    if(exposedCowl(r.component_id)||pocket.test(r.component_id)||r.component_id===pressing)return true;
     // These back the grille openings and the silhouette below the sills.
     if(["end-supports-front-lower-crossmember","battery-battery-tray"].includes(r.component_id))return true;
     if(r.class==="Cooling")return ["cooling-front-heat-exchanger-core","cooling-radiator-inlet-chute",
@@ -37,7 +40,7 @@ function packed(r,k,x){
 // An edge collapse can leave a face pointing through the panel. Measure
 // these faces against the authored normals on the grid actually displayed.
 // Positions are metres. The accumulated area is in square millimetres.
-function deviationArea(indices,p,n,marked){
+function deviationArea(indices,p,n,marked,minCos=0){
   // When collecting vertices for a retry, include severe slopes too.
   // The dot uses three summed normals, so .9 is a mean cosine of .3.
   let area=0;
@@ -47,6 +50,7 @@ function deviationArea(indices,p,n,marked){
     const vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];
     const x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
     const dot=x*(n[a]+n[b]+n[c])+y*(n[a+1]+n[b+1]+n[c+1])+z*(n[a+2]+n[b+2]+n[c+2]);
+    if(minCos&&dot<=3*minCos*Math.hypot(x,y,z))return Infinity;
     if(dot<0||(marked&&dot<.9*Math.hypot(x,y,z))){
       area+=Math.hypot(x,y,z)*5e5;
       if(marked)marked[a/3]=marked[b/3]=marked[c/3]=1;
@@ -55,47 +59,126 @@ function deviationArea(indices,p,n,marked){
   return area;
 }
 
+// A very thin face can reverse on the display grid even before simplification.
+// Swap the shared diagonal only if both new faces agree with the normals.
+// Using exact indices leaves the hem, split normals and all attributes intact.
+function fixSlivers(indices,p,n){
+  for(let i=0;i<indices.length;i+=3){
+    const face=indices.subarray(i,i+3);
+    if(!deviationArea(face,p,n))continue;
+    for(let k=0;k<indices.length;k++){
+      const a=indices[k],m=face.indexOf(a),j=k-k%3;
+      if(m<0||indices[j+(k+1)%3]!==face[(m+2)%3])continue;
+      const b=face[(m+1)%3],c=face[(m+2)%3],d=indices[j+(k+2)%3];
+      if(deviationArea([a,b,d,b,c,d],p,n,null,.3))continue;
+      // Avoid duplicating an existing edge on a folded return.
+      if(indices.some((v,t)=>v===b&&(indices[t-t%3+(t+1)%3]===d||indices[t-t%3+(t+2)%3]===d)))continue;
+      face.set([a,b,d]);indices.set([b,c,d],j);
+      break;
+    }
+  }
+}
+
 function simplifyPart(r,geo){
   const {position,normal}=geo.attributes,id=r.component_id;
   // These tiny letters are modelled in relief. Collapsing their faces
   // mixes the ink and substrate, which makes the door label unreadable.
   if(r.class==="Markings"&&r.role==="decal")return geo.index.array.slice();
+  const seal=id==="glazing-seals-windscreen-seal",header=id==="panels-roof-leading-panel";
   const wheel=r.role==="tyre"||r.role==="rim";
   const bright=["Headlights","Tail lamps","Front bumper","SmartZone"].includes(r.class)
     || /^rear-bumper-apron-corner-carrier-[lr]$/.test(id);
-  const panel=r.class==="Panels"||id==="cladding-lower-rear-valance",blade=/^cladding-(front|rear)-door-cladding-[lr]$/.test(id);
+  const panel=r.class==="Panels"||exposedCowl(id)||id==="cladding-lower-rear-valance",blade=/^cladding-(front|rear)-door-cladding-[lr]$/.test(id);
   const trim=blade||id==="cladding-lower-front-lip";
+  const rearCut=/^panels-(rear-door|rear-quarter-and-roof-rail)-[lr]$/.test(id);
   // Keep the small star on each centre cap and the returns on the door blades.
-  const ratio=/-centre-cap-[lr]$/.test(id) ? 1 : wheel ? .17 : trim ? .35 :
-    id==="panels-front-bumper-cover" ? .15 : bright ? .12 : panel||r.class==="Greenhouse" ? .085 : .04;
+  const ratio=id===pressing ? .005 : pocket.test(id) ? .004 :
+    /-centre-cap-[lr]$/.test(id) ? 1 : wheel ? .17 : trim ? .35 :
+    id==="panels-front-bumper-cover" ? .15 : bright ? .12 : rearCut ? .078 :
+    panel||r.class==="Greenhouse" ? .085 : .04;
   const target=Math.min(r.i,Math.max(120,3*Math.floor(r.i*ratio/3)));
   const grid=position.array.map((x,i)=>{
     const k=i%3;
     return r.min[k]+packed(r,k,x)/65535*(r.max[k]-r.min[k]);
   });
-  const simplifyTo=(p,w,flags,locks=null)=>simplify.simplifyWithAttributes(geo.index.array,p,3,
-    normal.array,3,[w,w,w],locks,target,wheel||bright ? .0012 : .004,[...flags,"ErrorAbsolute"])[0];
+  const simplifyTo=(p,w,flags,locks=null,budget=target)=>simplify.simplifyWithAttributes(geo.index.array,p,3,
+    normal.array,3,[w,w,w],locks,budget,wheel||bright||seal ? .0012 : .004,[...flags,"ErrorAbsolute"])[0];
   // Preserve split normals, especially where a shallow lip rolls away.
-  if(panel||trim){
-    const flags=blade?[]:["Regularize"];
-    let best=simplifyTo(grid,3,flags);
-    // Preserve the original neighbors of each offending face on retry.
+  if(panel||trim||seal){
+    // The windscreen bead needs long, narrow triangles along the lip.
+    // Keep its section with a tighter error bound and split normals.
+    const flags=blade||seal?[]:["Regularize"],weight=seal ? 2 : 3;
     const marked=new Uint8Array(position.count),locks=marked.slice(),source=geo.index.array;
+    // Long triangles can bow out without reversing. Keep the outboard
+    // skin beside both turns of the C cut, clear of its rolled hem (metres).
+    if(rearCut)for(let a=0;a<grid.length;a+=3){
+      const z=grid[a+1],upper=z>1.02&&z<1.10;
+      // Keep the rear door's leading bow from flattening at the B pillar.
+      if(z>.48&&z<.62&&grid[a]<2.39+.1*z&&grid[a+2]*normal.array[a+2]>.5)locks[a/3]=1;
+      if(!upper&&!(z>.77&&z<.88))continue;
+      const cut=upper ? 3.47-.5*(z-1.054) : 3.448+.23*(z-.82);
+      const dx=Math.abs(grid[a]-cut);
+      if(dx>(upper ? .003 : .006)&&dx<.022&&grid[a+2]*normal.array[a+2]>.5)locks[a/3]=1;
+    }
+    let best=simplifyTo(grid,weight,flags,rearCut?locks:null);
+    // Preserve the original neighbors of each offending face on retry.
     const normals=normal.array.map(v=>Math.round(127*v)/127);
+    // A thin roof fold can already turn over on the display grid.
+    // Leave those vertices free to collapse during a retry.
+    const unstable=header?new Uint8Array(position.count):null;
+    if(unstable)deviationArea(source,grid,normals,unstable);
     let error=deviationArea(best,grid,normals,marked);
     for(let pass=0;error>0&&pass<3;pass++){
       for(let i=0;i<source.length;i+=3){
         const a=source[i],b=source[i+1],c=source[i+2];
         if(marked[a]||marked[b]||marked[c])locks[a]=locks[b]=locks[c]=1;
       }
+      if(unstable)for(let i=0;i<locks.length;i++)if(unstable[i])locks[i]=0;
       marked.fill(0);
-      const retry=simplifyTo(grid,3,flags,locks);
+      const retry=simplifyTo(grid,weight,flags,locks);
       const revised=deviationArea(retry,grid,normals,marked);
       if(revised<error){best=retry;error=revised;}
     }
+    if(header||rearCut||/^panels-front-fender-[lr]$/.test(id))fixSlivers(best,grid,normals);
     return best;
   }
+  // Only the upper outboard flanges are visible through the closed joints.
+  // Retain actual outward-facing pressing triangles with consistent normals.
+  if(id===pressing){
+    const shell=simplifyTo(position.array,.02,["Permissive"]),strip=[];
+    for(let j=0;j<shell.length;j+=3){
+      const face=shell.subarray(j,j+3);
+      if(face.some(i=>grid[3*i+1]>1&&Math.abs(grid[3*i+2])>.35)&&
+         face.some(i=>normal.array[3*i+1]>0)&&!deviationArea(face,grid,normal.array,null,.3))strip.push(...face);
+    }
+    return Uint32Array.from(strip);
+  }
   const fast=simplifyTo(position.array,.002,["Permissive"]);
+  // A long triangle across either turn can mask the seal. Retain the
+  // first pass vertices and the actual lower pane corners or inner tip
+  // of the left applique, where the edging rolls under the header.
+  const pane=id==="greenhouse-windscreen";
+  if(pane||id==="glazing-seals-a-pillar-applique-l"){
+    const locks=new Uint8Array(position.count);
+    for(const i of fast)locks[i]=1;
+    for(let i=0;i<grid.length;i+=3){
+      const x=grid[i],y=Math.abs(grid[i+2]);
+      if(pane ? x<1.38&&y>.675 : x>1.94&&y<.615)locks[i/3]=1;
+    }
+    const retry=simplifyTo(position.array,.002,["Permissive"],locks);
+    fixSlivers(retry,grid,normal.array.map(v=>Math.round(127*v)/127));
+    return retry;
+  }
+  // Thin pocket returns can fold below the area threshold. Pin the first
+  // pass vertices to keep the silhouette and allow 90 more faces per side.
+  if(pocket.test(id)){
+    const normals=normal.array.map(v=>Math.round(127*v)/127);
+    if(!deviationArea(fast,grid,normals))return fast;
+    const locks=new Uint8Array(position.count),budget=Math.min(r.i,target+3*90);
+    for(const i of fast)locks[i]=1;
+    const retry=simplifyTo(grid,.002,["Permissive"],locks,budget);
+    if(retry.length<=budget&&!deviationArea(retry,grid,normals))return retry;
+  }
   const error=deviationArea(fast,grid,normal.array);
   if(error<500)return fast;
   // Try preserving seams on thin parts. Bound the per-part increase to

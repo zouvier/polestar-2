@@ -130,7 +130,33 @@ double depth(double x,double y){
     height+=11.*wave(x-(996.-.000011*y*y),37.,12.)*ease((594.-y)/86.);
     return height;
 }
+
+// Inboard lip of the inner pressing. Also controls the start of the
+// outer shoulder so the two panels keep their original leading ends.
+double fromLip(double x,double y){
+    const double a=y/763.;
+    return x-186.-59.*a*a-82.*std::pow(a,11.);
+}
 } // namespace
+
+double crownDraw(V p,double t,double h){
+    // Turn the loft's raised rib into a falling shoulder. Tight pole
+    // spacing through the turn carries the rounded edge of the facet.
+    const double x=p.x,y=std::abs(p.y);
+    const double turn=.5+.5*std::tanh((h-.645)/.078);
+    const double depth=12.+3.*ease((x-350.)/120.)-4.*ease((x-700.)/250.);
+    const double fold=2.5*ease((h-.12)/.41)+depth*turn;
+    // A second, broader slope opens gradually towards the screen.
+    // Distances and draw depths are estimates for the reconstructed net.
+    const double line=493.+.055*(x-350.)+34.*ease((x-800.)/300.);
+    const double fall=2.5*ease((y-100.)/365.)+10.5*ease((y-line)/96.);
+    // The pole spacing grows outboard. Carry the flat just far enough
+    // to roll into the unchanged lamp patch without turning uphill.
+    const double q=clamp((.99-h)/.245);
+    const double shoulder=mix(ease(q),1.-sqr(1.-q),.625);
+    const double nose=ease((t-.022)/.089)*ease((fromLip(x,y)-12.)/22.);
+    return (fold+fall*ease((t-.067)/.14))*nose*shoulder*ease((.90-t)/.18);
+}
 
 void press(std::vector<Patch>& webs,const std::function<double(double,double)>& crown){
     // Leave a wider perimeter flange outboard of the two hinge pads.
@@ -169,12 +195,17 @@ void press(std::vector<Patch>& webs,const std::function<double(double,double)>& 
             }
             // Return the rim to the underside of the outer skin without
             // bridging the open cavity. Allow space for the hinge seats.
-            double a=y/763.,b=y/790.;
-            double nose=x-186.-59.*a*a-82.*std::pow(a,11.);
+            double b=y/790.;
+            double nose=fromLip(x,y);
             double tail=1062.+210.*b*b-x;
             double side=763.+27.*(x-327.)/945.+extension(x)-y;
             double perimeter=std::min({nose,tail,side*30./27.});
             p.z=mix(skin-2.88,p.z,ease((perimeter-4.)/26.));
+            // Lower the inner wall beneath the deeper shoulder, clear
+            // of the striker seats, the slotted rib and both hinge pads.
+            const double inboard=495.+45.*ease((x-470.)/220.);
+            const double outboard=695.+30.*ease((x-780.)/190.);
+            p.z-=13.*ease((y-inboard)/55.)*ease((outboard-y)/70.)*ease((perimeter-30.)/65.);
             for(const auto& seat:lidSeats){
                 // Raked stamping between the upper hinge bracket and nut.
                 double r=pad({x,y},{seat.x,seat.y},53.,44.,14.);

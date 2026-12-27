@@ -142,10 +142,10 @@ void cheekFold(Loop& outer,Loop& inner,P p,P normal){
     double station=clamp((p.x-322.)/64.);
     double h=nose::paintBreak(p.x)-2.9;
     double zc=mix(h-8.5,258.,station);
-    double step=15.2*ease((389.-p.x)/39.);
+    double step=2.9*ease((389.-p.x)/39.);
     double up=1.55-.06*(h-zc);
     double t=1.-station;
-    double heel=mix(-2.25,9.5,ease((395.-p.x)/84.));
+    double heel=mix(-2.25,6.9,ease((395.-p.x)/84.));
     double toe=ease((386.-p.x)/28.);
     double blade=ease((303.-p.x)/63.);
     struct Pair {double rise,delta,back;};
@@ -233,8 +233,11 @@ BodyPanel fascia(bool front) {
                 // return before the wheel, with a folded leading edge.
                 double level=ease((t-.58)/1.72)*ease((7.25-t)/1.8);
                 double crease=340.+.84*(279.-z);
-                double cheek=ease((p.x-75.)/116.)*ease((crease-p.x+5.)/15.);
-                d-=level*(6.1+14.7*cheek)*ease((390.-p.x)/37.);
+                double cheek=ease((p.x-84.)/57.)*ease((crease-p.x+5.)/15.);
+                // Let the rolled lip carry forward through the cheek.
+                // The centre eyes and the underside lap retain their depth.
+                double crest=ease((t-.58)/1.72)*ease((7.-t)/2.7);
+                d+=mix(-6.1*level,4.4*crest,cheek)*ease((390.-p.x)/37.);
                 d+=2.8*ease((p.x-204.)/180.)*ease((447.-p.x)/56.)*ease((t-4.)/3.)*ease((11.-t)/3.);
             }else{
                 // The shallow channel carries all four rear transducers.

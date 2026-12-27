@@ -1438,6 +1438,35 @@
       ]
     },
     {
+      "ids": ["suspension-front-wheel-speed-sensor-l", "suspension-front-wheel-speed-sensor-r"],
+      "applicability": "MY24 E400V36 front ABS sensor, item 1. The listing does not distinguish sides. Left and right are model positions. Check the connector and harness. US Performance fit unverified.",
+      "references": [
+        {"type": "oe", "number": "32279594", "status": "candidate", "sources": ["mech13_5903920"]}
+      ]
+    },
+    {
+      "ids": ["suspension-front-wheel-speed-sensor-screw-l", "suspension-front-wheel-speed-sensor-screw-r"],
+      "applicability": "MY24 E400V36 front ABS sensor screw, item 2. Possible match on either side. The listing gives M5 × 12 × 14.9. The model has a smooth shank. The last dimension, drive, thread and fit are unverified.",
+      "references": [
+        {"type": "oe", "number": "30640964", "status": "possible", "sources": ["mech13_5903920"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-wheel-speed-sensor-l", "suspension-rear-wheel-speed-sensor-r"],
+      "applicability": "MY24 E400V36 rear ABS sensor, item 1. FC19 lists 31362355 through chassis 416943, 32424276 from 416944. Both alternatives use the same estimated shape. The listing does not distinguish sides. Factory, chassis and fit are unconfirmed. Check the upright and connector.",
+      "references": [
+        {"type": "oe", "number": "31362355", "status": "candidate", "sources": ["mech13_5903940"]},
+        {"type": "oe", "number": "32424276", "status": "candidate", "sources": ["mech13_5903940"]}
+      ]
+    },
+    {
+      "ids": ["suspension-rear-wheel-speed-sensor-screw-l", "suspension-rear-wheel-speed-sensor-screw-r"],
+      "applicability": "MY24 E400V36 rear ABS sensor screw, item 2. Possible match on either side. The listing gives M5 × 12 × 14.9. The model has a smooth shank. The last dimension, drive, thread and fit are unverified.",
+      "references": [
+        {"type": "oe", "number": "30640964", "status": "possible", "sources": ["mech13_5903940"]}
+      ]
+    },
+    {
       "ids": ["suspension-front-steering-rack-boot-l", "suspension-front-steering-rack-boot-r"],
       "applicability": "Front rack gaiter, both sides. SIDEM lists 200 mm. MY24 E400V36 item 5 describes the OE package as a bellows kit with clamps. Check LHD rack and availability of the boot alone.",
       "references": [
@@ -2655,7 +2684,7 @@
     },
     {
       "ids": ["suspension-rear-stabilizer-strap-lower-stud-l", "suspension-rear-stabilizer-strap-lower-stud-r", "suspension-rear-stabilizer-strap-upper-stud-l", "suspension-rear-stabilizer-strap-upper-stud-r"],
-      "applicability": "MY24 E400V36 rear stabilizer item 2. Four M10 × 30 strap screws. The model represents the heads with short studs. Confirm hardware and length.",
+      "applicability": "MY24 E400V36 rear stabilizer item 2. Four M10 × 30 strap screws. The parts labeled as studs show the nominal screw envelope without threads. Confirm hardware and US fit.",
       "references": [
         {"type": "oe", "number": "987515", "status": "possible", "sources": ["mech13_7602200"]}
       ]
@@ -2779,9 +2808,9 @@
         "drivetrain-rear-cover-head-6",
         "drivetrain-rear-cover-head-7"
       ],
-      "applicability": "MY24 E400V36. Seven IHRA screws at position 6, M5 × 12 × 14.9. Only the heads are modeled. Also listed separately for the ABS wheel speed sensors at item 2, two per axle. Check length. The model highlights the drive cover only.",
+      "applicability": "MY24 E400V36 IHRA cover, item 6. The model shows only the seven heads. The listing gives M5 × 12 × 14.9. Length and fit are unverified.",
       "references": [
-        {"type": "oe", "number": "30640964", "status": "possible", "sources": ["wiring13_e14", "mech13_5903920", "mech13_5903940"]}
+        {"type": "oe", "number": "30640964", "status": "possible", "sources": ["wiring13_e14"]}
       ]
     },
     {
@@ -2837,7 +2866,7 @@
     },
     {
       "ids": ["tail-lamps-lamp-stay-screw-upper-l", "tail-lamps-lamp-stay-screw-upper-r", "tail-lamps-lamp-stay-screw-lower-l", "tail-lamps-lamp-stay-screw-lower-r"],
-      "applicability": "Polestar 2 MY24 E400V36. Outer lamp screw at 6, M6×24.7. Two listed by the lamp. The model estimates a 4.8 mm shank and four locations overall. Verify dimensions and count. US Performance fit unverified.",
+      "applicability": "Polestar 2 MY24 E400V36. Item 6 lists two M6 × 24.7 outer lamp screws. Whether that count covers one lamp or both is unclear. The model uses the nominal size at four estimated positions with inferred guides. US Performance fit unverified.",
       "references": [
         {"type": "oe", "number": "31656618", "status": "possible", "sources": ["wiring13_e30", "wiring13_lampfix"]}
       ]
@@ -2865,7 +2894,7 @@
     },
     {
       "ids": ["body-roof-antenna-gasket"],
-      "applicability": "Polestar 2 MY24 E400V36. Perimeter tape below the painted fin. Model represents a gasket. Check whether the seal and tape are the same item. US Performance fit unverified.",
+      "applicability": "Polestar 2 MY24 E400V36, item 3. The part labeled Roof antenna gasket shows an estimated perimeter tape profile under the painted fin. Verify the tape specification. US Performance fit unverified.",
       "references": [
         {"type": "oe", "number": "31383678", "status": "possible", "sources": ["wiring13_e42"]}
       ]
@@ -3768,7 +3797,7 @@
         "underbody-tray-seat-screw-6",
         "underbody-tray-seat-screw-7"
       ],
-      "applicability": "MY24 E400V36, item 35. Seven M6 × 21.5 fixings at the front guard. Positions and model lengths are illustrative. US fit unconfirmed.",
+      "applicability": "MY24 E400V36, item 35. Seven M6 × 21.5 flange screws listed for the front guard. The model uses that nominal size. Locations and receiving sleeves are estimates. US fit unconfirmed.",
       "references": [
         {"type": "oe", "number": "31479387", "status": "possible", "sources": ["sp24body047"]}
       ]
@@ -7420,21 +7449,6 @@
       "applicability": "MY24 E400V36 hydraulic unit item 11, US and Canada. Package reference only. Verify fluid specification separately.",
       "references": [
         {"type": "oe", "number": "32214962", "status": "candidate", "sources": ["mech13_5201700"]}
-      ]
-    },
-    {
-      "name": "Front ABS wheel speed sensor",
-      "applicability": "MY24 E400V36 front item 1. Two sensors listed, one per side. Verify connector and harness.",
-      "references": [
-        {"type": "oe", "number": "32279594", "status": "candidate", "sources": ["mech13_5903920"]}
-      ]
-    },
-    {
-      "name": "Rear ABS wheel speed sensor",
-      "applicability": "MY24 E400V36 rear item 1, factory 19. 31362355 through chassis 416943, 32424276 from 416944. Check the rear knuckle and connector.",
-      "references": [
-        {"type": "oe", "number": "31362355", "status": "candidate", "sources": ["mech13_5903940"]},
-        {"type": "oe", "number": "32424276", "status": "candidate", "sources": ["mech13_5903940"]}
       ]
     },
     {

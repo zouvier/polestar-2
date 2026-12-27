@@ -47,7 +47,7 @@ for(const [id,rows] of Object.entries(data.layers)){
     mesh.computeBoundingBox();
     assert.equal(JSON.stringify(mesh.boundingBox.min.toArray()),JSON.stringify(row.min));
     assert.equal(JSON.stringify(mesh.boundingBox.max.toArray()),JSON.stringify(row.max));
-    for(const k of ["component_id","component","motion_track","explode_mm","stack_mm","assembly_id"])assert.equal(JSON.stringify(row[k]),JSON.stringify(obj.extras[k]));
+    for(const k of ["component_id","component","motion_track","explode_mm","stack_mm","spread_path_mm","assembly_id"])assert.equal(JSON.stringify(row[k]),JSON.stringify(obj.extras[k]));
     vertices+=mesh.getAttribute("position").count;triangles+=mesh.index.count/3;parts++;
     if(row.mm){
       const expected=fs.readFileSync(path.join(root,row.stl));

@@ -12,7 +12,7 @@ A full-size C++20 reference model for the US left-hand-drive Long range Dual mot
 
 The render above shows the model in **Midnight**. Select **Colors** in the viewer to try it.
 
-Explore 5,433 named parts in the stock assembly. Select a panel to fade its surroundings, open the doors and liftback, or inspect the [steering controls](https://zouvier.github.io/polestar-2/#driver) and [floor mat pins](https://zouvier.github.io/polestar-2/#clips). The online viewer loads geometry as you go. The [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) is a single self-contained HTML file.
+The [stock GLB from this source](docs/VERIFICATION.md#stock-assembly-and-display-print) has 5,517 named parts in 125 assemblies. Select a panel to fade its surroundings, open the doors and liftback, or inspect the [steering controls](https://zouvier.github.io/polestar-2/#driver) and [floor mat pins](https://zouvier.github.io/polestar-2/#clips). The online viewer loads geometry as you go. The [v2.0.0 offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) is a single self-contained HTML file.
 
 ## Before using a part
 
@@ -30,15 +30,25 @@ Treat the results as layout, visual and prototype studies. Never use these estim
 
 ## Inspect it
 
-The [live viewer](https://zouvier.github.io/polestar-2/) opens with a simplified exterior and visible cabin details. Choose **Load full detail** for the whole car. Selecting a part loads its original mesh. Measurements, cuts and STL exports use full-resolution geometry. The archived v2.0.0 downloads are unchanged.
+The [live viewer](https://zouvier.github.io/polestar-2/) opens with a simplified exterior and visible cabin details. Choose **Load full detail** for the whole car. Selecting a part loads its original mesh. Measurements, cuts and STL exports use full-resolution geometry. The viewer links below open the hosted site. Its version and the v2.0.0 downloads can differ from this source. [Generate a local copy](#generate-the-viewer-and-verify-the-set) for the part counts, controls and checks described here.
+
+On taller phones in portrait, the initial car view groups the wheel selector and [fit warning](#before-using-a-part) on a light background. Let each STL download finish before starting another.
 
 The first full-car motion loads the original parts. You can then close and reopen doors or revisit assemblies without rebuilding them on every click. The viewer keeps recently used parts in the tab and frees older, unused detail after an idle period or when the tab goes into the background. A later visit may need to unpack some parts again.
 
-The [door cladding](https://zouvier.github.io/polestar-2/#parts?q=door%20cladding) follows each door opening. The outer tail lamp covers now have separate dark edges that follow the rear quarters. [Compare the panel joints and see the measurements](docs/PANEL-JOINTS.md). The online viewer has the revised parts. The v2.0.0 downloads keep the original shapes.
+In a viewer built from this source, try **Explode** with the doors closed. **Assembly spacing** moves groups apart. **Within assemblies** separates their pieces. The wheel speed sensors move with their screws and the four fan mounting screws change direction as the groups separate. [Parts can still pass through each other](docs/VERIFICATION.md#clearance-and-movement-limits). These movements illustrate grouping. Downloaded STLs keep their installed positions.
 
-The [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) has a wider middle on both sides. Get the updated STLs from the viewer. [Compare the two versions and see the clearance checks](docs/PILLARS.md).
+On a phone, swipe up or down in **Explode** to scroll, even over a slider. Tap the track or drag sideways to change a value. **Frame visible** brings the spread parts into view. **Reassemble** resets both sliders.
+
+Tap the front wheel’s center cap to open its details. To compare wheel setups, isolate a valve core with **Part only**, then use **Views → Change wheel setup**. The viewer keeps the viewing angle and reframes the selected valve core. On a small screen, controls can cover part of the core. Close the panel and tap the center of the core to reopen its details.
+
+The [door cladding](https://zouvier.github.io/polestar-2/#parts?q=door%20cladding) follows each door opening. The outer tail lamp covers now have separate dark edges that follow the rear quarters. [Compare the panel joints and see the measurements](docs/PANEL-JOINTS.md). The v2.0.0 downloads keep the original shapes.
+
+The [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) has a wider middle on both sides. Use the matching viewer for component STLs. [Compare the two versions and see the clearance checks](docs/PILLARS.md).
 
 Open [Parts](https://zouvier.github.io/polestar-2/#parts) and browse eight vehicle areas, choose **By assembly** to see the complete groups, use **All parts** or choose [**Part numbers**](https://zouvier.github.io/polestar-2/#parts?status=numbered) to scroll through the reference list. Search by name, internal ID or reference. Try [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim), [3168 8222](https://zouvier.github.io/polestar-2/#parts?q=3168%208222) for the windscreen or [32134984](https://zouvier.github.io/polestar-2/#parts?q=32134984) for the four candidate Performance wheel caps.
+
+If a streamed part fails to load, select its row again. The viewer restores the row and scroll position when the list is unchanged. If you have moved on, it leaves the newer selection or scroll position alone.
 
 Use **Filters** for a category, assembly or reference status. Try [front wheel candidates](https://zouvier.github.io/polestar-2/#parts?category=Front%20wheels&status=candidate). Remove a filter with its × button or use **Clear filters** to keep the search text and widen the scope. **CSV** downloads the complete catalogue for the selected wheel setup.
 
@@ -46,11 +56,15 @@ Open [**Diagrams**](https://zouvier.github.io/polestar-2/#diagrams) in **Parts**
 
 The right front tow-eye cap [39795011](https://zouvier.github.io/polestar-2/#diagrams?q=39795011) appears at position 2 on **Front bumper cover** and position 12 on **Front grille and bumper fittings**. Both lead to the same cap. The second drawing still says **Different configuration** because it shows an open grille. Check the cap finish separately.
 
+In a viewer built from this source, search **Parts** for `Rear ABS wheel speed sensor`. Both rear numbers select the same two sensors. The [chassis ranges](docs/STRUCTURE.md#wheel-speed-sensors) differ. Neither number confirms fit. In **Wiring**, search `7/56` for the left rear sensor or `6/57` for the [left rear lock group](docs/VERIFICATION.md#wheel-speed-and-door-locks).
+
 Open [Wiring](https://zouvier.github.io/polestar-2/#wiring) in **Parts**. Search by model part, device ID or PDF page. Try [the front axle inverter](https://zouvier.github.io/polestar-2/#wiring?q=4%2F378) or [the rear light bar](https://zouvier.github.io/polestar-2/#wiring?q=10%2F416). Select a result to inspect it in 3D. **Results** returns to the drawing. In the other direction, open **Wiring** on a linked part.
+
+In a local build, search **Wiring** for `centre-console-loom`. Open page 105 and select **Loom rear switch tail** under device `4/170`. Change wheels in **Views → Change wheel setup**, then choose **Parts → Results**. The viewer returns to the same row on page 105 even though page 38 lists that part too.
 
 The index covers 60 system drawings and two fuse diagrams in [Polestar SJ 1001860P](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf). This interim US and Canadian MY24 reference spans several vehicle configurations from structure week 202317. Use the PDF page number to open a drawing. To look up a printed sheet, type `sheet 6/146`. **3D group only** shows the surrounding assembly. Use the links for orientation only. Wiring routes, connections and vehicle-specific equipment remain unverified.
 
-Find the [center tunnel harness](https://zouvier.github.io/polestar-2/#diagrams?q=center%20tunnel%20harness) in **Diagrams** to see the sleeve, clips and five estimated branches. [Console wiring](https://zouvier.github.io/polestar-2/#wiring?q=centre-console-loom) shows the plugs, leads and rear tails by device group. The tails stop short of the rear USB case and switch panel. The shared sleeve does not establish an electrical connection. [Sources and limits](docs/VERIFICATION.md#center-tunnel-harness).
+Find the [center tunnel harness](https://zouvier.github.io/polestar-2/#diagrams?q=center%20tunnel%20harness) in **Diagrams** to see the sleeve, clips and five estimated branches. [Console wiring](https://zouvier.github.io/polestar-2/#wiring?q=centre-console-loom) shows the plugs, leads and rear tails by device group. The tails stop short of the rear USB case and switch panel. View all 12 pieces in **Cabin → Charging mat → Wiring**. The shared sleeve does not establish an electrical connection. [Sources and limits](docs/VERIFICATION.md#center-tunnel-harness).
 
 Follow the estimated parking sensor branches across the [front bumper](https://zouvier.github.io/polestar-2/#wiring?q=Front_Bumper) and [rear bumper](https://zouvier.github.io/polestar-2/#wiring?q=Rear_Bumper). [PDF page 95](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=95), printed 94/146, shows an optional layout with six sensors at each end. The [wiring index](https://zouvier.github.io/polestar-2/#wiring?q=95) keeps the sensor positions separate from the two harness groups. The front body connection (94/512) and rear floor connection (94/541) have no known location in the model. The rear cap marks where the study ends. [Scope and checks](docs/VERIFICATION.md#parking-sensor-harnesses).
 
@@ -64,9 +78,9 @@ Select a result to compare **In context**, **Part only** and **Assembly**. Adjus
 
 Try [3237 1568](https://zouvier.github.io/polestar-2/#parts?q=3237%201568) for the rear USB-C module. [Polestar](https://www.polestar.com/us/manual/polestar-2/2024/article/f53ed53efc018abec0a801512e560e84/) documents the two rear ports. [SKANDIX](https://www.skandix.de/en/spare-parts/electrics/audio-communication/usb-port-usb-c-rear-tunnel-console/1094741/) and a [2024 donor listing](https://www.ebay.co.uk/itm/168678433014) support the candidate module number. Model year and equipment restrictions apply. The upper and lower sockets have separate model IDs and no identified individual numbers.
 
-The factory wheel setup has **1,110 individually referenced 3D parts**. There are [2 documented](https://zouvier.github.io/polestar-2/#parts?status=known), [368 candidates](https://zouvier.github.io/polestar-2/#parts?status=candidate) and [740 possible matches](https://zouvier.github.io/polestar-2/#parts?status=possible). A candidate depends on equipment or needs corroboration. A possible match may describe a related piece, a different year or a different quantity. Select one to see the specific uncertainty. [Unidentified parts](https://zouvier.github.io/polestar-2/#parts?status=unknown) keep their model IDs.
+The [source catalogue](docs/VERIFICATION.md#part-number-lookup) lists **1,118 individually referenced 3D parts** on the factory wheels. There are [2 documented](https://zouvier.github.io/polestar-2/#parts?status=known), [372 candidates](https://zouvier.github.io/polestar-2/#parts?status=candidate) and [744 possible matches](https://zouvier.github.io/polestar-2/#parts?status=possible). A candidate depends on equipment or needs corroboration. A possible match may describe a related piece, a different year or a different quantity. Select one to see the specific uncertainty. The [4,399 unidentified parts](https://zouvier.github.io/polestar-2/#parts?status=unknown) keep their model IDs.
 
-**Kits & units** jumps to [58 kits](https://zouvier.github.io/polestar-2/#parts?status=kits) and [2,182 separate entries](https://zouvier.github.io/polestar-2/#parts?status=standalone). Try [32324575](https://zouvier.github.io/polestar-2/#parts?q=32324575) for the onboard charger and [32324662](https://zouvier.github.io/polestar-2/#parts?q=32324662) for the board marking. These entries have no individual mesh. Kit numbers apply to the set as a whole.
+**Kits & units** jumps to [58 kits](https://zouvier.github.io/polestar-2/#parts?status=kits) and [2,180 separate entries](https://zouvier.github.io/polestar-2/#parts?status=standalone). Try [32324575](https://zouvier.github.io/polestar-2/#parts?q=32324575) for the onboard charger and [32324662](https://zouvier.github.io/polestar-2/#parts?q=32324662) for the board marking. These entries have no individual mesh. Kit numbers apply to the set as a whole.
 
 The [catalogue](config/part-numbers.json) contains 3,005 distinct codes including aliases, OE and manufacturer references, supplier IDs, hardware markings and a Eurocode. Several 3D parts can share a number. A hardware marking, fuse position or 3MF identifier cannot establish an OE order number. Verify vehicle fit with an authorized parts or service source before ordering.
 
@@ -94,7 +108,7 @@ Use a WebGL 2 browser. For offline viewing, download the HTML file and open it l
 
 > **Unofficial model and print files.** For non-commercial educational visualization and prototype or display evaluation. The software's MIT license does not cover these files. No commercial asset use is authorized. Check [rights, fit and safety](#before-using-a-part) before downloading.
 
-All files are available in [the V2 release](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0). Check downloads against [SHA256SUMS.txt](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/SHA256SUMS.txt).
+These downloads belong to [v2.0.0](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0). That [earlier model](docs/VERIFICATION.md#v200-stock-assembly) has 5,380 parts. Check downloads against [SHA256SUMS.txt](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/SHA256SUMS.txt).
 
 | Download | Contents |
 | --- | --- |
@@ -108,6 +122,11 @@ All files are available in [the V2 release](https://github.com/zouvier/polestar-
 
 Use millimeters in STEP, STL, DXF and 3MF. The origin is at the nose, on the ground at the vehicle centerline. X increases aft, Y to vehicle right and Z up. GLB uses meters and maps the axes to (X, Z, −Y).
 
+For a fresh build, choose the file by purpose.
+
+- **Inspect separate parts at 1:1** in `parts/P2-assembled-mm.3mf`. Keep all 5,517 parts separate and in their installed positions. Import individual STLs in millimeters.
+- **Print a display model** from `print/factory20-1to24.3mf` or `print/factory20-full-mm.3mf`. Each is one solid with fixed wheels. The [digital checks](docs/VERIFICATION.md#stock-assembly-and-display-print) cover scale and mesh integrity. Printer settings, material behavior and physical fit remain untested.
+
 ## Build
 
 Use a C++20 compiler and CMake 3.24 or later. On Apple silicon, `sh tools/bootstrap-mac.sh` sets up the local Open CASCADE dependency, builds and runs CTest. With an existing compatible Open CASCADE installation use the following from the project root.
@@ -117,6 +136,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DP2_STEP=ON -DP2_FACETED=ON
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure
 ```
+
+Both `preview` and `full` generate the [display models and component files](docs/VERIFICATION.md#stock-assembly-and-display-print).
 
 For a mesh-only build without Open CASCADE use a separate folder and set `-DP2_STEP=OFF -DP2_FACETED=OFF`. The full build adds native STEP generation, inspection and CAD verification. Run `build/p2 --help` for the command list.
 
@@ -134,7 +155,7 @@ Wheel options live in [config/wheels.json](config/wheels.json). The stock front 
 
 ## Generate the viewer and verify the set
 
-Use the locked Node dependencies, a local Chrome browser and the Python QA environment. The first dependency install needs network access. Both workflows below require a new output folder. Use `preview` for the viewer, samples and mesh tests or `full` for the CAD files and additional native checks. Full generation, verification and slicing can take hours.
+Use the locked Node dependencies, a local Chrome browser and the Python QA environment. The seam check needs Python 3.11 or newer. The first dependency install needs network access. Both workflows below require a new output folder. Use `preview` for the viewer, samples and mesh tests or `full` for the CAD files and additional native checks. Full generation and verification can take hours. Slicing is a separate [simulation](docs/VERIFICATION.md#slicing).
 
 ```sh
 python3 -m venv .venv
@@ -144,7 +165,9 @@ sh tools/generate-set.sh build/p2 review-model preview
 sh tools/verify-set.sh build/p2 review-model
 ```
 
-For a complete CAD run substitute `full` and a fresh directory. See the [verification record](docs/VERIFICATION.md) for the scope of the published checks. For registration, actual survey data and interference studies, see [measurement](docs/MEASUREMENT.md). Preserve original scans and record the model revision with each comparison.
+After generating all four wheel setups, run the [two optional motion checks](docs/VERIFICATION.md#checks-on-generated-motion). The [browser checks](docs/VERIFICATION.md#viewer-checks) cover part selection, retry, touch and wheel changes.
+
+For a complete CAD run substitute `full` and a fresh directory. See the [verification record](docs/VERIFICATION.md) for the scope of each check. For registration, actual survey data and interference studies, see [measurement](docs/MEASUREMENT.md). Preserve original scans and record the model revision with each comparison.
 
 ## Serve a local copy
 
@@ -158,7 +181,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
 
 Open [localhost](http://127.0.0.1:8000/). The public site serves this layout from the `gh-pages` branch. The `main` branch holds the source. No external model service or API key is required.
 
-To check the streamed Performance configuration, run `node viewer/stream-check.mjs http://127.0.0.1:8000/ review-model` with that server running. The test compares downloaded windscreen STL bytes with the local file and checks assembly reuse. To include whole-car motion, append `output/playwright/stream --motion`. This loads the full vehicle on both screen sizes. Run `node --test viewer/mesh-cache.test.mjs` to exercise eviction and interrupted loads without a browser.
+To check the streamed Performance configuration, run `node viewer/stream-check.mjs http://127.0.0.1:8000/ review-model` with that server running. The test checks the face normals on both reduced lamp pocket trims, compares the downloaded windscreen STL with the local file and checks assembly reuse. To include whole-car motion, append `output/playwright/stream --motion`. This loads the full vehicle on both screen sizes. Run `node --test viewer/mesh-cache.test.mjs` to exercise eviction and interrupted loads without a browser.
 
 ## Software license
 

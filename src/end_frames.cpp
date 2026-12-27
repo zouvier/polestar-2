@@ -120,10 +120,42 @@ BodyPanel accessCover(){
             V cap=p+normal*lift;
             double span=std::clamp(624.0-cap.y,0.,14.)*ease((v-.81)/.19)
                         *ease((cap.z-792.)/45.)*ease((1009.-cap.z)/31.);
-            p+=V{.62,1.,0.}*span;
+            // Carry the dark removable cover behind the upper end of the
+            // split where the fixed lamp carrier turns away from the jamb.
+            double wing=8.6*ease((cap.z-940.)/29.)*ease((1009.-cap.z)/21.);
+            p+=V{.62,1.,0.}*span+V{0.,wing*ease((v-.81)/.19),0.};
             outer.push_back(p+normal*lift);
             inner.push_back(p+normal*(lift-2.8));
         }
+        // The fixed lens return leaves the quarter support visible in
+        // the split. Fold the removable trim behind that return, then
+        // out toward the carrier. Lip profile and thickness estimated.
+        // Subdivide only the last chord, retaining both end stations
+        // outside the lamp and leaving the rivet land untouched.
+        auto face=outer.back(),liner=inner.back();
+        outer.pop_back();
+        inner.pop_back();
+        auto a=outer.back(),b=inner.back();
+        double z=face.z;
+        double web=ease((z-793.)/18.)*ease((968.-z)/23.);
+        double sweep=ease((z-790.)/14.)*ease((972.-z)/10.);
+        double crest=face.x+5.*ease((844.-z)/27.);
+        double fold=std::min(4427.,face.x-5.)+14.55*ease((858.-z)/32.)+.75*ease((818.-z)/12.);
+        // Thin the turn where it passes the lower channel window.
+        double tip=ease((z-813.)/13.)*ease((851.-z)/12.);
+        double root=625.+5.5*ease((z-944.)/16.);
+        double reach=632.9+1.6*ease((869.-z)/38.);
+        auto turn=[&](double u,V at,V offset){
+            auto f=a+(face-a)*u,g=b+(liner-b)*u;
+            outer.push_back(f+(at-f)*web);
+            g.y-=1.65*sweep;
+            inner.push_back(g+(at+offset-g)*web);
+        };
+        turn(.80,{crest,root,z},{-2.2,-1.2,-.2});
+        turn(.85,{mix(crest,fold,.48),root,z},{-.8,-1.1,-.1});
+        turn(.90,{fold,root,z},{-1.4+.8*tip,-1.1+.3*tip,0});
+        turn(.95,{fold,root+.1+1.9*web,z},{-1.6+.42*tip,0,0});
+        turn(1.,{fold,mix(root+.3,reach,web),z},{-1.6+.42*tip,0,0});
     }
     return {top.name,closeSheet(top,back)};
 }

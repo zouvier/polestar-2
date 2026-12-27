@@ -178,6 +178,7 @@ try{
       if(!await el("#partWiring details[open]").count())await pick("#partWiring summary");
       await pick("#partWiring button");assert.deepEqual(await pages(),[38,129]);
       await pick("#wiringBack");assert.equal(await el("#search").inputValue(),bar);
+      if(touch)await wheelReturn(page,entry,pick,wait);
       assert.deepEqual(errors,[]);
       console.log(label,offline?"offline":"streamed",rows.length,"device rows,",fuseRows.length,"fuse references, restored scroll",before,"px,",blocks.length,"blocks, no errors");
     }catch(e){
@@ -186,3 +187,29 @@ try{
     }finally{await context.close();}
   }
 }finally{await browser.close();}
+
+// A wheel change rebuilds Wiring while its results are behind the detail.
+async function wheelReturn(page,entry,pick,wait){
+  const hash="#wiring?q=centre-console-loom",id="centre-console-loom-rear-switch-tail";
+  const el=s=>page.locator(s),sheet=n=>'#wiringResults [data-page="'+n+'"]';
+  const target=sheet(105)+' [data-device="4/170"] [data-model="'+id+'"]';
+  await page.goto(new URL(hash,entry).href);await wait();
+  await page.setViewportSize({width:320,height:568});
+  // Both pages list the same part and device. Keep both expanded.
+  for(const n of [38,105])await pick(sheet(n)+" summary");
+  await el(target).evaluate(b=>b.scrollIntoView({block:"center"}));
+  const top=await el("#scroll").evaluate(e=>e.scrollTop);
+  await pick(target);await pick('[data-tool="views"]');await pick("#chooseWheels");
+  await el("#wheel").selectOption("square20");await wait();
+  await pick('[data-tool="parts"]');
+  assert.deepEqual(await page.evaluate(()=>[p2Inspect().wheel,p2Inspect().selected]),["square20",id]);
+  await pick("#back");
+  assert.equal(new URL(page.url()).hash,hash);
+  assert.equal(await el("#wiringQuery").inputValue(),"centre-console-loom");
+  for(const n of [38,105])assert(await el(sheet(n)).evaluate(d=>d.open));
+  assert(await el(target).evaluate(b=>{
+    const r=b.getBoundingClientRect();
+    return document.activeElement===b&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  }));
+  assert(Math.abs(await el("#scroll").evaluate(e=>e.scrollTop)-top)<=1);
+}

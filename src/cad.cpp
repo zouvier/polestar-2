@@ -76,15 +76,34 @@
 #include <BRepPrimAPI_MakePrism.hxx>
 #include <BRepPrimAPI_MakeRevol.hxx>
 #include <BRep_Tool.hxx>
+#include <BRep_TEdge.hxx>
+#include <BRep_TFace.hxx>
+#include <BRep_TVertex.hxx>
 #include <Bnd_Box.hxx>
 #include <GC_MakeArcOfCircle.hxx>
 #include <GProp_GProps.hxx>
 #include <Geom2dAPI_Interpolate.hxx>
 #include <Geom2d_BSplineCurve.hxx>
+#include <Geom2d_BezierCurve.hxx>
+#include <Geom2d_Circle.hxx>
+#include <Geom2d_Ellipse.hxx>
+#include <Geom2d_Line.hxx>
+#include <Geom2d_TrimmedCurve.hxx>
 #include <GeomAPI_PointsToBSplineSurface.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
+#include <Geom_BezierCurve.hxx>
+#include <Geom_BezierSurface.hxx>
+#include <Geom_Circle.hxx>
+#include <Geom_ConicalSurface.hxx>
+#include <Geom_CylindricalSurface.hxx>
+#include <Geom_Ellipse.hxx>
+#include <Geom_Line.hxx>
+#include <Geom_Plane.hxx>
+#include <Geom_RectangularTrimmedSurface.hxx>
+#include <Geom_SphericalSurface.hxx>
 #include <Geom_SurfaceOfRevolution.hxx>
+#include <Geom_ToroidalSurface.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <Interface_Static.hxx>
 #include <Quantity_Color.hxx>
@@ -109,6 +128,14 @@
 #include <XCAFDoc_ColorTool.hxx>
 #include <XCAFDoc_DocumentTool.hxx>
 #include <XCAFDoc_ShapeTool.hxx>
+#include <OSD_ThreadPool.hxx>
+#include <TopoDS_Iterator.hxx>
+#include <algorithm>
+#include <exception>
+#include <iterator>
+#include <limits>
+#include <typeinfo>
+#include <unordered_map>
 #include <functional>
 #include <set>
 #include <gp_Circ.hxx>
@@ -124,6 +151,99 @@ Point pt(V v){return {v.x,v.y,v.z};}
 void valid(const Shape& s,const std::string& label) {
     if(s.IsNull()||!BRepCheck_Analyzer(s).IsValid())throw std::runtime_error("Invalid CAD shape: "+label);
 }
+// Bound the work within one STEP operation, including the calling thread.
+// Each job writes only its own slot. Consume results and errors in source
+// order. Keep XCAF, STEP transfer, assembly traversal and summation serial.
+template<class Work> void cadParts(size_t count,const Work& work){
+    if(count<2||count>size_t(std::numeric_limits<int>::max())){
+        for(size_t i=0;i<count;++i)work(i);
+        return;
+    }
+    std::vector<std::exception_ptr> failures(count);
+    auto& pool=*OSD_ThreadPool::DefaultPool();
+    OSD_ThreadPool::Launcher jobs(pool,std::min({4,int(count),pool.NbDefaultThreadsToLaunch()}));
+    jobs.Perform(0,int(count),[&](int,int i){
+        try{work(size_t(i));}
+        catch(...){failures[i]=std::current_exception();}
+    });
+    for(const auto& failure:failures)if(failure)std::rethrow_exception(failure);
+}
+// Claims last for one batch only. A transform can hide a shared basis curve
+// behind a distinct trim. Check the stored handles, including both seam paths.
+// Unknown or opaque geometry runs alone via cadShapes' existing fallback.
+struct ShapeOwners {
+    std::unordered_map<const void*,size_t> owners;
+    static constexpr size_t maxHandles=262144;
+    bool own(const Standard_Transient* p,size_t job){
+        return p&&owners.size()<maxHandles&&owners.try_emplace(p,job).first->second==job;
+    }
+    bool location(const TopLoc_Location& loc,size_t job){
+        auto part=&loc;
+        for(int depth=0;!part->IsIdentity();++depth,part=&part->NextLocation())
+            if(depth>=32||!own(part->FirstDatum().get(),job))return false;
+        return true;
+    }
+    bool geometry(const Standard_Transient* g,size_t job,int depth=0){
+        if(!g||depth>=8||owners.size()>=maxHandles)return false;
+        auto [it,inserted]=owners.try_emplace(g,job);
+        if(!inserted)return it->second==job;
+        const auto& type=typeid(*g);
+        if(type==typeid(Geom2d_TrimmedCurve))
+            return geometry(static_cast<const Geom2d_TrimmedCurve*>(g)->BasisCurve().get(),job,depth+1);
+        if(type==typeid(Geom_TrimmedCurve))
+            return geometry(static_cast<const Geom_TrimmedCurve*>(g)->BasisCurve().get(),job,depth+1);
+        if(type==typeid(Geom_RectangularTrimmedSurface))
+            return geometry(static_cast<const Geom_RectangularTrimmedSurface*>(g)->BasisSurface().get(),job,depth+1);
+        // Exact types only. Offsets and sweeps can hold private evaluators.
+        return type==typeid(Geom2d_Line)||type==typeid(Geom_Line)||type==typeid(Geom_Plane)||
+               type==typeid(Geom2d_Circle)||type==typeid(Geom_Circle)||type==typeid(Geom_CylindricalSurface)||
+               type==typeid(Geom2d_BSplineCurve)||type==typeid(Geom_BSplineCurve)||type==typeid(Geom_BSplineSurface)||
+               type==typeid(Geom2d_BezierCurve)||type==typeid(Geom_BezierCurve)||type==typeid(Geom_BezierSurface)||
+               type==typeid(Geom2d_Ellipse)||type==typeid(Geom_Ellipse)||type==typeid(Geom_ConicalSurface)||
+               type==typeid(Geom_SphericalSurface)||type==typeid(Geom_ToroidalSurface);
+    }
+    bool claim(const Shape& shape,size_t job,int depth=0){
+        if(shape.IsNull()||depth>=32||owners.size()>=maxHandles||!location(shape.Location(),job))return false;
+        auto [it,inserted]=owners.try_emplace(shape.TShape().get(),job);
+        if(!inserted)return it->second==job;
+        if(shape.ShapeType()==TopAbs_FACE){
+            auto face=Handle(BRep_TFace)::DownCast(shape.TShape());
+            if(face.IsNull()||face->NbTriangulations()||!location(face->Location(),job)||
+               !geometry(face->Surface().get(),job))return false;
+        }else if(shape.ShapeType()==TopAbs_EDGE){
+            auto edge=Handle(BRep_TEdge)::DownCast(shape.TShape());
+            if(edge.IsNull())return false;
+            for(const auto& rep:edge->Curves()){
+                if(!own(rep.get(),job)||!location(rep->Location(),job))return false;
+                if(rep->IsCurve3D()){
+                    if(!geometry(rep->Curve3D().get(),job))return false;
+                }else if(rep->IsCurveOnSurface()){
+                    if(!geometry(rep->Surface().get(),job)||!geometry(rep->PCurve().get(),job))return false;
+                    if(rep->IsCurveOnClosedSurface()&&!geometry(rep->PCurve2().get(),job))return false;
+                }else if(!rep->IsRegularity())return false;
+                if(rep->IsRegularity()&&(!geometry(rep->Surface().get(),job)||
+                   !geometry(rep->Surface2().get(),job)||!location(rep->Location2(),job)))return false;
+            }
+        }else if(shape.ShapeType()==TopAbs_VERTEX){
+            auto vertex=Handle(BRep_TVertex)::DownCast(shape.TShape());
+            if(vertex.IsNull()||!vertex->Points().IsEmpty())return false;
+        }
+        for(TopoDS_Iterator child(shape,false,false);child.More();child.Next())
+            if(!claim(child.Value(),job,depth+1))return false;
+        return true;
+    }
+};
+template<class ShapeAt,class Work> void cadShapes(size_t count,const ShapeAt& shapeAt,const Work& work){
+    for(size_t first=0;first<count;){
+        ShapeOwners batch;
+        size_t end=first;
+        // Bound scratch space independently of the total product count.
+        while(end<count&&end-first<128&&batch.claim(shapeAt(end),end))++end;
+        if(end==first){work(first++);continue;}
+        cadParts(end-first,[&](size_t i){work(first+i);});
+        first=end;
+    }
+}
 using FaceFinish=std::function<Mat(const TopoDS_Face&)>;
 struct Item {
     std::string name;
@@ -132,7 +252,17 @@ struct Item {
     FaceFinish faceFinish{};
 };
 using Items=std::vector<Item>;
+// Inputs are numerical recipes. Each job constructs its own topology,
+// including any companion parts. Preserve the original product order.
+template<class Build> void buildParts(Items& items,size_t count,const Build& build){
+    std::vector<Items> groups(count);
+    cadParts(count,[&](size_t i){build(i,groups[i]);});
+    for(auto& group:groups)
+        items.insert(items.end(),std::make_move_iterator(group.begin()),std::make_move_iterator(group.end()));
+}
 void writeAssembly(const fs::path& file,const std::string& name,const Items& parts) {
+    cadShapes(parts.size(),[&](size_t i){return parts[i].shape;},
+              [&](size_t i){valid(parts[i].shape,parts[i].name);});
     Handle(TDocStd_Document) doc;
     auto app=XCAFApp_Application::GetApplication();
     app->NewDocument("MDTV-XCAF",doc);
@@ -141,7 +271,6 @@ void writeAssembly(const fs::path& file,const std::string& name,const Items& par
     auto assembly=st->NewShape();
     TDataStd_Name::Set(assembly,name.c_str());
     for(auto& i:parts){
-        valid(i.shape,i.name);
         auto label=st->AddShape(i.shape,false);
         TDataStd_Name::Set(label,i.name.c_str());
         Quantity_Color col;
@@ -565,7 +694,8 @@ void machineParts(Items& items,const Collection& components,bool paired=true){
     gp_Trsf tx,tz;
     tx.SetValues(0.,1.,0.,0.,-1.,0.,0.,0.,0.,0.,1.,0.);
     tz.SetValues(1.,0.,0.,0.,0.,0.,-1.,0.,0.,1.,0.,0.);
-    for(auto& item:components){
+    buildParts(items,components.size(),[&](size_t i,Items& result){
+        const auto& item=components[i];
         try{
             auto& f=item.frame;
             gp_Trsf position;
@@ -596,10 +726,10 @@ void machineParts(Items& items,const Collection& components,bool paired=true){
             }
             body=BRepBuilderAPI_Transform(body,position,true).Shape();
             valid(body,item.label);
-            items.push_back({item.label+(paired?" R":""),body,item.finish});
-            if(paired)items.push_back({item.label+" L",left(body),item.finish});
+            result.push_back({item.label+(paired?" R":""),body,item.finish});
+            if(paired)result.push_back({item.label+" L",left(body),item.finish});
         }catch(const std::exception& e){throw std::runtime_error(item.label+" | "+e.what());}
-    }
+    });
 }
 Items screenDrive(const Patch& glass){
     Items kit;
@@ -1106,7 +1236,20 @@ static Json inspectStepImpl(const fs::path& file,const SurveyGrid* expected=null
     if(reader.ReadFile(file.string().c_str())!=IFSelect_RetDone||reader.TransferRoots()==0)
         throw std::runtime_error("Could not reopen STEP: "+file.string());
     auto s=reader.OneShape(); valid(s,"STEP readback "+file.filename().string());
-    Bnd_Box b; BRepBndLib::AddOptimal(s,b,false,false);
+    Bnd_Box b;
+    std::vector<Shape> solids;
+    for(TopExp_Explorer e(s,TopAbs_SOLID);e.More();e.Next())solids.push_back(e.Current());
+    auto solid=[&](size_t i){return solids[i];};
+    // Only split a flat native compound made entirely of solids. Public
+    // inspection, nested groups, free edges and vertices keep full bounds.
+    bool flat=items&&solids.size()>1&&s.ShapeType()==TopAbs_COMPOUND;
+    if(flat)for(TopoDS_Iterator it(s);it.More();it.Next())
+        if(it.Value().ShapeType()!=TopAbs_SOLID){flat=false;break;}
+    if(flat){
+        std::vector<Bnd_Box> boxes(solids.size());
+        cadShapes(solids.size(),solid,[&](size_t i){BRepBndLib::AddOptimal(solids[i],boxes[i],false,false);});
+        for(const auto& box:boxes)b.Add(box);
+    }else BRepBndLib::AddOptimal(s,b,false,false);
     // AddOptimal may sample across degree-one interior knots and miss an
     // extremum there. A bilinear cell reaches its extrema on its corners.
     // Include all retained knot points and verify measured grids one by one.
@@ -1116,8 +1259,9 @@ static Json inspectStepImpl(const fs::path& file,const SurveyGrid* expected=null
         const auto& face=TopoDS::Face(it.Current());
         BRepAdaptor_Surface adaptor(face);
         if(adaptor.GetType()!=GeomAbs_BSplineSurface)continue;
+        // BSpline() makes a transformed copy. Only the bilinear case needs it.
+        if(adaptor.UDegree()!=1||adaptor.VDegree()!=1||adaptor.IsURational()||adaptor.IsVRational())continue;
         auto spline=adaptor.BSpline();
-        if(spline->UDegree()!=1||spline->VDegree()!=1||spline->IsURational()||spline->IsVRational())continue;
         if(expected&&(size_t(spline->NbUKnots())!=expected->size()||
                       size_t(spline->NbVKnots())!=expected->at(0).size()))
             throw std::runtime_error("Survey knot count changed");
@@ -1136,14 +1280,17 @@ static Json inspectStepImpl(const fs::path& file,const SurveyGrid* expected=null
         throw std::runtime_error("STEP surface samples did not round trip");
     double x,y,z,X,Y,Z; b.Get(x,y,z,X,Y,Z);
     int count=0,edges=0,faces=0;
-    double volume=0;
-    for(TopExp_Explorer e(s,TopAbs_SOLID);e.More();e.Next()){
-        auto item=e.Current();
+    std::vector<double> masses(solids.size());
+    auto measure=[&](size_t i){
         GProp_GProps props;
-        BRepGProp::VolumeProperties(item,props,1.e-6,true);
+        BRepGProp::VolumeProperties(solids[i],props,1.e-6,true);
         if(!(props.Mass()>0))throw std::runtime_error("STEP zero or negative volume");
-        volume+=props.Mass();++count;
-    }
+        masses[i]=props.Mass();
+    };
+    if(items)cadShapes(solids.size(),solid,measure);
+    else for(size_t i=0;i<solids.size();++i)measure(i);
+    double volume=0;
+    for(double mass:masses){volume+=mass;++count;}
     for(TopExp_Explorer e(s,TopAbs_EDGE);e.More();e.Next())++edges;
     for(TopExp_Explorer e(s,TopAbs_FACE);e.More();e.Next())++faces;
     Json info={{"file",file.filename().string()},{"valid",true},{"solids",count},{"faces",faces},{"edge_uses",edges},
@@ -1278,7 +1425,7 @@ Json writeCad(const fs::path& out,const Skin& skin,const Setup& s,const Model* s
         };
         auto group=[&](std::string file,std::string name,const std::vector<BodyPanel>& panels,Mat mat){
             Items items;
-            for(const auto& p:panels)detailHost(component(p,mat),items);
+            buildParts(items,panels.size(),[&](size_t i,Items& result){detailHost(component(panels[i],mat),result);});
             addSet(file,name,items);
         };
         addSet("centre-display.step","P2 | centre display and carrier study",displayParts());

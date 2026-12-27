@@ -1,5 +1,6 @@
 // Local p2core regression for the estimated fixed gutter and moving lid.
 // Vehicle millimetres, nominal digital poses only.
+#include "p2/assembly.hpp"
 #include "p2/closures.hpp"
 #include "p2/linkages.hpp"
 #include "p2/openings.hpp"
@@ -30,6 +31,60 @@ void rearCorners(const Solid& seal,const Solid& header){
                 "Inner rail visible beyond rear seal foot");
         require(uncovered(header,{.35,-.35},1400.,{3459.,626.5},{1.25,2.25})<1.e-5,
                 "Shelf visible beyond outer gutter");
+        // Back each rear side opening with the fixed header itself.
+        // Oblique image coordinates are in mm at vehicle Z = 1400.
+        auto backed=[&](P slope,P origin,P size){
+            require(uncovered(header,slope,1400.,origin,size)<1.e-5,
+                    "Open path through rear header return");
+            auto shoulder=header.TrimByPlane({0.,0.,1.},1372.);
+            require(uncovered(shoulder,slope,1400.,origin,size)>.8*size.x*size.y,
+                    "Return removal did not reveal the opening");
+        };
+        backed({.15,-.25},{3417.25,615.5},{2.,3.});
+        backed({.15,-.35},{3482.,628.75},{2.,1.75});
+        backed({-.10,-.35},{3440.5,625.},{1.,.75});
+        backed({-.50,-.30},{3554.5,630.5},{2.,1.});
+    }
+}
+// Bare glass and folded lid move with this section. The forward part of
+// the joint still has the painted inner pressing immediately beneath it.
+void checkRearSeal(const Part& bead,const Solid& glass,const Solid& lid){
+    const auto& seal=bead.solid;
+    require(seal.Genus()==1&&seal.Decompose().size()==1,"One continuous backlight seal");
+    require(seal.MinGap(glass,1.)>.25,"Backlight edge clearance");
+    require(seal.MinGap(lid,3.)>1.4,"Backlight foot to folded sheet");
+    // Early in the exploded view, an over-wide foot can catch the lid
+    // even if it clears the closed position and moves with the hatch.
+    auto lift=classify(bead).stack-classify({"Panels","Liftback",Paint,{},Print::Skip,{}}).stack;
+    for(double t:{.01,.0125,.015,.0175,.02})
+        require(seal.Translate(t*lift).MinGap(lid,1.)>.01,"Return catches lifting edge");
+    for(int hand:{-1,1}){
+        auto vertical=[&](double x,double y){
+            return seal.RayCast({x,hand*y,1400.},{x,hand*y,1050.});
+        };
+        require(vertical(3800.,599.25).empty()&&vertical(3940.,610.15).empty(),
+                "Painted inner pressing obscured");
+        auto nose=vertical(4050.,622.4);
+        require(!nose.empty()&&nose.front().position.z>1172.,"Exterior bead displaced");
+        auto foot=[&](double x,double y,double z){
+            auto hits=vertical(x,y);
+            require(hits.size()==2&&std::abs(hits.front().position.z-z)<1.&&
+                    hits.front().position.z-hits.back().position.z>1.4,
+                    "Open or thin backlight return");
+        };
+        foot(3940.,613.85,1203.);
+        foot(4050.,620.75,1159.);
+        foot(4050.,624.3,1159.);
+        foot(4090.,628.3,1143.);
+        V line{4050.,hand*624.3,1175.},slope{.5,hand*.04,-1.};
+        auto angled=seal.RayCast(line-20.*slope,line+55.*slope);
+        require(angled.size()==2&&length(angled[0].position-angled[1].position)>1.4,
+                "Oblique backlight path");
+        // Remove the lower web. A positive result then means another
+        // portion of the seal has accidentally covered the witness.
+        const V a{4050.,hand*624.3,1190.},b{4050.,hand*624.3,1135.};
+        require(seal.TrimByPlane({0.,0.,1.},1164.).RayCast(a,b).empty(),
+                "Insensitive backlight removal control");
     }
 }
 void gutter(){
@@ -71,6 +126,11 @@ void gutter(){
     });
     require(seal!=parts.end(),"Missing panoramic seal");
     rearCorners(seal->solid,header);
+    auto findRear=[&](const std::string& name)->const Part&{
+        for(const auto& part:parts)if(part.name==name)return part;
+        throw std::runtime_error("Missing backlight component");
+    };
+    checkRearSeal(findRear("Heated rear glass seal"),findRear("Heated rear glass").solid,lid);
     // Check both the centre roll and the later minimum at the outer hem.
     for(double a:{0.,10.,19.4,19.423828125,22.5,22.75,30.,40.,50.,52.5,60.}){
         auto moving=lid.Transform(links::transform("liftback",a).matrix());

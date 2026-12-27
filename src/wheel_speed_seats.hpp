@@ -122,8 +122,10 @@ inline void add(Model& m,Seat s){
         m.both("Suspension",s.prefix()+label,material,part,Print::Skip,basis);
     };
     both("sensor",Sensor,sensor(s),s.axle.isFront?
-         "Estimated front pickup and open socket. No encoder, wiring or verified sensor position":
-         "Estimated rear pickup and open socket. FC19 variant unresolved. No encoder or wiring");
+         "Estimated front pickup with a separate plug and short lead section. Twin bands mark the cut. "
+         "No encoder or onward harness modeled. Position, termination, pinout and fit unverified":
+         "Estimated rear pickup with a separate plug and short lead section. Twin bands mark the cut. "
+         "No encoder or onward harness modeled. Position, termination, pinout and fit unverified. FC19 variant unresolved");
     both("sensor screw",Chrome,fastener(),
          "M5 x 12 reference. Smooth model stem in a blind envelope. No thread or retention claim");
 }

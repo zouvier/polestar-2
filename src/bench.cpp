@@ -205,6 +205,23 @@ void cushionPads(Model& m,CoverSet* collect=nullptr){
         }
     }
 }
+// Turn the padding down before the swept lower edge of the carrier.
+// The centre pad has a shorter reach under the moving armrest section.
+// Stations in model mm, with each tail blended into its own riser only.
+Solid riserTail(double y0,double y1,double setback,double top,double radius,double drop=0.){
+    constexpr double join=3002.;
+    const double end=axis.x-setback;
+    Poly side{{join,549.5},{end-13.,551.},{end,560.},{end,top-drop-5.},
+              {end-7.,top-drop-.8}};
+    // Lower the centre tail under the back pad. The low section also
+    // preserves the original clearance as the pack cover moves past it.
+    if(drop>0.){
+        side.emplace_back(join+25.,top-drop);
+        side.emplace_back(join+15.,top-.4);
+    }
+    side.emplace_back(join,top);
+    return roundedPlate(roundCorners(side,radius,6),-y1,-y0,2.5).Rotate(90.);
+}
 // Four covered openings in the raised strip at the seat bight. The
 // trim windows are the landmarks. No inferred anchorage behind them.
 void bight(Model& m){
@@ -225,6 +242,9 @@ void bight(Model& m){
         auto pocket=rim(2941.,2958.,6.1,3.65,1.9).Translate({0.,0.,-8.2});
         pair(m,name+" cover",Graphite,lid-pocket);
     }
+    // Leave both side feet, the covered guides and the belt paths free.
+    // The shorter outer run also clears the moving door pocket liner.
+    right+=riserTail(195.,423.,21.,592.,4.);
     pair(m,"Bench riser",Fabric,right,223);
     auto buckle=[&](const std::string& stem,double y,const std::string& end){
         auto socket=ovalBox({2971.,y,561.},{46.,26.,31.},6.);
@@ -238,6 +258,8 @@ void bight(Model& m){
     auto bridge=ovalBox({2984.,0.,564.8},{74.,359.,39.0},14.);
     for(double y:{150.,-150.,-116.})
         bridge=bridge-ovalBox({2964.,y,574.},{62.,27.65,69.},5.);
+    // Stop inboard of the divider foot and the asymmetric receivers.
+    bridge+=riserTail(-109.,127.,35.,583.2,3.,6.6);
     item(m,"Rear seats","Bench central riser",Fabric,bridge,208);
 }
 // Backrest axes. d is normal to the luggage face. h is the height
@@ -355,10 +377,20 @@ void brackets(Model& m){
     }
     for(double y:{134.,188.})rail=rail-box({3039.,y,537.},{18.,4.5,19.});
     add("Bench cross rail",Graphite,railSeats(rail.Translate({axis.x-3074.,0.,0.})));
-    pair(m,"Backrest side foot",Black,foot(511.,520.));
+    // Estimated two-piece display joint. The separate side foot is
+    // the receiver. Its seat on the rail and the moving liner stay put.
+    // Feed the key at +Z from outboard, then turn it toward +X.
+    // The path is reversible. No detent or load capacity is inferred.
+    auto pocket=cylinderY(8.35,513.1,516.4,0.,0.,64)
+        ^box({4.,515.,4.},{11.6,6.,11.6});
+    auto entry=sectionPrism(rect(-1.8,4.8,1.8,8.35,.35),514.,521.);
+    auto receiver=foot(511.,520.)-(pocket+entry).Translate(axis);
+    pair(m,"Backrest side foot",Black,receiver);
     add("Backrest divider foot",Black,foot(splitAt-1.35,splitAt+1.35));
-    pair(m,"Backrest outboard pin",Alloy,revolved({{0.,482.},{5.5,482.},{5.9,483.},{5.9,520.65},
-        {9.6,520.65},{10.,521.},{10.,523.45},{9.,524.},{0.,524.}},48).Translate(axis));
+    auto spindle=revolved({{0.,482.},{5.5,482.},{5.9,483.},{5.9,520.65},
+        {9.6,520.65},{10.,521.},{10.,523.45},{9.,524.},{0.,524.}},48);
+    auto key=sectionPrism(rect(5.2,-1.25,7.8,1.25,.3),513.75,515.75);
+    pair(m,"Backrest outboard pin",Alloy,(spindle+key).Translate(axis));
     add("Backrest common pin",Alloy,revolved({{0.,-24.},{7.1,-24.},{7.5,-23.7},
         {7.5,-21.},{5.9,-21.},{5.9,21.},{7.5,21.},{7.5,23.5},
         {7.1,24.},{0.,24.}},48).Translate(axis+V{0.,splitAt,0.}));

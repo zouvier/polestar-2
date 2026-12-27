@@ -175,14 +175,23 @@ struct Unit {
                     {149.,215.,132.},{164.,208.,121.}},7.2,22.));
             out.push_back(cylinderY(13.,101.,169.,-122.,308.,34));
         }
-        put("Reduction cover"+suffix,Chrome,hand(unite(out)));
+        // Finish the passage after joining the eccentric bowl. Its
+        // inner wall can cross the shaft axis bore behind the boss.
+        // Keep the existing R34 x 6 seat. The R29.5 lip must also clear
+        // the back of the casting during the separate display motion.
+        auto bore=turned(0,axle,{{0.,f-32.},{32.,f-32.},{32.,f-27.},
+            {30.5,f-25.5},{30.5,f+1.},{0.,f+1.}});
+        put("Reduction cover"+suffix,Chrome,hand(unite(out)-bore));
         auto reveal=turned(x,z,{{r-11.,b-.62},{r+6.4,b-.62},
                  {r+6.4,b-.23},{r-11.,b-.23}},80);
         put("Split reveal "+location+"ring",Seal,hand(reveal),proxy);
-        auto collar=turned(0,axle,{{30.,f+.7},{54.,f+.7},{56.,f+2.},{56.,f+7.},
+        // Estimated slip register. Carry the lip seat back into the
+        // counterbore while retaining the original external face gaps.
+        Poly rim=front?Poly{{30.,f+.7}}:Poly{{30.,f-5.2},{32.5,f-5.2},{33.3,f-4.4},{33.3,f+.7}};
+        rim.insert(rim.end(),{{54.,f+.7},{56.,f+2.},{56.,f+7.},
                        {53.,f+9.},{48.,f+9.},{47.,f+11.},{47.,reach()-1.},
                        {46.,reach()},{36.,reach()},{34.,reach()-2.},{30.,reach()-2.}});
-        put("Output collar"+suffix,Graphite,hand(collar));
+        put("Output collar"+suffix,Graphite,hand(turned(0,axle,rim)));
         put("Output lip "+location+"insert",Seal,hand(turned(0,axle,
             {{23.,f-2.},{28.8,f-2.},{29.5,f},{29.5,reach()-3.},{27.,reach()-1.},
              {23.,reach()-1.},{22.,reach()-2.},{22.,f+2.}},60)),proxy);

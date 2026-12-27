@@ -1,5 +1,5 @@
 // Standalone regression against a generated GLB containing the four speed
-// sensors and screws. Inspects the existing packed geometry and metadata.
+// sensors, screws and local plug sections. Inspect the exported paths.
 #include "pickup_glb.hpp"
 #include "p2/rolling.hpp"
 #include "p2/clearance.hpp"
@@ -14,15 +14,17 @@ V vector(const Json& v){
     return {v.at(0),v.at(1),v.at(2)};
 }
 void corner(Glb& glb,bool front,bool left){
-    const string prefix=front?"suspension-front-wheel-speed-sensor":"suspension-rear-wheel-speed-sensor";
+    const string prefix=front?"suspension-front-wheel-speed-":"suspension-rear-wheel-speed-";
     const string side=left?"-l":"-r";
     const double hand=left?-1.:1.;
-    const string key=prefix+side,screw=prefix+"-screw"+side;
+    const string key=prefix+"sensor"+side,screw=prefix+"sensor-screw"+side;
     auto& sensor=glb.info(key);
     auto& fastener=glb.info(screw);
+    auto mate=prefix+"plug-and-lead-section"+side;
+    auto& plug=glb.info(mate);
     for(auto k:{"assembly_id","explode_mm","stack_mm","motion_track","spread_path_mm"})
-        require(sensor.at(k)==fastener.at(k),"Relative screw travel "+key);
-    for(auto* row:{&sensor,&fastener}){
+        require(sensor.at(k)==fastener.at(k)&&sensor.at(k)==plug.at(k),"Unlocked pickup "+key);
+    for(auto* row:{&sensor,&fastener,&plug}){
         require(row->at("motion_track")==""&&row->at("fit_verified")==false&&
                 length(vector(row->at("explode_mm"))-V{0.,287.*hand,-29.})==0.&&
                 length(vector(row->at("stack_mm")))==0.,"Changed carrier "+key);
@@ -52,6 +54,27 @@ void corner(Glb& glb,bool front,bool left){
     // bridge still stops a long stroke. Leaving the screw behind on the
     // first leg must fail, even at 0.03 percent Within assemblies.
     auto a=glb.solid(key,true),b=glb.solid(screw,true);
+    auto local=glb.solid(mate,true);
+    auto seat=a^local,lost=a^local.Translate(-.03*pull*guide);
+    require(seat.Status()==Solid::Error::NoError&&seat.IsEmpty()&&
+            lost.Status()==Solid::Error::NoError&&lost.Volume()>1.,"Lost plug control "+mate);
+    // The previous axial rear boot crossed the rim at 10% Within.
+    // At this setting the carrier travels 27.5 mm along the path rate.
+    if(!front){
+        const auto& p=stops.at(2);
+        const auto& q=stops.at(3);
+        double f=(27.5-p[0].get<double>())/(q[0].get<double>()-p[0].get<double>());
+        require(f>0.&&f<1.,"Missing rim witness");
+        auto shift=[&](int j){return mix(p[j],q[j],f);};
+        V move{shift(1),shift(2),shift(3)};
+        auto rim="rear-wheels-rear-performance-rim"+side;
+        if(!glb.rows.contains(rim))rim="rear-wheels-rear-study-rim"+side;
+        auto relative=move-.1*vector(glb.info(rim).at("stack_mm"));
+        auto wheel=glb.solid(rim),moved=local.Translate(relative);
+        auto crossing=moved^wheel;
+        require(crossing.Status()==Solid::Error::NoError&&crossing.IsEmpty()&&
+                clearance::surfaceSeparation(moved,wheel)>1.,"Rear rim overlap "+mate);
+    }
     auto installed=a^b,shortLift=a^b.Translate(7.*guide);
     require(installed.Status()==Solid::Error::NoError&&installed.IsEmpty()&&
             shortLift.Status()==Solid::Error::NoError&&shortLift.IsEmpty(),"Rail obstruction "+key);
@@ -61,9 +84,9 @@ void corner(Glb& glb,bool front,bool left){
     require(bridge.Status()==Solid::Error::NoError&&bridge.Volume()>19.&&
             lag.Status()==Solid::Error::NoError&&lag.Volume()>50.,"Screw control "+key);
 }
-// The stock GLB has 21 staged records. Check the nine drive pump parts
-// separately from the twelve original records (four sensor and screw
-// pairs and four fan screws) so one group cannot mask a missing part.
+// The stock GLB has 27 staged records. Check the nine drive pump paths
+// separately from the other 18. They share the charge
+// slider rate but have their own offsets, knots and membership.
 size_t checkStaged(Glb& glb){
     const string prefix="drivetrain-front-drive-coolant-pump-";
     const std::map<string,V> expected{
@@ -90,7 +113,9 @@ size_t checkStaged(Glb& glb){
         ++pumps;
     }
     require(pumps==expected.size(),"Incomplete drive pump set");
-    require(count==12,"Expected four pickup pairs and four staged fan screws");
+    require(count==18,"Expected four pickup sets, four fan screws and two charge port parts");
+    for(auto id:{"charging-flap-catch-socket","charging-flap-latch-plunger"})
+        require(glb.info(id).at("spread_path_mm").at("rate")==Json{0.,100.},"Missing charge port path");
     for(auto end:{"lower-l","lower-r","upper-l","upper-r"}){
         auto& row=glb.info(string("cooling-fan-tab-screw-")+end);
         require(row.at("spread_path_mm").at("rate")==Json{100.,0.},"Missing fan path");
@@ -103,7 +128,7 @@ int main(int argc,char** argv)try{
     require(argc==2,"pickup_motion vehicle.glb");
     Glb glb(argv[1]);
     auto pumps=checkStaged(glb);
-    std::cout<<"PASS "<<12+pumps<<" staged records (12 sensor and fan, "<<pumps
-             <<" drive pump), 4 paired transforms and 4 independent screw controls\n";
+    std::cout<<"PASS "<<18+pumps<<" staged records (4 three-part pickup sets, 4 fan screws, "
+             <<"2 charge port parts and "<<pumps<<" drive pump parts)\n";
     return 0;
 }catch(std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

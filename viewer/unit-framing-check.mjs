@@ -3,6 +3,25 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 
+// Independent expectations for the new sites. Equal counts alone cannot
+// distinguish left from right, or a passenger rocker from the driver bank.
+const outlet=hand=>["air-outlet","outlet-vanes","vent-blade-1","vent-blade-2","vent-blade-3","vent-slider","vent-dial"]
+  .map(piece=>"cockpit-"+hand+"-"+piece);
+const stays=["l","r"].flatMap(hand=>["case","guide","upper-eye","rod","lower-eye"]
+  .map(piece=>"bonnet-hardware-hood-strut-"+piece+"-"+hand));
+const rocker=(axle,hand)=>["","-foot","-inlay"].map(s=>"door-trim-"+axle+"-door-window-switch-1"+s+"-"+hand);
+const passenger=rocker("front","r"),rear=[...rocker("rear","l"),...rocker("rear","r")];
+const cases=[
+  ["31686169","1",7],["31686548","1",2],["31690370","1",5],["31690371","1",5],["31686296","9",8],["32264188","1",3],
+  ["31688645","16",7,outlet("left")],["31688646","17",7,outlet("right")],
+  ["32451697","11",3,["switch-bezel","close-switch","lock-switch"].map(p=>"closure-trim-liftback-"+p)],
+  ["31688415","5",10,stays,2],
+  ["32350222","1",14,["audio-switch-housing","audio-switch-rim","audio-switch-socket","hazard-key","hazard-triangle",
+    "rear-demister-key","rear-demister-legend","windscreen-demister-key","windscreen-demister-legend",
+    "knob","knob-skirt","knob-mark","knob-pause-inner","knob-pause-outer"].map(p=>"centre-console-"+p)],
+  ["32334084","2",3,passenger],["32334084","4",6,rear,2],["32334084","2+4",9,[...passenger,...rear],3]
+];
+
 const entry=new URL(process.argv[2]),offline=entry.protocol==="file:";
 assert(offline||entry.protocol==="http:"&&["127.0.0.1","localhost"].includes(entry.hostname));
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -31,9 +50,11 @@ try{
     return ()=>{
       if(!pixels||frame!==stage.dataset.frames)return null;
       const {width:w,height:h,data}=pixels,c=car.getBoundingClientRect();
+      const quadrants=new Set();
       let l=w,t=h,r=0,b=0;
       for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[4*(y*w+x)+3]){
         l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x+1);b=Math.max(b,y+1);
+        quadrants.add((x<w/2?"left":"right")+(y<h/2?"Top":"Bottom"));
       }
       const blocked=["flags","orbit"].filter(id=>{
         const a=document.getElementById(id).getBoundingClientRect();
@@ -43,40 +64,61 @@ try{
         const a=button.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;
         return {id:button.id,x,y,hit:button.contains(document.elementFromPoint(x,y))};
       });
-      const {isolated,visible,selected,camera,target}=p2Inspect();
-      return {w,h,l,t,r,b,blocked,controls,isolated,visible,selected,camera,target};
+      const {isolated,visible,selected,camera,target,preview}=p2Inspect();
+      const drawn=Object.keys(p2Inspect(isolated?.members||[]).matrices);
+      return {w,h,l,t,r,b,blocked,controls,isolated,visible,selected,camera,target,preview,drawn,quadrants:[...quadrants]};
     };
   });
-  async function check(n){
+  async function check(id,n,members,sites){
     await ready();
     const frame=await capture.evaluate(read=>read());
     assert(frame,"Missing grouped frame");
     const {w,h,l,t,r,b,blocked,controls,isolated,visible,selected}=frame;
-    assert(isolated?.field==="unit"&&visible===n&&!selected);
+    assert(isolated?.field==="unit"&&isolated.id===id&&visible===n&&!selected&&!frame.preview,id);
+    assert.equal(frame.drawn.length,n,id);
+    if(members)assert.deepEqual(frame.drawn.sort(),[...members].sort(),id);
+    // At Fit the two struts and the opposing rear rockers straddle the
+    // centreline. The combined window view also has a forward rocker.
+    if(sites>1)assert(l<w/2&&r>w/2&&frame.quadrants.length>=sites,JSON.stringify(frame));
     assert(l>0&&r<w&&t>0&&b<h&&Math.max(r-l,b-t)>70&&!blocked.length,JSON.stringify(frame));
     assert(controls.length===7&&controls.every(e=>e.hit),JSON.stringify(controls));
     return frame;
   }
-  for(const [number,count] of [["31686169",7],["31686548",2],["31690370",5],["31690371",5],["31686296",8],["32264188",3]]){
-    await el("#assemblyQuery").fill(number);
-    await el("#assemblyResults [data-unit-view]").tap();
-    await check(count);
-    await page.setViewportSize(small);await check(count);
-    await el("#car").press("f");await check(count);
+  for(const [number,pos,count,members,sites=1] of cases){
+    let button;
+    if(pos==="2+4"){
+      // Only the standalone reference should combine all three locations.
+      await el("#assemblyBack").tap();
+      await el("#search").fill(number);
+      const row=el('#results details[data-kind="unit"][data-status="candidate"]');
+      await row.locator("summary").tap();
+      button=row.locator("[data-unit-view]");
+    }else{
+      await el("#assemblyQuery").fill(number);
+      button=el('#assemblyResults [data-position="'+pos+'"] [data-unit-view]');
+    }
+    const id=await button.getAttribute("data-unit-view");
+    if(members)assert(id.endsWith("/"+pos+"/"+number),id);
+    const verify=()=>check(id,count,members,sites);
+    await button.tap();
+    await verify();
+    await page.setViewportSize(small);await verify();
+    await el("#car").press("f");await verify();
     if(number==="31686169"){
       for(const selector of ["#closeTool",'#tools [data-tool="parts"]']){
         await el(selector).tap();
-        const before=await check(count),up=before.controls.find(e=>e.id==="tiltUp");
+        const before=await verify(),up=before.controls.find(e=>e.id==="tiltUp");
         await page.touchscreen.tap(up.x,up.y);await ready();
         const after=await page.evaluate(()=>p2Inspect());
         assert.equal(after.isolated?.id,before.isolated.id);
         assert(after.camera[2]-after.target[2]>before.camera[2]-before.target[2]);
-        await el("#car").press("f");await check(count);
+        await el("#car").press("f");await verify();
       }
     }
-    await page.setViewportSize(phone);await check(count);
+    await page.setViewportSize(phone);await verify();
     await el("#visibilityFlag").tap();await ready();
+    assert.equal(await page.evaluate(()=>p2Inspect().isolated),null,id);
   }
   await capture.dispose();assert.deepEqual(errors,[]);
-  console.log("Six related models clear phone controls after Fit and resize.");
+  console.log("Twelve related models, including separate and combined switch locations, clear phone controls after Fit and resize.");
 }finally{await browser.close();}

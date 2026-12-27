@@ -10,9 +10,11 @@ A full-size C++20 reference model for the US left-hand-drive Long range Dual mot
 
 [![Studio render of the model in Midnight, with the 20-inch Performance wheels and Zinc Nappa seats](docs/viewer.png)](https://zouvier.github.io/polestar-2/)
 
-The render above shows the model in **Midnight**. Select **Colors** in the viewer to try it.
+The render above shows an [earlier build](docs/VERIFICATION.md#door-trim-and-lamp-revision) in **Midnight**. Select **Colors** in the viewer to try it.
 
-The [stock model from this source](docs/VERIFICATION.md#stock-assembly-and-display-print) has **5,568 parts in 129 assemblies**. It keeps the 5,517 IDs from [PR #20](https://github.com/zouvier/polestar-2/pull/20) and adds 51 parts. Look for the [coolant tank and three pumps](docs/STRUCTURE.md#coolant-tank-and-pumps), side supports for the front tray, door lock leads and clips, two rear opener lights and a front USB socket backing strip.
+The [stock model from this source](docs/VERIFICATION.md#stock-assembly-and-display-print) has **5,572 parts in 129 assemblies**. It keeps all 5,568 previous IDs and adds a plug with a short lead at each [wheel speed sensor](docs/STRUCTURE.md#wheel-speed-sensors). Two bands show where each estimated lead ends.
+
+In a local build, try [one switch number at three doors](docs/VERIFICATION.md#related-assembly-views), follow the [rear glass seal](docs/VERIFICATION.md#seams-and-roof-openings) as the hatch opens or compare [two adjacent door edges at full size](docs/MEASUREMENT.md#compare-the-left-door-edges).
 
 | Where to open it | What you get |
 | --- | --- |
@@ -37,13 +39,13 @@ Treat the results as layout, visual and prototype studies. Never use these estim
 
 ## Inspect it
 
-Use a WebGL 2 browser and a local build for the steps below. In the stream, **Load full detail** replaces the simplified preview. Selecting one part loads its original mesh. The offline file includes the geometry. Measurements, cuts and STL downloads use full detail in both viewers.
+Use a WebGL 2 browser and a local build for the steps below. In the stream, **Load full detail** replaces the simplified preview. Selecting a part loads its original mesh. For either rear service flap screw, the preview also requests the original panel on that side and the rear axle shield. The offline file includes the geometry. Measurements, cuts and STL downloads use full detail in both viewers.
 
 On taller phones in portrait, the initial car view groups the wheel selector and [fit warning](#before-using-a-part) on a light background. Let each STL download finish before starting another.
 
 The first full-car motion loads the original parts. The viewer keeps recently used parts in the tab and frees older, unused detail after an idle period or when the tab moves into the background. A later visit may need to unpack parts again.
 
-In a viewer built from this source, try **Explode** with the doors closed. **Assembly spacing** moves groups apart. **Within assemblies** separates their pieces. The wheel speed sensors move with their screws and the four fan mounting screws change direction as the groups separate. [Parts can still pass through each other](docs/VERIFICATION.md#clearance-and-movement-limits). These movements illustrate grouping. Downloaded STLs keep their installed positions.
+Try **Explode** with the doors closed. **Assembly spacing** moves groups apart. **Within assemblies** separates their pieces. Watch each wheel speed sensor move with its screw and plug. At the charge port, the catch socket and plunger travel together through 55% on the second slider, then separate. [Parts can still pass through each other](docs/VERIFICATION.md#clearance-and-movement-limits). These paths illustrate the model. STL downloads keep the installed positions.
 
 On a phone, swipe up or down in **Explode** to scroll, even over a slider. Tap the track or drag sideways to change a value. **Frame visible** brings the spread parts into view. **Reassemble** resets both sliders.
 
@@ -59,19 +61,21 @@ If a streamed part fails to load, select its row again. The viewer restores the 
 
 Browse by vehicle area or **By assembly**. Use **Filters** to narrow by category, assembly or reference status. **Clear filters** keeps the search text. **CSV** downloads the complete catalog for the selected wheel setup.
 
-Open **Parts → Diagrams** to search 4,139 numbers across 237 assembly drawings. Select a number to copy it or a linked part to see it in 3D. Check the position as well as the number. **No direct 3D match here** leaves the number available to copy. Nearby parts give context only. The numbered positions work offline. The [Sweden Parts drawings](https://sweden-parts.pl/schematy/polestar-2/?rok=2024&silnik=E400V36) open online. Check the variant and VIN before ordering.
+Open **Parts → Diagrams** to search 4,139 numbers across 237 assembly drawings. Select a number to copy it or a linked part to see it in 3D. Check the position as well as the number. **No direct 3D match here** leaves the number available to copy. Nearby parts give context only. The searchable positions, notes and model links work offline. The [Sweden Parts drawings](https://sweden-parts.pl/schematy/polestar-2/?rok=2024&silnik=E400V36) open online. Check the variant and VIN before ordering.
 
 - Search `32208554` in **Diagrams**. Battery cooling position 19 and drive cooling position 2 lead to different braces. In **Parts**, `32138752` and `32382460` lead to the same tank. Read the [chassis ranges](docs/STRUCTURE.md#coolant-tank-and-pumps) before choosing a reference.
-- Search `31690370` under **Parts** or **Diagrams**. Choose **Show assembly in 3D** to isolate five pieces of the left liftback drive. **Related model only** means the number describes the unit. Each piece keeps its own ID. [See all six related views](docs/VERIFICATION.md#related-assembly-views).
+- Search `32334084` in **Diagrams** and choose **Show assembly in 3D**. Position 2 shows the front passenger switch. Position 4 shows both rear switches. Search the same number in **Parts** and expand the unit to see all three together. On a small screen, use the diagram’s labeled area shortcuts and **Part only** to inspect one rocker. The driver’s switch bank is separate.
+- Try `31690370` in **Parts** for the left liftback drive. **Related model only** groups five pieces under one unit reference. Each piece keeps its own ID. [Compare all 12 units and their limits](docs/VERIFICATION.md#related-assembly-views).
 - In **Diagrams**, try `30622925`, position 5. Select the left cargo sill catch screw (`cargo-sill-catch-screw-l`), change wheel setup and check **Copy**. That choice stays a possible match. The same screw has a separate candidate number, `31308581`.
 
-Search **Parts** for `Rear ABS wheel speed sensor`. Both rear numbers select the same two sensors. The [chassis ranges](docs/STRUCTURE.md#wheel-speed-sensors) differ. Neither number confirms fit.
+Search **Parts** for `Rear ABS wheel speed sensor`. Both rear references select the same pair. The [chassis ranges](docs/STRUCTURE.md#wheel-speed-sensors) differ. To see the adjacent plug and lead as one part, search `suspension-rear-wheel-speed-plug-and-lead-section-l`. Its manufacturer number is unknown.
 
 ### Follow a drawing or a wire
 
 Open **Parts → Wiring**. Search by part, device ID or PDF page. Choose a result to inspect it in 3D. **Results** returns to the drawing. On a linked part, choose **Wiring** to go the other way.
 
-- `7/56` selects the left rear wheel speed sensor. `6/57` shows the [left rear lock group](docs/VERIFICATION.md#wheel-speed-and-door-locks). The covered lead ends on the cabin side of the grommet.
+- `7/56` selects the left rear wheel speed sensor alone on PDF page 67. Its screw and plug have no device links. `6/57` shows the [left rear door lock group](docs/VERIFICATION.md#wheel-speed-and-door-locks). That door lead ends on the cabin side of the grommet.
+- Compare `3/85` and `3/86` for the left and right rear window switches. The wiring links select the rocker caps. The [drawing view](docs/VERIFICATION.md#related-assembly-views) also shows the inlays and feet.
 - `10/243` opens the left rear opener light on PDF page 135. `10/244` identifies the right one on page 136. Compare the [pocket lights on the same pages](docs/VERIFICATION.md#rear-door-lights). The equipment and electrical connections remain unverified.
 
 To check a return path, search **Wiring** for `centre-console-loom`. Open page 105 and select **Loom rear switch tail** under `4/170`. Change wheels in **Views → Change wheel setup**, then choose **Parts → Results**. The same row on page 105 should regain focus even though page 38 lists it too.
@@ -94,9 +98,9 @@ Select a result to compare **In context**, **Part only** and **Assembly**. Adjus
 
 Try [3237 1568](https://zouvier.github.io/polestar-2/#parts?q=3237%201568) for the rear USB-C module. [Polestar](https://www.polestar.com/us/manual/polestar-2/2024/article/f53ed53efc018abec0a801512e560e84/) documents the two rear ports. [SKANDIX](https://www.skandix.de/en/spare-parts/electrics/audio-communication/usb-port-usb-c-rear-tunnel-console/1094741/) and a [2024 donor listing](https://www.ebay.co.uk/itm/168678433014) support the candidate module number. Model year and equipment restrictions apply. The upper and lower sockets have separate model IDs and no identified individual numbers.
 
-The [stock catalog](docs/VERIFICATION.md#part-number-lookup) has **1,134 individually referenced 3D parts**. Two are documented, 379 have candidate references and 753 have possible matches. A candidate may depend on equipment. A possible match may describe a related piece, a different year or a different quantity. Another 4,434 parts have model IDs only.
+The [stock catalog](docs/VERIFICATION.md#part-number-lookup) has **1,134 individually referenced 3D parts**. Two are documented, 379 have candidate references and 753 have possible matches. A candidate may depend on equipment. A possible match may describe a related piece, a different year or a different quantity. Another 4,438 parts have model IDs only.
 
-**Kits & units** lists 58 kits and 2,168 separate entries. Try `32324575` for the onboard charger and `32324662` for the board marking. The entries have no individual mesh. A kit number applies to the whole set.
+**Kits & units** lists 58 kits and 2,168 separate entries. Try `32324575` for the onboard charger and `32324662` for the board marking. These references have no individual mesh. Some open a group of related parts. A kit number applies to the whole set.
 
 The [catalog](config/part-numbers.json) contains 3,005 distinct codes after normalization. These include OE and manufacturer references, supplier IDs, hardware markings and a Eurocode. A marking, fuse position or 3MF identifier cannot establish an OE order number. Verify the part with an authorized source before ordering.
 
@@ -113,7 +117,7 @@ The links in this table open the [hosted viewer](https://zouvier.github.io/poles
 | [Liftback](https://zouvier.github.io/polestar-2/#trunk) | Follow the [powered support](https://zouvier.github.io/polestar-2/#drive) at the roof and the [lock](https://zouvier.github.io/polestar-2/#catch) moving past its [striker](https://zouvier.github.io/polestar-2/#receiver) at the sill. |
 | [Key and lamps](https://zouvier.github.io/polestar-2/#key) | Try lock, unlock, tailgate and panic. Replay [Welcome lights](https://zouvier.github.io/polestar-2/#lights) at both ends from your current angle. The red triangle runs the hazards independently. |
 | [Finishes](https://zouvier.github.io/polestar-2/#colors) | Try six exterior colors or choose a custom color. Change the [seat trim](https://zouvier.github.io/polestar-2/#seats). The three finishes share a common seat shape. |
-| [Battery](https://zouvier.github.io/polestar-2/#battery) | Place the case in the car, lift the cover and inspect the [module layout](https://zouvier.github.io/polestar-2/#modules), [plates](https://zouvier.github.io/polestar-2/#plates) [disconnect housing](https://zouvier.github.io/polestar-2/#disconnect) and [its recess](https://zouvier.github.io/polestar-2/#pocket). Layout and appearance only. |
+| [Battery](https://zouvier.github.io/polestar-2/#battery) | Place the case in the car, lift the cover and inspect the [module layout](https://zouvier.github.io/polestar-2/#modules), [plates](https://zouvier.github.io/polestar-2/#plates), [disconnect housing](https://zouvier.github.io/polestar-2/#disconnect) and [its recess](https://zouvier.github.io/polestar-2/#pocket). Layout and appearance only. |
 | [Charging tray](https://zouvier.github.io/polestar-2/#phone) | Use Side and slide each test block down toward the dash. Show the gap or first contact. Check [USB covers](https://zouvier.github.io/polestar-2/#usb), [charger](https://zouvier.github.io/polestar-2/#charger) and [shifter sleeves](https://zouvier.github.io/polestar-2/#selector). |
 | [Doors](https://zouvier.github.io/polestar-2/#trim) | Pick the door, then tap a [switch](https://zouvier.github.io/polestar-2/#switches) and move the [glass](https://zouvier.github.io/polestar-2/#window). Change the opacity to follow the motor, carriage and rails. |
 | [Overhead](https://zouvier.github.io/polestar-2/#visor) | Lower a visor, open its [vanity mirror](https://zouvier.github.io/polestar-2/#vanity) and turn the visor sideways. Try the [reading lights](https://zouvier.github.io/polestar-2/#reading) and inspect the [mirror mounting](https://zouvier.github.io/polestar-2/#mirror). |
@@ -142,8 +146,11 @@ Use millimeters in STEP, STL, DXF and 3MF. The origin is at the nose, on the gro
 
 For a fresh build, choose the file by purpose.
 
-- **Inspect separate parts at 1:1** in `parts/P2-assembled-mm.3mf`. Keep the 5,568 parts separate and in their installed positions. Import individual STLs in millimeters. Match `component_id` in the parts list to `partnumber` on the 3MF mesh. That value identifies a model part. Use **Sources & fit** for manufacturer references.
-- **Print a display model** from `print/factory20-1to24.3mf` or `print/factory20-full-mm.3mf`. Each is a single solid with fixed wheels. The display omits details such as the 30 new cooling parts. [Check the file and scale](docs/VERIFICATION.md#stock-assembly-and-display-print) before slicing.
+- **Inspect separate parts at 1:1** in `parts/P2-assembled-mm.3mf`. Keep the 5,572 parts separate and in their installed positions. Import individual STLs in millimeters. Match `component_id` in the parts list to `partnumber` on the 3MF mesh. That value identifies a model part. Use **Sources & fit** for manufacturer references.
+- **Work in CAD** with the [native STEP assembly](docs/VERIFICATION.md#native-cad-and-component-meshes). Check the parts list for components represented by envelopes or meshes only. Loading a hardware subset alongside its parent can duplicate parts.
+- **Print a display model** from `print/factory20-1to24.3mf` or `print/factory20-full-mm.3mf`. Each is a single solid with fixed wheels. Internal details such as the wheel speed leads are omitted. [Check the file and scale](docs/VERIFICATION.md#stock-assembly-and-display-print) before slicing.
+- **Inspect the left door gap** in `parts/door-gap-proof/both-edges-mm.3mf`. Keep the two pieces together at 100% scale. The [sample](docs/MEASUREMENT.md#compare-the-left-door-edges) preserves their relative positions in a local frame.
+- **Compare a right-side contour** with the [door and hood gauges](docs/MEASUREMENT.md#quick-field-check). The requested gaps apply to the exported panel meshes. Smooth CAD surfaces come closer. The flat prints have no spacer.
 - **Compare two contact surfaces** with the [door and hood coupons](docs/MEASUREMENT.md#compare-a-pair-of-printed-surfaces). Open **Compare → Overlay**, choose a **1:1 sample pair** and try **Bring together**. Use the flat-backed halves at 100%. Printer accuracy, material behavior and physical fit remain unverified.
 
 ## Build
@@ -174,7 +181,7 @@ Wheel options live in [config/wheels.json](config/wheels.json). The stock front 
 
 ## Generate the viewer and verify the set
 
-Run these commands from the project root with a compatible Python environment, Node.js with JSON import attributes and the `node:zlib` function `crc32`, npm and Chrome. The seam tools require Python 3.11 or newer. The first dependency install needs network access. Use a new output folder for each generation. The checks write reports and screenshots. Keep sealed downloads separate.
+Use a complete checkout or the source ZIP made by [this packager](tools/package.py). Both include [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The [viewer build](viewer/changes.mjs) reads the changelog. Run these commands from the project root with a compatible Python environment, Node.js with JSON import attributes and the `node:zlib` function `crc32`, npm and Chrome. The seam tools require Python 3.11 or newer. The first dependency install needs network access. Use a new output folder for each generation. The checks write reports and screenshots. Keep sealed downloads separate.
 
 ```sh
 python3 -m venv .venv
@@ -202,7 +209,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
 
 Open [localhost](http://127.0.0.1:8000/). Keep `index.html` beside `blocks/`. For an offline copy, open the original `review-model/Open model.html` directly. The public `gh-pages` branch has its own deployment history.
 
-To check the streamed Performance configuration, run `node viewer/stream-check.mjs http://127.0.0.1:8000/ review-model` with that server running. The test checks the normals on both reduced lamp pocket trims, samples the windshield seal and leading roof panel, compares the downloaded windshield STL with the local file and checks assembly reuse. To include whole-car motion, append `output/playwright/stream --motion`. This loads the full vehicle on both screen sizes. Run `node --test viewer/mesh-cache.test.mjs` to exercise eviction and interrupted loads without a browser.
+To check the streamed Performance configuration, run `node viewer/stream-check.mjs http://127.0.0.1:8000/ review-model` with that server running. The test checks the normals on both reduced lamp pocket trims, samples the windshield and roof, checks sight lines at the rear glass and roof header, compares the downloaded windshield STL with the local file and checks assembly reuse. To include whole-car motion, append `output/playwright/stream --motion`. This loads the full vehicle on both screen sizes. Run `node --test viewer/mesh-cache.test.mjs` to exercise eviction and interrupted loads without a browser.
 
 ## Software license
 

@@ -15,7 +15,7 @@ inline std::map<std::string,Names> expected(){
         for(std::string station:{"upper","lower"})
             files["fan-tab-screws.step"].insert("Fan tab screw "+station+side);
         for(std::string axle:{"Front","Rear"}){
-            for(std::string name:{"sensor","sensor screw"})
+            for(std::string name:{"sensor","sensor screw","plug and lead section"})
                 files["wheel-speed.step"].insert(axle+" wheel speed "+name+side);
             for(std::string station:{"upper","lower"})
                 for(std::string name:{"carrier pilot","pivot retainer","release retainer"})
@@ -32,7 +32,7 @@ inline void check(const p2::Json& reports,const p2::Json& body,const p2::Json& v
     auto wanted=expected();
     Names all,seen;
     for(auto& [file,names]:wanted)all.insert(names.begin(),names.end());
-    if(all.size()!=48)throw std::logic_error("Incomplete hardware fixture");
+    if(all.size()!=52)throw std::logic_error("Incomplete hardware fixture");
     for(const auto& file:reports){
         std::string path=file.at("file");
         if(path=="vehicle.step"||path=="body-and-discs.step")continue;

@@ -610,7 +610,7 @@ Assignment classify(const Part& part){
 // Extra translation relative to the existing carrier vectors, in vehicle mm.
 // Use the shield's outboard loss as progress. Withdraw along the modeled
 // guide, pass inboard of the shield and return outside its silhouette.
-// The screw stays with the pickup. Display only, not a removal procedure.
+// The screw and local plug stay with the pickup. Display only, not a removal procedure.
 static Json pickupPath(bool front,double hand){
     const auto high=normalize(rolling::registerPoint(0))+normalize(rolling::registerPoint(1));
     const double angle=front?std::atan2(high.x,high.y):-78.*deg;
@@ -652,11 +652,27 @@ Json component(const Part& part,const std::string& id){
             {0.,0.,0.,0.},{6.,27.,0.,0.},{38.,-12.,hand*160.,140.},{100.,25.,hand*160.,64.}
         })}};
     }
+    if(part.group=="Charging"&&(part.name=="Flap catch socket"||part.name=="Flap latch plunger")){
+        // Within assemblies only. Drop below the release base, pass forward
+        // of the bucket return, then show the boot below and aft of its holder.
+        // These are inspection offsets, with no change to the installed parts.
+        auto stop=[&](double percent,V travel){
+            const V correction=travel-(percent/100.)*a.stack;
+            return Json{percent,correction.x,correction.y,correction.z};
+        };
+        const bool boot=part.name=="Flap latch plunger";
+        result["spread_path_mm"]={{"rate",{0.,100.}},{"knots",Json::array({
+            stop(0.,V(0.)),stop(3.,{-5.,-1.,-8.5}),stop(12.,{-15.,2.,-14.}),
+            stop(55.,{-25.,25.,-10.}),stop(70.,boot?V{12.,24.,-28.}:V{-22.,28.,-30.}),
+            stop(100.,boot?V{50.,29.,-65.}:V{25.,-5.,-15.})
+        })}};
+    }
     if(auto tile=appearance::tileKey(part);!tile.empty())result["trim_tile"]=tile;
     if(part.group=="Suspension"&&(part.name.ends_with(" L")||part.name.ends_with(" R"))){
         const std::string_view name(part.name.data(),part.name.size()-2);
         if(name=="Front wheel speed sensor"||name=="Front wheel speed sensor screw"||
-           name=="Rear wheel speed sensor"||name=="Rear wheel speed sensor screw")
+           name=="Rear wheel speed sensor"||name=="Rear wheel speed sensor screw"||
+           name=="Front wheel speed plug and lead section"||name=="Rear wheel speed plug and lead section")
             result["spread_path_mm"]=pickupPath(name.starts_with("Front"),part.name.back()=='L'?-1.:1.);
     }
     return result;

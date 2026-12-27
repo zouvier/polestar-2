@@ -190,12 +190,34 @@ struct SashStation {
     double plate(double t) const{return depth(t)-garnish(t)-1.13;}
 };
 using SashProfile=std::function<Loop(const SashStation&,bool)>;
+using SashRails=std::array<Loop,4>;
+// Match the two moving trims in side elevation, keeping the shut open.
+// Start with equal lips at the belt. Run the rear lip out towards the
+// header so the split rakes aft without uncovering the rear steel edge.
+// Only the ends of the adjoining mouldings follow the lips around the
+// corners. The glass side and the flat tab seats retain their stations.
+double postLip(const SashStation& s,bool front,const Loop& opposite){
+    auto it=std::lower_bound(opposite.begin()+1,opposite.end()-1,s.a.z,
+        [](V p,double z){return p.z<z;});
+    V p=it[-1],d=*it-p;
+    if(d.z<=0.)throw std::logic_error("Reversed post edge");
+    double slope=d.x/d.z;
+    double gap=(p.x+slope*(s.a.z-p.z)-s.a.x)*(front?1.:-1.);
+    // Estimated running gap between the moulded faces in elevation.
+    constexpr double reveal=2.25;
+    // Blend back into the turned ends before the perimeter runs along
+    // the roof or waist. Do not extend across the opening at the corner.
+    double corner=ease((s.a.z-1018.)/11.)*ease((1376.-s.a.z)/23.)*ease((11.-gap)/4.);
+    if(corner==0.||gap<=reveal)return 0.;
+    double bias=ease((s.a.z-1028.)/225.);
+    double share=front?.5+.5*bias:.5-.5*bias;
+    return (front?1.:-1.)*(gap-reveal)*corner*share;
+}
 std::vector<BodyPanel> splitSash(const std::string& door,bool front,
-                                  const Loop& outside,const Loop& inside,
-                                  const Loop& l,const Loop& r){
-    std::array<Loop,4> rails{outside,inside,l,r};
-    for(auto& curve:rails)for(int i=1;i<refinement;i*=2)curve=refineRim(curve);
-    for(int i:{0,2})rails[i]=registerHem(rails[i],front);
+                                  const SashRails& rails,const SashRails& other){
+    auto opposite=clampedInterval(other[0],(front?0:10)*refinement,(front?5:15)*refinement);
+    if(!front)std::reverse(opposite.begin(),opposite.end());
+    opposite=openSpline(opposite,4);
     std::vector<BodyPanel> parts;
     auto make=[&](std::string label,double start,double finish,double gap,const SashProfile& profile){
         // End setbacks are in mm along the actual curve, since a knot
@@ -287,14 +309,20 @@ std::vector<BodyPanel> splitSash(const std::string& door,bool front,
     make("waist closing plate",hi,lo,.72,closing);
     make("sash inner garnish",lo,hi,1.3,lining);
     auto trim=[&](std::string label,double a,double b,double p=0.,double q=1.){
+        bool lip=label=="B post applique"||label=="belt moulding"||
+                 (front&&label=="header reveal strip");
         make(label,a,b,1.42,[&](const SashStation& s,bool back){
             Loop pts;
+            double reach=lip?postLip(s,front,opposite):0.;
             for(double v:{0.,.014,.037,.090,.32,.68,.91,.963,.986,1.}){
                 double roll=ease((std::abs(v-.50)-.44)/.06);
                 double t=mix(p,q,v);
                 double z=back?1.24-.19*roll:.40*roll-.17*std::sin(v*pi);
                 pts.push_back(s.point(t,z+s.draw(t)));
             }
+            // Extend just the end pole of each face along X. Preserve
+            // the depth, height and return thickness of the rolled hem.
+            pts.front().x+=reach;
             return pts;
         });
     };
@@ -313,7 +341,7 @@ std::vector<BodyPanel> splitSash(const std::string& door,bool front,
     for(auto& foot:sash::feet(front))parts.push_back(std::move(foot));
     return parts;
 }
-std::vector<BodyPanel> upperFrame(const Aperture& spec,const Skin& s){
+SashRails frameRails(const Aperture& spec,const Skin& s){
     Project side{s.raw,View::Side};
     Loop outside,inside;
     for(size_t i=0;i<spec.outer.size();++i){
@@ -342,7 +370,10 @@ std::vector<BodyPanel> upperFrame(const Aperture& spec,const Skin& s){
         outside.back().y=std::max(foot.y,seatDepth(p)+12.*f);
     }
     auto [l,r]=innerLimits(spec.name+" frame",outside,inside,31.,24.);
-    return splitSash(spec.name,&spec==&frontFrame,outside,inside,l,r);
+    SashRails rails{outside,inside,l,r};
+    for(auto& curve:rails)for(int i=1;i<refinement;i*=2)curve=refineRim(curve);
+    for(int i:{0,2})rails[i]=registerHem(rails[i],&spec==&frontFrame);
+    return rails;
 }
 void glazing(Model& model,const Aperture& spec){
     const bool front=&spec==&frontFrame;
@@ -635,14 +666,18 @@ Mat sashFinish(const std::string& part){
 }
 std::vector<BodyPanel> upperFramePatches(const Skin& skin) {
     std::vector<BodyPanel> result;
-    for(auto* spec:{&frontFrame,&rearFrame})for(auto& right:upperFrame(*spec,skin)){
-        result.push_back(right);
-        right.name.back()='L';
-        for(auto& f:right.faces){
-            for(auto& row:f.poles)for(auto& p:row)p=mirrorY(p);
-            f.flip=!f.flip;
+    auto front=frameRails(frontFrame,skin),rear=frameRails(rearFrame,skin);
+    for(bool lead:{true,false}){
+        auto side=splitSash(lead?frontFrame.name:rearFrame.name,lead,lead?front:rear,lead?rear:front);
+        for(auto& right:side){
+            result.push_back(right);
+            right.name.back()='L';
+            for(auto& f:right.faces){
+                for(auto& row:f.poles)for(auto& p:row)p=mirrorY(p);
+                f.flip=!f.flip;
+            }
+            result.push_back(std::move(right));
         }
-        result.push_back(std::move(right));
     }
     return result;
 }

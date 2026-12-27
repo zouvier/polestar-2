@@ -66,8 +66,29 @@ export async function loadPreview({hash}){
   if(!/^[0-9a-f]{64}$/.test(hash))throw Error("Invalid preview hash");
   return inflate(await verifiedBytes(hash));
 }
-export function previewGeometry(record,bytes,[offset,n,count],encoding="raw"){
+export function previewGeometry(record,bytes,range,encoding="raw"){
   if(encoding!=="raw"&&encoding!=="delta16")throw Error("Unknown preview index encoding");
+  if(!Array.isArray(range)||(range.length!==3&&range.length!==4))throw Error("Invalid preview range");
+  const [start,n,count]=range,precise=range.length===4?range[3]:0;
+  // The encoder remaps to at most 65535 vertices. Bound index work too,
+  // even without source counts. Allow up to 12 MiB of compact indices per part.
+  if(!Number.isSafeInteger(start)||start<0||start%4||
+     !Number.isInteger(n)||n<3||n>65535||
+     !Number.isInteger(count)||count<=0||count%3||count>3*2**21||
+     (record.v!==undefined&&(!Number.isSafeInteger(record.v)||n>record.v))||
+     (record.i!==undefined&&(!Number.isSafeInteger(record.i)||record.i%3||count>record.i)))
+    throw Error("Invalid preview range");
+  if(!Number.isInteger(precise)||precise<0||precise>n)throw Error("Invalid preview position count");
+  // All lengths are relative to this view, which may end inside a larger buffer.
+  const size=n*(9+(record.uv?8:0)+(record.color?4:0))+count*2;
+  const needed=precise?4*Math.ceil(size/4)+14*precise:size;
+  if(!ArrayBuffer.isView(bytes)||needed>bytes.byteLength-start)throw RangeError("Invalid preview size");
+  // The GPU positions and sparse corrections use the same float32 endpoints.
+  const valid=v=>v?.length===3&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Number.isFinite(v[2]);
+  if(!valid(record.min)||!valid(record.max))throw Error("Invalid preview bounds");
+  const min=Array.from(record.min,Math.fround),max=Array.from(record.max,Math.fround);
+  if(!valid(min)||!valid(max)||record.min.some((x,k)=>x>record.max[k]))throw Error("Invalid preview bounds");
+  let offset=start;
   const geo=new T.BufferGeometry();
   function take(Type,length){
     const data=new Type(bytes.buffer,bytes.byteOffset+offset,length);
@@ -81,14 +102,29 @@ export function previewGeometry(record,bytes,[offset,n,count],encoding="raw"){
   const q=take(Uint16Array,n*3),pos=new Float32Array(q.length);
   for(let i=0;i<q.length;i++){
     const k=i%3;
-    pos[i]=record.min[k]+q[i]/65535*(record.max[k]-record.min[k]);
+    pos[i]=q[i]===65535?max[k]:record.min[k]+q[i]/65535*(record.max[k]-record.min[k]);
   }
   geo.setAttribute("position",new T.BufferAttribute(pos,3));
   const indices=encoding==="delta16"?unpackIndices(take(Uint8Array,2*count)):take(Uint16Array,count);
+  for(let i=0;i<count;i++)if(indices[i]>=n)throw Error("Invalid preview index");
   geo.setIndex(new T.BufferAttribute(indices,1));
   geo.setAttribute("normal",new T.BufferAttribute(take(Int8Array,n*3),3,true));
   if(record.color)geo.setAttribute("color",new T.BufferAttribute(take(Uint8Array,n*4),4,true));
-  geo.boundingBox=new T.Box3(new T.Vector3(...record.min),new T.Vector3(...record.max));
+  if(precise!==0){
+    // Sparse source positions follow the padded attributes. Leave the
+    // compact GPU layout unchanged and accept old three-field ranges.
+    offset+=(4-offset%4)%4;
+    const points=take(Float32Array,3*precise),ids=take(Uint16Array,precise);
+    for(let i=0;i<precise;i++){
+      if(ids[i]>=n||(i&&ids[i]<=ids[i-1]))throw Error("Invalid preview vertex");
+      for(let k=0;k<3;k++){
+        const x=points[3*i+k];
+        if(!(x>=min[k]&&x<=max[k]))throw Error("Invalid preview coordinate");
+        pos[3*ids[i]+k]=x;
+      }
+    }
+  }
+  geo.boundingBox=new T.Box3(new T.Vector3(...min),new T.Vector3(...max));
   geo.boundingSphere=geo.boundingBox.getBoundingSphere(new T.Sphere());
   return geo;
 }

@@ -158,6 +158,31 @@ double crownDraw(V p,double t,double h){
     return (fold+fall*ease((t-.067)/.14))*nose*shoulder*ease((.90-t)/.18);
 }
 
+// Estimated draw in mm. Lead the raised facet at its existing rake,
+// then swing outboard of the axle gauge as the windscreen approaches.
+double shoulderDraw(double x,double y){
+    const double lead=455.+.08*(x-235.);
+    const double camber=4.8*ease((y-115.)/325.)+2.5*ease((y-lead)/64.);
+    const double aft=7.35*ease((y-613.)/87.);
+    const double fold=mix(aft,camber,ease((715.-x)/285.))*ease((1110.-x)/230.);
+    // The lamp end has a narrower ledge. Tuck in the run-out and
+    // soften the last part of its fall before the fixed fender cut.
+    const double stop=806.-5.*ease((590.-x)/245.);
+    const double roll=std::pow(ease((stop-y)/79.),1.+ease((640.-x)/220.));
+    const double ledge=6.*roll*ease((999.-x)/151.);
+    const double blend=600.+38.*ease((x-830.)/180.);
+    const double draw=ease((x-315.)/170.)*mix(fold,ledge,ease((y-blend)/146.));
+    // Taper towards the lamp before the outboard return. Leave room
+    // at the striker and carry the shallow waist outside the axle gauge.
+    const double leadIn=ease((x-325.)/100.)*ease((600.-x)/220.);
+    const double front=leadIn*(.89+1.08*ease((494.-x)/81.))*ease((y-280.)/295.);
+    const double waist=.65*ease((x-510.)/190.)*ease((940.-x)/170.)*ease((y-608.)/54.);
+    const double aftTurn=ease((x-900.)/111.)*ease((1135.-x)/117.);
+    const double tail=aftTurn*ease((y-633.)/75.);
+    return draw+front*ease((760.-y)/135.)
+               +waist*ease((750.-y)/90.)+tail*ease((744.-y)/62.);
+}
+
 void press(std::vector<Patch>& webs,const std::function<double(double,double)>& crown){
     // Leave a wider perimeter flange outboard of the two hinge pads.
     const auto extension=[](double x){return 19.*ease((x-662.)/298.);};
@@ -206,6 +231,15 @@ void press(std::vector<Patch>& webs,const std::function<double(double,double)>& 
             const double inboard=495.+45.*ease((x-470.)/220.);
             const double outboard=695.+30.*ease((x-780.)/190.);
             p.z-=13.*ease((y-inboard)/55.)*ease((outboard-y)/70.)*ease((perimeter-30.)/65.);
+            // Follow the skin across the side rib and flange. Keep the
+            // lock saddle and the raked hinge seats on their datums.
+            const double hinge=ease((x-900.)/84.)*ease((y-665.)/60.);
+            const double start=365.-45.*ease((y-645.)/70.);
+            const double follow=ease((y-510.)/42.)*ease((x-start)/44.);
+            // Start the turn a little earlier at the slotted rib, then
+            // return to the common ordinate at the perimeter flange.
+            const double rib=5.*ease((y-665.)/50.)*ease((768.-y)/46.);
+            p.z-=1.04*shoulderDraw(x,y+rib)*follow*(1.-hinge);
             for(const auto& seat:lidSeats){
                 // Raked stamping between the upper hinge bracket and nut.
                 double r=pad({x,y},{seat.x,seat.y},53.,44.,14.);

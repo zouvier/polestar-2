@@ -15,6 +15,7 @@ import {selectorNotes} from "./selector.js";
 import {testBlock} from "./phone.js";
 import {surveyTool} from "./survey.js";
 import {isPack,isModule,isControl,cutFor,controlGroups,equipmentCut,equipmentView,packPlayer,packVisible,packNotes,bay} from "./battery.js";
+import {underfloorMotion,previewOriginals} from "./underfloor.js";
 import { icons } from "./icons.js";
 import { player,closures } from "./actuation.js";
 import { inletPanel,inletLED } from "./inlet.js";
@@ -334,12 +335,14 @@ async function main(){
     return mesh;
   }
   function pose(movingOnly=false){
+    const moveUnderfloor=underfloorMotion(s);
     const poses=(s.compare&&overlay.poses)||poseMatrices(src,s.channels);
     for(const mesh of shown){
       const r=mesh.userData.record;
       if(!r||(movingOnly&&!r.motion_track))continue;
       if(r.component_id.startsWith("overhead-visor-vanity-lens-"))mesh.material=material(r);
       position(mesh,r,poses,s.explode,s.stack);
+      moveUnderfloor?.(mesh,r);
       if(matDetail()&&matMoves(r.component))mesh.matrix.elements[13]+=+$("matLift").value/1000;
       // Keep the supporting layer still in each cropped equipment view.
       // All displayed solids get the same offset. Pairwise travel stays intact.
@@ -427,8 +430,8 @@ async function main(){
     }
     const id=++epoch;
     cached.begin();
-    // Preview meshes live separately. A selection replaces only its proxy with
-    // the exact component. All cuts, measurements and motion use original data.
+    // Preview meshes live separately. Use the exact selection and any seats
+    // it needs. All cuts, measurements and motion use original data.
     const quick=!unit&&!!preview&&installed()&&s.wheel===src.selected&&!full()&&
       !["measure","inlet","cargo"].includes(s.tool);
     const chosen=unit?null:current();
@@ -436,7 +439,7 @@ async function main(){
     // previous isolation. A failed or superseded request leaves them intact.
     const needed=unit?records.filter(r=>inIsolation(unit.scope,r)):
       records.filter(r=>quick?r===chosen||!!preview.ranges[r.blob]:visible(r));
-    const exact=quick?(chosen?[chosen]:[]):needed;
+    const exact=quick?previewOriginals(chosen,needed):needed;
     const todo=exact.filter(r=>!cached.get(r));
     stage.dataset.busy="true";
     show("resolution",false);
@@ -476,7 +479,7 @@ async function main(){
         if(hadHidden&&s.tool==="parts")browser.clearHiddenLabels();
       }
       showingPreview=quick;
-      shown=needed.map(r=>quick&&r!==chosen?proxies.get(r):cached.get(r));
+      shown=needed.map(r=>quick&&!exact.includes(r)?proxies.get(r):cached.get(r));
       for(const m of shown)if(screenPart(m.name))m.visible=true;
       if(s.compare&&overlay.selected)shown.push(...overlay.meshes);
       retint();pose();

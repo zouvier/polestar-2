@@ -275,6 +275,9 @@ async function main(){
     }
     if(s.compare&&overlay.selected){view.accent(overlay.meshes,overlay.strength);return;}
     if(inlet?.context()||opening?.context(shown))return;
+    if(s.tool==="phone"&&trayCamera==="loom"&&s.mode==="cabin"){
+      view.accent(loomMeshes(),$("loomOnly").checked?0:.18);return;
+    }
     if(s.tool==="phone"&&trayCamera==="selector"&&s.mode==="cabin"){
       view.accent(selectorMeshes(),+$("switchContext").value/100);return;
     }
@@ -491,7 +494,7 @@ async function main(){
       cached.abort();
       if(first)previewData=undefined;
       restoreDetailControls();
-      fatal(e,shown.length>0);
+      fatal(e,shown.length>0||s.tool==="phone");
       return false;
     }
     finally{clearTimeout(progressTimer);}
@@ -531,6 +534,8 @@ async function main(){
     if(s.tool!==tool&&!["motion","key"].includes(tool))actuator?.stop();
     if(s.tool==="measure"&&tool!=="measure")clearPoints();
     const previous=s.tool;
+    const loomMotion=previous==="phone"&&trayCamera==="loom"&&s.mode==="cabin"&&tool==="motion";
+    stage.classList.toggle("loomView",loomMotion);
     s.tool=tool;
     if(tool!=="phone")show("trayScreen",false);
     stage.dataset.tool=tool;
@@ -540,6 +545,7 @@ async function main(){
     text("heading",headings[tool]||"");
     $("scroll").scrollTop=0;
     flags();retint();
+    if(loomMotion&&!view.manual)frameConsoleMotion();
     if(tool&&document.activeElement?.matches(":focus-visible"))$("closeTool").focus({preventScroll:true});
     if(!tool&&previous)document.querySelector('[data-tool="'+previous+'"]')?.focus({preventScroll:true});
   }
@@ -1251,6 +1257,43 @@ async function main(){
   const sleeveId="centre-console-selector-sleeve-front-l";
   const hasSelector=layers.cabin.some(r=>r.component_id===sleeveId);
   show("showSelector",hasSelector);
+  const loomPart=id=>id.startsWith("centre-console-loom-");
+  const hasLoom=hasCharger&&layers.cabin.filter(r=>loomPart(r.component_id)).length===12;
+  show("showLoom",hasLoom);
+  const loomMeshes=()=>shown.filter(m=>loomPart(m.name));
+  function frameConsoleMotion(){
+    // Include the raised lid and holder when leaving the cutaway. Sample
+    // their travel for the camera without moving any of the displayed parts.
+    const raised=poseMatrices(src,{...s.channels,armrest:channels.armrest.max,
+      "armrest-slide":0,"cup-insert":channels["cup-insert"].max});
+    const travel=shown.filter(m=>m.userData.record?.motion_track)
+      .map(m=>({geometry:m.geometry,matrix:raised[m.userData.record.motion_track]}));
+    view.frame("keep","ortho",shown.concat(travel));
+  }
+  function frameLoom(which){
+    // Only crop the camera. All branches stay in their installed positions.
+    const parts=loomMeshes();
+    const front=which==="front",rear=which==="rear";
+    const focus=front?parts.filter(m=>m.name.endsWith("-plug")):rear?parts.filter(m=>m.name.endsWith("-tail")):parts;
+    const angle=front?[.24,.34,1]:rear?[.16,.74,1]:[-.08,.42,1];
+    press("loom",which);
+    view.frame(angle,"ortho",focus,which==="all"?.9:.8);
+  }
+  function revealLoom(){
+    if(!stage.classList.contains("loomView")||s.collapsed)return;
+    const scroll=$("scroll"),hardware=$("trayHardware"),active=document.activeElement;
+    if(scroll.contains(active)&&!hardware.contains(active)){
+      (active.closest(".slider")||active).scrollIntoView({block:"nearest"});return;
+    }
+    if(s.tool!=="phone")return;
+    const box=scroll.getBoundingClientRect();
+    if($("loomControls").getBoundingClientRect().bottom>box.bottom||hardware.getBoundingClientRect().top<box.top-1)
+      hardware.scrollIntoView({block:"start"});
+    if(hardware.contains(active))active.scrollIntoView({block:"nearest"});
+  }
+  new ResizeObserver(revealLoom).observe($("scroll"));
+  for(const b of all("[data-loom]"))b.onclick=()=>frameLoom(b.dataset.loom);
+  $("loomOnly").onchange=showContext;
   function selectorMeshes(){
     return shown.filter(m=>{
       const id=m.name;
@@ -1310,21 +1353,30 @@ async function main(){
   $("moduleContext").oninput=updateModule;
   click("isolateModule",()=>{isolatedCharger=!isolatedCharger;updateModule();});
   function trayView(which,play=false){
-    if(!hasCharger&&["usb","charger","selector"].includes(which)||which==="selector"&&!hasSelector)which="phone";
+    if(!hasCharger&&["usb","charger","selector"].includes(which)||
+       which==="selector"&&!hasSelector||which==="loom"&&!hasLoom)which="phone";
     if(trayCamera==="usb"&&which!=="usb")actuator.stop(true);
-    const hardware=which==="usb"||which==="charger"||which==="selector";
+    const hardware=["usb","charger","selector","loom"].includes(which);
     if(hardware)trial?.hide();
     else if(trial&&!trial.stats().shown)trial.show();
     else trial?.leaveSection();
     trayCamera=which;
+    stage.classList.toggle("loomView",which==="loom");
     const hasScreen=shown.some(m=>screenPart(m.name));
     show("trayScreen",hasScreen&&!hardware&&which!=="trayTop");
     $("trayScreen").setAttribute("aria-pressed",String(screenInstalled));
     for(const m of shown)if(screenPart(m.name))m.visible=!hardware&&which!=="trayTop"&&screenInstalled;
     press("tray",which);
+    text("heading",which==="loom"?"Console loom":headings.phone);
     show("lidControls",which==="usb");show("moduleControls",which==="charger");
     show("trayTip",!hardware);show("trayDisclaimer",!hardware);
     show("selectorControls",which==="selector");
+    show("loomControls",which==="loom");
+    if(which==="loom"){
+      showContext();frameLoom("all");
+      revealLoom();
+      return;
+    }
     if(which==="selector"){
       switchSide=false;switchSet="plate";updateSwitch(true);return;
     }
@@ -1352,7 +1404,10 @@ async function main(){
     if(trial)subset.push(...trial.envelope);
     view.frame(which,which==="phone"?"persp":"ortho",subset,which==="left"?.81:.84);
   }
-  for(const button of all("[data-tray]"))button.onclick=()=>trayView(button.dataset.tray,true);
+  for(const button of all("[data-tray]"))button.onclick=()=>{
+    if(stage.dataset.busy!=="false")return phone(button.dataset.tray);
+    trayView(button.dataset.tray,true);
+  };
   click("trayScreen",()=>{
     screenInstalled=!screenInstalled;
     for(const m of shown)if(screenPart(m.name))m.visible=screenInstalled;
@@ -1362,10 +1417,13 @@ async function main(){
   });
   click("trayHazard",()=>keySim.hazards());
   async function phone(which="phone"){
-    actuator.stop();returnToVehicle();
-    s.mode="cabin";$("cabinGroup").value="Centre console";
+    // Going via Vehicle from an underside view would queue a second load.
+    actuator.stop();resetVisibility();clearPoints();clearClip();resetSpreads();
+    s.mode="cabin";s.compare=false;$("cabinGroup").value="Centre console";
     trayCamera="phone";views();drawer("phone");
-    await sync();
+    press("tray","");
+    const load=sync(),request=epoch;
+    if(await load===false||request!==epoch)return;
     if(s.mode!=="cabin"||s.tool!=="phone"||$("cabinGroup").value!=="Centre console")return;
     trayView(which,true);
   }
@@ -1560,7 +1618,7 @@ async function main(){
       return sync().then(()=>{if(opening.active())opening.frame();});
     }
     if(location.hash==="#motion"){mode("car");return drawer("motion");}
-    if(["#phone","#charger","#usb","#selector"].includes(location.hash))return phone(location.hash.slice(1));
+    if(["#phone","#charger","#usb","#selector","#loom"].includes(location.hash))return phone(location.hash.slice(1));
     if(leaf.available&&["#trim","#window","#switches"].includes(location.hash)){
       return leaf.show(location.hash==="#trim"?"card":location.hash==="#switches"?"controls":"lift","front-door-l");
     }

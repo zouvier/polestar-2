@@ -1,4 +1,5 @@
 #include "console.hpp"
+#include "console_loom.hpp"
 #include "p2/assembly.hpp"
 #include "p2/surface.hpp"
 #include <stdexcept>
@@ -989,6 +990,7 @@ void add(Model& m){
     m.append(floor);
     for(auto& p:housing.parts)p.solid=p.solid.Translate(caseOffset);
     m.append(housing);
+    loom::append(m);
 }
 Json writePhone(const fs::path& dir,const PhoneBlock& q){
     if(!std::isfinite(q.length)||!std::isfinite(q.width)||!std::isfinite(q.thickness)||

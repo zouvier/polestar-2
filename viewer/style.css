@@ -743,6 +743,23 @@ button,input,select{-webkit-tap-highlight-color:transparent}
 #trayHardware p{font-size:12px}
 #lidControls [aria-pressed=true],#isolateModule[aria-pressed=true]{background:#e9eeee;color:#172727;border-color:#7b8e8c}
 #trayHardware #moduleContext{width:100%}
+#loomControls .check{flex:none}
+/* Keep the camera controls and pose reset off the wiring on small screens. */
+@media(max-width:700px),(max-height:610px){
+  #studio.open:not(.collapsed) #stage.loomView{margin-bottom:38px}
+  #studio #stage.loomView #orbit{bottom:-35px}
+  #studio #stage.loomView #flags{top:auto;bottom:-33px;left:9px;width:auto;transform:none}
+  #trayHardware #loomControls{padding-block:4px;margin-block:4px}
+  #loomControls .split{margin-bottom:3px}
+}
+@media(max-width:700px) and (orientation:portrait) and (min-height:451px),(max-width:580px) and (min-height:451px){
+  #studio.open:not(.collapsed) #stage.loomView{margin-bottom:0}
+  #stage.loomView~#drawer{height:calc(var(--sheet) - 38px)}
+}
+@media(max-width:580px) and (max-height:450px){
+  #stage.loomView~#drawer #scroll{padding-inline:10px}
+  #stage.loomView~#drawer #trayHardware .row button{padding-inline:2px}
+}
 
 #surveyPins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 #surveyPins .in,#pointDetails[data-color=in]{--dot:#1262a0}

@@ -1,5 +1,42 @@
 [
   {
+    "page": 15,
+    "title": "12 V battery monitoring and front inverter",
+    "parts": [
+      "drivetrain-front-drive-electronics-case"
+    ],
+    "devices": [
+      {
+        "id": "4/378",
+        "label": "Front axle inverter",
+        "relationship": "group",
+        "parts": [
+          "drivetrain-front-drive-electronics-case"
+        ]
+      },
+      {
+        "id": "1/1",
+        "label": "12 V battery",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/221",
+        "label": "Battery monitoring sensor",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "4/56",
+        "label": "Central electronics (CEM)",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "The BEV AWD branch shows the front inverter. Its case represents the assembly. The battery, monitor and CEM have no model links. The RWD converter is excluded.",
+    "printed": "14/146"
+  },
+  {
     "page": 17,
     "title": "Brake CAN and axle inverters",
     "parts": [
@@ -349,10 +386,13 @@
       "cowl-hardware-wiper-controller-cover",
       "centre-console-charging-module-enclosure",
       "centre-console-charging-mat",
+      "centre-console-loom-charger-plug",
+      "centre-console-loom-charger-lead",
       "rear-bumper-kick-sensor-controller",
       "centre-console-audio-switch-housing",
       "centre-console-seat-heater-key-l",
-      "centre-console-seat-heater-key-r"
+      "centre-console-seat-heater-key-r",
+      "centre-console-loom-rear-switch-tail"
     ],
     "devices": [
       {
@@ -397,7 +437,9 @@
         "relationship": "group",
         "parts": [
           "centre-console-charging-module-enclosure",
-          "centre-console-charging-mat"
+          "centre-console-charging-mat",
+          "centre-console-loom-charger-plug",
+          "centre-console-loom-charger-lead"
         ]
       },
       {
@@ -422,7 +464,8 @@
         "relationship": "group",
         "parts": [
           "centre-console-seat-heater-key-l",
-          "centre-console-seat-heater-key-r"
+          "centre-console-seat-heater-key-r",
+          "centre-console-loom-rear-switch-tail"
         ]
       },
       {
@@ -438,7 +481,7 @@
         "parts": []
       }
     ],
-    "note": "Separate branches include the V331 lamps and optional wireless charging, rear heat and hands-free opening.",
+    "note": "V331 lamps and optional hands-free opening, wireless charging (INCHARGE) and rear heat (RSHEAT). The estimated charger plug and lead are separate from the rear tail, which stops short of the switch panel.",
     "printed": "38/146"
   },
   {
@@ -446,7 +489,9 @@
     "title": "Gear selector on body LIN",
     "parts": [
       "centre-console-selector-housing",
-      "centre-console-hollow-gear-selector"
+      "centre-console-hollow-gear-selector",
+      "centre-console-loom-selector-plug",
+      "centre-console-loom-selector-lead"
     ],
     "devices": [
       {
@@ -455,7 +500,9 @@
         "relationship": "group",
         "parts": [
           "centre-console-selector-housing",
-          "centre-console-hollow-gear-selector"
+          "centre-console-hollow-gear-selector",
+          "centre-console-loom-selector-plug",
+          "centre-console-loom-selector-lead"
         ]
       },
       {
@@ -465,7 +512,7 @@
         "parts": []
       }
     ],
-    "note": "Use the V331 tunnel branch. Climate devices on other branches are outside this selection.",
+    "note": "The plug and lead illustrate the V331 selector group. Their route is estimated. Climate devices on other branches are outside this selection.",
     "printed": "37/146"
   },
   {
@@ -892,13 +939,42 @@
     "printed": "72/146"
   },
   {
+    "page": 80,
+    "title": "Accelerator pedal sensor and drive control",
+    "parts": [
+      "cockpit-accelerator",
+      "cockpit-accelerator-arm"
+    ],
+    "devices": [
+      {
+        "id": "7/51",
+        "label": "Accelerator pedal sensor",
+        "relationship": "group",
+        "parts": [
+          "cockpit-accelerator",
+          "cockpit-accelerator-arm"
+        ]
+      },
+      {
+        "id": "4/46",
+        "label": "Control module labeled ECM",
+        "relationship": "context",
+        "parts": []
+      }
+    ],
+    "note": "The LHD and RHD branches share a sensor ID. The pedal and arm locate the LHD BEV assembly. The sensor and controller have no separate geometry.",
+    "printed": "79/146"
+  },
+  {
     "page": 87,
     "title": "Electric cooling fans",
     "parts": [
       "cooling-cooling-fan-l",
       "cooling-cooling-fan-r",
       "cooling-fan-controller-l",
-      "cooling-fan-controller-r"
+      "cooling-fan-controller-r",
+      "cooling-fan-connector-l",
+      "cooling-fan-connector-r"
     ],
     "devices": [
       {
@@ -909,11 +985,13 @@
           "cooling-cooling-fan-l",
           "cooling-cooling-fan-r",
           "cooling-fan-controller-l",
-          "cooling-fan-controller-r"
+          "cooling-fan-controller-r",
+          "cooling-fan-connector-l",
+          "cooling-fan-connector-r"
         ]
       }
     ],
-    "note": "One BEV controller reference covers the fan pair. The model splits the hardware into left and right pieces.",
+    "note": "One BEV controller reference covers the fan pair. The model splits the fans, controllers and connector bodies by side. The links identify the group only.",
     "printed": "86/146"
   },
   {
@@ -921,7 +999,10 @@
     "title": "Electronic gear selector",
     "parts": [
       "centre-console-selector-housing",
-      "centre-console-hollow-gear-selector"
+      "centre-console-hollow-gear-selector",
+      "centre-console-selector-socket",
+      "centre-console-loom-selector-plug",
+      "centre-console-loom-selector-lead"
     ],
     "devices": [
       {
@@ -930,11 +1011,20 @@
         "relationship": "group",
         "parts": [
           "centre-console-selector-housing",
-          "centre-console-hollow-gear-selector"
+          "centre-console-hollow-gear-selector",
+          "centre-console-selector-socket",
+          "centre-console-loom-selector-plug",
+          "centre-console-loom-selector-lead"
         ]
+      },
+      {
+        "id": "94/411",
+        "label": "Body to center tunnel harness (V331)",
+        "relationship": "context",
+        "parts": []
       }
     ],
-    "note": "Only the lower V331 and BEV selector circuit is used. The transmission controller above is excluded.",
+    "note": "Use the lower V331 and BEV selector branch. The plug and lead are estimates. The body connection is unlocated. The upper transmission controller is excluded.",
     "printed": "88/146"
   },
   {
@@ -943,7 +1033,9 @@
     "parts": [
       "cockpit-driver-display",
       "centre-console-hazard-key",
-      "centre-console-audio-switch-housing"
+      "centre-console-audio-switch-housing",
+      "centre-console-loom-switch-plug",
+      "centre-console-loom-switch-lead"
     ],
     "devices": [
       {
@@ -960,11 +1052,13 @@
         "relationship": "group",
         "parts": [
           "centre-console-hazard-key",
-          "centre-console-audio-switch-housing"
+          "centre-console-audio-switch-housing",
+          "centre-console-loom-switch-plug",
+          "centre-console-loom-switch-lead"
         ]
       }
     ],
-    "note": "Use the V331 hazard branch. The hazard key is part of a switch module. The driver display is separate.",
+    "note": "The hazard key belongs to the V331 console switch module. The estimated plug and lead illustrate that group only. The driver display is separate.",
     "printed": "93/146"
   },
   {
@@ -1331,7 +1425,10 @@
     "parts": [
       "bulkhead-fittings-blower-motor-cover",
       "bulkhead-fittings-blower-wheel",
-      "centre-console-audio-switch-housing"
+      "centre-console-audio-switch-housing",
+      "centre-console-audio-switch-socket",
+      "centre-console-loom-switch-plug",
+      "centre-console-loom-switch-lead"
     ],
     "devices": [
       {
@@ -1354,11 +1451,26 @@
         "label": "Center console switch module",
         "relationship": "group",
         "parts": [
-          "centre-console-audio-switch-housing"
+          "centre-console-audio-switch-housing",
+          "centre-console-audio-switch-socket",
+          "centre-console-loom-switch-plug",
+          "centre-console-loom-switch-lead"
         ]
+      },
+      {
+        "id": "94/411",
+        "label": "Body to center tunnel harness (V331)",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "94/406",
+        "label": "Instrument panel to center tunnel harness (V331)",
+        "relationship": "context",
+        "parts": []
       }
     ],
-    "note": "Use the LHD BEV and V331 examples. The blower and console pieces stand for assemblies. Heat pump options vary.",
+    "note": "LHD BEV blower and V331 center switch groups. The switch plug and lead are estimates. Neither tunnel connection has a known location. Heat pump options vary.",
     "printed": "101/146"
   },
   {
@@ -1447,7 +1559,9 @@
     "title": "Rear seat heating controls",
     "parts": [
       "centre-console-seat-heater-key-l",
-      "centre-console-seat-heater-key-r"
+      "centre-console-seat-heater-key-r",
+      "centre-console-seat-heater-surround",
+      "centre-console-loom-rear-switch-tail"
     ],
     "devices": [
       {
@@ -1456,7 +1570,9 @@
         "relationship": "group",
         "parts": [
           "centre-console-seat-heater-key-l",
-          "centre-console-seat-heater-key-r"
+          "centre-console-seat-heater-key-r",
+          "centre-console-seat-heater-surround",
+          "centre-console-loom-rear-switch-tail"
         ]
       },
       {
@@ -1476,9 +1592,15 @@
         "label": "Right rear cushion heater",
         "relationship": "context",
         "parts": []
+      },
+      {
+        "id": "94/406",
+        "label": "Instrument panel to center tunnel harness (V331)",
+        "relationship": "context",
+        "parts": []
       }
     ],
-    "note": "Optional rear heat. Both keys belong to one console group. No heater pads or powered head restraints are selected.",
+    "note": "Optional RSHEAT switch panel. The rear tail stops short of the surround. No mating socket is modeled. The tunnel connection, heater controller, pads and powered head restraints have no model links.",
     "printed": "104/146"
   },
   {
@@ -1911,9 +2033,13 @@
     "parts": [
       "centre-console-charging-module-enclosure",
       "centre-console-charging-mat",
+      "centre-console-charging-module-header",
+      "centre-console-loom-charger-plug",
+      "centre-console-loom-charger-lead",
       "centre-console-rear-port-module",
       "centre-console-rear-usb-lower",
-      "centre-console-rear-usb-upper"
+      "centre-console-rear-usb-upper",
+      "centre-console-loom-rear-usb-tail"
     ],
     "devices": [
       {
@@ -1922,7 +2048,10 @@
         "relationship": "group",
         "parts": [
           "centre-console-charging-module-enclosure",
-          "centre-console-charging-mat"
+          "centre-console-charging-mat",
+          "centre-console-charging-module-header",
+          "centre-console-loom-charger-plug",
+          "centre-console-loom-charger-lead"
         ]
       },
       {
@@ -1932,11 +2061,24 @@
         "parts": [
           "centre-console-rear-port-module",
           "centre-console-rear-usb-lower",
-          "centre-console-rear-usb-upper"
+          "centre-console-rear-usb-upper",
+          "centre-console-loom-rear-usb-tail"
         ]
+      },
+      {
+        "id": "94/411",
+        "label": "Body to center tunnel harness (V331)",
+        "relationship": "context",
+        "parts": []
+      },
+      {
+        "id": "94/406",
+        "label": "Instrument panel to center tunnel harness (V331)",
+        "relationship": "context",
+        "parts": []
       }
     ],
-    "note": "Use the V331 tunnel branches. Wireless charging is optional. The luggage outlet has no selected model part.",
+    "note": "V331 rear USB and optional wireless charging (INCHARGE). The charger plug and lead are estimates. The rear tail stops short of the USB case. No rear harness socket is modeled. Both tunnel connections are unlocated. The luggage outlet has no model link.",
     "printed": "116/146"
   },
   {
@@ -2134,9 +2276,11 @@
       "headlights-headlamp-cover-l",
       "headlights-lower-lamp-housing-l",
       "headlights-daytime-light-guide-l",
+      "headlights-lamp-harness-socket-l",
       "headlights-headlamp-cover-r",
       "headlights-lower-lamp-housing-r",
-      "headlights-daytime-light-guide-r"
+      "headlights-daytime-light-guide-r",
+      "headlights-lamp-harness-socket-r"
     ],
     "devices": [
       {
@@ -2146,7 +2290,8 @@
         "parts": [
           "headlights-headlamp-cover-l",
           "headlights-lower-lamp-housing-l",
-          "headlights-daytime-light-guide-l"
+          "headlights-daytime-light-guide-l",
+          "headlights-lamp-harness-socket-l"
         ]
       },
       {
@@ -2156,7 +2301,8 @@
         "parts": [
           "headlights-headlamp-cover-r",
           "headlights-lower-lamp-housing-r",
-          "headlights-daytime-light-guide-r"
+          "headlights-daytime-light-guide-r",
+          "headlights-lamp-harness-socket-r"
         ]
       },
       {
@@ -2166,7 +2312,7 @@
         "parts": []
       }
     ],
-    "note": "Use the upper BEV branch. Covers and guides illustrate complete lamps. Internal LED options are unspecified.",
+    "note": "The upper BEV branch shows both headlamps. Covers, guides and sockets illustrate the lamp groups. LED options and connector fit remain unverified.",
     "printed": "126/146"
   },
   {
@@ -2186,7 +2332,9 @@
       "tail-lamps-liftback-high-stop-lens",
       "tail-lamps-liftback-high-stop-light-guide",
       "rear-bumper-plate-light-cassette",
-      "rear-bumper-plate-light-lens"
+      "rear-bumper-plate-light-lens",
+      "cockpit-brake",
+      "cockpit-brake-arm"
     ],
     "devices": [
       {
@@ -2251,17 +2399,29 @@
           "rear-bumper-plate-light-cassette",
           "rear-bumper-plate-light-lens"
         ]
+      },
+      {
+        "id": "7/124",
+        "label": "Brake pedal sensor",
+        "relationship": "group",
+        "parts": [
+          "cockpit-brake",
+          "cockpit-brake-arm"
+        ]
       }
     ],
-    "note": "Use the V331 body, liftgate and bumper branches. The V317 lid lamps and rear fog alternatives are excluded.",
+    "note": "V331 body, liftgate and bumper branches. The pedal and arm locate the LHD brake pedal group. The sensor is unmodeled. V317 lid lamps and rear fog alternatives are excluded.",
     "printed": "128/146"
   },
   {
     "page": 131,
-    "title": "Windshield wiper drive",
+    "title": "Windshield wiper and heated washer nozzles",
     "parts": [
       "cowl-hardware-wiper-motor-can",
-      "cowl-hardware-wiper-controller-cover"
+      "cowl-hardware-wiper-controller-cover",
+      "cowl-hardware-wiper-motor-receptacle",
+      "cowl-hardware-wiper-washer-jet-l",
+      "cowl-hardware-wiper-washer-jet-r"
     ],
     "devices": [
       {
@@ -2270,11 +2430,28 @@
         "relationship": "group",
         "parts": [
           "cowl-hardware-wiper-motor-can",
-          "cowl-hardware-wiper-controller-cover"
+          "cowl-hardware-wiper-controller-cover",
+          "cowl-hardware-wiper-motor-receptacle"
+        ]
+      },
+      {
+        "id": "9/43",
+        "label": "Optional heated washer nozzle, left",
+        "relationship": "component",
+        "parts": [
+          "cowl-hardware-wiper-washer-jet-l"
+        ]
+      },
+      {
+        "id": "9/44",
+        "label": "Optional heated washer nozzle, right",
+        "relationship": "component",
+        "parts": [
+          "cowl-hardware-wiper-washer-jet-r"
         ]
       }
     ],
-    "note": "Use the BEV wiper module. The separate V316 rear wiper is excluded.",
+    "note": "BEV front wiper drive and optional WETARM_H jets. The receptacle belongs to the drive group. The V316 rear wiper is excluded.",
     "printed": "129/146"
   },
   {
@@ -2393,7 +2570,9 @@
       "door-trim-rear-door-pocket-light-l",
       "door-trim-front-door-memory-m-l",
       "door-trim-front-door-memory-1-l",
-      "door-trim-front-door-memory-2-l"
+      "door-trim-front-door-memory-2-l",
+      "door-trim-rear-door-lock-key-l",
+      "door-trim-rear-door-window-switch-1-l"
     ],
     "devices": [
       {
@@ -2431,6 +2610,22 @@
         ]
       },
       {
+        "id": "3/315",
+        "label": "Left rear lock switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-lock-key-l"
+        ]
+      },
+      {
+        "id": "3/85",
+        "label": "Left rear window switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-window-switch-1-l"
+        ]
+      },
+      {
         "id": "4/213",
         "label": "Left front door module",
         "relationship": "context",
@@ -2443,7 +2638,7 @@
         "parts": []
       }
     ],
-    "note": "V331 ILLMID examples. Ground and pocket lamps depend on trim. The driver memory bank requires power seat equipment.",
+    "note": "V331 ILLMID examples. Ground and pocket lamps depend on trim. The driver memory bank requires power seat equipment. Rear lock and window switches also appear here for illumination.",
     "printed": "134/146"
   },
   {
@@ -2453,7 +2648,9 @@
       "door-trim-front-door-ground-light-r",
       "door-trim-front-door-pocket-light-r",
       "door-trim-rear-door-pocket-light-r",
-      "door-trim-front-door-window-switch-1-r"
+      "door-trim-front-door-window-switch-1-r",
+      "door-trim-rear-door-lock-key-r",
+      "door-trim-rear-door-window-switch-1-r"
     ],
     "devices": [
       {
@@ -2489,6 +2686,22 @@
         ]
       },
       {
+        "id": "3/316",
+        "label": "Right rear lock switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-lock-key-r"
+        ]
+      },
+      {
+        "id": "3/86",
+        "label": "Right rear window switch",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-window-switch-1-r"
+        ]
+      },
+      {
         "id": "4/214",
         "label": "Right front door module",
         "relationship": "context",
@@ -2501,7 +2714,7 @@
         "parts": []
       }
     ],
-    "note": "V331 ILLMID examples. Ground and pocket lamps depend on trim. The LHD passenger window switch is separate.",
+    "note": "V331 ILLMID examples. Ground and pocket lamps depend on trim. The LHD passenger window switch is separate. Rear lock and window switches also appear here for illumination.",
     "printed": "135/146"
   },
   {
@@ -2511,6 +2724,8 @@
       "closure-trim-liftback-close-switch",
       "closure-trim-liftback-lock-switch",
       "centre-console-audio-switch-housing",
+      "centre-console-loom-switch-plug",
+      "centre-console-loom-switch-lead",
       "overhead-rearview-back"
     ],
     "devices": [
@@ -2528,7 +2743,9 @@
         "label": "Center console switch module",
         "relationship": "group",
         "parts": [
-          "centre-console-audio-switch-housing"
+          "centre-console-audio-switch-housing",
+          "centre-console-loom-switch-plug",
+          "centre-console-loom-switch-lead"
         ]
       },
       {
@@ -2540,7 +2757,7 @@
         ]
       }
     ],
-    "note": "Use V331 equipment branches. The two liftgate keys share one switch group. Mirror electronics are optional.",
+    "note": "V331 switch lighting. The estimated plug and lead belong to the center switch group. The two liftgate keys share a separate group. Mirror electronics are optional.",
     "printed": "136/146"
   },
   {

@@ -355,7 +355,9 @@ async function main(){
     press("camera",view.projection);press("view",view.view);
     if(view.underneath&&installed()&&!full()){
       $("full").checked=s.deep=true;
-      queueMicrotask(()=>sync());
+      // A pick that also changes mode starts its own load in this turn.
+      const request=epoch;
+      queueMicrotask(()=>{if(epoch===request)sync();});
     }
   }
   function frame(kind){
@@ -411,16 +413,30 @@ async function main(){
   }
   function restoreDetailControls(row){
     if(!displayed)return;
-    const {deep,mode,wheel,selected,isolated,hidden}=displayed;
+    const {deep,mode,compare,cut,wheel,selected,isolated,hidden}=displayed;
     $("full").checked=s.deep=deep;
     show("quickView",showingPreview);
     show("resolution",showingPreview&&!!selected);
-    if(mode!==s.mode)return;
+    // An out-of-scope pick may already have switched the controls to
+    // Vehicle. Restore the scope of the scene that actually committed,
+    // without starting another load or changing the user's current tool.
+    const changed=mode!==s.mode;
+    if(changed&&!s.selected)return;
+    if(s.selected){
+      s.mode=mode;s.compare=compare;
+      if(s.cut!==cut){s.cut=cut;packUI();}
+    }
     s.selected=selected;s.isolated=isolated;s.hidden=new Set(hidden);
     const sameWheel=wheel===s.wheel;
     if(!sameWheel){s.wheel=wheel;setupCatalogue();wheelInfo();}
+    if(changed){
+      const active=document.activeElement?.dataset.view;
+      views();
+      if(active)($("views").querySelector('[data-view="'+active+'"]')||$("views").firstChild).focus({preventScroll:true});
+    }
+    if(!current())browser.drawings.clearSelection();
     if(s.tool==="parts")catalogue(sameWheel?row:null);
-    flags();
+    flags();retint();
   }
   async function sync(focus=null,row,unit){
     clearInspection();trial?.hide();
@@ -487,7 +503,7 @@ async function main(){
       view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent);
       // Keep the controls tied to the last scene that actually made it to
       // the screen, even if several newer requests supersede one another.
-      displayed={deep:s.deep,mode:s.mode,wheel:s.wheel,selected:s.selected,
+      displayed={deep:s.deep,mode:s.mode,compare:s.compare,cut:s.cut,wheel:s.wheel,selected:s.selected,
         isolated:s.isolated,hidden:new Set(s.hidden)};
       opening?.attach();
       if(!s.compare)view.marker(null);
@@ -675,7 +691,8 @@ async function main(){
   function catalogue(retryRow){
     // The original results are still mounted behind the detail. Only the
     // failed pick may resume them, and only if the reader hasn't moved on.
-    const retry=retryRow?.isConnected&&!$("partList").hidden&&
+    const retry=retryRow?.isConnected&&
+      (browser.wiring.active()?browser.wiring.failedPick(retryRow):browser.drawings.active()||!$("partList").hidden)&&
       document.activeElement===$("back")&&!$("scroll").scrollTop;
     show("listBox",!current());show("detail",!!current());
     if(current())detail(current());
@@ -687,7 +704,7 @@ async function main(){
   function select(r,fromList=false,row){
     if(!r)return;
     if(s.collapsed)collapse(false);
-    if(s.mode==="battery"&&isPack(r)&&!packVisible(r,s.cut))s.cut=cutFor(r);
+    if(s.mode==="battery"&&isPack(r)&&!packVisible(r,s.cut)){s.cut=cutFor(r);packUI();}
     if(!fromList){scrollList=0;fromExample=false;browser.drawings.clearSelection();}
     const sameScope=baseScope(r);
     if(!sameScope){s.mode="car";s.compare=false;views();}

@@ -54,7 +54,7 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     b.onclick=()=>{
       if(!results.contains(b))return;
       selection={button:b,id,table,pos,value,status,offset:offset(b)};
-      select(r);
+      select(r,false,b);
     };
     return b;
   }

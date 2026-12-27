@@ -258,7 +258,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
     for(const id of new Set(idsToShow)){
       const r=ids.get(id),b=node("button",displayName(r.component));
       b.dataset.example=id;b.dataset.origin=origin;
-      b.append(icon("next"));b.onclick=()=>select(r,origin||true);
+      b.append(icon("next"));b.onclick=()=>select(r,origin||true,b);
       panel.append(b);
     }
   }

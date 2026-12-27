@@ -208,6 +208,13 @@ try{
     await click("#partsTop");
     await find("32324575",[]);
     assert.equal(await el("#results summary code").innerText(),"32324575");
+    await find("TCAM 32364072",[]);
+    assert.equal(await el("#results summary code").innerText(),"32364072");
+    await find("windshield 3168 8222",[pane]);
+    await find("3213 4984 left",caps.filter(id=>id.endsWith("-l")));
+    await find("9C93921",[]);
+    await find("31681837 right",[]);
+    await find("front knuckle right",["suspension-front-upright-r"]);
     assert.equal(await numbers.getAttribute("aria-pressed"),"true");
     await el("#search").fill("");await filters("possible");
     assert.deepEqual(await ids(),expected.possible.map(r=>r.component_id).sort());
@@ -322,6 +329,7 @@ try{
     }
     const screws=parts.filter(p=>p.component_id.includes("upright-register-")).map(p=>p.component_id).sort();
     assert.equal(screws.length,16);
+    await find("30746608 right",screws.filter(id=>id.endsWith("-r")));
     await find("3074 6608",screws);
     const screw=screws.at(-1);
     await click('[data-id="'+screw+'"]');
@@ -331,6 +339,12 @@ try{
     assert((await download("#export")).equals(fs.readFileSync(path.join(root,parts.find(p=>p.component_id===screw).stl))));
     await shot("bearing");await click("#inContext");await click("#back");
     await reset();await click("[data-browse=numbered]");
+    await find("32246372 left",["suspension-rear-lower-spring-arm-l"]);
+    assert.match(await el("#results .refLabel").innerText(),/32246372/);
+    await click("#results [data-id]");
+    assert.equal(await el("#partReferences .numberLine code").innerText(),"32246372");
+    assert.match(await el("#partReferences .numberLine button").getAttribute("aria-label"),/32246372/);
+    await click("#back");
     await find("3074 6608",screws);
     await click('#results [data-id="'+screws[0]+'"]');
     assert.match(await el("#partReferences .numberLine").innerText(),/Possible match/);

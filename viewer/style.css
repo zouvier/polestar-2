@@ -138,7 +138,7 @@ input#at{max-width:85px}
 #drawer .partTabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #192c3826;color:#15212a}
 #browseParts>.partTabs{grid-template-columns:.84fr 1.27fr .87fr 1.36fr}
 #drawer #browseParts>.partTabs button{font-size:12px;letter-spacing:-.15px}
-@container (max-width:304px){
+@container (max-width:256px){
   #browseParts>.partTabs{grid-template-columns:1fr 1fr}
 }
 #areaTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 11px}
@@ -399,6 +399,26 @@ th{font-weight:500}
   #tracks{column-gap:10px}
   .slider span{font-size:11px}
   .paperbar h2{font-size:15px}
+}
+@media(max-width:580px) and (max-height:670px){
+  #scroll:has(#partsPanel:not([hidden])){--padY:6px}
+  #findParts{padding-bottom:5px}
+  #drawer #browseParts>.partTabs button{white-space:normal;line-height:1.15;padding:4px 2px}
+  #listCount{padding:5px 0}
+  .listSummary:has(#jumpRefs[hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #partsPanel #possibleNote{padding:4px 7px;margin-bottom:3px}
+  #possibleNote span{display:none}
+  #partName{font-size:17px}
+  #partReferences{margin:6px 0;padding:7px 9px}
+  #partReferences .matchNote{margin-top:6px}
+}
+/* Keep a result in view below the search box on short, narrow phones. */
+@media(max-width:359px) and (max-height:620px) and (orientation:portrait){
+  #studio.open:has(#partsPanel:not([hidden])){--bottom:80px}
+  #studio.open:has(#partsPanel:not([hidden])) #tools button{min-height:29px}
+  #studio.open:has(#partsPanel:not([hidden])) #tools button svg{display:none}
+  #drawer #jumpRefs{min-height:27px}
+  #results button.result{min-height:52px;padding-block:6px}
 }
 @media(max-height:450px){
   :root{--top:51px;--bottom:62px;--panel:min(300px,43vw)}

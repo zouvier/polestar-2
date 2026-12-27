@@ -381,7 +381,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const box=$("partReferences"),group=numbers.byId.get(id);
     const ref=group&&numbers.search(search.value).matchingReference(group);
     // Put an uncertain identification before the 3D controls, even on a phone.
-    const anchor=ref?.status==="possible"?$("partAssembly"):$("resolution");
+    const anchor=ref?.status==="possible"?$("partName"):$("resolution");
     if(box.previousElementSibling!==anchor)anchor.after(box);
     if(!ref)return evidence(box,null,node);
     const line=node("div",undefined,"numberLine");

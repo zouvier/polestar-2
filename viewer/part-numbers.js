@@ -35,6 +35,7 @@ function rank(name,phrase,words){
 
 export function indexPart(r,material){
   const sides=[r.component,r.assembly].map(n=>n.endsWith(" R")?"right":n.endsWith(" L")?"left":"");
+  r.searchSide=sides[0]||sides[1];
   r.searchName=withSide(r.component);
   r.searchAssembly=withSide(r.assembly);
   const aliases=[];
@@ -111,37 +112,53 @@ export function references(wheel){
       byNumber.get(key).add(group);
     }
   }
+  // Search printed identifiers separately from descriptive text. Prefer the
+  // longest complete code, then a prefix. Keep the other words as filters.
+  const prefixes=new Set();
+  let longest=0;
+  for(const key of byNumber.keys()){
+    longest=Math.max(longest,key.length);
+    for(let n=4;n<key.length;n++)if(/\d/.test(key.slice(0,n)))prefixes.add(key.slice(0,n));
+  }
+  function splitCode(tokens){
+    const pieces=tokens.map(normalize);
+    let number="",start=0,end=0,score=0;
+    for(let i=0;i<pieces.length;i++){
+      let key="";
+      for(let j=i;j<pieces.length;j++){
+        key+=pieces[j];
+        if(key.length>longest)break;
+        // A complete number outranks even the longest prefix.
+        const weight=byNumber.has(key)?longest+key.length:prefixes.has(key)?key.length:0;
+        if(weight>score){number=key;start=i;end=j+1;score=weight;}
+      }
+    }
+    return {number,words:[...tokens.slice(0,start),...tokens.slice(end)]};
+  }
   function search(query){
-    const phrase=canonical(query),words=phrase.split(" ");
-    const side=words.find(w=>w==="left"||w==="right");
-    const penalty=name=>side&&name.endsWith(side==="right"?" left":" right")?10:0;
-    const number=normalize(query),exact=byNumber.get(number);
-    const prefix=!exact&&number.length>=4&&/\d/.test(number);
-    const digits=/^\d{4,}$/.test(number);
-    const matches=(group,text)=>{
-      if(exact)return exact.has(group);
-      const evidence=evidenceText.get(group);
-      if(prefix&&group?.references.some(r=>keys(r).some(key=>key.startsWith(number))))return true;
-      // Don't turn a missing leading zero or an unrelated number in a citation
-      // into a match. Printed identifiers and their prefixes take precedence.
-      if(digits)return false;
+    const {number,words}=splitCode(canonical(query).split(" ")),phrase=words.join(" ");
+    const exact=byNumber.get(number);
+    const hasCode=ref=>keys(ref).some(key=>exact?key===number:key.startsWith(number));
+    const matches=(group,text,side)=>{
+      if(number&&!(exact?exact.has(group):group?.references.some(hasCode)))return false;
       if(words.includes("a")&&words.includes("pillar")&&!text.includes("a pillar"))return false;
-      return words.every(w=>text.includes(w)||(/^\d+$/.test(w)?
-        evidence?.split(" ").includes(w):evidence?.includes(w)));
+      const evidence=evidenceText.get(group);
+      return words.every(w=>{
+        // A shared listing may mention both hands. "Upright" is not a side.
+        if(w==="left"||w==="right")return side?side===w:text.split(" ").includes(w);
+        // A partial number in a citation must not match a different code.
+        return text.includes(w)||(!/\d/.test(w)&&evidence?.includes(w));
+      });
     };
     return {
-      accepts:r=>matches(byId.get(r.component_id),r.index),
+      accepts:r=>matches(byId.get(r.component_id),r.index,r.searchSide),
       rank:r=>{
         let score=rank(r.searchName,phrase,words);
         for(const alias of r.searchAliases||[])score=Math.min(score,rank(alias,phrase,words));
-        return score+penalty(r.searchName);
+        return score;
       },
-      assemblyRank:g=>{
-        const name=g.items[0].searchAssembly;
-        return rank(name,phrase,words)+penalty(name);
-      },
-      matchingReference:group=>group.references.find(r=>keys(r).includes(number))||
-        group.references.find(r=>prefix&&keys(r).some(key=>key.startsWith(number)))||group.references[0],
+      assemblyRank:g=>rank(g.items[0].searchAssembly,phrase,words),
+      matchingReference:group=>(number&&group.references.find(hasCode))||group.references[0],
       kits:catalogue.kits.filter(g=>matches(g,canonical(g.name))),
       standalone:catalogue.standalone.filter(g=>matches(g,canonical(g.name)))
     };

@@ -91,3 +91,43 @@ test("retain leading zeroes and keep donor markings separate from order numbers"
   assert(rows.some(stock.search("03137370000").accepts));
   assert(!rows.some(stock.search("3137370000").accepts));
 });
+
+function indexed(component_id,component,assembly){
+  const r={component_id,component,assembly};
+  indexPart(r,"");
+  return r;
+}
+
+test("side words filter the part itself, not an upright or a reference title",()=>{
+  for(const [letter,side,other] of [["L","left","right"],["R","right","left"]]){
+    const hand=letter.toLowerCase(),assembly="Front suspension "+letter;
+    const joint=indexed("suspension-front-upright-"+hand,"Front Upright "+letter,assembly);
+    const screw=indexed("suspension-front-upright-register-high-aft-"+hand,"Front Upright register high aft "+letter,assembly);
+    assert(stock.search("front knuckle "+side).accepts(joint));
+    assert(!stock.search("front knuckle "+other).accepts(joint));
+    assert(stock.search("3074 6608 "+side).accepts(screw));
+    assert(!stock.search("30746608 "+other).accepts(screw));
+    assert(!stock.search("31681837 right").accepts(joint));
+  }
+});
+
+test("codes stay attached to their own result when words or separators are added",()=>{
+  const arm=indexed("suspension-rear-lower-spring-arm-l","Rear Lower spring arm L","Rear suspension L");
+  const glass=indexed("greenhouse-windscreen","Windscreen","Glazing");
+  for(const q of ["32246372 left","left 3224 6372","spring 3224-6372 arm","left 3224637"]){
+    const match=stock.search(q);
+    assert(match.accepts(arm),q);
+    assert.equal(match.matchingReference(stock.byId.get(arm.component_id)).number,"32246372");
+  }
+  assert(stock.search("windshield 3168 8222").accepts(glass));
+  assert(!stock.search("windshield 3168 8223").accepts(glass));
+  assert(!stock.search("arm 3168 8222").accepts(glass));
+  const q=stock.search("TCAM 32364072");
+  assert.equal(q.standalone.length,1);
+  assert.equal(q.matchingReference(q.standalone[0]).number,"32364072");
+  const disc=indexed("brakes-rear-replacement-disc-l","Rear replacement disc L","Rear brake L");
+  for(const code of ["9C93921","rear 9.C939.21","3137370000"])assert(!stock.search(code).accepts(disc),code);
+  const discMatch=stock.search("rear 09.C939.21 left");
+  assert(discMatch.accepts(disc));
+  assert.equal(discMatch.matchingReference(stock.byId.get(disc.component_id)).number,"09.C939.21");
+});

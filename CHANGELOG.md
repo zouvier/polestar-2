@@ -2,6 +2,19 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #11](https://github.com/zouvier/polestar-2/pull/11)
+
+Choose Part numbers to browse 325 referenced 3D parts, 15 kits and 139 separate entries on the factory wheel setup. Possible matches now show what remains uncertain.
+
+### Added
+
+- Search by printed code or alias, including onboard charger assemblies, circuit boards, telematics hardware and accessory sets. Jump to kits and units without paging through results.
+- Clearly mark 44 possible matches in the list, part details, C++ reports and CSV. Check the year, market and exact piece before relying on a number.
+
+### Checks and limits
+
+- Test shared numbers, wheel changes, unassigned kits, hardware labels, leading zeroes, mobile navigation and CSV exports. All 404 distinct codes are research references. Physical fit remains unverified.
+
 ## 2026-12-26 · [PR #10](https://github.com/zouvier/polestar-2/pull/10)
 
 The car keeps the same shading while you rotate, pan or zoom. The windscreen, seats and body no longer change brightness when you stop dragging.

@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #23](https://github.com/zouvier/polestar-2/pull/23)
+
+In Wiring, search for 94/512 to inspect the front parking lead or 94/541 to see the rear socket, grommet and clip. Open a door to see the cable jacket and its three saddles move with it.
+
+### Changed
+
+- The model keeps all 5,572 IDs and adds 27 parts. The two inner front seat lift pins have stops. The cargo floor drawing now includes the rear lead.
+- The rear plate has a revised carrier and fasteners. In Diagrams, try 32266081 to inspect the right steering wheel controls together. Copy preserves text you selected by hand.
+
+### Checks and limits
+
+- Installed overlap checks passed with four wheel setups. Parts can still cross in Explode. Wiring and mounts are estimates. Pin assignments and physical fit remain unverified.
+- At 320 pixels, use the drawing buttons for tiny grouped switches. Bright trim remains visible above the plate. Native STEP covers only part of the model.
+
 ## 2026-12-27 · [PR #22](https://github.com/zouvier/polestar-2/pull/22)
 
 In Diagrams, search for 32334084. Choose position 2 to see the front passenger window switch or position 4 to see both rear switches. In Explode, each wheel speed sensor now moves with its screw and short lead.

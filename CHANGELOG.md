@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #18](https://github.com/zouvier/polestar-2/pull/18)
+
+Open Cabin → Charging mat → Wiring to inspect the center console loom. Zoom in on the three front plugs or the two capped rear ends. Choose Loom only to hide the console.
+
+### Added
+
+- The cutaway shows 12 fixed pieces. Three plugs meet the modeled sockets for the charger, switches and selector. The rear ends stop short of the USB and seat heater controls.
+- Wiring links eight pieces to device groups in SJ 1001860P. The sleeve and three clips have assembly links only.
+
+### Checks and limits
+
+- Checked the plug seats and rear gaps in the model. The route is an estimate. The harness option, pin assignments and physical fit remain unverified.
+- The native STEP set and v2.0.0 downloads still omit the loom.
+
 ## 2026-12-27 · [PR #16](https://github.com/zouvier/polestar-2/pull/16)
 
 In Parts, open Wiring and search for Front_Bumper or Rear_Bumper to follow the estimated parking sensor harness across each bumper. Select a sensor separately to see its position.

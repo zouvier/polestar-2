@@ -231,6 +231,8 @@ void survey(const fs::path& samples,const fs::path& temp,const Skin& skin){
     require(patch["cad"]["sample_points_checked"]==9,"All STEP grid knots tested");
     near(patch["cad"]["sample_max_error_mm_after_reopen"],0);
     near(inspectStep(temp/"survey-patch.step")["spans_mm"][2],3.);
+    // A nonempty file is not evidence that the STEP reader accepted it.
+    reject([&]{inspectStep(temp/"survey-patch.json");});
 #endif
     writeStl(temp/"test.stl",box({25,10,0},{50,20,7}));
     auto transformed=registerStl(temp/"test.stl",temp,triad);
@@ -388,7 +390,7 @@ void gaugeTests(const fs::path& temp){
     }
     reject([&]{writeGauge(temp/"from_scan",{"right",50,25,75},{},temp/"from_scan"/"gauge.stl");});
 }
-void vehicle(const Skin& skin,const std::vector<Setup>& sets,const fs::path& dir){
+void vehicle(const Skin& skin,const std::vector<Setup>& sets){
     require(skin.patches.size()==10&&skin.cut.Genus()==0,"Closed symmetric B-spline body");
     for(auto& p:skin.patches){
         near(length(p.at(0,0)-p.poles[0][0]),0);
@@ -462,25 +464,60 @@ void vehicle(const Skin& skin,const std::vector<Setup>& sets,const fs::path& dir
         near(low(print).z,-s.front.nominalDelta(),.002);
         require(print.Volume()>7.0e9&&print.Volume()<8.2e9,"Display volume regression");
     }
-#ifdef P2_HAS_STEP
-    auto cad=writeCad(dir,skin,sets.front());
-    auto item=std::find_if(cad.begin(),cad.end(),[](auto& j){return j["file"]=="vehicle.step";});
-    require(item!=cad.end()&&(*item)["valid"].get<bool>()&&(*item)["solids"]>=100,"STEP readback");
-    auto sizes=(*item)["spans_mm"];
-    near(sizes[0],4606,.001);near(sizes[1],1985,.001);near(sizes[2],1473,.001);
-    auto outside=inspectStep(dir/"body-and-discs.step");
-    auto stock=writeWheelCad(dir/"factory20-wheels.step",sets.front());
-    require(outside["solids"].get<int>()+stock["solids"].get<int>()==(*item)["solids"].get<int>(),"Modular CAD composition");
-    auto body=inspectStep(dir/"base-envelope.step");
-    require(body["solids"]==1,"Separate bare STEP body");
-    auto rear=inspectStep(dir/"rear_disc_reference.step");
-    near(rear["spans_mm"][0],340);near(rear["spans_mm"][1],43);
-    auto disc=inspectStep(dir/"front_disc_reference.step");
-    near(disc["spans_mm"][0],375);near(disc["spans_mm"][1],48);
-#else
-    (void)dir;
-#endif
 }
+#ifdef P2_HAS_STEP
+Json reopen(const fs::path& file,const Json& report){
+    // Compare a fresh public read with the writer's product-aware read,
+    // including the exact bounds, topology and ordered sum of volumes.
+    auto fresh=inspectStep(file);
+    for(auto key:{"file","valid","solids","faces","edge_uses","min_mm","max_mm","spans_mm","sum_solid_volumes_mm3"})
+        require(fresh.at(key)==report.at(key),"STEP readbacks differ for "+file.filename().string()+" | "+key);
+    return fresh;
+}
+void vehicleCad(const Skin& skin,const Setup& setup,const fs::path& dir){
+    const auto cad=writeCad(dir,skin,setup);
+    auto checked=[&](const std::string& file)->const Json&{
+        const Json* match=nullptr;
+        for(const auto& j:cad)if(j.at("file")==file){
+            require(!match,"Duplicate STEP readback: "+file);
+            match=&j;
+        }
+        require(match&&match->at("valid").get<bool>()&&fs::is_regular_file(dir/file)&&fs::file_size(dir/file)>0,
+                "Missing or invalid STEP readback: "+file);
+        return *match;
+    };
+    const auto& item=checked("vehicle.step");
+    require(item.at("solids")>=100,"STEP readback");
+    const auto& sizes=item.at("spans_mm");
+    near(sizes[0],4606,.001);near(sizes[1],1985,.001);near(sizes[2],1473,.001);
+    const auto layout=reopen(dir/"layout.step",checked("layout.step"));
+    require(layout.at("solids")==0&&layout.at("faces")==0&&layout.at("edge_uses")==25,"STEP layout edges");
+    const auto& frame=layout.at("spans_mm");
+    near(frame[0],4606);near(frame[1],1985);
+    // The free-radius circles in the layout reach 7 mm below ground.
+    near(layout.at("min_mm")[2],-7);near(layout.at("max_mm")[2],1473);
+    const auto& module=checked("body-and-discs.step");
+    const auto outside=reopen(dir/"body-and-discs.step",module);
+    const auto stock=writeWheelCad(dir/"factory20-wheels.step",setup);
+    reopen(dir/"factory20-wheels.step",stock);
+    require(stock.at("tyres")==item.at("tyres")&&stock.at("tyres").at("pose")=="installed"&&
+            checked("free-radius-tyres.step").at("tyres").at("pose")=="free","STEP tyre datums");
+    require(outside["solids"].get<int>()+stock["solids"].get<int>()==item.at("solids").get<int>(),"Modular CAD composition");
+    const auto& bodyNames=module.at("products");
+    const auto& wheelNames=stock.at("products");
+    const auto& names=item.at("products");
+    require(bodyNames.size()+wheelNames.size()==names.size()&&
+            std::equal(bodyNames.begin(),bodyNames.end(),names.begin())&&
+            std::equal(wheelNames.begin(),wheelNames.end(),names.begin()+bodyNames.size()),
+            "Modular CAD product list");
+    const auto body=reopen(dir/"base-envelope.step",checked("base-envelope.step"));
+    require(body["solids"]==1,"Separate bare STEP body");
+    const auto rear=reopen(dir/"rear_disc_reference.step",checked("rear_disc_reference.step"));
+    near(rear["spans_mm"][0],340);near(rear["spans_mm"][1],43);
+    const auto disc=reopen(dir/"front_disc_reference.step",checked("front_disc_reference.step"));
+    near(disc["spans_mm"][0],375);near(disc["spans_mm"][1],48);
+}
+#endif
 } // namespace
 
 int main(int argc,char**argv)try{
@@ -494,13 +531,19 @@ int main(int argc,char**argv)try{
     crossSections(temp);
     gaugeTests(temp);
     scanPatchTests(temp);
-    auto fine=referenceEnvelope();
-    near(high(fine).x-low(fine).x,4606,.001);
-    require(fine.NumTri()>500000&&fine.NumTri()<2000000,"Adaptive surface resolution");
-    near(low(fine).z,146,.001);
+    {
+        auto fine=referenceEnvelope();
+        near(high(fine).x-low(fine).x,4606,.001);
+        require(fine.NumTri()>500000&&fine.NumTri()<2000000,"Adaptive surface resolution");
+        near(low(fine).z,146,.001);
+    }
     auto skin=buildSkin();
     survey(config.parent_path()/"tests"/"fixtures",temp,skin);
-    vehicle(skin,sets,temp/"cad");
+    vehicle(skin,sets);
+#ifdef P2_HAS_STEP
+    // Release the exterior and cabin meshes before the large STEP assemblies.
+    vehicleCad(skin,sets.front(),temp/"cad");
+#endif
     std::cout<<checkedCount<<" assertions passed.\n";
     return 0;
 }catch(std::exception& e){

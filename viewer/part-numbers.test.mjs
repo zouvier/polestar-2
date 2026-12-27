@@ -41,6 +41,22 @@ test("wheel-specific references stay on the authored setup",()=>{
   }
 });
 
+test("kit and unit titles remain searchable when they contain an identifier",()=>{
+  for(const scope of ["kits","standalone"])for(const item of catalogue[scope]){
+    assert(stock.search(item.name)[scope].includes(item),item.name);
+  }
+  for(const [module,board] of [["32386674","32386672"],["32386675","32386673"],
+    ["32369968","32369969"],["32369970","32369971"]]){
+    for(const [q,expected] of [[module,module],["TRM "+module,module],[board,board],
+      ["board for "+module,board],["board for "+module.slice(0,4)+" "+module.slice(4),board]]){
+      const match=stock.search(q);
+      assert.equal(match.standalone.length,1,q);
+      assert.equal(match.matchingReference(match.standalone[0]).number,expected,q);
+      assert(!rows.some(match.accepts));
+    }
+  }
+});
+
 test("module, circuit board and software codes have distinct meanings",()=>{
   for(const [code,type] of [["32324575","oe"],["32324662","hardware"],["32361035","oe"],["32361036","hardware"],
     ["32334072","hardware"],["32364072","hardware"]]){

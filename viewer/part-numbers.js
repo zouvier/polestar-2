@@ -140,7 +140,11 @@ export function references(wheel){
     const exact=byNumber.get(number);
     const hasCode=ref=>keys(ref).some(key=>exact?key===number:key.startsWith(number));
     const matches=(group,text,side)=>{
-      if(number&&!(exact?exact.has(group):group?.references.some(hasCode)))return false;
+      if(number&&!(exact?exact.has(group):group?.references.some(hasCode))){
+        // "Board for <module>" is a title, not an alias for the board.
+        // A module number alone must still find only the module.
+        if(!group?.name||!words.includes("board")||!text.endsWith("board for "+number))return false;
+      }
       if(words.includes("a")&&words.includes("pillar")&&!text.includes("a pillar"))return false;
       const evidence=evidenceText.get(group);
       return words.every(w=>{

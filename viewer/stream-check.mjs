@@ -210,6 +210,10 @@ try{
     assert.equal(await el("#results summary code").innerText(),"32324575");
     await find("TCAM 32364072",[]);
     assert.equal(await el("#results summary code").innerText(),"32364072");
+    for(const [q,code] of [["board for 3238 6674","32386672"],["32386674","32386674"]]){
+      await find(q,[]);
+      assert.equal(await el("#results summary code").innerText(),code);
+    }
     await find("windshield 3168 8222",[pane]);
     await find("3213 4984 left",caps.filter(id=>id.endsWith("-l")));
     await find("9C93921",[]);

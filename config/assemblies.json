@@ -1668,9 +1668,16 @@
     "system": "Drive & cooling",
     "sheet": "uklad-chlodzenia-akumulatora-p-033102601120-10900c8af8a82b974",
     "relation": "location",
-    "near": ["battery-leading-return-l", "battery-leading-return-r", "battery-thermal-forward-centre-reduced-flat-plate-01"],
+    "near": ["cooling-battery-pump-50-w", "cooling-battery-pump-110-w", "cooling-battery-pump-carrier", "battery-leading-return-l", "battery-leading-return-r", "battery-thermal-forward-centre-reduced-flat-plate-01"],
     "wiring": [39],
-    "note": "The front of the pack marks the hose area. External lines and the 50 W and 110 W pumps are missing. Item 22 is a pipe for EP01 or a valve for EP02. Page 39 shows a battery pump.",
+    "note": "The two pump locations and carrier seats are estimates. External lines are missing. Item 22 is an EP01 return pipe or an EP02 valve. Hose 24 is EP02. Page 39 does not identify a pump rating.",
+    "targets": {
+      "1": {"32238226": ["cooling-battery-pump-50-w"]},
+      "2": {"32238224": ["cooling-battery-pump-110-w"]},
+      "18": {"32252943": ["cooling-battery-pump-brace-110-w"]},
+      "19": {"32208554": ["cooling-battery-pump-brace-50-w"]},
+      "28": {"32208553": ["cooling-battery-pump-carrier"]}
+    },
     "positions": {"1": ["32238226"], "2": ["32238224"], "3": ["31684212"], "4": ["999440"], "5": ["32339739"], "6": ["31109309"], "7": ["999440"], "8": ["30668661"], "9": ["31682846"], "10": ["31686984"], "11": ["31686993"], "12": ["30622548"], "13": ["998111"], "14": ["999440"], "15": ["32339880"], "16": ["998111"], "17": ["999560"], "18": ["32252943"], "19": ["32208554"], "20": ["30769467", "982759"], "21": ["988179"], "22": ["32339809", "32339884"], "23": ["32382032"], "24": ["32339878"], "25": ["31308522"], "26": ["998111"], "27": ["999440"], "28": ["32208553"], "29": ["999187"], "30": ["32339879"], "31": ["999560"], "32": ["985866"], "33": ["31109141"]}
   },
   {
@@ -1698,9 +1705,14 @@
     "system": "Drive & cooling",
     "sheet": "uklad-chlodzenia-elektryczny-uklad-napedowy-wsporniki-pompy-i-zawory-p-033102601072-10900c8af8b70ac73",
     "relation": "location",
-    "near": ["drivetrain-front-left-round-housing", "drivetrain-front-right-round-housing", "drivetrain-front-left-outboard-saddle", "drivetrain-front-right-outboard-saddle"],
+    "near": ["drivetrain-front-drive-coolant-pump-50-w-l", "drivetrain-front-drive-coolant-pump-50-w-brace-l", "drivetrain-front-drive-coolant-pump-bracket-l", "drivetrain-front-left-round-housing", "drivetrain-front-right-round-housing", "drivetrain-front-left-outboard-saddle", "drivetrain-front-right-outboard-saddle"],
     "wiring": [39],
-    "note": "Both housings are landmarks. The 50 W drive pump differs from the battery pump. Valve 5 changes at chassis 323491. Page 39 identifies the circuit without fixing a side.",
+    "note": "The 50 W drive pump, brace and bracket are estimates on the front unit. Existing housings are landmarks. Valve 5 changes at chassis 323491. Page 39 does not determine a side.",
+    "targets": {
+      "1": {"32238225": ["drivetrain-front-drive-coolant-pump-50-w-l"]},
+      "2": {"32208554": ["drivetrain-front-drive-coolant-pump-50-w-brace-l"]},
+      "3": {"32208557": ["drivetrain-front-drive-coolant-pump-bracket-l"]}
+    },
     "positions": {"1": ["32238225"], "2": ["32208554"], "3": ["32208557"], "4": ["31684222"], "5": ["32339142", "32427254"], "6": ["32208567"], "7": ["32208565"], "8": ["32208564"], "9": ["32208561"], "10": ["32208563"], "11": ["30769466"], "12": ["998068"], "13": ["30769467", "982759"], "14": ["30622636"], "15": ["985866"], "16": ["30624299"], "17": ["982793", "985185"]}
   },
   {
@@ -1738,9 +1750,9 @@
     "system": "Drive & cooling",
     "sheet": "chlodnica-wraz-z-polaczeniami-p-033102601040-20900c8af8aca90f3",
     "relation": "assembly",
-    "near": ["cooling-front-heat-exchanger-core", "cooling-front-heat-exchanger-frame"],
+    "near": ["cooling-front-heat-exchanger-core", "cooling-front-heat-exchanger-frame", "cooling-expansion-tank-r", "cooling-expansion-tank-cap-r"],
     "wiring": [94],
-    "note": "The front core and frame illustrate one radiator layout. The tank is missing and changes at chassis 248444. Page 94 shows its level sensor. Check US coolant listings.",
+    "note": "The front core and frame illustrate one radiator layout. The tank and cap are estimated under the right front covers. Item 9 changes at chassis 248444. The revision, mounts and ports remain open. Page 94 gives electrical context only. Check US coolant listings.",
     "positions": {"1": ["31686548"], "2": ["31465103"], "3": ["31684226"], "4": ["32245295"], "5": ["32208570"], "6": ["32252117"], "7": ["31338708"], "8": ["30746675"], "9": ["32138752", "32382460"], "10": ["32382636"], "11": ["31684227"], "13": ["31684226"], "15": ["31684228"], "17": ["31684226"], "19": ["31439720", "31439721", "31439722", "31439723", "32339856", "32339975"]}
   },
   {
@@ -1860,7 +1872,12 @@
     "relation": "assembly",
     "near": ["overhead-console-shell", "overhead-projection-lens-a", "overhead-rear-ceiling-lens-r", "door-trim-front-door-ground-light-l", "door-trim-rear-door-pocket-light-r"],
     "wiring": [134, 135, 136],
-    "note": "Roof, projection and door lights have different positions. The examples show visible trim and optics. The catalogue also lists lamp assemblies and several equipment branches.",
+    "note": "Items 7 and 8 list PD03 opener lights for both rows on their respective sides. Only the estimated rear locations are shown. Item 10 shows possible PD03 pocket lamp locations by their visible lenses. The housings and connectors are unverified. The lower front door lights at 19 and the roof and projection lamps are separate applications.",
+    "targets": {
+      "7": {"32289275": ["door-trim-rear-door-release-light-l"]},
+      "8": {"32289276": ["door-trim-rear-door-release-light-r"]},
+      "10": {"32289274": ["door-trim-front-door-pocket-light-l", "door-trim-front-door-pocket-light-r", "door-trim-rear-door-pocket-light-l", "door-trim-rear-door-pocket-light-r"]}
+    },
     "positions": {"1": ["32260410", "32408302"], "2": ["32289524"], "3": ["31109215"], "4": ["30622715"], "5": ["32130839"], "6": ["31109215"], "7": ["32289275"], "8": ["32289276"], "9": ["30622905"], "10": ["32289274"], "11": ["32289367"], "12": ["32289278", "32289280"], "13": ["32289277", "32289279"], "14": ["32289368"], "15": ["30640824"], "16": ["32289271"], "17": ["32289271"], "18": ["32289271"], "19": ["32289271"], "20": ["32408326", "32408327"], "21": ["32408309"], "22": ["32296302", "32296303"]}
   },
   {
@@ -2160,7 +2177,7 @@
       "front-bumper-front-flank-sensor-body-r"
     ],
     "wiring": [95],
-    "note": "Page 95 shows two inner, two outer and two side sensors in the optional layout. The four lower sockets pass through the supports. Their shape and seating are estimates. Sensor options depend on equipment and finish.",
+    "note": "Page 95 shows three pairs in the optional layout. Position 1 covers the inner pair. Check 32271064 for VP0A or VP07 and 32327109 for VP09. Position 2 covers the outer pair (corners) and side pair (flanks). For VP0A or VP07, 32271066 is black at the corners and paintable on the flanks with FB02. VP09 lists paintable 32327111 at the corners only. These options cover complete sensors. The four lower sockets pass through the supports. Their shape and seating are estimates. Check equipment and finish.",
     "positions": {"1": ["32271064", "32327109"], "2": ["32271066", "32327111"]}
   },
   {
@@ -2440,10 +2457,16 @@
       "rear-bumper-rear-outboard-sensor-face-l",
       "rear-bumper-rear-outboard-sensor-face-r",
       "rear-bumper-rear-flank-sensor-face-l",
-      "rear-bumper-rear-flank-sensor-face-r"
+      "rear-bumper-rear-flank-sensor-face-r",
+      "rear-bumper-rear-inboard-sensor-body-l",
+      "rear-bumper-rear-inboard-sensor-body-r",
+      "rear-bumper-rear-outboard-sensor-body-l",
+      "rear-bumper-rear-outboard-sensor-body-r",
+      "rear-bumper-rear-flank-sensor-body-l",
+      "rear-bumper-rear-flank-sensor-body-r"
     ],
     "wiring": [95],
-    "note": "Position 1 covers the four lower sensors. Position 2 covers the side pair. The six faces mark the optional layout on page 95. Chassis and FB options affect the side entries.",
+    "note": "Page 95 shows six faces in the optional layout. Position 1 covers the four lower sensors. Check 31680784 for VP0A or VP07. VP09 lists 31680784 inboard and 31680782 outboard. Position 2 covers the side pair (flanks). Through chassis 25261, check FB02 with VP0A for 32271066 or FB02 with VP07 for 32327111. From 25262, 32271066 requires FB02 with either VP0A or VP07. The entry for 32327111 lists VP09. These options cover complete sensors. The model shows faces and bodies separately.",
     "positions": {"1": ["31680782", "31680784"], "2": ["32271066", "32327111"]}
   },
   {

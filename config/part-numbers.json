@@ -846,6 +846,77 @@
   },
   "components": [
     {
+      "ids": ["cooling-expansion-tank-r"],
+      "applicability": "MY24 E400V36, item 9. Coolant expansion tank 32138752 through chassis 248443 or 32382460 from chassis 248444. One estimated shape represents both alternatives. US revision and attachment unknown.",
+      "references": [
+        {"type": "oe", "number": "32138752", "status": "candidate", "sources": ["mech13_2601040"]},
+        {"type": "oe", "number": "32382460", "status": "candidate", "sources": ["mech13_2601040"]}
+      ]
+    },
+    {
+      "ids": ["cooling-expansion-tank-cap-r"],
+      "applicability": "MY24 E400V36, item 10. Coolant expansion tank cap listed on both sides of the 241635/241636 chassis break. US fit and neck geometry unverified.",
+      "references": [
+        {"type": "oe", "number": "32382636", "status": "candidate", "sources": ["mech13_2601040"]}
+      ]
+    },
+    {
+      "ids": ["cooling-battery-pump-50-w"],
+      "applicability": "MY24 E400V36 battery cooling, item 1. 50 W pump. Confirm US variant and pump rating. Mounting is estimated.",
+      "references": [
+        {"type": "oe", "number": "32238226", "status": "candidate", "sources": ["mech13_2601120"]}
+      ]
+    },
+    {
+      "ids": ["cooling-battery-pump-110-w"],
+      "applicability": "MY24 E400V36 battery cooling, item 2. 110 W pump. Confirm US variant and pump rating. Mounting is estimated.",
+      "references": [
+        {"type": "oe", "number": "32238224", "status": "candidate", "sources": ["mech13_2601120"]}
+      ]
+    },
+    {
+      "ids": ["cooling-battery-pump-brace-110-w"],
+      "applicability": "MY24 E400V36 battery cooling, item 18. The association with the 110 W pump is provisional. Confirm variant and mounting.",
+      "references": [
+        {"type": "oe", "number": "32252943", "status": "possible", "sources": ["mech13_2601120"]}
+      ]
+    },
+    {
+      "ids": ["cooling-battery-pump-brace-50-w"],
+      "applicability": "MY24 E400V36 battery cooling, item 19. The 50 W location is estimated. Drive cooling item 2 lists the same number for a separate use. Confirm variant and attachment.",
+      "references": [
+        {"type": "oe", "number": "32208554", "status": "candidate", "sources": ["mech13_2601120"]}
+      ]
+    },
+    {
+      "ids": ["cooling-battery-pump-carrier"],
+      "applicability": "MY24 E400V36 battery cooling, item 28. The shared carrier and its seats are estimates. Confirm US variant and mounting.",
+      "references": [
+        {"type": "oe", "number": "32208553", "status": "possible", "sources": ["mech13_2601120"]}
+      ]
+    },
+    {
+      "ids": ["drivetrain-front-drive-coolant-pump-50-w-l"],
+      "applicability": "MY24 E400V36 drive cooling, item 1. 50 W drive pump. Check rating and circuit. The chosen side and placement are estimates.",
+      "references": [
+        {"type": "oe", "number": "32238225", "status": "candidate", "sources": ["mech13_2601072"]}
+      ]
+    },
+    {
+      "ids": ["drivetrain-front-drive-coolant-pump-50-w-brace-l"],
+      "applicability": "MY24 E400V36 drive cooling, item 2. Brace on the drive pump. Battery cooling item 19 lists the same number for a separate use. Check variant and attachment.",
+      "references": [
+        {"type": "oe", "number": "32208554", "status": "candidate", "sources": ["mech13_2601072"]}
+      ]
+    },
+    {
+      "ids": ["drivetrain-front-drive-coolant-pump-bracket-l"],
+      "applicability": "MY24 E400V36 drive cooling, item 3. Bracket for the drive pump. Shape, bolt seats and mounting location are estimates. Check the variant.",
+      "references": [
+        {"type": "oe", "number": "32208557", "status": "possible", "sources": ["mech13_2601072"]}
+      ]
+    },
+    {
       "ids": ["greenhouse-windscreen"],
       "applicability": "Polestar 2 front pane only. Supplier and 2024 donor support the OE reference. No curvature or safety inference.",
       "references": [
@@ -3665,6 +3736,20 @@
       ]
     },
     {
+      "ids": ["door-trim-rear-door-release-light-l"],
+      "applicability": "MY24 E400V36, interior lighting item 7. This PD03 lamp body is listed for the left front and rear openers. SJ 1001860P p. 135 identifies the rear function 10/243 on a V331 ILLMID branch. The drawing does not confirm an option match, installed equipment or US fit.",
+      "references": [
+        {"type": "oe", "number": "32289275", "status": "possible", "sources": ["wiring13_e29", "wiring13_journal"]}
+      ]
+    },
+    {
+      "ids": ["door-trim-rear-door-release-light-r"],
+      "applicability": "MY24 E400V36, interior lighting item 8. This PD03 lamp body is listed for the right front and rear openers. SJ 1001860P p. 136 identifies the rear function 10/244 on a V331 ILLMID branch. The drawing does not confirm an option match, installed equipment or US fit.",
+      "references": [
+        {"type": "oe", "number": "32289276", "status": "possible", "sources": ["wiring13_e29", "wiring13_journal"]}
+      ]
+    },
+    {
       "ids": ["door-trim-rear-door-trim-card-l"],
       "applicability": "MY24 E400V36, item 1. Left rear panel. 31689762 FG13 through chassis 409999, also later with K504. 31684692 FG01 with NG04 through 409999. US fit unconfirmed.",
       "references": [
@@ -5204,6 +5289,18 @@
       "references": [
         {"type": "oe", "number": "30622725", "status": "possible", "sources": ["wiring13_e02", "wiring13_e03", "wiring13_e61", "wiring13_e62", "sp24body026"]}
       ]
+    },
+    {
+      "ids": [
+        "door-trim-front-door-pocket-light-l",
+        "door-trim-front-door-pocket-light-r",
+        "door-trim-rear-door-pocket-light-l",
+        "door-trim-rear-door-pocket-light-r"
+      ],
+      "applicability": "MY24 E400V36, interior lighting item 10. Possible PD03 door pocket lamp body, shown by the lens on each door. SJ 1001860P pp. 135 and 136 identify the four ILLMID locations. The number covers the lamp body. Separate lens numbers, equipment and US fit are unverified.",
+      "references": [
+        {"type": "oe", "number": "32289274", "status": "possible", "sources": ["wiring13_e29", "wiring13_journal"]}
+      ]
     }
   ],
   "kits": [
@@ -6723,21 +6820,6 @@
       ]
     },
     {
-      "name": "Coolant expansion tank",
-      "applicability": "MY24 E400V36, item 9. 32138752 through chassis 248443. 32382460 from 248444. Confirm build before choosing.",
-      "references": [
-        {"type": "oe", "number": "32138752", "status": "candidate", "sources": ["mech13_2601040"]},
-        {"type": "oe", "number": "32382460", "status": "candidate", "sources": ["mech13_2601040"]}
-      ]
-    },
-    {
-      "name": "Coolant expansion tank cap",
-      "applicability": "MY24 E400V36, item 10. The same cap spans the 241635/241636 chassis break. Verify the fitted tank.",
-      "references": [
-        {"type": "oe", "number": "32382636", "status": "candidate", "sources": ["mech13_2601040"]}
-      ]
-    },
-    {
       "name": "US coolant concentrate · gallon",
       "applicability": "MY24 E400V36 radiator listing, US row at item 19. Package code only. Check vehicle specification before use.",
       "references": [
@@ -6826,27 +6908,6 @@
       "applicability": "MY24 E400V36. Pedal and horn item 2 in their respective assemblies. Check steering side. Also listed for the charging harness, including CJ07 positions 27, 44 and 49 as a replacement.",
       "references": [
         {"type": "oe", "number": "30746915", "status": "candidate", "sources": ["mech13_2701000", "wiring13_e41", "wiring13_e61", "wiring13_e62"]}
-      ]
-    },
-    {
-      "name": "Battery coolant pump · 50 W",
-      "applicability": "MY24 E400V36 battery cooling, item 1. Check the circuit and pump rating.",
-      "references": [
-        {"type": "oe", "number": "32238226", "status": "candidate", "sources": ["mech13_2601120"]}
-      ]
-    },
-    {
-      "name": "Battery coolant pump · 110 W",
-      "applicability": "MY24 E400V36 battery cooling, item 2. Check the circuit and pump rating.",
-      "references": [
-        {"type": "oe", "number": "32238224", "status": "candidate", "sources": ["mech13_2601120"]}
-      ]
-    },
-    {
-      "name": "Drive coolant pump · 50 W",
-      "applicability": "MY24 E400V36 drive cooling, item 1. Check the circuit and pump rating.",
-      "references": [
-        {"type": "oe", "number": "32238225", "status": "candidate", "sources": ["mech13_2601072"]}
       ]
     },
     {
@@ -7844,38 +7905,10 @@
       ]
     },
     {
-      "name": "Battery and drive cooling brace",
-      "applicability": "MY24 E400V36 battery cooling item 19 and drive pump item 2. Match bracket layout to the drawing.",
-      "references": [
-        {"type": "oe", "number": "32208554", "status": "candidate", "sources": ["mech13_2601120", "mech13_2601072"]}
-      ]
-    },
-    {
-      "name": "Battery cooling brace · position 18",
-      "applicability": "MY24 E400V36 battery cooling item 18. Check circuit, position and mounting points against the drawing.",
-      "references": [
-        {"type": "oe", "number": "32252943", "status": "possible", "sources": ["mech13_2601120"]}
-      ]
-    },
-    {
       "name": "Battery cooling bracket · position 23",
       "applicability": "MY24 E400V36 battery cooling item 23. Check circuit, position and mounting points against the drawing.",
       "references": [
         {"type": "oe", "number": "32382032", "status": "possible", "sources": ["mech13_2601120"]}
-      ]
-    },
-    {
-      "name": "Battery cooling bracket · position 28",
-      "applicability": "MY24 E400V36 battery cooling item 28. Check circuit, position and mounting points against the drawing.",
-      "references": [
-        {"type": "oe", "number": "32208553", "status": "possible", "sources": ["mech13_2601120"]}
-      ]
-    },
-    {
-      "name": "Drive cooling bracket · position 3",
-      "applicability": "MY24 E400V36 drive cooling item 3. Check circuit, position and mounting points against the drawing.",
-      "references": [
-        {"type": "oe", "number": "32208557", "status": "possible", "sources": ["mech13_2601072"]}
       ]
     },
     {
@@ -12326,31 +12359,10 @@
       ]
     },
     {
-      "name": "Door release lamp · left front and rear",
-      "applicability": "Polestar 2 MY24 E400V36. PD03. Verify location and lighting package. US Performance fit unverified.",
-      "references": [
-        {"type": "oe", "number": "32289275", "status": "possible", "sources": ["wiring13_e29"]}
-      ]
-    },
-    {
-      "name": "Door release lamp · right front and rear",
-      "applicability": "Polestar 2 MY24 E400V36. PD03. Verify location and lighting package. US Performance fit unverified.",
-      "references": [
-        {"type": "oe", "number": "32289276", "status": "possible", "sources": ["wiring13_e29"]}
-      ]
-    },
-    {
       "name": "Door panel and release lamp screw · PF4 × 15",
       "applicability": "MY24 E400V36. Front and rear door trim at 11 and 12. Release lamp application depends on PD03. US fit unconfirmed.",
       "references": [
         {"type": "oe", "number": "30622905", "status": "possible", "sources": ["wiring13_e29", "sp24body042", "sp24body043"]}
-      ]
-    },
-    {
-      "name": "Door pocket lamp body",
-      "applicability": "Polestar 2 MY24 E400V36. PD03. Verify location and lighting package. US Performance fit unverified.",
-      "references": [
-        {"type": "oe", "number": "32289274", "status": "possible", "sources": ["wiring13_e29"]}
       ]
     },
     {

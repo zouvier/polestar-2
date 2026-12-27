@@ -4,6 +4,7 @@
 #include "p2/closures.hpp"
 #include "p2/shocks.hpp"
 #include "p2/cooling.hpp"
+#include "p2/expansion_tank.hpp"
 #include "p2/rolling.hpp"
 #include "p2/surface.hpp"
 #include "p2/wheelhouses.hpp"
@@ -78,5 +79,6 @@ void addChassis(Model& model){
         c.shafts();c.carrier();c.arch();
         if(f)c.frontStrut();else c.rearSpring();
     }
+    cooling::addExpansionTank(model);
 }
 } // namespace p2

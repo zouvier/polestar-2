@@ -9,6 +9,7 @@ import { gzipSync, crc32 } from "node:zlib";
 import { encodeSTL } from "./pack-stl.mjs";
 import drawings from "../config/wiring.json" with {type:"json"};
 import {validateAssemblies} from "./assembly-index.js";
+import {unitViews} from "./unit-views.js";
 import { validateReferences } from "./part-numbers.js";
 import { validateFuses } from "./fuses.js";
 import { fileURLToPath } from "node:url";
@@ -435,6 +436,7 @@ try{
       const all=[...data.layers.exterior,...data.layers.cabin,...data.layers[id]];
       const map=new Map(all.map(r=>[r.component_id,r]));
       assert.equal(map.size,all.length,"Duplicate component ID in "+id);
+      unitViews(map,true);
       if(id!==selected){
         const other=wheelProducts[id]||{};
         const byId=new Map(data.layers[id].map(r=>[r.component_id,r]));

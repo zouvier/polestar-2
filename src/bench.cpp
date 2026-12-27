@@ -129,7 +129,11 @@ Section cushion(double u,double v){
     const double w=traverse(k,v);
     const double x0=ordinate(k,{{0.,2590},{1.,2590},{1.57,2580},{2.,2571},{2.51,2566},
                                 {3.,2579},{3.33,2585},{3.79,2599},{4.,2607}});
-    const double x=mix(x0,2945.,v);
+    // Round the thigh roll into its existing pan landing. Keep the
+    // flanking seams, the foundation and the rear insert fixed.
+    const double thigh=ease((k-2.04)/.33)*(1.-ease((k-2.51)/.29));
+    const double tuck=thigh*(1.-ease((v-.015)/.055));
+    const double x=mix(x0,2945.,v)+3.5*tuck;
     const double amplitude=ordinate(k,{{0,2},{1,1.1},{1.38,6},{1.63,9},{2.,4},
               {2.48,-1},{3.,5},{3.41,15},{3.75,18},{3.91,13},{4.,1}});
     const double swell=ease(v/.22)*(.99-.71*ease((v-.63)/.37));
@@ -144,7 +148,11 @@ Section cushion(double u,double v){
     double relief=rollOff*(1.-.39*ease((k-1.7)/.6)*ease(v/.23));
     double base=floor+roll(v*330.,15.)+roll((4.-k)*67.,3.);
     V p{x,u<0?-w:w,z-relief*ease((z-base-9.)/27.)};
-    return {p,{p.x,p.y,base}};
+    // Ease the high shoulder over the rolled edge, leaving the
+    // turn-under deep enough for the separate foam and return.
+    const double rollWidth=ease((k-2.04)/.23)*(1.-ease((k-2.68)/.28));
+    p.z-=8.*rollWidth*ease((v-.01)/.048)*(1.-ease((v-.058)/.18));
+    return {p,{p.x,p.y,base+.65*tuck}};
 }
 void cushionPads(Model& m,CoverSet* collect=nullptr){
     auto add=[&](const std::string& label,Mat mat,const Solid& shape,int shade){

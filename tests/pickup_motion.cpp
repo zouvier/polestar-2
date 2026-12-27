@@ -2,6 +2,7 @@
 // sensors and screws. Inspects the existing packed geometry and metadata.
 #include "pickup_glb.hpp"
 #include "p2/rolling.hpp"
+#include "p2/clearance.hpp"
 #include <cmath>
 #include <iostream>
 
@@ -47,23 +48,62 @@ void corner(Glb& glb,bool front,bool left){
         require(std::abs(local.x-bend)<1.e-9&&local.y<=0.&&local.z>=pull-1.e-9,"Wrong side of shield");
     }
     require(length(knot(6)-V{bend,0.,front?185.:157.})<1.e-9,"Terminal position "+key);
-    // Negative control. An independent 7 mm lift intersects the guide.
+    // The recessed entries pass the short independent fixture. The keeper
+    // bridge still stops a long stroke. Leaving the screw behind on the
+    // first leg must fail, even at 0.03 percent Within assemblies.
     auto a=glb.solid(key,true),b=glb.solid(screw,true);
-    auto installed=a^b,loose=a^b.Translate(7.*guide);
+    auto installed=a^b,shortLift=a^b.Translate(7.*guide);
     require(installed.Status()==Solid::Error::NoError&&installed.IsEmpty()&&
-            loose.Status()==Solid::Error::NoError&&loose.Volume()>.1,"Screw control "+key);
+            shortLift.Status()==Solid::Error::NoError&&shortLift.IsEmpty(),"Rail obstruction "+key);
+    auto stop=clearance::linearContact(b,a,40.*guide);
+    require(stop.found&&40.*stop.fraction>12.65&&40.*stop.fraction<13.15,"Guide stop "+key);
+    auto bridge=a^b.Translate(16.*guide),lag=a^b.Translate(-.03*pull*guide);
+    require(bridge.Status()==Solid::Error::NoError&&bridge.Volume()>19.&&
+            lag.Status()==Solid::Error::NoError&&lag.Volume()>50.,"Screw control "+key);
 }
-}
-int main(int argc,char** argv)try{
-    require(argc==2,"pickup_motion vehicle.glb");
-    Glb glb(argv[1]);size_t count=0;
-    for(auto& [id,_]:glb.rows)if(glb.info(id).contains("spread_path_mm"))++count;
+// The stock GLB has 21 staged records. Check the nine drive pump parts
+// separately from the twelve original records (four sensor and screw
+// pairs and four fan screws) so one group cannot mask a missing part.
+size_t checkStaged(Glb& glb){
+    const string prefix="drivetrain-front-drive-coolant-pump-";
+    const std::map<string,V> expected{
+        {"50-w-l",{0.,-4.,0.}},{"50-w-brace-l",{0.,-18.,0.}},
+        {"50-w-closure-screw-l",{0.,-45.,0.}},{"bracket-l",{0.,0.,0.}},
+        {"mount-screw-1-l",{0.,-6.,0.}},{"mount-screw-2-l",{0.,-6.,0.}},
+        {"cover-screw-1-l",{-16.,-4.,0.}},{"cover-screw-2-l",{-16.,-4.,0.}},
+        {"cover-screw-3-l",{-16.,-4.,0.}}};
+    const Json path={{"rate",{0.,100.}},{"knots",Json::array({
+        {0.,0.,0.,0.},{10.,0.,-25.,0.},{100.,-7.,-99.,-49.}})}};
+    size_t count=0,pumps=0;
+    for(auto& [id,_]:glb.rows){
+        auto& row=glb.info(id);
+        if(!id.starts_with(prefix)){
+            count+=row.contains("spread_path_mm");
+            continue;
+        }
+        auto key=id.substr(prefix.size());
+        require(expected.contains(key)&&row.at("assembly_id")=="front-drive"&&
+                row.at("motion_track")==""&&row.at("fit_verified")==false&&
+                row.at("explode_mm")==Json{-148.,0.,-293.}&&
+                length(vector(row.at("stack_mm"))-expected.at(key))==0.&&
+                row.at("spread_path_mm")==path,"Drive pump display "+id);
+        ++pumps;
+    }
+    require(pumps==expected.size(),"Incomplete drive pump set");
     require(count==12,"Expected four pickup pairs and four staged fan screws");
     for(auto end:{"lower-l","lower-r","upper-l","upper-r"}){
         auto& row=glb.info(string("cooling-fan-tab-screw-")+end);
         require(row.at("spread_path_mm").at("rate")==Json{100.,0.},"Missing fan path");
     }
     for(bool front:{true,false})for(bool left:{true,false})corner(glb,front,left);
-    std::cout<<"PASS 12 staged records, 4 paired transforms and 4 independent screw controls\n";
+    return pumps;
+}
+}
+int main(int argc,char** argv)try{
+    require(argc==2,"pickup_motion vehicle.glb");
+    Glb glb(argv[1]);
+    auto pumps=checkStaged(glb);
+    std::cout<<"PASS "<<12+pumps<<" staged records (12 sensor and fan, "<<pumps
+             <<" drive pump), 4 paired transforms and 4 independent screw controls\n";
     return 0;
 }catch(std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

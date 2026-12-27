@@ -4,6 +4,8 @@
 #include "roof_return.hpp"
 #include "screen_drive.hpp"
 #include "console.hpp"
+#include "console_loom.hpp"
+#include "tube_rings.hpp"
 #include "display.hpp"
 #include "cockpit_frame.hpp"
 #include "steering_column.hpp"
@@ -39,6 +41,10 @@
 #include "front_axle.hpp"
 #include "p2/mouldings.hpp"
 #include "p2/cooling.hpp"
+#include "mount_fasteners.hpp"
+#include "wheel_speed_seats.hpp"
+#include "release_light.hpp"
+#include "moulded_cad.hpp"
 #include "p2/shocks.hpp"
 #include "p2/impact.hpp"
 #include "p2/carrier.hpp"
@@ -69,6 +75,7 @@
 #include <BRepBuilderAPI_Transform.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepClass_FaceClassifier.hxx>
+#include <BRepClass3d_SolidClassifier.hxx>
 #include <BRepGProp.hxx>
 #include <BRepLib.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>
@@ -383,6 +390,7 @@ void detailHost(Item host,Items& items){
     fascia::returns(host.name,returns);
     foredeck::bosses(host.name,returns);
     posts::strikerReturn(host.name,returns);
+    gate::returns(host.name,returns);
     for(auto& t:sash::tabs(host.name))returns.push_back(std::move(t));
     for(auto& tab:smart::hooks(host.name))returns.push_back(std::move(tab));
     if(!returns.empty()){
@@ -458,23 +466,26 @@ Shape ruledPatch(const Bands& rows){
     Handle(Geom_BSplineSurface) bs=new Geom_BSplineSurface(poles,u,v,mu,mv,1,1);
     return BRepBuilderAPI_MakeFace(bs,1.e-7).Face();
 }
-Shape wiperStrip(const wipe::Strip& strip){
-    // One ruled face per profile edge along the parked strip. The two
-    // planar ends preserve the actual sections at the socket and tip.
+Shape ruledLoft(const Bands& rows){
+    // One ruled face per profile edge. End caps preserve the two actual
+    // planar sections, including concave returns.
     BRepBuilderAPI_Sewing sew(1.e-6);
-    size_t count=strip.rows.front().size();
+    size_t count=rows.front().size();
     for(size_t j=0;j<count;++j){
         Bands span;
-        for(auto& row:strip.rows)span.push_back({row[j],row[(j+1)%count]});
+        for(auto& row:rows)span.push_back({row[j],row[(j+1)%count]});
         sew.Add(ruledPatch(span));
     }
-    for(auto edge:{&strip.rows.front(),&strip.rows.back()}){
+    for(auto edge:{&rows.front(),&rows.back()}){
         BRepBuilderAPI_MakePolygon wire;
         for(auto p:*edge)wire.Add(pt(p));
         wire.Close();
         sew.Add(BRepBuilderAPI_MakeFace(wire.Wire()).Face());
     }
-    auto body=closeSolid(sew);
+    return closeSolid(sew);
+}
+Shape wiperStrip(const wipe::Strip& strip){
+    auto body=ruledLoft(strip.rows);
     for(auto [p,d,r]:strip.holes){
         gp_Ax2 axis(pt(p-d*12.),gp_Dir(d.x,d.y,d.z));
         body=cut(body,BRepPrimAPI_MakeCylinder(axis,r,24.).Shape());
@@ -622,6 +633,152 @@ Shape profileShape(V origin,const profile::Recipe& spec,Shape base={}){
     valid(result,"profile part");
     return result;
 }
+// Independent removable hardware. Build each right-hand solid locally,
+// then apply its installed frame and mirror the result across vehicle Y.
+Shape installed(const Shape& body,V x,V y,V z,V p){
+    gp_Trsf frame;
+    frame.SetValues(x.x,y.x,z.x,p.x,x.y,y.y,z.y,p.y,x.z,y.z,z.z,p.z);
+    return BRepBuilderAPI_Transform(body,frame,true).Shape();
+}
+void matched(Items& out,const std::string& name,const Shape& right,Mat material){
+    out.push_back({name+" R",right,material});
+    out.push_back({name+" L",left(right),material});
+}
+Shape recessed(const mounts::Turning& part){
+    // profileShape uses XZ across a Y axis. Return to the XY sketch and
+    // axial Z before applying the feature's frame, including its clocking.
+    profile::Recipe r;
+    r.turn(part.section);
+    r.cut.push_back({profile::Feature::Extrusion,part.drive,{},part.start,part.start+part.depth});
+    return installed(profileShape({},r),{1.,0.,0.},{0.,0.,1.},{0.,1.,0.},{});
+}
+Items fanFasteners(){
+    using namespace cooling;
+    auto screw=recessed({tabSection(),ellipse({},{driveRadius,driveRadius},driveSides),
+                         driveStart,driveEnd-driveStart});
+    Items result;
+    for(auto tab:tabs)
+        matched(result,tab.name(),installed(screw,{0.,0.,-1.},{0.,1.,0.},{1.,0.,0.},tab.seat()),Graphite);
+    return result;
+}
+Items pullFasteners(){
+    Items result;
+    auto pilot=recessed(pulls::pilotProfile());
+    for(bool front:{true,false}){
+        auto f=pulls::seat(front);
+        for(auto p:pulls::ears)
+            matched(result,pulls::earName(front,p),
+                    installed(pilot,f.u,f.v,f.normal,f.at(p,pulls::earDepth)),Graphite);
+    }
+    // Preserve the bend tangencies, bead and rounded corners at all 21
+    // stations. Reflect in local V before mirroring the installed door.
+    for(bool pivot:{true,false}){
+        auto clip=ruledLoft(pulls::retainerSections(pivot));
+        for(bool front:{true,false}){
+            auto f=pulls::seat(front);
+            for(bool top:{true,false})
+                matched(result,pulls::retainerName(front,top,pivot),
+                        installed(clip,f.u,top?f.v:-f.v,f.normal,f.origin),Graphite);
+        }
+    }
+    return result;
+}
+Items pickupHardware(const Setup& setup){
+    Items result;
+    auto screw=recessed(pickup::screwProfile());
+    for(auto axle:{setup.front,setup.rear}){
+        pickup::Seat seat{axle};
+        double c=std::cos(seat.angle()*deg),s=std::sin(seat.angle()*deg);
+        V x{c,0.,-s},y{0.,1.,0.},z{s,0.,c};
+        auto place=[&](const Shape& shape,V local){
+            V p=seat.offset()+local;
+            return installed(shape,x,y,z,seat.origin()+x*p.x+y*p.y+z*p.z);
+        };
+        auto probe=pickup::sensorBody<mounts::NativeTools>(seat).finish();
+        // A valid one-solid result can still have lost the ten separate
+        // ribs during a multi-tool fuse. Test alternating land and relief
+        // just outside the plain shoulder before placing either hand.
+        BRepClass3d_SolidClassifier check(probe);
+        for(int i=0;i<20;++i){
+            P p=polar(4.6,pi*i/10.);
+            check.Perform({p.x,p.y,7.},1.e-6);
+            if(check.State()!=(i%2?TopAbs_OUT:TopAbs_IN))
+                throw std::runtime_error("Incorrect pickup shoulder section");
+        }
+        // The relieved lower entries must clear the head while the roots
+        // and upper bridge remain. A solid without the cuts also validates.
+        auto expect=[&](double x,double y,double z,TopAbs_State state){
+            check.Perform({x,y,z},1.e-6);
+            if(check.State()!=state)throw std::runtime_error("Incorrect pickup guide section");
+        };
+        for(double sign:{-1.,1.}){
+            expect(sign*3.4,-8.30,16.,TopAbs_OUT);
+            expect(sign*3.4,-6.42,16.,TopAbs_IN);
+            expect(sign*3.4,-8.30,22.,TopAbs_IN);
+        }
+        expect(0.,-8.56,22.,TopAbs_IN);
+        matched(result,seat.prefix()+"sensor",place(probe,{}),Sensor);
+        matched(result,seat.prefix()+"sensor screw",place(screw,pickup::screwSeat()),Chrome);
+    }
+    return result;
+}
+struct LoomTools : mounts::NativeTools {
+    static Body cable(const Loop& path,double r,int sides){
+        return {ruledLoft(tubeRings(path,r,sides,false))};
+    }
+    static Body endCap(const Poly& profile,int){return {revolve(0.,0.,0.,profile)};}
+};
+Items consoleLoom(){
+    Items result;
+    auto add=[&](std::string name,Mat material,const mounts::NativeBody& body,const char*){
+        result.push_back({"Loom "+name,body.finish(),material});
+    };
+    tunnel::loom::Harness<LoomTools>::build(add);
+    return result;
+}
+// Focused modules keep their own product lists. Append only after the
+// legacy body modules so their relative order is unchanged.
+template<class AddSet> void mountModules(const Setup& s,const AddSet& addSet){
+    addSet("fan-tab-screws.step","P2 | estimated fan tab screws",fanFasteners());
+    addSet("pull-fasteners.step","P2 | estimated grip carrier hardware",pullFasteners());
+    addSet("wheel-speed.step","P2 | estimated wheel speed hardware",pickupHardware(s));
+    addSet("console-loom.step","P2 | estimated console loom components",consoleLoom());
+}
+Items rearReleaseLights(){
+    const auto rows=opener::formedLightSections();
+    const auto n=rows.at(0).size();
+    if(rows.size()<3||n<4||n%4)throw std::runtime_error("Invalid rear lamp sections");
+    for(size_t i=0;i<rows.size();++i){
+        if(rows[i].size()!=n)throw std::runtime_error("Rear lamp section width");
+        for(auto p:rows[i])if(opener::window(p.y)!=(i<2))
+            throw std::runtime_error("Rear lamp reveal moved");
+    }
+    // Preserve the lip as a separate face band for the unlit diffuser.
+    // Each remaining side spans the whole neck and return at its knots.
+    BRepBuilderAPI_Sewing sew(1.e-6);
+    for(size_t j=0;j<n;++j){
+        Bands side;
+        for(const auto& row:rows)side.push_back({row[j],row[(j+1)%n]});
+        sew.Add(ruledPatch({side[0],side[1]}));
+        side.erase(side.begin());
+        sew.Add(ruledPatch(side));
+    }
+    // The front rim bows with the card. Span the two opposing runs of
+    // each rounded rectangle so both cap boundaries follow every station.
+    for(auto end:{&rows.front(),&rows.back()}){
+        Bands cap;
+        for(size_t i=0;i<n/2;++i)cap.push_back({(*end)[i],(*end)[n-1-i]});
+        sew.Add(ruledPatch(cap));
+    }
+    auto right=closeSolid(sew);
+    auto tint=[](const TopoDS_Face& face){
+        for(TopExp_Explorer it(face,TopAbs_VERTEX);it.More();it.Next())
+            if(!opener::window(BRep_Tool::Pnt(TopoDS::Vertex(it.Current())).Y()))return Sill;
+        return NeutralPlastic;
+    };
+    return {{"Rear door release light R",right,NeutralPlastic,tint},
+            {"Rear door release light L",left(right),NeutralPlastic,tint}};
+}
 Items displayParts(){
     gp_Trsf turn,tilt;
     const Point zero(0.,0.,0.);
@@ -634,6 +791,7 @@ Items displayParts(){
     for(const auto& p:display::profiles()){
         try{
             auto body=profileShape(V(0.),p.shape);
+            if(!p.posts.add.empty())body=profileShape(V(0.),p.posts,body);
             auto solid=BRepBuilderAPI_Transform(body,frame,true).Shape();
             valid(solid,p.name);
             items.push_back({p.name,solid,p.finish});
@@ -1675,6 +1833,8 @@ Json writeCad(const fs::path& out,const Skin& skin,const Setup& s,const Model* s
                 pair(rolling::registerName(i),rollingShape(a,rolling::bearingScrew(i)),Chrome);
         }
         addSet("hub-references.step","P2 | schematic AWD hub stack",hubs);
+        mountModules(s,addSet);
+        addSet("rear-release-lights.step","P2 | estimated rear opener lamps",rearReleaseLights());
         save("body-and-discs.step","P2 MY24 | exterior and replacement disc references",parts);
         for(auto a:{s.front,s.rear})wheelCAD(parts,a,s);
         if(s.isStock()){

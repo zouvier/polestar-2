@@ -52,6 +52,9 @@ export function indexPart(r,material){
   if(r.component==="Parcel shelf")aliases.push("load cover trunk shelf");
   if(r.component==="Charging mat")aliases.push("phone wireless charger");
   if(r.component_id==="centre-console-rear-port-module")aliases.push("rear tunnel console USB-C module");
+  if(/^door-trim-(?:front|rear)-door-pocket-light-[lr]$/.test(r.component_id))aliases.push("door pocket lamp body");
+  if(/^door-trim-rear-door-release-light-[lr]$/.test(r.component_id))
+    aliases.push("rear door release lamp body","rear inner door opener light","rear interior handle light");
   if(r.component==="Climate air filter")aliases.push("cabin filter");
   if(r.class==="Charging"||r.component==="Charge flap L")aliases.push("charge port");
   if(r.class==="Cargo")aliases.push("trunk");
@@ -97,6 +100,90 @@ for(const group of entries){
   }).join(" ").toLowerCase());
 }
 
+// Only reviewed positive conditions are searchable. Keep alternatives on one
+// printed reference, with a narrower title where the positions also differ.
+// Never index applicability prose, exclusions or the other numbers in a group.
+const branches=new Map(),qualifiers=new Set();
+function condition(group,ref,options,title){
+  const terms=options.split(" ");
+  // A moved or removed reference must not inherit another entry's tags.
+  const evidence=((group.name||"")+" "+group.applicability).toLowerCase().split(/\W+/);
+  if(terms.some(w=>w!=="chassis"&&!evidence.includes(w)))return;
+  if(!branches.has(group))branches.set(group,[]);
+  branches.get(group).push({ref,terms,title});
+  for(const term of terms)if(term!=="from"&&term!=="through")qualifiers.add(term);
+}
+for(const group of entries){
+  for(const ref of group.references){
+    const add=(terms,title)=>condition(group,ref,terms,title);
+    const parking=(terms,position)=>add(terms,position+" parking sensor");
+    const code=ref.number;
+    if(code==="32271064"||code==="32271066"||code==="31680784"){
+      for(const vp of ["vp0a","vp07"]){
+        if(code==="32271064")parking(vp,"front centre black long");
+        if(code==="32271066"){
+          parking(vp,"front outer black");
+          parking("fb02 "+vp,"front side paintable");
+          parking("fb02 "+vp+" from chassis 25262","rear side");
+        }
+        if(code==="31680784"){
+          parking(vp,"rear centre black long");
+          parking(vp,"rear outer black long");
+        }
+      }
+      if(code==="32271066")parking("fb02 vp0a through chassis 25261","rear side");
+      if(code==="31680784")parking("vp09","rear centre black long");
+    }
+    if(code==="32327111"){
+      parking("vp09","front outer paintable");
+      parking("fb02 vp07 through chassis 25261","rear side");
+      parking("vp09 from chassis 25262","rear side");
+    }
+    if(code==="32327109")parking("vp09","front centre black long");
+    if(code==="31680782")parking("vp09","rear outer black long");
+    if(code==="36011922")add("jt02 vp07 fk6f tv02");
+    if(code==="36011917")add("jt02 vp07 tv02");
+    if(code==="36011910")add("jt02 vp07 tv01");
+    if(code==="36003517")for(const vp of ["vp0a","vp05","vp07"])add(vp);
+    if(["32289274","32289275","32289276","32289367","32289368","30640824","32289278","32289277"].includes(code))add("pd03");
+    if(code==="30622905")add("pd03","door release lamp screw pf4 × 15");
+    if(code==="32289271")for(const place of ["cargo","liftback","lower front door"])add("pd03",place+" led lamp");
+    if(/^323891(?:27|28|29|30)$/.test(code)){
+      const harness=code==="32389127"||code==="32389129"?"k902 nn01 ":"k902 nn02 ";
+      const pd01=code==="32389127"||code==="32389128";
+      add(harness+(pd01?"pd01":"pd03")+" through chassis 409999","tunnel harness");
+      if(pd01)add(harness+"from chassis 410000","tunnel harness"); // No late PD condition.
+    }
+    if(["32416128","32416129","32269719","32346680","32333158","32333159"].includes(code))add("ra0a");
+    if(code==="32346494")add("ra03 d201");
+    if(code==="32281624")add("ra0a from chassis 15017");
+    if(code==="32294899")add("r15c");
+    if(code==="32294897"||code==="32294898")add((code==="32294897"?"r15c":"r00f")+" through chassis 409999");
+    if(code==="32410265")for(const rim of ["r15c","r159","r162"])add(rim);
+    if(code==="31322885")add("chassis 62967 126189");
+    if(code==="31686551"){add("ep02 through chassis 416943");add("ep03 from chassis 416944");}
+  }
+  // Only explicit breakpoints following their own printed number.
+  // A boundary is a search key, never a test of whether a chassis fits.
+  for(const [,number,limit,point,start,end] of group.applicability.matchAll(
+    /\b(\d{6,8}) (?:is listed )?(?:(through|from) (?:chassis )?(\d{5,6})|(?:for(?: chassis)?|chassis) (\d{5,6})–(\d{5,6}))\b/g)){
+    const ref=group.references.find(r=>r.number===number);
+    if(!ref)continue;
+    const option=["31362355","32424276"].includes(number)?"fc19 ":
+      ["32269244","32269245","32346747","32346748"].includes(number)?"ra0a ":
+      ["32373351","32414710","32373355","32414705"].includes(number)?"ep02 ":"";
+    const scope=["999231","31109412"].includes(number)?"rear frame flange screw":undefined;
+    condition(group,ref,option+(limit?limit+" chassis "+point:"chassis "+start+" "+end),scope);
+  }
+}
+
+// A bare prefix stays a number search even when its wheel is inactive.
+// Otherwise changing wheels could turn "322948" into a door chassis lookup.
+const reservedPrefixes=new Set();
+for(const aliases of codes.values())for(const key of aliases){
+  for(const n of [5,6])if(qualifiers.has(key.slice(0,n)))reservedPrefixes.add(key.slice(0,n));
+}
+
 // Validate before building the viewer. Multiple components may share a number,
 // but a component has just one evidence group within a wheel configuration.
 export function validateReferences(layers){
@@ -138,7 +225,7 @@ export function references(wheel){
   }
   // Search printed identifiers separately from descriptive text. Prefer the
   // longest complete code, then a prefix. Keep the other words as filters.
-  const prefixes=new Set();
+  const prefixes=new Set(reservedPrefixes);
   let longest=0;
   for(const key of byNumber.keys()){
     longest=Math.max(longest,key.length);
@@ -152,6 +239,10 @@ export function references(wheel){
       for(let j=i;j<pieces.length;j++){
         key+=pieces[j];
         if(key.length>longest)break;
+        // Some breakpoints are also number prefixes. Keep the bare prefix
+        // and every complete number, even a complete split number.
+        if(j===i&&prefixes.has(key)&&!byNumber.has(key)&&qualifiers.has(tokens[i])&&
+          ["through","from","chassis"].includes(tokens[i-1]))continue;
         // A complete number outranks even the longest prefix.
         const weight=byNumber.has(key)?longest+key.length:prefixes.has(key)?key.length:0;
         if(weight>score){number=key;start=i;end=j+1;score=weight;}
@@ -160,24 +251,53 @@ export function references(wheel){
     return {number,words:[...tokens.slice(0,start),...tokens.slice(end)]};
   }
   function search(query){
-    const {number,words}=splitCode(canonical(query).split(" "));
+    const tokens=canonical(query).split(" ");
+    // A plus between two option codes is a conjunction, never part of a number.
+    const {number,words}=splitCode(query.includes("+")?tokens.flatMap(token=>{
+      const parts=token.split("+");
+      return parts.every(w=>qualifiers.has(w))?parts:[token];
+    }):tokens);
     const abs=words.includes("abs");
-    if(abs)for(const [i,w] of words.entries()){
-      if(w==="sensors")words[i]="sensor";
+    // The first direction names a rail or a switch. A following side
+    // still selects the seat or door, including raw L/R and displayed labels.
+    const local=words.findIndex((w,i)=>(w==="left"||w==="right")&&
+      ((words[i+1]==="glide"&&["inner","outer"].includes(words[i-1]))||
+       (words[i+1]==="key"&&words[i-1]==="mirror")));
+    const filtered=words.some(w=>qualifiers.has(w));
+    if(abs||local>=0||filtered)for(const [i,w] of words.entries()){
+      if((abs||filtered)&&w==="sensors")words[i]="sensor";
       if(w==="l"||w==="r")words[i]=w==="l"?"left":"right";
     }
     const phrase=words.join(" ");
     const exact=byNumber.get(number);
     const hasCode=ref=>keys(ref).some(key=>exact?key===number:key.startsWith(number));
-    const matches=(group,text,side)=>{
+    // Preserve literal catalogue titles ("VP0A or VP07"). A conjunction
+    // must instead describe one branch, including the selected number.
+    const choices=filtered?new Map():null;
+    if(choices)for(const [group,rows] of branches){
+      const name=names.get(group);
+      if(name===phrase||words.includes("or")&&name?.endsWith(" "+phrase))continue;
+      const choice=rows.find(({ref,terms,title})=>(!number||hasCode(ref))&&words.every(w=>
+        qualifiers.has(w)||w==="from"||w==="through"?terms.includes(w):
+        w==="+"||w==="and"||!title||title.split(" ").includes(w)));
+      choices.set(group,choice);
+    }
+    const matches=(group,text,side,name)=>{
       if(number&&!(exact?exact.has(group):group?.references.some(hasCode))){
         // "Board for <module>" is a title, not an alias for the board.
         // A module number alone must still find only the module.
         if(!group?.name||!words.includes("board")||!text.endsWith("board for "+number))return false;
       }
       if(words.includes("a")&&words.includes("pillar")&&!text.includes("a pillar"))return false;
-      const evidence=evidenceText.get(group);
-      return words.every(w=>{
+      const choice=choices?.get(group);
+      if(!choice&&choices?.has(group))return false;
+      const evidence=choice?undefined:evidenceText.get(group);
+      return words.every((w,i)=>{
+        if(choice&&(choice.title||choice.terms.includes(w)||w==="+"||w==="and"))return true;
+        if(i===local){
+          const end=local+2,hand=words[end]==="left"||words[end]==="right";
+          return name?.includes(words.slice(local,hand?end+1:end).join(" "));
+        }
         // Keep ABS harness titles separate from absorbers and source descriptions.
         if(w==="abs")return text.split(" ").includes(w);
         // A shared listing may mention both hands. "Upright" is not a side.
@@ -194,14 +314,14 @@ export function references(wheel){
       return items.filter(g=>matches(g,names.get(g)));
     };
     return {
-      accepts:r=>matches(byId.get(r.component_id),abs?absTitles.get(r.component_id)||"":r.index,r.searchSide),
+      accepts:r=>matches(byId.get(r.component_id),abs?absTitles.get(r.component_id)||"":r.index,r.searchSide,r.searchName),
       rank:r=>{
         let score=rank(abs?absTitles.get(r.component_id)||"":r.searchName,phrase,words);
         for(const alias of r.searchAliases||[])score=Math.min(score,rank(alias,phrase,words));
         return score;
       },
       assemblyRank:g=>rank(g.items[0].searchAssembly,phrase,words),
-      matchingReference:group=>(number&&group.references.find(hasCode))||primary.get(group),
+      matchingReference:group=>choices?.get(group)?.ref||(number&&group.references.find(hasCode))||primary.get(group),
       kits:separate(catalogue.kits),
       standalone:separate(catalogue.standalone)
     };

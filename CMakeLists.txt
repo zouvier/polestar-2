@@ -28,11 +28,11 @@ add_library(p2core STATIC
   src/weatherstrip.cpp src/window_lift.cpp src/sash_hardware.cpp src/seat_trim.cpp src/console.cpp
   src/seat_tracks.cpp src/knuckles.cpp src/door_check.cpp src/pillar_joints.cpp src/front_axle.cpp
   src/uprights.cpp src/sills.cpp src/rear_axle.cpp src/scuttle_modules.cpp src/scuttle.cpp
-  src/front_carrier.cpp src/drives.cpp src/impact.cpp src/struts.cpp src/aprons.cpp src/shocks.cpp
+  src/front_carrier.cpp src/drives.cpp src/drive_pump.cpp src/impact.cpp src/struts.cpp src/aprons.cpp src/shocks.cpp
   src/bulkhead.cpp src/quarter_steel.cpp src/wheelhouses.cpp src/rear_wall.cpp src/rear_floor.cpp
   src/grille_mounts.cpp src/smartzone.cpp src/bench.cpp src/rear_posts.cpp src/entry.cpp
   src/floor.cpp src/arch_trim.cpp src/door_blades.cpp src/rockers.cpp src/profile.cpp
-  src/headlining.cpp src/mirrors.cpp src/pulls.cpp src/cooling.cpp src/front_floor.cpp
+  src/headlining.cpp src/mirrors.cpp src/pulls.cpp src/cooling.cpp src/expansion_tank.cpp src/front_floor.cpp
   src/deflectors.cpp src/shields.cpp src/openings.cpp src/interfaces.cpp src/hinges.cpp
   src/linkages.cpp src/brakes.cpp src/rolling.cpp src/chassis.cpp src/pack.cpp src/linearize.cpp
   src/wheel_study.cpp src/catalogue.cpp src/end_frames.cpp src/tail_catch.cpp src/wheel.cpp src/cargo.cpp
@@ -41,6 +41,7 @@ add_library(p2core STATIC
   src/door_trim.cpp src/glazing.cpp src/cladding.cpp src/print.cpp src/running_gear.cpp
   src/interior.cpp src/export.cpp src/measure.cpp src/survey.cpp src/scan_patch.cpp src/gauge.cpp
   src/drawings.cpp src/contact.cpp src/clearance.cpp src/steering_column.cpp src/door_latch.cpp
+  src/pack_pumps.cpp
 )
 target_include_directories(p2core PUBLIC include)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS config/part-numbers.json)
@@ -118,15 +119,22 @@ add_test(NAME sheet_contract COMMAND p2_sheets 3)
 add_executable(p2_clearance_tests tests/clearance.cpp)
 target_link_libraries(p2_clearance_tests PRIVATE p2core)
 add_test(NAME clearance_contract COMMAND p2_clearance_tests)
+add_executable(p2_print_archive tests/print_archive.cpp)
+target_link_libraries(p2_print_archive PRIVATE p2core)
+add_test(NAME print_archive_contract COMMAND p2_print_archive)
 
 # Independent checks on reconstructed attachment interfaces.
-foreach(fixture IN ITEMS tray_seats lamp_seats fan_seats tray_edge pull_seats door_loom
-    antenna_seat liftback_gutter screen_return sash_return rear_strap
-    blade_roots tray_draws screen_post paint_return)
+foreach(fixture IN ITEMS tray_seats tray_sides lamp_seats fan_seats tray_edge pull_seats door_loom
+    antenna_seat liftback_gutter gate_foot screen_return sash_return rear_strap
+    blade_roots tray_draws screen_post paint_return
+    door_wall rear_cushion pickup_guide display_posts socket_seats release_light display_path steering_tip
+    heel_pocket heel_web heel_interchange
+    expansion_tank pack_pumps drive_pump)
   add_executable(p2_${fixture} tests/${fixture}.cpp)
   target_link_libraries(p2_${fixture} PRIVATE p2core)
   add_test(NAME ${fixture}_contract COMMAND p2_${fixture})
 endforeach()
+target_include_directories(p2_gate_foot PRIVATE src)
 target_include_directories(p2_rear_strap PRIVATE src)
 
 # This comparison needs a vehicle GLB from before the pickups were added,

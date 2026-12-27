@@ -63,7 +63,7 @@ try{
   assert.deepEqual((await state()).matrices,all.matrices);
   await page.goto(url.href+"#charger");
   await page.waitForFunction(()=>p2Inspect().trayCamera==="charger");
-  assert.equal((await state()).accents,15);
+  assert.equal((await state()).accents,16);
   await tap("#isolateModule");assert.equal((await state()).accents,9);
   await tray("selector");await tap('[data-switch="rings"]');assert.equal((await state()).accents,4);
   await page.goto(url.href+"#loom");

@@ -4,6 +4,7 @@
 #include "p2/clearance.hpp"
 #include "p2/closures.hpp"
 #include "p2/hinges.hpp"
+#include "../src/window_lift.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -51,14 +52,18 @@ void verify(const Model& model,bool rear,bool left){
     auto& socket=get("latch socket");
     auto& plug=get("lock loom plug");
     auto& keeper=get("lock loom keeper");
+    auto& lead=get("lock loom lead");
+    auto& clip=get("lock loom feed clip");
+    auto& ring=get(rear?"lift cable grommet 3":"lift cable grommet 4");
     auto check=[&](bool ok,const char* what){require(ok,door+side.back()+" "+what);};
-    std::array<const Solid*,4> bodies{&plug,&keeper,&socket,&get("latch guide")};
-    for(size_t i=0;i<2;++i)for(size_t j=i+1;j<bodies.size();++j)
+    std::array<const Solid*,7> bodies{&plug,&keeper,&lead,&clip,&socket,&ring,&get("latch guide")};
+    for(size_t i=0;i<4;++i)for(size_t j=i+1;j<bodies.size();++j)
         check(!intersects(*bodies[i],*bodies[j]),"installed overlap");
     auto bearing=[&](const Solid& a,const Solid& b){
         check(clearance::surfaceSeparation(a,b)<.001,"missing bearing");
     };
-    bearing(plug,socket);bearing(plug,keeper);
+    bearing(plug,socket);bearing(plug,keeper);bearing(lead,plug);
+    bearing(lead,clip);bearing(clip,ring);
 
     // The inner rib in the positive drawing is removed by the final
     // negative extrusion. A probe through its nominal centre must see
@@ -81,8 +86,10 @@ void verify(const Model& model,bool rear,bool left){
               !clearance::linearContact(start.Translate(delta),b,-delta).found,"blocked approach");
     };
     // Take up play away from the intended bearing for a two-way path.
-    for(auto mate:{&socket,&plug})free(keeper,*mate,-.11*y,22.5*z);
+    for(auto mate:{&socket,&plug,&lead,&clip})free(keeper,*mate,-.11*y,22.5*z);
     free(plug,socket,.12*y,-8.*x);
+    free(lead,clip,.12*y,-8.*x);
+    free(clip,ring,.10*y,14.*y);
     check(intersects(keeper.Translate(-.53*x),socket),"keeper misses catch");
     check(intersects(keeper.Translate(.58*y),plug),"T rail not captive");
     check(intersects(plug.Translate(.52*x),socket),"no insertion stop");
@@ -91,9 +98,73 @@ void verify(const Model& model,bool rear,bool left){
 
     V port=rear?V{3054.,0.,768.}:V{2188.,0.,757.};
     V heel=o-x*75.5+y*6.3+z*1.65;
-    V along=normalize(heel-port-y*dot(heel,y));
+    V along=normalize(heel-port-y*dot(heel,y)),across=normalize(cross(along,y));
+    auto r=rear?16.2:19.8;
+    for(int j=0;j<24;++j){
+        double a=(j+.31)*pi/12.;
+        V d=std::cos(a)*along+std::sin(a)*across;
+        auto hole=ray(ring,port+733.*y,d,0.,25.);
+        auto rim=ray(ring,port+738.*y,d,0.,25.);
+        check(hole.size()==2&&rim.size()==2&&std::abs(hole.front()-r)<.02&&
+              std::abs(rim.front()-r-1.35)<.02,"wrong carrier aperture");
+    }
+    // Test the actual end of the moulded sleeve in the grommet, its
+    // outer bearing and the exposed entry at the other end of the boot.
+    V end=heel-(rear?57.:48.)*along;
+    double land=rear?770.55:756.15;
+    stations(ray(clip,port+733.*y,along,-9.,9.),{-2.3,2.3},"end width");
+    stations(ray(clip,port+733.*y,across,-9.,9.),{-3.1,3.1},"end height");
+    stations(ray(clip,port,y,724.,742.),{731.5},"unassigned end");
+    stations(ray(clip,port-(r+2.2)*along,y,741.,747.),{743.1,745.22},"outer shoulder");
+    stations(ray(ring,port-(r+2.2)*along,y,742.,747.),{743.1},"bearing plane");
+    end-=dot(end,y)*y;
+    stations(ray(clip,end,y,land-1.,land+1.),{land},"sleeve mouth");
+    stations(ray(lead,end,y,land-1.,land+1.),{land},"jacket seat");
+    stations(ray(lead,end+(land+.24)*y,along,-6.,6.),{-2.3,2.3},"jacket width");
+    stations(ray(lead,end+(land+.24)*y,across,-6.,6.),{-3.1,3.1},"jacket height");
+    if(rear)stations(ray(lead,heel,along,-5.,3.),{0.},"heel");
+    else{
+        // Entry through the inboard wall. The heel remains blind on the
+        // socket side. Probe the throat, both grip lands and the jacket.
+        auto centre=heel-2.65*along;
+        stations(ray(lead,centre,y,-5.5,1.),{-3.10},"front plug entry");
+        stations(ray(plug,centre,y,-9.,4.),{2.57},"front pocket");
+        stations(ray(plug,centre-4.8*y,along,-4.,4.),{-3.58,2.55},"clocked opening");
+        stations(ray(lead,centre-3.3*y,along,-4.,4.),{-2.3,2.3},"clocked jacket");
+        stations(ray(lead,centre-3.3*y,across,-5.,5.),{-3.1,3.1},"front jacket thickness");
+        for(auto dir:{along,-along,across,-across})
+            check(intersects(lead.Translate(.40*dir),plug),"lost throat guidance");
+        check(intersects(lead.Translate(.38*y),plug),"missing landing");
+    }
     stations(ray(plug,heel,along,-5.,3.),{.28},"heel socket");
-    std::cout<<fileId(door+side)<<" mounted, guided, keeper stop, entry and fault controls passed\n";
+    for(auto d:{along,-along,across,-across})
+        check(intersects(clip.Translate(.75*d),ring),"lost skirt guidance");
+    check(intersects(lead.Translate(-.43*y),clip),"missing cuff");
+    check(intersects(clip.Translate(-.44*y),ring),"unsupported flange");
+    check(intersects(lead.Translate(.64*along),plug),"missing pocket floor");
+    check(clearance::surfaceSeparation(lead.Translate(.6*y),clip)>.55,"false bearing control");
+    std::cout<<fileId(door+side)<<" plug, keeper, lead, boot, bearing and release controls passed\n";
+}
+// Mixed display regression. The glass is a child of the door, but the
+// viewer adds assembly and component offsets in the vehicle frame.
+void movingGuide(const Model& m,const std::string& side){
+    auto part=[&](std::string label)->const Part&{
+        for(auto& p:m.parts)if(p.name=="Front door "+label+side)return p;
+        throw std::runtime_error("Missing front guide witness "+label);
+    };
+    auto& lead=part("lock loom lead");
+    auto& bush=part("trailing lift carriage glass bush");
+    auto a=classify(lead),b=classify(bush);
+    require(a.title==b.title&&length(a.apart-b.apart)<1.e-8,"lost common spacing");
+    auto door=links::track(lead),window=links::track(bush);
+    require(links::channels().at(window).parent==door,"wrong lift parent");
+    for(auto sample:{V{67.,28.,.89},V{67.,31.,.99},V{67.,28.,1.}}){
+        links::Settings pose{{door,sample.x},{window,sample.y}};
+        auto jacket=lead.solid.Transform(links::resolve(door,pose).matrix()).Translate(a.stack*sample.z);
+        auto ring=bush.solid.Transform(links::resolve(window,pose).matrix()).Translate(b.stack*sample.z);
+        require(!intersects(jacket,ring)&&clearance::surfaceSeparation(jacket,ring)>.05,
+                "front lock lead crosses moving bush"+side);
+    }
 }
 } // namespace lock_test
 
@@ -101,10 +172,18 @@ int main()try{
     using namespace p2;
     Model m;
     addDoorHardware(m);
+    for(auto& p:lift::fittings())if(p.label.ends_with("lift cable grommet 4")||
+                                    p.label.ends_with("lift cable grommet 3")||
+                                    p.label=="Front door trailing lift carriage glass bush")
+        m.both("Window lifts",p.label,p.finish,profile::fromAxes(p.x,p.y,p.z,p.label).Transform(p.frame));
     checkLabels(m);
     lock_test::require(std::count_if(m.parts.begin(),m.parts.end(),[](const Part& p){
-        return p.name.find(" lock loom ")!=std::string::npos;})==8,"connector inventory");
+        return p.name.find(" lock loom plug ")!=std::string::npos||
+               p.name.find(" lock loom keeper ")!=std::string::npos;})==8,"connector inventory");
+    lock_test::require(std::count_if(m.parts.begin(),m.parts.end(),[](const Part& p){
+        return p.name.find(" lock loom ")!=std::string::npos;})==16,"branch inventory");
     for(bool rear:{false,true})for(bool left:{false,true})lock_test::verify(m,rear,left);
+    for(auto side:{" L"," R"})lock_test::movingGuide(m,side);
     return 0;
 }catch(const std::exception& e){
     std::cerr<<e.what()<<"\n";

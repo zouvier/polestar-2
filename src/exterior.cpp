@@ -1,5 +1,6 @@
 #include "p2/mirrors.hpp"
 #include "p2/pack_modules.hpp"
+#include "pack_pumps.hpp"
 #include "p2/pulls.hpp"
 #include "p2/model.hpp"
 #include "p2/panels.hpp"
@@ -12,6 +13,7 @@ namespace {
 void lowerTrim(Model& model,const Skin& skin) {
     addCladding(model,skin);addFascias(model,skin);
     addUnderbody(model);addPack(model);addPackModules(model);addChassis(model);
+    addPackPumps(model);
 }
 // Two faceted, paint-matched halves. A separate folded crest runs up
 // each leg. Keep the fixed nose emblem forward of the hood opening.

@@ -3,6 +3,7 @@ import {references,referenceCSV,sources,statusName,typeName} from "./part-number
 import {auxiliaryMatch,blankRows,fuses,fuseKey,isOverview,searchFuses,systems,unassigned,unassignedMatches} from "./fuses.js";
 import {linkedFuses,wiringPanel} from "./wiring-panel.js";
 import {assemblyPanel} from "./assembly-panel.js";
+import {unitViews} from "./unit-views.js";
 import {icon} from "./icons.js";
 
 const count=n=>n.toLocaleString("en-US");
@@ -39,11 +40,11 @@ function evidence(box,group,node,warning){
 
 // This controller owns only the list. Browsing and filtering must never load
 // geometry or change the scene. Selecting a record hands off to the inspector.
-export function partBrowser({$,show,text,node,click,press,save,select,inView,hidden,copyText}){
+export function partBrowser({$,show,text,node,click,press,save,select,showUnit,inView,hidden,copyText}){
   const search=$("search"),category=$("category"),assembly=$("assembly"),scroll=$("scroll");
   const box=$("fuseBox"),system=$("fuseSystem");
   for(const [key,label] of Object.entries(systems))system.add(new Option(label,key));
-  let records,wheel,numbers,sections,areas,groups,ids,area;
+  let records,wheel,numbers,sections,areas,groups,ids,area,views;
   let tab="areas",coverage="all",scope="both",scoped=false,expanded=false,previousItems;
   const focus=el=>{
     // Tapping a category must not raise a virtual keyboard over its results.
@@ -72,7 +73,26 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const fallback=matchMedia("(pointer: coarse)").matches?$("filtersButton"):search;
     focus(origin?.isConnected?origin:fallback);
   }
-  const drawings=assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFinder});
+  function unitButton(parent,view,values,drawing=false){
+    if(!view||!showUnit)return;
+    const box=node("section",undefined,"unitView"),button=node("button","Show assembly in 3D");
+    const numbers=view.refs.filter(r=>values.includes(r.number)).map(r=>r.number);
+    button.dataset.unitView=view.scope.id;
+    button.setAttribute("aria-label","Show assembly in 3D · "+view.title+" · "+numbers.join(" / ")+" · Related model only");
+    button.onclick=()=>showUnit(view);
+    box.append(node("strong",view.title+" · Related model only"));
+    if(drawing&&view.conditions){
+      const ranges=view.conditions.filter((_,i)=>numbers.includes(view.refs[i].number));
+      box.append(node("small",ranges.join(" ")));
+    }
+    box.append(node("small",view.note+" The unit number does not identify individual pieces."),button);
+    parent.append(box);
+  }
+  const drawings=assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFinder,
+    unitAt(line,table,pos,values){
+      // Several chassis choices on a drawing can share one view per side.
+      for(const view of new Set(values.map(n=>views.at(table,pos,n))))unitButton(line,view,values,true);
+    }});
   const wiring=wiringPanel({$,node,select,focus,enterFinder,closeFinder});
   const top=()=>{scroll.scrollTop=0;};
   const jump=$("partsTop");
@@ -86,6 +106,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     records=items;wheel=config;previousItems=null;
     ids=new Map(items.map(r=>[r.component_id,r]));
     numbers=references(wheel);
+    views=unitViews(ids);
     wiring.setup(ids);drawings.setup(ids,numbers.byId);
     sections=categories(items);
     areas=vehicleAreas(sections);
@@ -168,13 +189,17 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     const ref=match.matchingReference(group),more=group.references.length-1;
     const label=node("small"),hint=ref.type==="hardware"?"Hardware ID":isKit?(group.service?"Service kit":"Kit only"):"Reference only";
     label.append(node("code",ref.number),more?" +"+more+" more":""," · "+hint+" · "+(ref.status==="candidate"?"Candidate":statusName[ref.status]));
+    const view=!isKit&&showUnit&&views.forReference(ref);
+    if(view)label.append(" · Related assembly in 3D");
     summary.append(label);
     row.dataset.kind=isKit?"kit":"unit";
     row.dataset.status=ref.status;
     const box=node("div");
     row.append(summary,box);
     row.addEventListener("toggle",()=>{
-      if(row.open&&!box.childElementCount)evidence(box,group,node);
+      if(!row.open||box.childElementCount)return;
+      evidence(box,group,node);
+      unitButton(box,view,[ref.number]);
     });
     return row;
   }
@@ -445,5 +470,13 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     evidence(body,group,node,possible?box:null);
     box.append(details);
   }
-  return {setup,reset,render,escape,choose,showReferences,wiring,drawings,focusSearch:()=>focus(search)};
+  // The scene has just restored every hidden part. Preserve the open unit,
+  // keyboard focus and scroll position while removing stale Hidden labels.
+  function clearHiddenLabels(){
+    for(const b of $("results").querySelectorAll("button[data-id]")){
+      b.firstChild.textContent=displayName(ids.get(b.dataset.id).component);
+    }
+  }
+  return {setup,reset,render,escape,choose,showReferences,wiring,drawings,focusSearch:()=>focus(search),
+    clearHiddenLabels,unitScope:id=>views.scopeFor(id)};
 }

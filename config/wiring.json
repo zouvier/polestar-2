@@ -2620,6 +2620,7 @@
       "door-trim-front-door-ground-light-l",
       "door-trim-front-door-pocket-light-l",
       "door-trim-rear-door-pocket-light-l",
+      "door-trim-rear-door-release-light-l",
       "door-trim-front-door-memory-m-l",
       "door-trim-front-door-memory-1-l",
       "door-trim-front-door-memory-2-l",
@@ -2641,6 +2642,14 @@
         "relationship": "component",
         "parts": [
           "door-trim-front-door-pocket-light-l"
+        ]
+      },
+      {
+        "id": "10/243",
+        "label": "Left rear inner door opener light",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-release-light-l"
         ]
       },
       {
@@ -2690,7 +2699,7 @@
         "parts": []
       }
     ],
-    "note": "V331 ILLMID examples. Ground and pocket lamps depend on trim. The driver memory bank requires power seat equipment. Rear lock and window switches also appear here for illumination.",
+    "note": "The rear opener light is an estimated location. Equipment and wiring are unverified. V331 ILLMID examples. Ground and pocket lamps depend on trim. The driver memory bank requires power seat equipment. Rear lock and window switches also appear here for illumination.",
     "printed": "134/146"
   },
   {
@@ -2700,6 +2709,7 @@
       "door-trim-front-door-ground-light-r",
       "door-trim-front-door-pocket-light-r",
       "door-trim-rear-door-pocket-light-r",
+      "door-trim-rear-door-release-light-r",
       "door-trim-front-door-window-switch-1-r",
       "door-trim-front-door-lock-key-r",
       "door-trim-front-door-unlock-key-r",
@@ -2721,6 +2731,14 @@
         "relationship": "component",
         "parts": [
           "door-trim-front-door-pocket-light-r"
+        ]
+      },
+      {
+        "id": "10/244",
+        "label": "Right rear inner door opener light",
+        "relationship": "component",
+        "parts": [
+          "door-trim-rear-door-release-light-r"
         ]
       },
       {
@@ -2777,7 +2795,7 @@
         "parts": []
       }
     ],
-    "note": "V331 ILLMID lamps depend on trim. The LHD passenger lock keys represent the same control as on PDF p. 108. Front and rear switch links here show illumination only. Individual LEDs are unverified.",
+    "note": "The rear opener light is an estimated location. Equipment and wiring are unverified. V331 ILLMID lamps depend on trim. The LHD passenger lock keys represent the same control as on PDF p. 108. Front and rear switch links here show illumination only. Individual LEDs are unverified.",
     "printed": "135/146"
   },
   {

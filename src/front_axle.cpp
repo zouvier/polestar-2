@@ -364,6 +364,54 @@ Solid rod(V a,V b,double radius,int n=40){
 Solid post(double r,double z0,double z1,double x,double y,int n=48){
     return Solid::Cylinder(z1-z0,r,r,{n}).Translate({x,y,z0});
 }
+
+// Estimated outer joint in the existing 38 x 27 end. The joint drawing
+// gives the arrangement only. Keep the original ear, stud axis, upper
+// diameter and reach. One closed socket represents the installed state,
+// including the turned-in lip. No threads, liner or forming process.
+struct SteeringTip {
+    static constexpr double floor=304., face=331., pivot=(floor+face)/2.;
+    static constexpr double ballRadius=10.5, stem=6.1, relief=.35;
+    static constexpr int facets=48, bootFacets=56;
+    static constexpr double pilotInner=11.9, pilotOuter=13.7, pilotGap=.3;
+
+    // Coincident meridians over the lower bearing band. Elsewhere
+    // relieve the cup to the equator and turn back over the ball.
+    static P arc(double r,int latitude){
+        return {r*std::cos(latitude*deg),pivot+r*std::sin(latitude*deg)};
+    }
+    static Solid stud(const Basis& end){
+        constexpr double shoulder=326.8;
+        Poly p{{0.,pivot-ballRadius}};
+        for(int a=-85;a<=50;a+=5)p.push_back(arc(ballRadius,a));
+        p.insert(p.end(),{{stem+.15,326.15},{stem,shoulder},{0.,shoulder}});
+        // Use the existing post for the straight portion so both packed
+        // end faces keep the same mirrored triangulation.
+        return ring(p,facets).Transform(end)+post(stem,shoulder,382.,end[3].x,end[3].y,facets);
+    }
+    static Solid pocket(){
+        Poly p{{0.,pivot-ballRadius-relief}};
+        for(int a=-85;a<=40;a+=5){
+            // Blend into either side of the -60 to -50 degree seat.
+            double t=(std::abs(a+55)-5)/15.;
+            p.push_back(arc(ballRadius+relief*ease(t),a));
+        }
+        p.insert(p.end(),{{9.6,face},{9.6,face+2.},{0.,face+2.}});
+        return ring(p,facets);
+    }
+    static Solid registerCut(){
+        return tubeWall(pilotInner-pilotGap,pilotOuter+pilotGap,face-2.1,face+2.,bootFacets);
+    }
+    static Solid gaiter(){
+        // Annular pilot below the two seating faces. Leave the fold
+        // hollow and keep the wiper clear of the smooth display stem.
+        return ring({{10.,face},{pilotInner,face},{pilotInner,face-1.75},{pilotOuter,face-1.75},
+            {pilotOuter,face},{15.,face},{15.,332.},{18.,335.},{18.,339.},
+            {12.,343.},{11.,349.},{7.,349.},{7.,346.},{8.,344.},
+            {9.75,341.},{14.2,337.7},{13.8,335.7},{10.,332.}},bootFacets);
+    }
+};
+
 Solid gate(Poly outline,double x0,double x1){
     // Orthogonal YZ profiles extruded in the aft direction.
     return sectionPrism(outline,-x1,-x0).Rotate(0.,0.,90.);
@@ -577,15 +625,20 @@ struct Study {
         auto bend=tube(openSpline(Loop{{1032.,481.,334.},{1028.,496.,334.},
                        {1001.,513.,333.},{994.,544.,332.},{996.,600.,327.},
                        {998.,645.,320.},{996.,663.,319.},{996.,675.,319.}},4),10.,24);
-        auto head=ring({{0.,304.},{15.,304.},{19.,308.},{19.,326.},{16.,331.},{0.,331.}});
+        using Tip=SteeringTip;
+        auto head=ring({{0.,Tip::floor},{15.,Tip::floor},{19.,308.},{19.,326.},
+                        {16.,Tip::face},{0.,Tip::face}});
         auto shank=cylinderY(12.,478.,494.,0.,0.,36).Transform(axle);
-        pair("Steering link",Alloy,cleaned(bend+shank+head.Transform(end)),gearNote);
-        pair("Steering tip seal",Seal,ring({{7.6,332.},{15.,332.},{18.,335.},{18.,339.},
-                 {12.,343.},{11.,349.},{7.6,349.}}).Transform(end),gearNote);
+        // Cut after joining. The swept rod runs nearly to the stud axis.
+        auto link=cleaned(bend+shank+head.Transform(end));
+        link=link-Tip::pocket().Transform(end)-Tip::registerCut().Transform(end);
+        constexpr auto tipNote="Estimated captive steering joint. Seat, seal and clearances unmeasured";
+        pair("Steering link",Alloy,link,tipNote);
+        pair("Steering tip seal",Seal,Tip::gaiter().Transform(end),tipNote);
         auto toe=Solid::Hull({post(15.,350.,368.,kn.x,kn.y),
                        ovalBox({964.,676.,373.},{21.,12.,15.},4.)});
         pair("Steering ear",Chrome,toe-post(7.2,341.,395.,kn.x,kn.y)-post(15.7,370.,395.,kn.x,kn.y),gearNote);
-        pair("Steering tip pin",Chrome,post(6.1,332.,382.,kn.x,kn.y),hardware);
+        pair("Steering tip pin",Chrome,Tip::stud(end),tipNote);
         pair("Steering tip nut",Graphite,nut(6.1,371.).Transform(end),hardware);
     }
 

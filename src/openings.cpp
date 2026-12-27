@@ -284,6 +284,7 @@ Solid pierce(const Solid& host,const std::string& part){
     fascia::returns(part,hooks);
     foredeck::bosses(part,hooks);
     posts::strikerReturn(part,hooks);
+    gate::returns(part,hooks);
     Solid blank=host;
     if(!hooks.empty()){
         std::vector<Solid> pieces{host};

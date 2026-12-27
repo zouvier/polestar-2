@@ -1,4 +1,5 @@
 #include "p2/model.hpp"
+#include "tube_rings.hpp"
 #include <manifold/polygon.h>
 #include <algorithm>
 #include <cmath>
@@ -225,7 +226,7 @@ Solid loftRings(const std::vector<std::vector<V>>& rings,bool closed){
     }
     return out.solid("Ring loft");
 }
-Solid tube(const std::vector<V>& path,double r,int n,bool closed) {
+Bands tubeRings(const Loop& path,double r,int n,bool closed){
     std::vector<std::vector<V>> rings;
     std::vector<V> tangents;
     for(size_t i=0;i<path.size();++i){
@@ -247,7 +248,10 @@ Solid tube(const std::vector<V>& path,double r,int n,bool closed) {
             ring.push_back(path[i]+norm*(r*std::cos(a))+across*(r*std::sin(a)));
         }
     }
-    return loftRings(rings,!closed);
+    return rings;
+}
+Solid tube(const std::vector<V>& path,double r,int n,bool closed) {
+    return loftRings(tubeRings(path,r,n,closed),!closed);
 }
 std::vector<Poly> sections(const Solid& s,char axis,double d) {
     if(axis!='x'&&axis!='y'&&axis!='z')

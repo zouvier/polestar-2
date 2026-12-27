@@ -176,10 +176,24 @@ void fittings(Model& m){
                  {4101.,288.5},{4101.,291.},{4089.8,291.}},-253.,-152.);
     m.add("Underbody","Rear vent flange L",Graphite,flange,Print::Skip,
           "Asymmetric opening and tabs above guard grille. Position approximate");
-    pair("Rear corner screw",Brake,flangeScrew(4070.,694.,233.2+valance::tip,21.));
-    pair("Rear corner nut",Graphite,ferrule(4070.,694.,251.4+valance::tip,6.8));
-    pair("Service flap screw",Brake,flangeScrew(3583.,187.,166.83,18.));
-    pair("Service flap keeper",Graphite,ferrule(3583.,187.,182.4,7.));
+    // Keep the two existing return datums and the outside of the
+    // ferrules. A lead on either side leaves the pilot cylindrical.
+    // This is an estimated clearance model with no thread form.
+    auto guardPair=[&](const std::string& screw,const std::string& keeper,V base,
+                       double face,double height){
+        constexpr double bore=3.16,lead=.30;
+        auto sleeve=revolved({{bore+lead,0.},{6.8,0.},{6.8,1.8},{5.55,2.1},
+                        {5.55,height-1.},{4.8,height},{bore+.2,height},
+                        {bore,height-.2},{bore,lead}},32).Rotate(90.);
+        // Keep 0.30 of straight shank past the far rim before the
+        // existing 1.5 mm end taper. Both ends have free space in Q.
+        double reach=(face-base.z)+height+.30+1.5;
+        pair(screw,Brake,flangeScrew(base.x,base.y,base.z,reach));
+        pair(keeper,Graphite,sleeve.Translate({base.x,base.y,face}));
+    };
+    guardPair("Rear corner screw","Rear corner nut",{4070.,694.,233.2+valance::tip},
+              251.4+valance::tip,6.8);
+    guardPair("Service flap screw","Service flap keeper",{3583.,187.,166.83},182.4,7.);
     // A thin backing bridge over the overlap, with a return to the
     // shorter forward protection tray. It remains removable.
     auto lip=sectionPrism({{4027,233.1},{4040,234.2},{4048,244.2},{4069,244.2},

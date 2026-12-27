@@ -27,6 +27,8 @@ async function check(mobile){
   page.setDefaultTimeout(35000);
   const errors=[],network=[],images={},counts={};
   const label=mobile?"phone":"desktop";
+  const downloads=[],expectedDownloads=[];
+  page.on("download",d=>downloads.push(d.suggestedFilename()));
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",m=>{if(m.type()==="error")errors.push(m.text().slice(0,300));});
   page.on("request",r=>{if(/^https?:/i.test(r.url()))network.push(r.url());});
@@ -141,6 +143,7 @@ async function check(mobile){
       assert.equal(state.projection,"ortho");
       assert.equal(state.accents,openings[key].components.length);
       assert.equal(state.opening.lines,openings[key].guides.length+1);
+      expectedDownloads.push("P2-"+key+"-"+openings[key].plane+"-travel-mm.dxf");
       await download("reachSave","references/openings/"+key+".dxf");
       if(["hood","liftback","front-door-l"].includes(key))await shot(key+"-travel");
       await pick("lens","hinges");
@@ -401,6 +404,7 @@ async function check(mobile){
       await pick("cargo","installed");
       for(const name of ["floor","folded","divider","stowed"]){
         await page.selectOption("#cargoDrawing",name);
+        expectedDownloads.push("p2-cargo-"+name+".dxf");
         await download("cargoSave","references/cargo/"+name+".dxf");
       }
       await click("cargoLift");await done();assert.equal((await get()).channels.liftback,0);
@@ -589,7 +593,7 @@ async function check(mobile){
         await click("bothLids");await checkLids(104,104);
         await click("bothLids");await checkLids(0,0);
         await pick("tray","charger");
-        assert.equal((await get()).accents,15);
+        assert.equal((await get()).accents,16);
         await set("moduleContext",23);assert.equal((await get()).strength,.23);
         await click("isolateModule");
         assert.equal((await get()).accents,9);assert.equal((await get()).strength,0);
@@ -600,7 +604,7 @@ async function check(mobile){
         await page.goto(url+"#usb");await page.waitForFunction(()=>p2Inspect().trayCamera==="usb");
         await checkLids(104,104);await click("bothLids");await checkLids(0,0);
         await page.goto(url+"#charger");
-        await page.waitForFunction(()=>p2Inspect().trayCamera==="charger"&&p2Inspect().accents===15);
+        await page.waitForFunction(()=>p2Inspect().trayCamera==="charger"&&p2Inspect().accents===16);
         if(components.some(c=>c.component_id==="centre-console-selector-carrier")){
           await pick("tray","selector");
           assert.equal((await get()).trayCamera,"selector");
@@ -616,6 +620,7 @@ async function check(mobile){
           assert.equal(await page.locator("#switchMarks .caption:visible").count(),2);
           await click("switchDims");assert(await page.locator("#switchMarks").isHidden());
           await click("switchDims");assert(await page.locator("#switchMarks").isVisible());
+          expectedDownloads.push("P2-shifter-sleeves-estimate-mm.dxf");
           const pending=page.waitForEvent("download");await click("switchDXF");
           const drawing=await pending;
           assert.equal(drawing.suggestedFilename(),"P2-shifter-sleeves-estimate-mm.dxf");
@@ -654,6 +659,7 @@ async function check(mobile){
         assert(m.block.witness.every((v,i)=>Math.abs(v-h.on_component_mm[i])<.0001));
         const rel=folder+(which?"slide.dxf":"lowering.dxf");
         assert.equal(section.section.file,path.basename(rel));
+        expectedDownloads.push("tray-"+(name==="hit"?"163":"148")+"-"+section.section.file);
         assert(fs.readFileSync(await d.path()).equals(fs.readFileSync(path.join(root,"references/phone",rel))));
         await shot(name);
       };
@@ -662,6 +668,7 @@ async function check(mobile){
       assert(q.contact&&q.limit>66&&q.limit<67&&q.position===q.limit);await shot("largeBlocked");
       await set("phoneRange",100);assert((await get()).block.contact);
       await locate("hit");
+      expectedDownloads.push("phone-test-block-large-mm.3mf");
       const dl=page.waitForEvent("download");await click("phoneDownload");let file=await dl;assert.equal(file.suggestedFilename(),"phone-test-block-large-mm.3mf");
       assert(fs.readFileSync(await file.path()).equals(fs.readFileSync(path.join(root,"references/phone/large/block.3mf"))));
       await click("phoneMove");await stop();assert.equal((await get()).block.position,0);assert(!(await page.locator("#locator").isVisible()));
@@ -695,7 +702,9 @@ async function check(mobile){
     await set("contextLevel",100);assert.equal((await get()).accents,0);
     assert.deepEqual(network,[],"Standalone file made a network request");
     assert.deepEqual(errors,[]);
-    trials.push({viewport,reduced_motion:mobile,rendered_amber_pixels:counts,downloads:9+Number(components.some(c=>c.component_id==="centre-console-selector-carrier")),images});
+    assert.deepEqual(downloads,expectedDownloads,"Expected one download per tested action in order");
+    assert.equal(new Set(downloads).size,downloads.length,"Duplicate download filename");
+    trials.push({viewport,reduced_motion:mobile,rendered_amber_pixels:counts,downloads:downloads.length,images});
     console.log(label,"controls and downloads passed");
   }finally{await context.close();}
 }

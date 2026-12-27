@@ -1,4 +1,5 @@
 #include "p2/surface.hpp"
+#include "drive_pump.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -358,7 +359,7 @@ struct Unit {
         for(double y:{-81.,-57.,-33.,-9.,15.,39.,63.,87.})
             casting.push_back(deck(-150.,y-2.1,-140.,y+2.1,509.,560.,1.9));
         casting.push_back(deck(-144.,-148.,-65.,-117.,518.,552.,6.,2.));
-        put("Drive electronics case",Chrome,unite(casting),proxy);
+        put("Drive electronics case",Chrome,drivePump::seat(unite(casting)),proxy);
         Pieces lid{pad(footprint,565.,571.8,1.8),
                    deck(-130.,-103.,-35.,107.,569.,581.,11.,3.5),
                    deck(-126.,-104.,-76.,-28.,580.,586.,6.)};
@@ -765,5 +766,6 @@ struct Unit {
 void addDriveUnits(Model& m){
     Unit{m,true}.make();
     Unit{m,false}.make();
+    drivePump::add(m);
 }
 } // namespace p2

@@ -2,6 +2,8 @@
 #include "p2/assembly.hpp"
 #include "p2/linkages.hpp"
 #include "p2/rolling.hpp"
+#include "cockpit_frame.hpp"
+#include "display.hpp"
 #include <cctype>
 #include <algorithm>
 #include <stdexcept>
@@ -158,6 +160,10 @@ Assignment classify(const Part& part){
             }
             return item("Front door mirror"+end,role,{-210.,side*1310.,400.},spread,is("Housing"));
         }
+        // The lock feed boot lifts off the carrier face on a bias.
+        // The exposed length and its plug stay on the latch hardware.
+        if(group=="Door hardware"&&has("lock loom feed clip"))
+            return item(title,"hardware",away,{-22.,-112.*side,0.});
         if(group=="Door hardware"&&has("post clip"))
             return item(title,"hardware",away,{0.,side*92.,147.});
         if(group=="Door hardware")return item(title,"hardware",away,{-136.,-92.*side,0.});
@@ -399,6 +405,32 @@ Assignment classify(const Part& part){
     }
     if(group=="Subframes")return item(front?"Front subframe":"Rear subframe","support",
            {0.,0.,-286.},{0,side*211.,side?35.:-57.},true);
+    if(group=="Cooling"&&is("Expansion tank ")&&side==1){
+        // Follow the pierced apron. Expose the ears, withdraw each screw
+        // on its own axis and lift the cap clear of its unthreaded pilot.
+        bool tank=name=="Expansion tank R",cover=name=="Expansion tank cap R";
+        bool bracket=name=="Expansion tank cradle R",insert=has(" bushing ");
+        double rise=tank?16.:cover?31.:has(" ear screw ")?48.:0.;
+        double pull=is("Expansion tank web ")&&!insert?23.:0.;
+        return item("Coolant reservoir R",tank?"reservoir":cover?"cap":bracket?"support":
+                    insert?"bushing":"fastener",{0.,66.,0.},{0.,31.-pull,rise},tank||bracket);
+    }
+    if(group=="Cooling"&&is("Battery pump ")){
+        // The carrier follows the front drive shelf. Lift the pumps,
+        // braces and their screws on the opening side of each cradle.
+        auto pump=[&](std::string title,std::string role,double rise,bool body=false){
+            return item(title,role,{0.,0.,-286.},{0.,0.,-57.+rise},body);
+        };
+        if(name=="Battery pump carrier")return pump(name,"support",0.,true);
+        if(name=="Battery pump carrier screw 1"||name=="Battery pump carrier screw 2"||
+           name=="Battery pump carrier screw 3")return pump("Battery pump carrier","fastener",43.);
+        for(std::string watts:{"50 W","110 W"}){
+            std::string title="Battery pump "+watts;
+            if(name==title)return pump(title,"pump",44.,true);
+            if(name=="Battery pump brace "+watts)return pump(title,"brace",57.);
+            if(name=="Battery pump brace screw "+watts)return pump(title,"fastener",84.);
+        }
+    }
     if(group=="Cooling"){
         constexpr double shroud=104.;
         // A 25 mm display stroke leaves the modeled 22 mm stem 3 mm clear.
@@ -406,6 +438,13 @@ Assignment classify(const Part& part){
             V{is("Radiator")?-274.:has("core")?-52.:has("shroud")?shroud:
               is("Cooling fan")?205.:is("Fan drive")?315.:is("Fan ")?422.:0.,side*103.,0.};
         return item("Cooling module",is("Fan ")?"accessory":"cooling",{-289.,0.,-458.},stack,!is("Fan "));
+    }
+    if(group=="Drivetrain"&&is("Front drive coolant pump ")){
+        const bool bolt=has("screw"),support=has("brace")||has("bracket");
+        const double out=has("closure screw")?45.:has("mount screw")?6.:has("brace")?18.:
+                         has("bracket")?0.:4.;
+        return item("Front drive",bolt?"hardware":support?"support":"pump",{-148.,0.,-293.},
+                    {has("cover screw")?-16.:0.,-out,0.},!bolt);
     }
     if(group=="Drivetrain")return item(front?"Front drive":"Rear drive",has("shaft")||side?"shaft":"housing",
            {front?-148.:128.,0.,-293.},{0,side*153.,has("inverter")?172.:0.},true);
@@ -514,15 +553,24 @@ Assignment classify(const Part& part){
     if(group=="Front seats")return item("Front seat"+end,"interior",V(0.));
     if(group=="Cockpit"&&(is("Centre display")||name=="Display cradle"||is("Display console shroud"))){
         const bool fastener=has("screw")||has("sleeve")||has("clip");
+        constexpr double trayLayer=9.;
+        constexpr V step{.974,0.,.225};
         double layer=has("lens")?157.:has("lower mark")?115.:has("surround")||name=="Centre display"?85.:
             has("backing")?59.:has(" case screw")?-10.:has(" case")?30.:
-            has(" tray")?9.:has("casting screw")?-53.:has("casting")?-15.:
+            has(" tray")?trayLayer:has("casting screw")?-53.:has("casting")?-15.:
             has("sleeve")||has("locator")?-27.:has("shield")?-34.:
             has("carrier screw")?-98.:has("carrier")?-73.:name=="Display cradle"?-174.:
             has("clip")||has("key")||has("latch")?-131.:-49.;
         if(has("shroud"))return item("Centre display","trim",{276.,0.,352.},{0.,0.,-210.});
+        V stack{layer*step.x,0.,layer*step.z};
+        if(is("Centre display casting screw ")){
+            // Withdraw along the installed pilot while the tray itself
+            // follows the display stack. Keep the same layer separation.
+            constexpr double pitch=(display::pitch-instrument::lean)*deg;
+            stack=trayLayer*step+(trayLayer-layer)*V{-std::cos(pitch),0.,std::sin(pitch)};
+        }
         return item("Centre display",fastener?"hardware":has("lens")?"lens":"interior",
-                    {276.,0.,352.},{layer*.974,0.,layer*.225});
+                    {276.,0.,352.},stack);
     }
     if(group=="Cockpit"&&is("Steering ")&&!has("stalk")&&!has("collar")&&!has("column")&&!has("neck")){
         double lateral=has("left ")?-1.:has("right ")?1.:0.;
@@ -589,6 +637,13 @@ Json component(const Part& part,const std::string& id){
             {"assembly",a.title},{"assembly_id",fileId(a.title)},{"role",a.role},
             {"explode_mm",xyz(a.apart)},{"stack_mm",xyz(a.stack)},
             {"motion_track",links::track(part)},{"evidence",part.basis},{"primary",a.bodyPart},{"individual_stl",true},{"fit_verified",false}};
+    if(part.group=="Drivetrain"&&part.name.starts_with("Front drive coolant pump ")){
+        // The complete carrier first withdraws along both screw axes.
+        // Only then turn below the shelf, inboard of the brake hose.
+        result["spread_path_mm"]={{"rate",{0.,100.}},{"knots",Json::array({
+            {0.,0.,0.,0.},{10.,0.,-25.,0.},{100.,-7.,-99.,-49.}
+        })}};
+    }
     if(int hand=fanScrewHand(part)){
         // Display offsets in vehicle mm, parameterized by spacing percent.
         // Clear the tab on axis, pass outboard above the rail, finish above

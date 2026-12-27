@@ -1,4 +1,5 @@
 #include "p2/cooling.hpp"
+#include "mount_fasteners.hpp"
 #include "p2/surface.hpp"
 #include <cmath>
 #include <stdexcept>
@@ -7,12 +8,7 @@ namespace p2::cooling {
 namespace {
 // Two nominal stations from loose 31686169 shrouds and the 2024
 // donor's motor/impeller. Single-core reference, no fluid paths.
-constexpr double center=169.,height=423.;
-// Retain the existing shroud datum. The fan listing covers the complete
-// unit only. The four joints below are a packaging estimate in vehicle mm.
-constexpr double tabY=360.,tabFront=292.,tabBack=302.;
-struct Tab {double rise;const char* level;};
-constexpr Tab tabs[]={{-118.,"lower"},{121.,"upper"}};
+constexpr double center=169.;
 using Solids=std::vector<Solid>;
 Solid face(Poly p,double a,double b,double roll){
     return roundedPlate(p,a,b,roll).Rotate(90.,0.,90.);
@@ -48,10 +44,7 @@ Solid tabSeats(Solid frame){
 // The smooth stem reaches 12 mm into the boss and clears its blind end.
 // Neither the hex recess nor the shank implies a fastener specification.
 Solid tabScrew(){
-    return turn({{0.,-22.},{2.4,-22.},{3.,-21.4},{3.,-.4},{3.4,0.},
-                 {6.3,0.},{6.55,.25},{6.55,1.35},{6.1,1.8},{5.25,1.8},
-                 {4.95,2.1},{4.95,5.3},{4.35,5.9},{0.,5.9}},60)
-           -bore(2.65,2.7,7.,{},6);
+    return turn(tabSection(),60)-bore(driveRadius,driveStart,driveEnd,{},driveSides);
 }
 Solid fan(){
     // The two rotors have the same handedness. Blades carry their own
@@ -255,8 +248,7 @@ void add(Model& m){
     fans(m);
     auto screw=tabScrew();
     for(auto tab:tabs)
-        m.both("Cooling",std::string("Fan tab screw ")+tab.level,Graphite,
-               screw.Translate({tabBack,tabY,height+tab.rise}),Print::Skip,
+        m.both("Cooling",tab.name(),Graphite,screw.Translate(tab.seat()),Print::Skip,
                "Estimated shroud fastening. Smooth receiver and stem. Thread, retention and fit unverified");
 }
 } // namespace p2::cooling

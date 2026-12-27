@@ -167,7 +167,7 @@ try{
       await pick(sheet.locator("summary"));
       for(const p of [5,pos])await pick(sheet.locator('[data-position="'+p+'"] .drawingRefs button.link'));
       await checkPosition(id,pos,code,"possible",{fail:!offline});
-      if(!offline&&width!==320){
+      if(!offline){
         // A failed wheel load must restore even a nested reference list that
         // disappeared entirely while the study wheels were being requested.
         const cap="front-wheels-front-centre-cap-l";
@@ -186,6 +186,25 @@ try{
         const parts=el('[data-tool="parts"]');
         if(touch)await parts.tap();else await parts.press("Enter");
         await checkBadge(cap,"32294899","candidate");
+        // Copy must leave the failed load readable and the camera controls clear.
+        const copy=el("#partReferences .numberLine button");
+        if(touch)await copy.tap();else await copy.press("Enter");
+        await el('#toast[role="status"]').waitFor();
+        assert.deepEqual(await page.evaluate(()=>window.copies.splice(0)),["32294899"]);
+        assert.equal(await el("#toast").innerText(),"Reference copied");
+        assert.match(await el("#progress").innerText(),/Geometry group unavailable.*Try the action again/);
+        assert(await page.evaluate(()=>{
+          const rect=id=>document.getElementById(id).getBoundingClientRect();
+          const stage=rect("stage"),orbit=rect("orbit"),retry=rect("loading"),notice=rect("toast");
+          return (retry.bottom<=notice.top||notice.bottom<=retry.top)&&[retry,notice].every(r=>
+            r.height>0&&r.top>=stage.top&&r.bottom<=stage.bottom&&r.left>=stage.left&&r.right<=stage.right&&
+            (r.bottom<=orbit.top||r.right<=orbit.left));
+        }),"Keep both status messages readable and clear of the camera");
+        if(width===320){
+          await shot("copy-retry");
+          await el("#toast").waitFor({state:"hidden"});
+          assert(await el('#stage[data-busy=error] #loading[role="status"]').isVisible());
+        }
         await pick(el("#back"));blocking=false;
         assert(await choice.evaluate(b=>document.activeElement===b));
         assert(Math.abs(await scroll()-top)<=1);

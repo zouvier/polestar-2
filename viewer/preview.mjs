@@ -12,6 +12,7 @@ const exterior=new Set(["Panels","Front bumper","Rear bumper","Markings","Door f
   "Side glass","Door trim","Closure trim","Roof hardware","Cladding","Greenhouse",
   "Glazing seals","Cowl hardware","Tail lamps","Body","Mirrors","Handles","Badges",
   "Headlights","SmartZone"]);
+const roofSeal="glazing-seals-plus-panoramic-glass-seal",leftPost="glazing-seals-a-pillar-applique-l";
 const pocket=/^jambs-lamp-pocket-trim-[lr]$/,pressing="closure-structure-liftback-inner-pressing";
 function include(layer,r){
   const span=Math.max(...r.max.map((x,i)=>x-r.min[i]));
@@ -62,10 +63,10 @@ function deviationArea(indices,p,n,marked,minCos=0){
 // A very thin face can reverse on the display grid even before simplification.
 // Swap the shared diagonal only if both new faces agree with the normals.
 // Using exact indices leaves the hem, split normals and all attributes intact.
-function fixSlivers(indices,p,n){
+function fixSlivers(indices,p,n,minCos=0){
   for(let i=0;i<indices.length;i+=3){
     const face=indices.subarray(i,i+3);
-    if(!deviationArea(face,p,n))continue;
+    if(!deviationArea(face,p,n,null,minCos))continue;
     for(let k=0;k<indices.length;k++){
       const a=indices[k],m=face.indexOf(a),j=k-k%3;
       if(m<0||indices[j+(k+1)%3]!==face[(m+2)%3])continue;
@@ -102,7 +103,7 @@ function simplifyPart(r,geo){
     return r.min[k]+packed(r,k,x)/65535*(r.max[k]-r.min[k]);
   });
   const simplifyTo=(p,w,flags,locks=null,budget=target)=>simplify.simplifyWithAttributes(geo.index.array,p,3,
-    normal.array,3,[w,w,w],locks,budget,wheel||bright||seal ? .0012 : .004,[...flags,"ErrorAbsolute"])[0];
+    normal.array,3,Array.isArray(w)?w:[w,w,w],locks,budget,wheel||bright||seal ? .0012 : .004,[...flags,"ErrorAbsolute"])[0];
   // Preserve split normals, especially where a shallow lip rolls away.
   if(panel||trim||seal){
     // The windscreen bead needs long, narrow triangles along the lip.
@@ -154,16 +155,37 @@ function simplifyPart(r,geo){
     return Uint32Array.from(strip);
   }
   const fast=simplifyTo(position.array,.002,["Permissive"]);
-  // A long triangle across either turn can mask the seal. Retain the
-  // first pass vertices and the actual lower pane corners or inner tip
-  // of the left applique, where the edging rolls under the header.
+  if(id===roofSeal){
+    // The bead folds back under the glass at both front turns. Keep
+    // the first pass foot there and weight the vertical normals more
+    // heavily to keep the crown and underside apart. Positions in m.
+    const locks=new Uint8Array(position.count);
+    const corner=i=>grid[3*i]<2.14&&Math.abs(grid[3*i+2])>.53;
+    for(const i of fast)if(corner(i)&&grid[3*i+1]<1.397)locks[i]=1;
+    const normals=normal.array.map(v=>Math.round(127*v)/127);
+    const budget=Math.min(target,Math.max(120,3*Math.floor(r.i*.037/3)));
+    let bead=simplifyTo(position.array,[.012,.02,.012],[],locks,budget);
+    fixSlivers(bead,grid,normals,.3);
+    // A deeper return can still fold. Anchor the upper lip too and
+    // retry on the displayed grid, with the same triangle budget.
+    if(deviationArea(bead,grid,normals,null,.01)){
+      for(const i of fast)if(corner(i)&&grid[3*i+1]>1.41)locks[i]=1;
+      bead=simplifyTo(grid,.015,[],locks,budget);
+      fixSlivers(bead,grid,normals,.3);
+      assert(!deviationArea(bead,grid,normals,null,.01),"Invalid panoramic seal face");
+    }
+    return bead;
+  }
+  // A long triangle across a turn can mask the seal. Keep the first
+  // pass vertices, lower pane corners and both ends of the left
+  // applique where its glass edge rolls over the cowl and under the roof.
   const pane=id==="greenhouse-windscreen";
-  if(pane||id==="glazing-seals-a-pillar-applique-l"){
+  if(pane||id===leftPost){
     const locks=new Uint8Array(position.count);
     for(const i of fast)locks[i]=1;
     for(let i=0;i<grid.length;i+=3){
       const x=grid[i],y=Math.abs(grid[i+2]);
-      if(pane ? x<1.38&&y>.675 : x>1.94&&y<.615)locks[i/3]=1;
+      if(pane ? x<1.38&&y>.675 : (x>1.94&&y<.615)||(x<1.42&&y<.679))locks[i/3]=1;
     }
     const retry=simplifyTo(position.array,.002,["Permissive"],locks);
     fixSlivers(retry,grid,normal.array.map(v=>Math.round(127*v)/127));
@@ -185,6 +207,18 @@ function simplifyPart(r,geo){
   // keep large perforated pieces from dominating the initial download.
   const alt=simplifyTo(grid,.01,["Regularize"]);
   return alt.length<=fast.length+3*5500&&deviationArea(alt,grid,normal.array)<error ? alt : fast;
+}
+
+// Long strips jump between their two edges. Start each compact triangle
+// at the corner nearest the preceding index to shorten the packed deltas.
+// Cyclic rotations leave the face order, winding and vertex data intact.
+function shortenDeltas(indices){
+  for(let i=0;i<indices.length;i+=3){
+    const p=i?indices[i-1]:0,a=indices[i],b=indices[i+1],c=indices[i+2];
+    const da=Math.abs(a-p),db=Math.abs(b-p),dc=Math.abs(c-p);
+    if(db<da&&db<=dc)indices.set([b,c,a],i);
+    else if(dc<da&&dc<db)indices.set([c,a,b],i);
+  }
 }
 
 export async function buildPreview(src,read){
@@ -213,6 +247,7 @@ export async function buildPreview(src,read){
     }
     ranges[r.blob]=[offset,count,indices.length];
     triangles+=indices.length/3;
+    if(r.component_id===roofSeal||r.component_id===leftPost)shortenDeltas(indices);
     const packedIndex=packIndices(indices),restored=unpackIndices(packedIndex);
     assert(indices.every((v,i)=>v<count&&v===restored[i]),r.component_id);
     for(const field of [tex,pos,packedIndex,norm,colors]){

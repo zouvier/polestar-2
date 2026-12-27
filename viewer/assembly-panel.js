@@ -5,7 +5,7 @@ import {icon} from "./icons.js";
 import {pdfPage} from "./wiring.js";
 
 const quantity=(n,name)=>n.toLocaleString("en-US")+" "+name+(n===1?"":"s");
-export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFinder}){
+export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFinder,unitAt}){
   const panel=$("assemblyPanel"),search=$("assemblyQuery"),system=$("assemblySystem");
   const results=$("assemblyResults"),scroll=$("scroll"),hint=$("assemblyHint");
   let ids,crossref,selection,part;
@@ -68,6 +68,7 @@ export function assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFin
     if(missing.length){
       const label=pairs.length?" for "+missing.join(", "):"";
       line.append(node("small","No direct 3D match here"+label+".","drawingRefs"));
+      unitAt?.(line,table,pos,missing);
     }
     if(!pairs.length)return;
     const box=node("section",undefined,"drawingRefs"),list=node("div");

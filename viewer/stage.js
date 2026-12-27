@@ -182,6 +182,9 @@ export function viewport(onPick,onMove,onFail){
     // Both framing passes take extrema of linear functions of a vertex.
     // If all eight corners lie inside the extrema already sampled, no point
     // of this mesh can extend the frame. Never use a corner to set the fit.
+    // A stride could skip a thin tip of an isolated part or related model.
+    const unit=stage.hasAttribute("data-unit-only");
+    const fitControls=unit||stage.hasAttribute("data-part-only")&&$("orbitIn").offsetWidth>0;
     const scan=(inside,extend)=>{
       for(const mesh of subjects){
         const a=mesh.geometry.getAttribute("position").array,e=mesh.matrix.elements;
@@ -198,7 +201,7 @@ export function viewport(onPick,onMove,onFail){
           for(;i<8;++i)if(!project(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z,inside))break;
           if(i===8)continue;
         }
-        const k=3*Math.max(1,Math.ceil(a.length/7500));
+        const k=fitControls?3:3*Math.max(1,Math.ceil(a.length/7500));
         for(let i=0;i<a.length;i+=k)project(a[i],a[i+1],a[i+2],extend);
       }
     };
@@ -210,7 +213,22 @@ export function viewport(onPick,onMove,onFail){
     });
     if(!Number.isFinite(lo))return;
     const pad=$("rail").offsetWidth?Math.max(84,($("rail").offsetWidth+(w-$("rail").offsetLeft-$("rail").offsetWidth)+11)):Math.max(13,w*.045);
-    const rw=Math.max(.55,1-2*pad/w)*padding,rh=Math.min(.85,1-Math.min(.29,70/h))*padding;
+    let rw=Math.max(.55,1-2*pad/w)*padding,rh=Math.min(.85,1-Math.min(.29,70/h))*padding;
+    if(fitControls){
+      // Keep the orbit point at the centre. Measure only the portion over
+      // the canvas (Exploded view can dock both controls below it).
+      const area=stage.getBoundingClientRect(),middle=area.top+area.height/2;
+      for(const el of [$("flags"),$("orbit")]){
+        const r=el.getBoundingClientRect();
+        if(!r.height||r.top>=area.bottom||r.bottom<=area.top)continue;
+        const width=w-2*(Math.min(r.right-area.left,area.right-r.left)+5);
+        const height=h-2*(Math.min(r.bottom-area.top,area.bottom-r.top)+5);
+        // A corner control can clear a wide unit above it or a tall unit beside it.
+        if(unit?width*(t-b)>height*(hi-lo):r.top<middle&&r.bottom>middle)
+          rw=Math.min(rw,Math.max(.01,width/w));
+        else rh=Math.min(rh,Math.max(.01,height/h));
+      }
+    }
     let u=(lo+hi)*.5,v=(b+t)*.5,d=(near+far)*.5;
     let span=Math.max(.001,(hi-lo)/(rw*w/h),(t-b)/rh),dist=8;
     if(camera===persp){
@@ -231,10 +249,12 @@ export function viewport(onPick,onMove,onFail){
     camera.position.copy(controls.target).addScaledVector(z,dist);
     camera.updateProjectionMatrix();manual=false;update();onMove();
   }
-  new ResizeObserver(()=>{
+  const resize=new ResizeObserver(entries=>{
+    if(!stage.matches("[data-part-only],[data-unit-only]")&&!entries.some(e=>e.target===stage))return;
     if(!manual&&model.children.length)frame(activeView||lastDir,projection,focused,aimPadding);
     else{dimensions();draw();}
-  }).observe(stage);
+  });
+  for(const el of [stage,$("flags"),$("orbit")])resize.observe(el);
   function zoom(mult){
     rapid();
     if(camera===persp){

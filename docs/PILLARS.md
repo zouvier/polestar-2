@@ -6,6 +6,8 @@
 
 ## What changed
 
+These views and figures describe the [earlier windshield trim revision](VERIFICATION.md#windshield-trim-revision). For the current source, inspect the full mesh in a [local build](../README.md#generate-the-viewer-and-verify-the-set). The [reduced preview](VERIFICATION.md#seams-and-roof-openings) simplifies the windshield edges.
+
 The original strip followed the recessed roof rail. Its middle narrowed enough to show a strip of painted metal next to each door. The revised cover extends toward the sash and folds back behind its visible edge. A dark joint and a small area of paint beside the mirror remain. The two covers, fixed frame, door sashes, glass and seals are separate solids.
 
 Only two installed STL files changed among the 5,380 stock components. Six nearby painted panels also have updated vertex shading in the GLB. The windscreen geometry, panel positions, wheel options and motion tracks are unchanged. The [v2.0.0 downloads](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) retain the earlier covers.
@@ -35,6 +37,6 @@ Across the full surfaces, the smallest sampled distance to the moving door was 1
 
 ## Recheck a build
 
-Run `python tools/pillar-check.py review-model` after [generating the model](../README.md#generate-the-viewer-and-verify-the-set). It reads the GLB and motion table, checks both closed solids, compares five sections per side and evaluates five neighboring moving parts through 68 poses per door, from 0° to 67°. The report is `reports/pillar-check.json`. The test limits apply to this design only.
+Run `.venv/bin/python tools/pillar-check.py review-model` after [generating the model](../README.md#generate-the-viewer-and-verify-the-set). It reads the GLB and motion table, checks both closed solids, compares five sections per side and evaluates five neighboring moving parts through 68 poses per door, from 0° to 67°. The report is `reports/pillar-check.json`. The test limits apply to this design only.
 
 Use the [measurement workflow](MEASUREMENT.md) to register a scan or verify the actual interface before designing a mating part.

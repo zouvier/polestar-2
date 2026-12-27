@@ -12,9 +12,9 @@ A full-size C++20 reference model for the US left-hand-drive Long range Dual mot
 
 The render above shows an [earlier build](docs/VERIFICATION.md#door-trim-and-lamp-revision) in **Midnight**. Select **Colors** in the viewer to try it.
 
-The [stock model from this source](docs/VERIFICATION.md#stock-assembly-and-display-print) has **5,572 parts in 129 assemblies**. It keeps all 5,568 previous IDs and adds a plug with a short lead at each [wheel speed sensor](docs/STRUCTURE.md#wheel-speed-sensors). Two bands show where each estimated lead ends.
+The [stock model from this source](docs/VERIFICATION.md#stock-assembly-and-display-print) has **5,599 parts in 129 assemblies**. Each door gains a cable jacket and three supports. The two parking sensor wiring looms add seven parts at the front and four at the rear.
 
-In a local build, try [one switch number at three doors](docs/VERIFICATION.md#related-assembly-views), follow the [rear glass seal](docs/VERIFICATION.md#seams-and-roof-openings) as the hatch opens or compare [two adjacent door edges at full size](docs/MEASUREMENT.md#compare-the-left-door-edges).
+In a local build, [trace both parking looms](#follow-a-drawing-or-a-wire), compare [one switch number at three doors](docs/VERIFICATION.md#related-assembly-views) or inspect [two adjacent door edges at full size](docs/MEASUREMENT.md#compare-the-left-door-edges).
 
 | Where to open it | What you get |
 | --- | --- |
@@ -39,7 +39,7 @@ Treat the results as layout, visual and prototype studies. Never use these estim
 
 ## Inspect it
 
-Use a WebGL 2 browser and a local build for the steps below. In the stream, **Load full detail** replaces the simplified preview. Selecting a part loads its original mesh. For either rear service flap screw, the preview also requests the original panel on that side and the rear axle shield. The offline file includes the geometry. Measurements, cuts and STL downloads use full detail in both viewers.
+Use a WebGL 2 browser and a local build for the steps below. In the stream, **Load full detail** replaces the simplified preview. Selecting a part loads its original mesh. Search **Parts** for the door jackets and front loom supports hidden in the preview. For either rear service flap screw, the preview also requests the original panel on that side and the rear axle shield. The offline file includes the geometry. Measurements, cuts and STL downloads use full detail in both viewers.
 
 On taller phones in portrait, the initial car view groups the wheel selector and [fit warning](#before-using-a-part) on a light background. Let each STL download finish before starting another.
 
@@ -65,7 +65,8 @@ Open **Parts → Diagrams** to search 4,139 numbers across 237 assembly drawings
 
 - Search `32208554` in **Diagrams**. Battery cooling position 19 and drive cooling position 2 lead to different braces. In **Parts**, `32138752` and `32382460` lead to the same tank. Read the [chassis ranges](docs/STRUCTURE.md#coolant-tank-and-pumps) before choosing a reference.
 - Search `32334084` in **Diagrams** and choose **Show assembly in 3D**. Position 2 shows the front passenger switch. Position 4 shows both rear switches. Search the same number in **Parts** and expand the unit to see all three together. On a small screen, use the diagram’s labeled area shortcuts and **Part only** to inspect one rocker. The driver’s switch bank is separate.
-- Try `31690370` in **Parts** for the left liftback drive. **Related model only** groups five pieces under one unit reference. Each piece keeps its own ID. [Compare all 12 units and their limits](docs/VERIFICATION.md#related-assembly-views).
+- Search **Parts** for `32260827` or `front seat cushion pan`. Add `left` or `right` to pick a tray. The [two power seat drawings](docs/CABIN.md#how-the-rails-were-reconstructed) link position 17 to the corresponding **Plinth**. Both matches are candidates.
+- Try `31690370` in **Parts** for the left liftback drive. **Related model only** groups five pieces under one unit reference. [Compare the 22 units and their limits](docs/VERIFICATION.md#related-assembly-views).
 - In **Diagrams**, try `30622925`, position 5. Select the left cargo sill catch screw (`cargo-sill-catch-screw-l`), change wheel setup and check **Copy**. That choice stays a possible match. The same screw has a separate candidate number, `31308581`.
 
 Search **Parts** for `Rear ABS wheel speed sensor`. Both rear references select the same pair. The [chassis ranges](docs/STRUCTURE.md#wheel-speed-sensors) differ. To see the adjacent plug and lead as one part, search `suspension-rear-wheel-speed-plug-and-lead-section-l`. Its manufacturer number is unknown.
@@ -74,7 +75,14 @@ Search **Parts** for `Rear ABS wheel speed sensor`. Both rear references select 
 
 Open **Parts → Wiring**. Search by part, device ID or PDF page. Choose a result to inspect it in 3D. **Results** returns to the drawing. On a linked part, choose **Wiring** to go the other way.
 
-- `7/56` selects the left rear wheel speed sensor alone on PDF page 67. Its screw and plug have no device links. `6/57` shows the [left rear door lock group](docs/VERIFICATION.md#wheel-speed-and-door-locks). That door lead ends on the cabin side of the grommet.
+**Trace the parking looms.** Search `95` for [PDF page 95](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=95), printed 94/146. The optional layout has six sensors per bumper. Use **Results** between selections.
+
+- **Front.** Under `Front_Bumper`, select **Parking transfer lead**. Find both connector halves under `94/512`. The short body lead ends just ahead of the beam foot.
+- **Rear.** Under `Rear_Bumper`, select **Rear parking harness tail cap**. It serves as the bumper plug. `94/541` shows the floor socket and its supports. The lead ends just below the clip.
+
+Both left-side locations are estimates. The model leaves both leads open. Controller `4/184` appears only on the drawing. [Compare the sensor links, mounts and motion](docs/VERIFICATION.md#parking-sensor-harnesses).
+
+- `7/56` selects the left rear [wheel speed sensor](docs/STRUCTURE.md#wheel-speed-sensors) alone on PDF page 67. Its screw and plug have no device links. `6/57` shows the [left rear door lock group](docs/VERIFICATION.md#wheel-speed-and-door-locks). The cable continues onto the moving door carrier and ends there.
 - Compare `3/85` and `3/86` for the left and right rear window switches. The wiring links select the rocker caps. The [drawing view](docs/VERIFICATION.md#related-assembly-views) also shows the inlays and feet.
 - `10/243` opens the left rear opener light on PDF page 135. `10/244` identifies the right one on page 136. Compare the [pocket lights on the same pages](docs/VERIFICATION.md#rear-door-lights). The equipment and electrical connections remain unverified.
 
@@ -83,8 +91,6 @@ To check a return path, search **Wiring** for `centre-console-loom`. Open page 1
 The index covers 60 system drawings and two fuse diagrams in [Polestar SJ 1001860P](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf). This interim US and Canadian MY24 reference spans several vehicle configurations from structure week 202317. Use the PDF page number to open a drawing. To look up a printed sheet, type `sheet 6/146`. **3D group only** shows the surrounding assembly. Use the links for orientation only. Wiring routes, connections and vehicle-specific equipment remain unverified.
 
 Search **Diagrams** for `center tunnel harness` to see the sleeve, clips and five estimated branches. In **Wiring**, `centre-console-loom` shows the plugs, leads and rear tails by device group. The tails stop short of the rear USB case and switch panel. See all 12 pieces in **Cabin → Charging mat → Wiring**. The shared sleeve does not establish an electrical connection. [Sources and limits](docs/VERIFICATION.md#center-tunnel-harness).
-
-Follow the estimated parking sensor branches by searching `Front_Bumper` or `Rear_Bumper` in **Wiring**. [PDF page 95](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=95), printed 94/146, shows an optional layout with six sensors at each end. The index separates the sensor positions from the two harness groups. The front body connection (94/512) and rear floor connection (94/541) have no known location in the model. The rear cap marks where the study ends. [Scope and checks](docs/VERIFICATION.md#parking-sensor-harnesses).
 
 Choose [12 V fuses](https://zouvier.github.io/polestar-2/#parts?q=fuses) in **Parts** to filter by box or system. Search [rear lighting](https://zouvier.github.io/polestar-2/#parts?q=rear%20lighting), `hood 19`, `glove 25`, `TCAM` or `7.5 A`. A slot number can occur in both boxes. Open a 3D example to see a related part. Select **Results** to return to the same entry.
 
@@ -98,9 +104,9 @@ Select a result to compare **In context**, **Part only** and **Assembly**. Adjus
 
 Try [3237 1568](https://zouvier.github.io/polestar-2/#parts?q=3237%201568) for the rear USB-C module. [Polestar](https://www.polestar.com/us/manual/polestar-2/2024/article/f53ed53efc018abec0a801512e560e84/) documents the two rear ports. [SKANDIX](https://www.skandix.de/en/spare-parts/electrics/audio-communication/usb-port-usb-c-rear-tunnel-console/1094741/) and a [2024 donor listing](https://www.ebay.co.uk/itm/168678433014) support the candidate module number. Model year and equipment restrictions apply. The upper and lower sockets have separate model IDs and no identified individual numbers.
 
-The [stock catalog](docs/VERIFICATION.md#part-number-lookup) has **1,134 individually referenced 3D parts**. Two are documented, 379 have candidate references and 753 have possible matches. A candidate may depend on equipment. A possible match may describe a related piece, a different year or a different quantity. Another 4,438 parts have model IDs only.
+The [stock catalog](docs/VERIFICATION.md#part-number-lookup) has **1,136 individually referenced 3D parts**. Two are documented, 381 have candidate references and 753 have possible matches. A candidate may depend on equipment. A possible match may describe a related piece, a different year or a different quantity. Another 4,463 parts have model IDs only.
 
-**Kits & units** lists 58 kits and 2,168 separate entries. Try `32324575` for the onboard charger and `32324662` for the board marking. These references have no individual mesh. Some open a group of related parts. A kit number applies to the whole set.
+**Kits & units** lists 58 kits and 2,167 separate entries. Try `32324575` for the onboard charger and `32324662` for the board marking. These references have no individual mesh. Some open a group of related parts. A kit number applies to the whole set.
 
 The [catalog](config/part-numbers.json) contains 3,005 distinct codes after normalization. These include OE and manufacturer references, supplier IDs, hardware markings and a Eurocode. A marking, fuse position or 3MF identifier cannot establish an OE order number. Verify the part with an authorized source before ordering.
 
@@ -146,9 +152,9 @@ Use millimeters in STEP, STL, DXF and 3MF. The origin is at the nose, on the gro
 
 For a fresh build, choose the file by purpose.
 
-- **Inspect separate parts at 1:1** in `parts/P2-assembled-mm.3mf`. Keep the 5,572 parts separate and in their installed positions. Import individual STLs in millimeters. Match `component_id` in the parts list to `partnumber` on the 3MF mesh. That value identifies a model part. Use **Sources & fit** for manufacturer references.
+- **Inspect separate parts at 1:1** in `parts/P2-assembled-mm.3mf`. Keep the 5,599 parts separate and in their installed positions. Import individual STLs in millimeters. Match `component_id` in the parts list to `partnumber` on the 3MF mesh. That value identifies a model part. Use **Sources & fit** for manufacturer references.
 - **Work in CAD** with the [native STEP assembly](docs/VERIFICATION.md#native-cad-and-component-meshes). Check the parts list for components represented by envelopes or meshes only. Loading a hardware subset alongside its parent can duplicate parts.
-- **Print a display model** from `print/factory20-1to24.3mf` or `print/factory20-full-mm.3mf`. Each is a single solid with fixed wheels. Internal details such as the wheel speed leads are omitted. [Check the file and scale](docs/VERIFICATION.md#stock-assembly-and-display-print) before slicing.
+- **Print a display model** from `print/factory20-1to24.3mf` or `print/factory20-full-mm.3mf`. Each is a single solid with fixed wheels. Use the assembly to see the door jackets, parking looms and wheel speed leads. [Check the file and scale](docs/VERIFICATION.md#stock-assembly-and-display-print) before slicing.
 - **Inspect the left door gap** in `parts/door-gap-proof/both-edges-mm.3mf`. Keep the two pieces together at 100% scale. The [sample](docs/MEASUREMENT.md#compare-the-left-door-edges) preserves their relative positions in a local frame.
 - **Compare a right-side contour** with the [door and hood gauges](docs/MEASUREMENT.md#quick-field-check). The requested gaps apply to the exported panel meshes. Smooth CAD surfaces come closer. The flat prints have no spacer.
 - **Compare two contact surfaces** with the [door and hood coupons](docs/MEASUREMENT.md#compare-a-pair-of-printed-surfaces). Open **Compare → Overlay**, choose a **1:1 sample pair** and try **Bring together**. Use the flat-backed halves at 100%. Printer accuracy, material behavior and physical fit remain unverified.

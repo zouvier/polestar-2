@@ -259,6 +259,40 @@ try{
           getSelection().removeAllRanges();
         }));
         assert(await toast.isHidden(),"Losing the selection cancels the manual Copy instruction");
+        await page.setViewportSize({width:568,height:320});
+        await copy.evaluate(b=>b.scrollIntoView({block:"center",behavior:"instant"}));
+        assert(await copy.evaluate(b=>{
+          const row=b.parentElement,label=row.querySelector("small").firstChild;
+          const word=document.createRange(),r=b.getBoundingClientRect();
+          word.setStart(label,label.data.indexOf("Candidate"));word.setEnd(label,label.length);
+          return word.getClientRects().length===1&&row.scrollWidth<=row.clientWidth&&
+            r.width>=36&&r.height>=40&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }),"Keep Candidate together and Copy reachable in the narrow drawer");
+        // Chromium retains the fallback across a collapse. A replacement
+        // range with identical boundaries must survive a successful ID copy.
+        for(const reselect of [false,true]){
+          await deny();await pick(el("#collapse"));await pick(el("#reveal"));
+          assert.equal(await chosen(),"32294897");
+          await page.evaluate(reselect=>{
+            const s=getSelection();
+            if(reselect){
+              window.userRange=s.getRangeAt(0).cloneRange();
+              s.removeAllRanges();s.addRange(userRange);
+            }
+            window.pending=[];
+            navigator.clipboard.writeText=text=>new Promise((resolve,reject)=>pending.push({text,resolve,reject}));
+          },reselect);
+          await copy.tap();await el("#copyId").tap();
+          assert.equal(await chosen(),"32294897");
+          assert.deepEqual(await page.evaluate(()=>pending.map(p=>p.text)),["32294897",rim]);
+          await page.evaluate(()=>pending[1].resolve());
+          await page.evaluate(()=>pending[0].reject());
+          assert.equal(await toast.innerText(),"Component ID copied");
+          assert.equal(await chosen(),reselect?"32294897":"");
+          if(reselect)assert(await page.evaluate(()=>getSelection().getRangeAt(0)===userRange));
+        }
+        await page.evaluate(()=>getSelection().removeAllRanges());
+        await page.setViewportSize({width,height});
         await page.evaluate(()=>{navigator.clipboard.writeText=async text=>window.copies.push(text);});
         await pick(copy);
         if(!offline){

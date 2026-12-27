@@ -50,6 +50,17 @@ void corner(Glb& glb,bool front,bool left){
         require(std::abs(local.x-bend)<1.e-9&&local.y<=0.&&local.z>=pull-1.e-9,"Wrong side of shield");
     }
     require(length(knot(6)-V{bend,0.,front?185.:157.})<1.e-9,"Terminal position "+key);
+    require(sensor.at("assembly_id")==string(front?"front":"rear")+"-suspension"+side,
+            "Wrong pickup assembly "+key);
+    auto check=[&](size_t j,double progress,double inboard,double travel){
+        require(stops[j][0]==progress&&length(knot(j)-V{bend,-inboard,travel})<1.e-9,
+                "Changed pickup stage "+key);
+    };
+    if(front){
+        check(2,25.,24.,43.);check(3,44.,44.,55.);check(4,70.,70.,162.);check(5,137.,0.,183.);
+    }else{
+        check(2,15.,15.,46.);check(3,35.,35.,135.);check(4,75.,75.,157.);check(5,160.,0.,157.);
+    }
     // The recessed entries pass the short independent fixture. The keeper
     // bridge still stops a long stroke. Leaving the screw behind on the
     // first leg must fail, even at 0.03 percent Within assemblies.
@@ -84,10 +95,107 @@ void corner(Glb& glb,bool front,bool left){
     require(bridge.Status()==Solid::Error::NoError&&bridge.Volume()>19.&&
             lag.Status()==Solid::Error::NoError&&lag.Volume()>50.,"Screw control "+key);
 }
-// The stock GLB has 27 staged records. Check the nine drive pump paths
-// separately from the other 18. They share the charge
-// slider rate but have their own offsets, knots and membership.
+// Check both display sliders on the mated front connector. Its local
+// hooks withdraw through two existing holes on the extension underside.
+size_t checkFrontParking(Glb& glb){
+    const string bumper="front-bumper-parking-transfer-";
+    const string body="end-supports-front-extension-parking-";
+    const std::vector<string> ids={bumper+"takeoff",bumper+"lead",bumper+"shell",
+        body+"socket-l",body+"holder-l",body+"guide-l",body+"lead-l"};
+    const Json expected={{"rate",{100.,100.}},{"knots",Json::array({
+        {0.,0.,0.,0.},{.35,2.9,-1.3,0.},{.95,3.25,-1.4,-9.},
+        {4.5,12.,2.,-37.},{14.,29.,4.,-60.},{30.,38.,0.,-64.},{200.,38.,0.,-64.}
+    })}};
+    for(const auto& id:ids){
+        auto& row=glb.info(id);
+        require(row.at("assembly_id")== (id.starts_with(bumper)?"front-bumper":"front-crash-box-l")&&
+                row.at("motion_track")==""&&row.at("fit_verified")==false&&
+                row.at("explode_mm")==Json{-570.,0.,-83.}&&row.at("stack_mm")==Json{-15.,0.,0.}&&
+                row.at("spread_path_mm")==expected,"Front joint placement "+id);
+    }
+    auto rail=glb.solid("end-supports-front-extension-box-l");
+    auto loom=glb.solid("front-bumper-parking-loom-crossover");
+    auto tap=glb.solid(ids[0],true),plug=glb.solid(ids[2],true),socket=glb.solid(ids[3],true);
+    auto volume=[](const Solid& a,const Solid& b){
+        auto q=a^b;
+        require(q.Status()==Solid::Error::NoError,"Front joint Boolean");
+        return q.IsEmpty()?0.:q.Volume();
+    };
+    require(volume(plug,socket)==0.&&std::abs(plug.MinGap(socket,1.)-.46)<.001&&
+            volume(plug.Translate({-2.07,3.1,-1.19}),socket)>500.&&
+            volume(plug.Translate({1.72,0.,0.}),socket)>500.,"Front joint controls");
+    require(volume(tap,loom)==0.&&tap.MinGap(loom,1.)>.5&&
+            volume(tap.Translate({0.,0.,2.}),loom)>1.,"Front takeoff control");
+    for(int index:{4,5}){
+        auto hook=glb.solid(ids[index],true);
+        require(volume(hook,rail)==0.&&std::abs(hook.MinGap(rail,1.)-.5)<.001&&
+                volume(hook.Translate({0.,0.,-2.}),rail)>1.,"Retaining hook "+ids[index]);
+        for(auto relative:{V{-92.,310.,-119.},V{-15.,0.,0.}}){
+            V at{0.};
+            for(size_t j=1;j<=2;++j){
+                auto& k=expected.at("knots").at(j);
+                V next=V{k[1],k[2],k[3]}+(k[0].get<double>()/100.)*relative;
+                require(!clearance::linearContact(hook.Translate(at),rail,next-at).found,
+                        "Blocked hook release "+ids[index]);
+                at=next;
+            }
+        }
+    }
+    return ids.size();
+}
+
+void rearJunction(Glb& glb){
+    const string base="rear-bumper-rear-parking-harness-";
+    auto& panel=glb.info("aperture-supports-cargo-back-tie-panel");
+    require(panel.at("stack_mm")==Json{0.,0.,82.}&&panel.at("explode_mm")==Json{0.,0.,0.}&&
+            !panel.contains("spread_path_mm")&&panel.at("motion_track")=="","Changed tie panel");
+    for(auto name:{"socket","branch","grommet","edge-clip"}){
+        auto& r=glb.info(string("cargo-rear-floor-loom-")+name);
+        require(r.at("stack_mm")==panel.at("stack_mm")&&r.at("explode_mm")==panel.at("explode_mm")&&
+                r.at("assembly_id")=="cargo"&&r.at("motion_track")==""&&
+                !r.contains("spread_path_mm")&&!r.at("fit_verified").get<bool>(),"Rear floor carrier");
+    }
+    auto& tap=glb.info(base+"takeoff");
+    const V stack{-173.,0.,-31.},apart{693.,0.,-82.},axis=normalize(apart);
+    require(tap.at("assembly_id")=="rear-bumper"&&tap.at("motion_track")==""&&tap.at("fit_verified")==false&&
+            !tap.contains("spread_path_mm")&&length(vector(tap.at("stack_mm"))-stack)==0.&&
+            length(vector(tap.at("explode_mm"))-apart)==0.,"Changed takeoff carrier");
+    auto& tail=glb.info(base+"tail");
+    auto& cap=glb.info(base+"tail-cap");
+    require(tail.at("spread_path_mm")==cap.at("spread_path_mm"),"Separated rear jacket");
+    for(auto* row:{&tail,&cap})
+        require(row->at("assembly_id")=="rear-bumper"&&row->at("motion_track")==""&&
+                row->at("fit_verified")==false&&row->at("stack_mm")==tap.at("stack_mm")&&
+                row->at("explode_mm")==tap.at("explode_mm"),"Rear loom carrier");
+    auto& path=tail.at("spread_path_mm");
+    auto& keys=path.at("knots");
+    require(path.at("rate")==Json{0.,100.}&&keys.size()==4,"Rear release path");
+    auto at=[&](size_t i,double w,V expected){
+        auto& k=keys.at(i);
+        V d{k.at(1),k.at(2),k.at(3)};
+        require(k.size()==4&&k[0]==w&&length(stack*(w/100.)+d-expected)<1.e-8,"Rear release knot");
+    };
+    at(0,0.,V(0.));
+    at(1,7.,V{0.,0.,5.74}+3.22*axis);
+    at(2,10.,V{0.,0.,8.2}+12.*axis);
+    at(3,100.,{30.,0.,-18.});
+}
+
+// Check the two rear loom paths, the eight rear door paths and both plate
+// sockets separately. The original 18 and seven front parking members must
+// account for every other staged path outside the nine drive pump parts.
 size_t checkStaged(Glb& glb){
+    rearJunction(glb);
+    // The eight front door members have ordinary linear travel. Do not let
+    // a missing member or a hand swap hide behind an unchanged staged count.
+    for(string side:{"l","r"})for(string item:{"jacket","saddle-1","saddle-2","saddle-3"}){
+        auto id="door-hardware-front-door-carrier-"+item+"-"+side;
+        auto& row=glb.info(id);
+        double hand=side=="l"?-1.:1.;
+        require(row.at("assembly_id")=="front-door-"+side&&row.at("motion_track")==row.at("assembly_id")&&
+                row.at("fit_verified")==false&&row.at("stack_mm")==Json{9.,-242.*hand,148.}&&
+                row.at("explode_mm")==Json{-103.,890.*hand,25.},"Front carrier "+id);
+    }
     const string prefix="drivetrain-front-drive-coolant-pump-";
     const std::map<string,V> expected{
         {"50-w-l",{0.,-4.,0.}},{"50-w-brace-l",{0.,-18.,0.}},
@@ -97,9 +205,61 @@ size_t checkStaged(Glb& glb){
         {"cover-screw-3-l",{-16.,-4.,0.}}};
     const Json path={{"rate",{0.,100.}},{"knots",Json::array({
         {0.,0.,0.,0.},{10.,0.,-25.,0.},{100.,-7.,-99.,-49.}})}};
-    size_t count=0,pumps=0;
+    // Partition the complete rear carrier set by exact identity. An
+    // unrelated staged motion must still fail the original count.
+    std::map<string,double> carrier;
+    for(string side:{"l","r"})for(string item:{"jacket","saddle-1","saddle-2","saddle-3"})
+        carrier.emplace("door-hardware-rear-door-carrier-"+item+"-"+side,side=="l"?-1.:1.);
+    size_t count=0,pumps=0,sockets=0,staged=0,members=0;
     for(auto& [id,_]:glb.rows){
         auto& row=glb.info(id);
+        bool wired=id.starts_with("door-hardware-front-door-carrier-")||
+                   id.starts_with("door-hardware-rear-door-carrier-")||
+                   id.starts_with("front-bumper-parking-transfer-")||
+                   id.starts_with("end-supports-front-extension-parking-")||
+                   id.starts_with("cargo-rear-floor-loom-")||
+                   id.starts_with("rear-bumper-rear-parking-harness-tail")||
+                   id.starts_with("rear-bumper-rear-parking-harness-takeoff");
+        members+=wired;
+        staged+=row.contains("spread_path_mm");
+        if(wired||row.contains("spread_path_mm"))
+            require(fileId(row.at("class").get<string>()+" "+row.at("component").get<string>())==id,
+                    "Changed identity "+id);
+        if(id=="rear-bumper-rear-parking-harness-tail"||
+           id=="rear-bumper-rear-parking-harness-tail-cap")continue;
+        if(id=="rear-bumper-plate-carrier-socket-l"||id=="rear-bumper-plate-carrier-socket-r"){
+            const Json withdrawal={{"rate",{0.,100.}},{"knots",Json::array({
+                {0.,0.,0.,0.},{6.,0.,0.,0.},{100.,51.,0.,190.}})}};
+            require(row.at("assembly_id")=="rear-bumper"&&row.at("motion_track")==""&&
+                    row.at("fit_verified")==false&&row.at("spread_path_mm")==withdrawal,
+                    "Rear plate socket path "+id);
+            require(row.at("explode_mm")==Json{693.,0.,-82.}&&
+                    length(vector(row.at("stack_mm"))-V{-51.871057586,0.,-123.869166052})<1.e-6,
+                    "Rear plate socket travel "+id);
+            ++sockets;
+            continue;
+        }
+        if(auto it=carrier.find(id);it!=carrier.end()){
+            double hand=it->second;
+            auto& route=row.at("spread_path_mm");
+            auto& k=route.at("knots");
+            V stack=vector(row.at("stack_mm"));
+            require(route.at("rate")==Json{0.,100.}&&k.size()==6&&
+                    row.at("motion_track")==string("rear-door-")+id.back()&&
+                    row.at("assembly_id")==row.at("motion_track")&&row.at("fit_verified")==false&&
+                    length(stack-V{-6.,-240.*hand,358.})<1.e-9&&
+                    length(vector(row.at("explode_mm"))-V{135.,890.*hand,25.})<1.e-9,"Rear carrier "+id);
+            auto check=[&](size_t i,double w,double x,double y,double z){
+                auto& knot=k.at(i);
+                require(knot.size()==4&&knot[0]==w&&
+                        length(stack*(w/100.)+V{knot[1],knot[2],knot[3]}-V{x,y*hand,z})<1.e-9,
+                        "Rear carrier stage "+id);
+            };
+            check(0,0.,0.,0.,0.);check(1,36.,5.,-89.,50.);check(2,43.5,19.,-107.,183.);
+            check(3,48.,-10.,-114.,224.);check(4,54.,-6.,-130.,358.);check(5,100.,-6.,-240.,358.);
+            carrier.erase(it);
+            continue;
+        }
         if(!id.starts_with(prefix)){
             count+=row.contains("spread_path_mm");
             continue;
@@ -112,23 +272,50 @@ size_t checkStaged(Glb& glb){
                 row.at("spread_path_mm")==path,"Drive pump display "+id);
         ++pumps;
     }
+    require(carrier.empty(),"Missing rear carrier paths");
     require(pumps==expected.size(),"Incomplete drive pump set");
-    require(count==18,"Expected four pickup sets, four fan screws and two charge port parts");
-    for(auto id:{"charging-flap-catch-socket","charging-flap-latch-plunger"})
-        require(glb.info(id).at("spread_path_mm").at("rate")==Json{0.,100.},"Missing charge port path");
+    require(sockets==2&&glb.rows.contains("rear-bumper-plate-carrier"),"Rear plate socket pair");
+    const auto joint=checkFrontParking(glb);
+    require(count==18+joint,"Expected four pickup sets, four fan screws, two charge port parts and seven front parking parts");
+    for(auto id:{"charging-flap-catch-socket","charging-flap-latch-plunger"}){
+        auto& row=glb.info(id);
+        auto& route=row.at("spread_path_mm");
+        require(route.at("rate")==Json{0.,100.},"Missing charge port path");
+        bool plunger=string(id).ends_with("plunger");
+        auto& knots=route.at("knots");
+        require(row.at("assembly_id")=="charge-port-l"&&row.at("motion_track")==""&&
+                row.at("stack_mm")==Json{68.,0.,0.}&&row.at("explode_mm")==Json{37.,-365.,53.}&&
+                row.at("fit_verified")==false&&knots.size()==6,"Charge port carrier");
+        auto at=[&](size_t i,double w,V expected){
+            auto& k=knots.at(i);
+            require(k.size()==4&&k[0]==w&&length(V{k[1],k[2],k[3]}+V{.68*w,0.,0.}-expected)<1.e-9,
+                    "Charge port stage");
+        };
+        at(0,0.,V(0.));at(1,3.,{-5.,-1.,-8.5});at(2,12.,{-15.,2.,-14.});at(3,55.,{-25.,25.,-10.});
+        at(4,70.,plunger?V{12.,24.,-28.}:V{-22.,28.,-30.});
+        at(5,100.,plunger?V{50.,29.,-65.}:V{25.,-5.,-15.});
+    }
     for(auto end:{"lower-l","lower-r","upper-l","upper-r"}){
         auto& row=glb.info(string("cooling-fan-tab-screw-")+end);
         require(row.at("spread_path_mm").at("rate")==Json{100.,0.},"Missing fan path");
+        double out=string(end).ends_with("-l")?-160.:160.;
+        require(row.at("assembly_id")=="cooling-module"&&row.at("motion_track")==""&&
+                row.at("fit_verified")==false&&row.at("explode_mm")==Json{-289.,0.,-458.}&&
+                row.at("stack_mm")==Json{129.,0.,0.}&&row.at("spread_path_mm").at("knots")==Json::array({
+                {0.,0.,0.,0.},{6.,27.,0.,0.},{38.,-12.,out,140.},{100.,25.,out,64.}}),"Fan stage");
     }
     for(bool front:{true,false})for(bool left:{true,false})corner(glb,front,left);
-    return pumps;
+    require(members==16+7+7,"Unexpected parking or door carrier membership");
+    require(joint==7&&staged==27+sockets+8+joint+2,"Incomplete staged records");
+    return staged;
 }
 }
 int main(int argc,char** argv)try{
     require(argc==2,"pickup_motion vehicle.glb");
     Glb glb(argv[1]);
-    auto pumps=checkStaged(glb);
-    std::cout<<"PASS "<<18+pumps<<" staged records (4 three-part pickup sets, 4 fan screws, "
-             <<"2 charge port parts and "<<pumps<<" drive pump parts)\n";
+    auto total=checkStaged(glb);
+    std::cout<<"PASS "<<total<<" staged records (4 three-part pickup sets, 4 fan screws, "
+             <<"2 charge port parts, 9 drive pump parts, 2 rear plate sockets, "
+             <<"8 rear carrier paths, 7 front parking parts and 2 rear loom parts)\n";
     return 0;
 }catch(std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

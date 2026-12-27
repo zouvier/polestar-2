@@ -1,3 +1,4 @@
+import axleTables from "../config/assemblies.json" with {type:"json"};
 import catalogue from "../config/part-numbers.json" with {type:"json"};
 import {findAssemblies,sourceLink} from "./assembly-index.js";
 import {normalize} from "./part-numbers.js";
@@ -66,6 +67,13 @@ const views=[
     assembly:"cooling-module",members:["cooling-twin-fan-shroud",...pair("cooling-cooling-fan"),
       ...pair("cooling-fan-drive"),...pair("cooling-fan-controller")]},
   ...drives,
+  {source:"wiring13_e34",drawing:"Steering wheel switches",wiring:[69],position:"1",number:"32266081",
+    title:"Steering wheel audio switch assembly",requires:"MY24 E400V36. Audio controls at 1.",camera:"rear",
+    anchors:["cockpit-steering-right-switch-base"],
+    sites:[site("steering-wheel","Cockpit","interior","",["switch-base","switch-bed",
+      ...["voice","display-mode","next","previous","volume-up","volume-down","confirm"].flatMap(k=>[k,k+"-legend"])]
+      .map(p=>"cockpit-steering-right-"+p))],
+    note:"Right spoke only. Estimated base, bed and seven keys with legends. Bezel, left controls and electronics excluded. Check US layout and supplied trim."},
   outlet("Left","16","31688645",["unit_vent_l_al"]),
   outlet("Right","17","31688646",["unit_vent_r_al","unit_vent_r_no"]),
   {...switches,position:"11",number:"32451697",title:"Liftback paired close and lock button unit",
@@ -111,6 +119,10 @@ export function inIsolation(scope,r){
 // A donor key can be repointed without changing the reference. Check the
 // listing identity and printed number, leaving descriptive text editable.
 const listings={
+  unit_axle_fl_la:"https://www.laga.se/visa-produkt?part=A-89291592",
+  unit_axle_fr_sk:"https://www.skandix.de/a/1103587/",
+  unit_axle_rl_no:"https://finndel.no/delinfo.aspx?f=159&dnr=623607",
+  unit_axle_rr_no:"https://finndel.no/delinfo.aspx?f=159&dnr=623605",
   unit_vent_l_al:"https://aletoparts.com/detail/front-panel-air-duct-deflector-left-polestar-2-21-/",
   unit_vent_r_al:"https://aletoparts.com/detail/front-panel-air-duct-deflector-right-polestar-2-21-/",
   unit_vent_r_no:"https://finndel.no/delinfo.aspx?dnr=65926&f=351",
@@ -130,7 +142,7 @@ function applicable(view,text){
 }
 
 // Resolve the original reference object and its own drawing position.
-// Only the two named drives admit alternatives. Both rows for one side must
+// Of these views only the two liftback drives admit alternatives. Both rows for one side must
 // still belong to that same standalone group and cite that same drawing.
 function standalone(view,codes){
   const matchesCode=n=>typeof n==="string"&&codes.includes(normalize(n));
@@ -141,7 +153,7 @@ function standalone(view,codes){
   if(!group.name||"ids" in group||"wheel" in group||refs.length!==codes.length)return;
   if(view.late&&(group.name!==view.title||!group.applicability?.endsWith(view.conditions.join(" "))))return;
   if(view.drawing){
-    // These six are single candidates. A new source, option, chassis split
+    // These are single candidates. A new source, option, chassis split
     // or replacement needs its own review before reusing this illustration.
     const sources=[...(view.sources||[]),view.source],ref=refs[0];
     if(group.name!==view.title||!applicable(view,group.applicability)||
@@ -155,12 +167,13 @@ function standalone(view,codes){
     !refs[i].aliases?.length&&refs[i].status==="candidate"&&refs[i].sources?.includes(view.source)))return refs;
 }
 
+const printedCode=value=>normalize(value).replace(/^VOLVO/,"");
+const sameValues=(values,expected)=>Array.isArray(values)&&values.length===expected.length&&expected.every(n=>values.includes(n));
 function drawingMatches(view,table,rows){
   // These are sheet-level journal links, not device or fit claims. The
   // reverse index also finds a printed VOLVO- prefix at other positions.
-  const matches=value=>typeof value==="string"&&normalize(value).replace(/^VOLVO/,"")===view.number;
-  return table.name===view.drawing&&Array.isArray(table.wiring)&&table.wiring.length===view.wiring.length&&
-    view.wiring.every(page=>table.wiring.includes(page))&&
+  const matches=value=>typeof value==="string"&&printedCode(value)===view.number;
+  return table.name===view.drawing&&sameValues(table.wiring,view.wiring)&&
     Object.values(table.positions).filter(values=>Array.isArray(values)&&values.some(matches)).length===rows.length;
 }
 
@@ -170,6 +183,175 @@ function makeScope(view,table,position,sites){
   const members=sites?sites.flatMap(s=>s.members):view.members;
   return Object.freeze({field:"unit",id:[table?.sheet,position,late?assembly:number].join("/"),
     assembly,bodies,members:Object.freeze(members),sites:sites&&Object.freeze(sites)});
+}
+
+// These drawings use OE exchange or assembly numbers. A production marking,
+// a supplier cross-reference and a separate service bulletin stay in Parts.
+// The two hub revisions share a view on each axle, never across drawings.
+const frontWheel={source:"mech13_6101100",drawing:"Front wheel suspension"};
+const rearWheel={source:"mech13_6501100",drawing:"AWD rear suspension"};
+function corner(axle,hand,names,role="link"){
+  const drive=role==="shaft",kind=drive?"Drivetrain":"Suspension";
+  const prefix=kind.toLowerCase()+"-"+axle+"-";
+  const assembly=axle+(drive?"-drive":"-suspension-"+hand);
+  return site(assembly,kind,role,"",names.map(n=>prefix+n+"-"+hand));
+}
+function shaft(axle,side,position,number,source,marks){
+  const hand=side[0].toLowerCase(),sources=["mechanical_polsk",source];
+  return {title:side+" "+axle+" drive shaft assembly",camera:"front",
+    codes:[[number,...sources],...marks.map(n=>[n,...(n==="32339100"?["mechanical_polsk"]:sources)])],
+    requires:side.toLowerCase()+" "+axle+" item "+position+". Exchange "+number+" for "+marks.join(" or ")+".",
+    rows:[{source:"mechanical_polsk",drawing:"AWD halfshafts",position,values:[number],
+      anchors:["drivetrain-"+axle+"-halfshaft-"+hand],
+      sites:[corner(axle,hand,["halfshaft","inboard-boot","outboard-boot","joint-shank"],"shaft")]}],
+    note:"Estimated shaft, two boots and outer joint shank. Lengths are mirrored. Rings, spacer and fasteners excluded. "+
+      (axle==="rear"?"Check the US service bulletin by build. No separate rear boot service shown.":
+        "The front shaft stops short of the drive. Check US build and drive option.")};
+}
+function arm(hand,number,mark){
+  const side=hand==="l"?"left":"right";
+  return {title:"Front control arm and ball joint · "+side,camera:"high",
+    codes:[[number,"mechanical_sidem",frontWheel.source],[mark,"mechanical_sidem"]],
+    requires:"front item 1 shows the "+side+" control arm assembly.",
+    rows:[{...frontWheel,position:"1",values:["32333546","32333547"],anchors:["suspension-front-wishbone-arm-"+hand],
+      sites:[corner("front",hand,["wishbone-arm","ball-joint-carrier","ball-joint-gaiter","ball-joint-stem"])]}],
+    note:"Estimated arm, joint carrier, gaiter and stem. Bushings, washer, upright and fasteners excluded. Check US Performance revision and contents."};
+}
+const bothHands=fn=>["l","r"].flatMap(fn);
+function wheelEnd(axle,position,values){
+  const front=axle==="front";
+  return {...(front?frontWheel:rearWheel),position,values,anchors:pair("suspension-"+axle+"-upright"),
+    title:(front?"Front · AG02 + XA0F":"Rear AWD · XA0F")+" · hub and bearing",
+    sites:bothHands(h=>[corner(axle,h,["bearing-envelope"]),corner(axle,h,["wheel-hub-proxy"],"hub")])};
+}
+const axleViews=[
+  shaft("front","Left","10","36003706","unit_axle_fl_la",["32324586"]),
+  shaft("front","Right","7","36003707","unit_axle_fr_sk",["32324587","32324588"]),
+  shaft("rear","Left","4","36003828","unit_axle_rl_no",["32339098"]),
+  shaft("rear","Right","1","36003829","unit_axle_rr_no",["32339099","32339100"]),
+  arm("l","32333546","67870"),arm("r","32333547","67871"),
+  {title:"Front control arm bushing · 45.1 mm",camera:"angle",
+    codes:[["32283990","mechanical_sidem",frontWheel.source],["867602","mechanical_sidem"]],
+    requires:"front item 2 shows the front horizontal pivot bushing.",
+    rows:[{...frontWheel,position:"2",values:["32283990"],anchors:pair("suspension-front-wishbone-arm"),
+      sites:bothHands(h=>corner("front",h,["wishbone-leading-liner","wishbone-leading-bush","wishbone-leading-sleeve"]))}],
+    note:"Both leading pivots. Estimated liners, bushes and sleeves. The vertical rear pivots and hardware are separate. Verify revision and quantity."},
+  {title:"Rear lower control arm bushing · 36.3 mm",camera:"angle",
+    codes:[["32268170","mechanical_sidem",rearWheel.source],["867725","mechanical_sidem"]],
+    requires:"AWD item 8 shows the inner spring arm pivot.",
+    rows:[{...rearWheel,position:"8",values:["32268170"],anchors:pair("suspension-rear-lower-spring-arm"),
+      sites:bothHands(h=>corner("rear",h,["lower-pivot-bush","lower-pivot-sleeve"]))}],
+    note:"AWD inner pivots only. Estimated bushes and sleeves on both sides. The model uses 36.2 mm. Check size and quantity. Outer pivots and hardware excluded."},
+  {title:"Wheel bearing assembly",camera:"angle",
+    codes:[["32451846","hubSk",frontWheel.source,rearWheel.source],["32370046",frontWheel.source,rearWheel.source]],
+    requires:"XA0F hub kit. Front item 5 requires AG02. Rear AWD item 3.",
+    conditions:["32451846 replaces the earlier kit and is listed from chassis 413599.",
+      "32370046 through chassis 413598. Replaced by 32451846."],
+    rows:[wheelEnd("front","5",["32331434","32370046","32451810","32451845","32451846"]),
+      wheelEnd("rear","3",["32370046","32451810","32451846"])],
+    note:"Factory 19 · XA0F only. Front requires AG02. Rear AWD only. Estimated hubs and bearing housings. Seals and fasteners excluded. Check kit contents and chassis."}
+];
+
+// Check all the references in a unit, including the unprinted ones. Route
+// only the original OE objects. Never borrow the grade of the first result.
+const hubSource="https://www.skandix.de/en/spare-parts/suspension-steering/wheel-bearing/wheel-hub-mounting/wheel-bearing-front-axle-rear-axle-fits-left-and-right/1084821/";
+const armSource="https://www.sidem.be/content/uploads/2025/09/EN-Catalog-2025-Sidem-BEV-catalog-Sep25-LR.pdf#page=140";
+function axleReferences(view){
+  const {codes,conditions}=view,numbers=codes.map(([n])=>n);
+  const match=n=>typeof n==="string"&&numbers.includes(printedCode(n));
+  const uses=g=>g.references.some(r=>match(r.number)||r.aliases?.some(match));
+  const groups=catalogue.standalone.filter(uses);
+  if(groups.length!==1||catalogue.components.some(uses)||catalogue.kits.some(uses))return;
+  const [{name,applicability:text,references:refs}]=groups;
+  if(name!==view.title||Object.keys(groups[0]).length!==3||refs.length!==codes.length)return;
+  // Preserve both halves of the evidence. A side, build, donor or service
+  // revision change in the approved reference needs review before reuse.
+  const core="MY24 E400V36 "+view.requires;
+  if(conditions){
+    if(catalogue.sources.hubSk?.[1]!==hubSource||!catalogue.sources.hubSk[0]?.startsWith("SKANDIX ")||
+       text!==core+" Factory 19 through chassis 413598 lists 32370046 replaced by 32451846, also listed from 413599. Confirm equipment. Assembly only.")return;
+  }else if(view.rows[0].source==="mechanical_polsk"){
+    const end=name.includes("rear")?"No separate rear boot service shown. Check the US and Canadian service bulletin by build range.":
+      "Check US build and drive variant.";
+    const key=codes[0][2];
+    if(text!==core+" "+end||!listingMatches(key,numbers[0])||!catalogue.sources[key][0].endsWith(" · "+numbers[0]))return;
+  }else{
+    const page=view.rows[0].source===rearWheel.source?"141":"140";
+    const contents=view.rows[0].position==="1"?"Complete arm with joint. Individual model pieces remain separate.":
+      "Complete bushing by nominal outside diameter. No separate rubber or sleeve number.";
+    if(catalogue.sources.mechanical_sidem?.[1]!==armSource||!catalogue.sources.mechanical_sidem[0]?.startsWith("SIDEM ")||
+       text!=="SIDEM p. "+page+" for Polestar 2 type 534 from April 2019. "+contents+" Check US MY24 Performance revisions. "+core)return;
+  }
+  for(const [i,[number,...sources]] of codes.entries()){
+    const r=refs[i];
+    if(r.number!==number||r.status!=="candidate"||r.type!==(i&&!conditions?"manufacturer":"oe")||
+       Object.keys(r).length!==4||!Array.isArray(r.sources)||r.sources.length!==sources.length||
+       !sources.every((k,j)=>r.sources[j]===k&&catalogue.sources[k]?.[1]))return;
+  }
+  return refs.filter(r=>r.type==="oe");
+}
+
+function addAxleViews(records,strict,units,scopes,routes){
+  // Re-read positions. A later reuse on a different sheet must not inherit a
+  // cached match. The RWD comparison is allowed to exist but never to route.
+  const uses=new Map(axleViews.flatMap(v=>v.codes.map(([n])=>[n,[]])));
+  const indexed=new Set(findAssemblies().map(e=>e.table));
+  for(const table of axleTables){
+    for(const [pos,values] of Object.entries(table.positions)){
+      if(Array.isArray(values))for(const n of values)if(typeof n==="string")uses.get(printedCode(n))?.push({table,pos,n});
+    }
+  }
+  function anchor(k){
+    const r=records.get(k),[family,axle]=k.split("-"),hand=k.at(-1);
+    if(r?.component_id!==k||r.motion_track!=="")return false;
+    if(family==="drivetrain")return r.assembly_id===axle+"-drive"&&r.class==="Drivetrain"&&r.role==="shaft";
+    return r.assembly_id===axle+"-suspension-"+hand&&r.class==="Suspension"&&r.role==="link";
+  }
+  for(const view of axleViews){
+    const refs=axleReferences(view),{title,conditions,camera,note,rows}=view;
+    const number=view.codes[0][0],id={number:conditions?number+"+"+view.codes[1][0]:number};
+    const local=[];
+    function valid(){
+      if(!refs||refs.some(ref=>units.has(ref))||view.codes.slice(refs.length).some(([n])=>uses.get(n).length))return false;
+      for(const row of rows){
+        const {source,drawing,position,anchors,sites,values}=row;
+        const matches=uses.get(number).filter(u=>sourceLink(u.table.sheet)===catalogue.sources[source][1]);
+        if(matches.length!==1)return false;
+        const [{table}]=matches;
+        if(table.relation!=="assembly"||table.name!==drawing||!sameValues(table.wiring,[])||!Array.isArray(table.near)||
+           !anchors.every(k=>table.near.includes(k)&&anchor(k))||
+           !sameValues(table.positions[position],values))return false;
+        const scope=makeScope(id,table,position,sites);
+        if(!availableUnit(scope,records)||scope.members.length<2||scopes.has(scope.id))return false;
+        local.push({table,position,scope,title:row.title||title,camera,note,conditions,refs,
+          ref:conditions?undefined:refs[0],number:conditions?undefined:number});
+      }
+      for(const ref of refs){
+        const slots=uses.get(ref.number),rear=rows.find(r=>r.source===rearWheel.source);
+        if(slots.length!==rows.length+(rear?1:0))return false;
+        for(const {table,pos,n} of slots){
+          if(!indexed.has(table)||n!==ref.number||table.targets?.[pos]?.[n]!==undefined||table.shared?.[n]!==undefined)return false;
+          if(local.some(r=>r.table===table&&r.position===pos))continue;
+          if(!rear||table.relation!=="variant"||table.name!=="RWD rear suspension"||
+             table.sheet!=="zawieszenie-tylne-rwd-p-033106501205-10900c8af8a4bacd2"||pos!==rear.position||
+             !sameValues(table.wiring,[])||!sameValues(table.positions[pos],rear.values))return false;
+        }
+      }
+      const members=local.flatMap(r=>r.scope.members);
+      return new Set(members).size===members.length&&!catalogue.components.some(g=>g.ids?.some(k=>members.includes(k)));
+    }
+    if(!valid()){
+      if(strict)throw Error("Invalid related assembly "+rows[0].source+" "+rows[0].position+" "+number);
+      continue;
+    }
+    // The Parts row for a hub spans four sites. Only actual drawing rows
+    // enter the route list. Both revisions retain their own search and copy.
+    const unit=local.length===1?local[0]:{title,camera,note,conditions,refs,
+      scope:makeScope(id,{sheet:local.map(r=>r.table.sheet).join("+")},rows.map(r=>r.position).join("+"),rows.flatMap(r=>r.sites))};
+    for(const ref of refs)units.set(ref,unit);
+    for(const r of local){routes.push(r);scopes.set(r.scope.id,r.scope);}
+    scopes.set(unit.scope.id,unit.scope);
+  }
 }
 
 export function unitViews(records,strict=false){
@@ -189,7 +371,7 @@ export function unitViews(records,strict=false){
       const values=table.positions?.[row.position];
       // The console's other option is checked but never routed. The outlets
       // and stays have only area anchors, which must stay out of the view.
-      return Array.isArray(values)&&values.length===expected.length&&expected.every(n=>values.includes(n))&&
+      return sameValues(values,expected)&&
         codes.every(n=>table.targets?.[row.position]?.[n]===undefined)&&
         Array.isArray(table.near)&&(row.anchors?row.anchors.every(id=>table.near.includes(id)&&records.get(id)?.component_id===id):
           table.near.some(id=>members.includes(id)));
@@ -216,6 +398,7 @@ export function unitViews(records,strict=false){
       }
     }else routes.push(unit);
   }
+  addAxleViews(records,strict,units,scopes,routes);
   return {
     at:(table,position,number)=>routes.find(r=>r.table===table&&r.position===position&&r.refs.some(ref=>ref.number===number)),
     forReference:ref=>units.get(ref),

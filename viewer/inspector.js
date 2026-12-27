@@ -781,12 +781,28 @@ async function main(){
     fromExample=false;
     if(row)row.focus({preventScroll:true});else browser.focusSearch();
   });
+  // A manual range can survive the notice and even a drawer close.
+  // Selecting the same text again gives ownership to the user.
+  let fallbackSelection;
+  function ownedRange(){
+    if(!fallbackSelection)return;
+    const {range,el,source,value}=fallbackSelection,selection=getSelection();
+    if(selection?.rangeCount===1&&selection.getRangeAt(0)===range&&
+      el.isConnected&&el.firstChild===source&&el.textContent===value&&
+      selection.anchorNode===el&&selection.anchorOffset===0&&
+      selection.focusNode===el&&selection.focusOffset===1)return range;
+    fallbackSelection=undefined;
+  }
+  document.addEventListener("selectionchange",ownedRange);
+  document.addEventListener("selectstart",event=>{
+    if(fallbackSelection?.el.contains(event.target))fallbackSelection=undefined;
+  });
   async function copyText(el,confirmation){
     // A late clipboard result must not replace a newer notice or selection.
     const request=new AbortController(),{signal}=request;
     const value=el.textContent,source=el.firstChild,focus=document.activeElement;
     const selection=getSelection(),range=()=>selection?.rangeCount?selection.getRangeAt(0):null;
-    const before=range();
+    const before=range(),owned=ownedRange();
     let manual=false;
     message("",request);
     function current(){
@@ -794,7 +810,7 @@ async function main(){
       if(!document.hidden&&document.activeElement===focus&&el.firstChild===source&&
         el.textContent===value&&el.getClientRects().length&&
         (manual?el.contains(selection.anchorNode)&&el.contains(selection.focusNode)&&selection.toString()===value:
-          range()===before))return true;
+          range()===before&&(!owned||ownedRange()===owned)))return true;
       message();return false;
     }
     // Hiding a drawer can leave the browser's selection intact.
@@ -814,10 +830,18 @@ async function main(){
       const contents=document.createRange();
       contents.selectNodeContents(el);selection.removeAllRanges();selection.addRange(contents);
       manual=true;
-      if(current())message("Text selected. Use Copy.",request);
+      if(current()){
+        fallbackSelection={range:contents,el,source,value};
+        message("Text selected. Use Copy.",request);
+      }
       return;
     }
-    if(current())message(confirmation);
+    if(!current())return;
+    message(confirmation);
+    if(owned){
+      fallbackSelection=undefined;
+      selection.removeRange(owned);
+    }
   }
   click("copyId",()=>copyText($("partId"),"Component ID copied"));
   click("export",async()=>{

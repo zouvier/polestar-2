@@ -32,6 +32,103 @@ V dock(const Plane& f,double delta=0.){
 // suggests a cross-car run with side drops, without locating the joints.
 // All routing, sizes and restraints below are illustrative estimates.
 constexpr V flankApproach{308.,794.1,543.},flankEnd{299.,782.1,541.6};
+
+// SJ 1001860P p.95 names a Front_Bumper to Body transition (94/512).
+// GR-473410 is a whole loom, GR-269951 a family of housings. Neither
+// locates this joint. The left side, +X mating axis and support are
+// estimates using clear space and two existing holes in the model.
+void frontTransfer(Model& m,const Loop& span,double cable){
+    using Frame=manifold::mat3x4;
+    const V X{1.,0.,0.},Y{0.,1.,0.},Z{0.,0.,1.};
+    const std::string note="Estimated 94/512 interface, optional layout on SJ 1001860P p. 95. "
+        "Left side, attachment, dimensions and travel estimated. Mated for display. No pinout, fit or part assignment.";
+    auto bumper=[&](std::string label,Mat mat,Solid s){
+        m.add("Front bumper","Parking transfer "+label,mat,s,Print::Skip,note);
+    };
+    auto body=[&](std::string label,Mat mat,Solid s){
+        m.add("End supports","Front extension parking "+label+" L",mat,s,Print::Skip,note+
+            " Body lead stops ahead of the beam foot. Continuation unknown.");
+    };
+    auto bore=[](double a,double b){
+        return Solid::Cylinder(b-a,5.08,5.08,{48}).Translate({0.,0.,a});
+    };
+
+    // Open trough under the left return. The wire is not perforated.
+    // Local +X follows the cable in plan. The upper rim slopes with it.
+    const V tap=span.at(21),t=span.at(22)-span.at(20);
+    auto along=normalize(V{t.x,t.y,0.});
+    Frame foot{along,cross(Z,along),Z,tap};
+    auto crown=[](V& p){p.z-=.71*p.x;};
+    auto trough=rectPost(0.,0.,14.,14.,2.,-12.4,.1).Warp(crown);
+    auto throat=roundBody({{0.,-25.5},{6.15,-25.5},{6.8,-24.85},{6.8,-14.5},
+                           {7.1,-13.},{7.1,-7.6},{0.,-7.6}},48);
+    auto through=tube(Loop(span.begin()+15,span.begin()+28),5.16,32);
+    auto mouth=box({0.,0.,7.},{21.,10.4,15.}).Warp(crown);
+    auto branch=(trough+throat-bore(-26.,-14.)).Transform(foot)-through-mouth.Transform(foot);
+    bumper("takeoff",Graphite,branch);
+
+    // One quarter turn below the lower cleat, tangent at both ends.
+    constexpr double radius=60.,height=365.;
+    const double lane=tap.y;
+    V centre{tap.x+radius,lane,height+radius};
+    Loop run{tap-Z*14.52};
+    for(int i=0;i<=32;++i){
+        double a=i*pi/64.;
+        run.push_back(centre-V{std::cos(a),0.,std::sin(a)}*radius);
+    }
+    run.push_back({254.78,lane,height});
+    bumper("lead",Seal,tube(run,cable,24));
+
+    // Local coordinates are transverse, vertical, then axial (vehicle X).
+    // A shoulder limits insertion before the nose bottoms. Offset key
+    // above, slotted tongue with a ramp and a keeper window below.
+    Frame joint{Y,Z,X,{0.,lane,height}};
+    auto shell=[](double w,double h,double r,double a,double b){
+        return rectPost(0.,0.,w,h,r,a,b);
+    };
+    auto plug=shell(35.,22.,5.4,256.,267.54)+shell(27.,14.,3.5,267.,281.8)
+        +rectPost(-7.,7.4,3.7,2.6,.6,267.,280.5)
+        +roundBody({{0.,245.},{6.2,245.},{6.8,245.6},{6.8,251.},{8.5,256.5},{0.,256.5}},48);
+    plug=plug-bore(244.,255.3)-box({0.,-4.05,275.},{8.,2.6,14.8});
+    for(double side:{-1.,1.})plug=plug-box({side*3.45,-6.,275.},{1.1,5.,14.8});
+    auto catchRamp=sectionPrism({{274.5,-6.7},{274.5,-8.95},{276.,-8.95},{279.4,-6.7}},-2.9,2.9)
+        .Transform({Z,-X,Y,V{0.}});
+    plug=plug-box({0.,-6.,281.4},{8.,5.,2.2})+catchRamp;
+    bumper("shell",Sill,plug.Transform(joint));
+    auto socket=shell(34.,22.,5.5,268.,295.)+shell(37.,25.,6.,280.4,283.)
+        +shell(37.,25.,6.,293.,295.5)
+        +roundBody({{0.,294.},{8.5,294.},{6.8,300.},{6.8,306.8},{6.2,307.4},{0.,307.4}},48);
+    socket=socket-shell(28.,15.,4.,267.,282.8)-rectPost(-7.,7.85,4.8,2.8,.8,267.,282.)
+        -rectPost(0.,-9.,7.4,6.,.6,274.,279.95)-bore(296.,309.);
+    body("socket",Black,socket.Transform(joint));
+
+    // Two J hooks catch the forward lips of existing holes in the
+    // underside of the left extension. A short aft shift frees both.
+    auto hook=[](double x,double y,double r){
+        auto section=roundCorners({{1.4-r,431.},{.15,431.},{.15,438.2},
+                                  {-.78-r,438.2},{-.78-r,436.2},{1.4-r,436.2}},.36,5);
+        auto pad=rectPost(x,y,2.*r+6.,2.*r+6.,4.,428.,431.5);
+        return pad+sectionPrism(section,y-2.15,y+2.15).Translate({x,0.,0.});
+    };
+    auto arm=[&](double x,double y,double end){
+        auto spine=roundCorners({{y+4.,429.5},{y-4.,429.5},
+                 {y-4.,412.},{lane-3.,386.},{lane-3.,end},{lane+3.,end},
+                 {lane+3.,382.},{y+4.,408.}},1.7,5);
+        return prism(spine,x-3.,6.).Transform({Y,Z,X,V{0.}});
+    };
+    auto cradle=shell(40.2,28.2,8.6,283.5,292.5)-shell(35.,23.,6.,282.,294.)
+        -box({0.,-14.,288.},{28.2,12.,12.});
+    auto bracket=hook(279.,-562.,6.2)+arm(288.,-562.,377.5);
+    body("holder",Graphite,bracket+cradle.Transform(joint));
+    auto loop=roundBody({{5.06,313.},{7.25,313.},{7.25,325.},{5.06,325.}},48)
+        -box({0.,-6.,319.},{6.9,7.,14.});
+    auto arch=hook(340.,-561.,10.1)+arm(319.,-561.,371.)
+        +box({326.,-561.,429.5},{18.,8.,3.});
+    body("guide",Sill,loop.Transform(joint)+arch);
+    body("lead",Seal,tube({{296.52,lane,height},{333.,lane,height}},cable,24));
+
+
+}
 } // namespace
 void frontLeads(Model& m,const openings::Hole& in,const openings::Hole& out){
     using Frame=manifold::mat3x4;
@@ -126,7 +223,8 @@ void frontLeads(Model& m,const openings::Hole& in,const openings::Hole& out){
     Loop crossCar;
     for(auto p=span.rbegin();p!=span.rend();++p)crossCar.push_back(mirrorY(*p));
     crossCar.insert(crossCar.end(),span.begin(),span.end());
-    m.add("Front bumper","Parking loom crossover",Seal,tube(openSpline(crossCar,8),trunk,18),
+    const auto line=openSpline(crossCar,8);
+    m.add("Front bumper","Parking loom crossover",Seal,tube(line,trunk,18),
           Print::Skip,basis);
     // Open cable saddles. Standoffs follow section depths measured
     // from the centreline to the cover return or duct wall.
@@ -145,6 +243,7 @@ void frontLeads(Model& m,const openings::Hole& in,const openings::Hole& out){
     // Turn this guide onto the duct ceiling behind the inner carrier.
     pair("Inner parking duct saddle",Sill,
          guide({97.,440.,394.},{3.,1.,0.},branch,9.35,0.,normalize(V{1.,-3.,0.})));
+    frontTransfer(m,line,trunk);
 }
 void parking(Model& model,const openings::Sensor& feature,const Solid& cover){
     const auto& name=feature.name;

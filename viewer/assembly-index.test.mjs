@@ -63,7 +63,7 @@ test("drawing links lead only to existing stock parts and journal pages",()=>{
 });
 
 test("parking loom shortcuts preserve whole harness options and plug reference limits",()=>{
-  const stock=references("factory20").byId,ref=drawingReferences(stock);
+  const index=references("factory20"),stock=index.byId,ref=drawingReferences(stock);
   const parking=drawings.find(s=>s.page===95);
   const table=name=>tables.find(t=>t.name===name);
   const housings=table("Sensor connector housings");
@@ -73,11 +73,49 @@ test("parking loom shortcuts preserve whole harness options and plug reference l
   assert.equal(housings.near.length,12);
   const harnessPlugs=parking.parts.filter(id=>id.includes("-plug-"));
   assert.deepEqual(new Set(housings.near),new Set(harnessPlugs));
-  assert(table("Inline harness connectors").wiring.includes(95));
+  const inline=table("Inline harness connectors"),floor=table("Floor and right ABS wiring");
+  assert.equal(sourceLink(inline.sheet),sources.wiring13_e27[1]);
+  assert.equal(sourceLink(floor.sheet),sources.wiring13_e56[1]);
+  assert.deepEqual(inline.wiring,[95,110,113,114]);
+  assert.deepEqual(floor.wiring,[67,95,104,116]);
+  for(const t of [inline,floor])assert.equal(t.relation,"location");
+  const front=parking.devices.find(d=>d.id==="94/512").parts;
+  const rear=parking.devices.find(d=>d.id==="94/541").parts;
+  const cap="rear-bumper-rear-parking-harness-tail-cap";
+  assert.deepEqual(inline.near,["aperture-supports-hinge-post-l","aperture-supports-hinge-post-r",
+    "aperture-supports-b-pillar-l","aperture-supports-b-pillar-r",...front,cap,rear[0]]);
+  assert.deepEqual(floor.near,["aperture-supports-front-sill-facing-l","aperture-supports-front-sill-facing-r",
+    "front-seats-seat-controller-l","cargo-sill-catch-plate","suspension-front-upright-r",...rear]);
+  assert.match(inline.note,/94\/512.*94\/541.*left-side placements are estimates/);
+  assert.match(floor.note,/94\/541.*short branch.*clip/);
+  for(const number of ["31409362","31409361","31344077","31344076"]){
+    assert(inline.positions["1"].includes(number));
+    assert.equal(ref.links(inline,number),undefined);
+    const rows=index.search(number).standalone;
+    if(number.startsWith("314"))assert.deepEqual(rows,[]);
+    else assert.deepEqual(rows.map(r=>r.references),[
+      [{type:"oe",number,status:"possible",sources:["wiring13_e27","wiring13_journal"]}]
+    ]);
+  }
+  assert.deepEqual(floor.positions["1"],["32316013","32316014"]);
+  for(const number of floor.positions["1"])assert.equal(ref.links(floor,number),undefined);
+  for(const id of [...front,...rear,cap]){
+    assert(!stock.has(id),id);
+    const expected=[];
+    if(rear.includes(id))expected.push(floor);
+    if(front.includes(id)||id===cap||id===rear[0])expected.push(inline);
+    if(id===cap)expected.push(table("Rear bumper harness"));
+    const links=ref.related(id);
+    assert(links.every(e=>!e.hit),id);
+    assert.deepEqual(links.map(e=>e.table.name),expected.map(t=>t.name),id);
+  }
   for(const [end,count,span] of [["Front",11,"front-bumper-parking-loom-crossover"],
                                   ["Rear",9,"rear-bumper-rear-parking-harness-bridge"]]){
     const harness=table(end+" bumper harness"),sensors=table(end+" parking sensors");
     assert.equal(harness.relation,"assembly");
+    assert.equal(sourceLink(harness.sheet),sources[end==="Front"?"wiring13_e63":"wiring13_e64"][1]);
+    assert.match(harness.note,end==="Front"?/estimated 94\/512.*left.*stops before/:/tail cap.*estimated 94\/541.*left/);
+    assert.doesNotMatch(harness.note,/remains open|ends short of any floor wiring|location .*is unknown/i);
     assert.deepEqual(Object.keys(harness.positions),["1"]);
     assert.equal(harness.positions["1"].length,count);
     for(const number of harness.positions["1"])assert.equal(ref.links(harness,number),undefined);
@@ -89,7 +127,7 @@ test("parking loom shortcuts preserve whole harness options and plug reference l
     for(const id of loom.parts){
       if(!plugs.has(id))assert(!stock.has(id),id);
     }
-    for(const d of parking.devices.filter(d=>d.label.startsWith(end+" "))){
+    for(const d of parking.devices.filter(d=>d.id===loom.id||(d.id.startsWith("7/")&&d.label.startsWith(end+" ")))){
       for(const id of d.parts){
         const target=d.id===end+"_Bumper"?harness:sensors;
         assert(ref.related(id).some(e=>e.table===target&&!e.hit),id);
@@ -98,6 +136,21 @@ test("parking loom shortcuts preserve whole harness options and plug reference l
         if(/^front-bumper-(inner|corner)-parking-plug-/.test(id))assert(!stock.has(id));
         else assert.equal(plugs.get(id),"candidate");
       }
+    }
+  }
+});
+
+test("open carrier jackets do not identify a door loom or connector",()=>{
+  const stock=references("factory20").byId;
+  for(const end of ["Front","Rear"]){
+    const t=tables.find(t=>t.name===end+" door harnesses");
+    assert.equal(t.relation,"location");
+    assert.match(t.note,/open carrier jackets.*contents and door crossings are unknown/i);
+    assert.doesNotMatch(t.note,/only local mirror leads|wiring is missing/i);
+    for(const side of ["l","r"])for(const piece of ["jacket","saddle-1","saddle-2","saddle-3"]){
+      const id="door-hardware-"+end.toLowerCase()+"-door-carrier-"+piece+"-"+side;
+      assert(!stock.has(id),id);
+      assert.deepEqual(relatedAssemblies(id),[],id);
     }
   }
 });
@@ -141,8 +194,8 @@ function checkDrawingLinks(wheel,expected){
 }
 
 test("3D references agree on the drawing and number in both directions",()=>{
-  checkDrawingLinks("factory20",[1118,609,650,1246,670,1258]);
-  for(const wheel of ["square20","study19","study21"])checkDrawingLinks(wheel,[1082,603,644,1210,664,1222]);
+  checkDrawingLinks("factory20",[1120,610,652,1248,672,1260]);
+  for(const wheel of ["square20","study19","study21"])checkDrawingLinks(wheel,[1084,604,646,1212,666,1224]);
   const ref=drawingReferences(references("factory20").byId);
   const shared=findAssemblies("30746914");
   assert.equal(shared.length,2);
@@ -639,6 +692,34 @@ test("The shared brace number resolves once per circuit and drawing",()=>{
         {type:"oe",number:"32208554",status:"candidate",sources:[source]}
       ]);
       assert.deepEqual(drawing.related(id).filter(r=>r.hit?.has("32208554")).map(r=>r.table.name),[name]);
+    }
+  }
+});
+
+test("a front cushion pan stays on its own powered base at item 17",()=>{
+  const code="32260827";
+  for(const wheel of ["factory20","square20","study19","study21"]){
+    const index=references(wheel),draw=drawingReferences(index.byId);
+    const match=index.search("3226 0827");
+    assert.equal(match.standalone.length+match.kits.length,0);
+    const ids=[...index.byId.keys()].filter(component_id=>match.accepts({component_id,index:""}));
+    assert.deepEqual(ids.sort(),["front-seats-plinth-l","front-seats-plinth-r"]);
+    for(const [side,source] of [["Left","sp24body098"],["Right","sp24body099"]]){
+      const hand=side[0].toLowerCase(),id="front-seats-plinth-"+hand;
+      const table=diagram(side+" power seat base");
+      assert.deepEqual(index.byId.get(id).references,[
+        {type:"oe",number:code,status:"candidate",sources:[source]}
+      ]);
+      assert.deepEqual([...draw.links(table,code,17)],[[id,"candidate"]]);
+      assert.equal(draw.links(table,code,22),undefined);
+      assert.equal(draw.links(table,code,27),undefined);
+      assert.equal(draw.links(table,"32260826",20),undefined);
+      assert.deepEqual(draw.links(table,"32206587",27),new Map([["front-seats-extension-bed-"+hand,"possible"]]));
+      const wires=["inner-centre","inner-edge","outer-centre","outer-edge"];
+      assert.deepEqual(draw.links(table,"32206519",22),new Map(wires.map(w=>["front-seats-"+w+"-squab-wire-"+hand,"possible"])));
+      const back=draw.related(id).filter(e=>e.hit);
+      assert.deepEqual(back.map(e=>e.table.name),[table.name]);
+      assert.deepEqual(back[0].positionHits,new Map([["17",new Set([code])]]));
     }
   }
 });

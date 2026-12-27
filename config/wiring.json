@@ -1169,7 +1169,18 @@
       "rear-bumper-rear-parking-harness-inner-saddle-l",
       "rear-bumper-rear-parking-harness-inner-saddle-r",
       "rear-bumper-rear-parking-harness-outer-saddle-l",
-      "rear-bumper-rear-parking-harness-outer-saddle-r"
+      "rear-bumper-rear-parking-harness-outer-saddle-r",
+      "front-bumper-parking-transfer-takeoff",
+      "front-bumper-parking-transfer-lead",
+      "front-bumper-parking-transfer-shell",
+      "end-supports-front-extension-parking-socket-l",
+      "end-supports-front-extension-parking-holder-l",
+      "end-supports-front-extension-parking-guide-l",
+      "end-supports-front-extension-parking-lead-l",
+      "cargo-rear-floor-loom-socket",
+      "cargo-rear-floor-loom-grommet",
+      "cargo-rear-floor-loom-branch",
+      "cargo-rear-floor-loom-edge-clip"
     ],
     "devices": [
       {
@@ -1277,14 +1288,25 @@
       {
         "id": "94/512",
         "label": "Front bumper to body connector",
-        "relationship": "context",
-        "parts": []
+        "relationship": "group",
+        "parts": [
+          "front-bumper-parking-transfer-shell",
+          "end-supports-front-extension-parking-socket-l",
+          "end-supports-front-extension-parking-holder-l",
+          "end-supports-front-extension-parking-guide-l",
+          "end-supports-front-extension-parking-lead-l"
+        ]
       },
       {
         "id": "94/541",
         "label": "Rear bumper to floor connector",
-        "relationship": "context",
-        "parts": []
+        "relationship": "group",
+        "parts": [
+          "cargo-rear-floor-loom-socket",
+          "cargo-rear-floor-loom-grommet",
+          "cargo-rear-floor-loom-branch",
+          "cargo-rear-floor-loom-edge-clip"
+        ]
       },
       {
         "id": "Front_Bumper",
@@ -1324,7 +1346,9 @@
           "front-bumper-parking-loom-outer-saddle-l",
           "front-bumper-parking-loom-outer-saddle-r",
           "front-bumper-inner-parking-duct-saddle-l",
-          "front-bumper-inner-parking-duct-saddle-r"
+          "front-bumper-inner-parking-duct-saddle-r",
+          "front-bumper-parking-transfer-takeoff",
+          "front-bumper-parking-transfer-lead"
         ]
       },
       {
@@ -1358,7 +1382,7 @@
         ]
       }
     ],
-    "note": "Optional PAS_3_G3 layout with six sensors per bumper. Front_Bumper and Rear_Bumper label the wiring groups. The model shows estimated routes, mounts and adjacent sockets. Both vehicle connections are open. The rear cap is a placeholder. Fitted equipment and pinouts are unknown.",
+    "note": "Optional PAS_3_G3 layout with six sensors per bumper. The drawing labels both controller-side runs “Body”. The front connector group includes both shells. The rear connector group shows the floor side only. The catalogue identifies that crossing. The matching shell is the tail cap in Rear_Bumper. Both left-side placements, supports and short leads are estimates. Equipment, onward routes and pinouts are unverified.",
     "printed": "94/146"
   },
   {

@@ -289,7 +289,7 @@ void generate(const Args& args,const std::vector<Setup>& all){
     writeJson(reports/"motion.json",motion);
     writeJson(reports/"playback.json",links::playback(motion.at("tracks")));
     openingReach(out/"references"/"openings",full);
-    p2::cabin::writeCargoSections(out/"references"/"cargo",cabin);
+    p2::cabin::writeCargoSections(out/"references"/"cargo",full);
     Model pack;
     for(const auto& part:full.parts)
         if(part.group=="Battery"||part.group.starts_with("Battery "))pack.parts.push_back(part);

@@ -35,10 +35,10 @@ function pack(geo){
   return gzipSync(Buffer.concat([...blocks,Buffer.from(delta)]));
 }
 
-async function reduce(component_id,mesh){
+async function reduce(component_id,mesh,category="Glazing seals"){
   mesh.computeBoundingBox();
   const {min,max}=mesh.boundingBox;
-  const row={class:"Glazing seals",component_id,blob:"b1",min:min.toArray(),max:max.toArray(),
+  const row={class:category,component_id,blob:"b1",min:min.toArray(),max:max.toArray(),
     v:mesh.attributes.position.count,i:mesh.index.count};
   const layers={exterior:[row],cabin:[],stock:[]};
   const {index,bytes}=await buildPreview({selected:"stock",layers},()=>pack(mesh));
@@ -161,18 +161,22 @@ for(const [id,steps] of [["sample-plate-side-screw-a",64],["sample-heel-clip-b",
   });
 }
 
+function piercedSheet(){
+  const shape=new Shape();
+  shape.moveTo(-42,-16);shape.lineTo(-42,16);
+  shape.lineTo(42,16);shape.lineTo(42,-16);shape.closePath();
+  for(const x of [-34,34]){
+    const hole=new Path();
+    hole.absarc(x,0,2.8,0,2*Math.PI);
+    shape.holes.push(hole);
+  }
+  return shape;
+}
+
 for(const [id,depth] of [["sample-plate-carrier",1.5],["sample-receiver-tray",2.5]]){
   test(id+" keeps two open holes and a closed rim",async()=>{
     // Two through-holes in a thin sheet. Smooth the bores and split the rim.
-    const shape=new Shape();
-    shape.moveTo(-42,-16);shape.lineTo(-42,16);
-    shape.lineTo(42,16);shape.lineTo(42,-16);shape.closePath();
-    for(const x of [-34,34]){
-      const hole=new Path();
-      hole.absarc(x,0,2.8,0,2*Math.PI);
-      shape.holes.push(hole);
-    }
-    const sheet=new ExtrudeGeometry(shape,{depth,curveSegments:48,bevelEnabled:false});
+    const sheet=new ExtrudeGeometry(piercedSheet(),{depth,curveSegments:48,bevelEnabled:false});
     const {position,normal}=sheet.attributes;
     for(let i=0;i<position.count;i++){
       const x=position.getX(i),y=position.getY(i);
@@ -185,6 +189,32 @@ for(const [id,depth] of [["sample-plate-carrier",1.5],["sample-receiver-tray",2.
     const mesh=new Mesh(geo,new MeshBasicMaterial());
     for(const x of [.966,1.034])for(const offset of [.001,.0035]){
       const ray=new Raycaster(new Vector3(x,.9+offset,.11),new Vector3(0,0,-1));
+      assert.equal(ray.intersectObject(mesh).length,offset<.0028?0:1);
+    }
+  });
+}
+
+for(const [id,category] of [
+  ["rear-bumper-plate-carrier","Rear bumper"],
+  ["rear-bumper-plate-insert","Rear bumper"],
+  ["front-bumper-parking-transfer-shell","Front bumper"]
+]){
+  test(id+" keeps the rim and both passages on the display grid",async()=>{
+    // A bevel just outside the thin web gives the reducer two nearby
+    // outlines. Preserve the outer one, including under the front budget.
+    const sheet=new ExtrudeGeometry(piercedSheet(),{depth:1.3,curveSegments:16,
+      bevelEnabled:true,bevelSize:.35,bevelThickness:.3,bevelSegments:2});
+    sheet.scale(.001,.001,.001).rotateY(Math.PI/2).translate(1,.9,.1);
+    const source=mergeVertices(sheet.deleteAttribute("uv"),1e-7);
+    const geo=await reduce(id,source,category);
+    checkShell(geo,source,-2);
+    // The decoder initializes the box from metadata. Check actual vertices.
+    geo.computeBoundingBox();
+    for(const side of ["min","max"])for(const axis of ["y","z"])
+      assert.equal(geo.boundingBox[side][axis],source.boundingBox[side][axis]);
+    const mesh=new Mesh(geo,new MeshBasicMaterial());
+    for(const z of [.066,.134])for(const offset of [.001,.004]){
+      const ray=new Raycaster(new Vector3(1.01,.9+offset,z),new Vector3(-1,0,0));
       assert.equal(ray.intersectObject(mesh).length,offset<.0028?0:1);
     }
   });

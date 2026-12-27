@@ -1,4 +1,5 @@
 #include "door_latch.hpp"
+#include "door_run.hpp"
 #include "p2/door_check.hpp"
 #include "p2/hinges.hpp"
 #include "p2/closures.hpp"
@@ -220,6 +221,7 @@ Stock hardware(){
         latch::hardware(result,rear);
         stays::hardware(result,rear);
     }
+    for(bool rear:{false,true})doorRun::append(result,rear);
     return result;
 }
 } // namespace p2::posts
@@ -229,6 +231,8 @@ void addDoorHardware(Model& m){
     for(const auto& p:posts::hardware())
         m.both(p.moving?"Door hardware":"Pillar hardware",p.label,p.finish,
                posts::localMesh(p).Transform(p.frame),Print::Skip,
+               p.label.find(" door carrier ")!=std::string::npos?
+               "Display estimate. Open jacket and supports. Routing, retention and electrical assignment unknown.":
                "Door articulation study. Brackets, holes, axes and clearances unmeasured");
 }
 } // namespace p2

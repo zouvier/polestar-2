@@ -11,6 +11,15 @@ const stays=["l","r"].flatMap(hand=>["case","guide","upper-eye","rod","lower-eye
   .map(piece=>"bonnet-hardware-hood-strut-"+piece+"-"+hand));
 const rocker=(axle,hand)=>["","-foot","-inlay"].map(s=>"door-trim-"+axle+"-door-window-switch-1"+s+"-"+hand);
 const passenger=rocker("front","r"),rear=[...rocker("rear","l"),...rocker("rear","r")];
+const audio=["switch-base","switch-bed","voice","voice-legend","display-mode","display-mode-legend",
+  "next","next-legend","previous","previous-legend","volume-up","volume-up-legend","volume-down","volume-down-legend",
+  "confirm","confirm-legend"].map(piece=>"cockpit-steering-right-"+piece);
+const shaft=(axle,hand)=>["halfshaft","joint-shank","inboard-boot","outboard-boot"]
+  .map(piece=>"drivetrain-"+axle+"-"+piece+"-"+hand);
+const suspension=(axle,parts,hands=["l","r"])=>hands.flatMap(hand=>parts.map(piece=>"suspension-"+axle+"-"+piece+"-"+hand));
+const arm=hand=>suspension("front",["wishbone-arm","ball-joint-carrier","ball-joint-stem","ball-joint-gaiter"],[hand]);
+const hubs=axle=>suspension(axle,["wheel-hub-proxy","bearing-envelope"]);
+const revisions=["32451846","32370046"];
 const cases=[
   ["31686169","1",7],["31686548","1",2],["31690370","1",5],["31690371","1",5],["31686296","9",8],["32264188","1",3],
   ["31688645","16",7,outlet("left")],["31688646","17",7,outlet("right")],
@@ -19,7 +28,17 @@ const cases=[
   ["32350222","1",14,["audio-switch-housing","audio-switch-rim","audio-switch-socket","hazard-key","hazard-triangle",
     "rear-demister-key","rear-demister-legend","windscreen-demister-key","windscreen-demister-legend",
     "knob","knob-skirt","knob-mark","knob-pause-inner","knob-pause-outer"].map(p=>"centre-console-"+p)],
-  ["32334084","2",3,passenger],["32334084","4",6,rear,2],["32334084","2+4",9,[...passenger,...rear],3]
+  ["32334084","2",3,passenger],["32334084","4",6,rear,2],
+  ["32266081","1",16,audio],
+  ["36003706","10",4,shaft("front","l")],["36003707","7",4,shaft("front","r")],
+  ["36003828","4",4,shaft("rear","l")],["36003829","1",4,shaft("rear","r")],
+  ["32333546","1",4,arm("l")],["32333547","1",4,arm("r")],
+  ["32283990","2",6,suspension("front",["wishbone-leading-liner","wishbone-leading-bush","wishbone-leading-sleeve"]),2],
+  ["32268170","8",4,suspension("rear",["lower-pivot-bush","lower-pivot-sleeve"]),2,"AWD rear suspension"],
+  ...revisions.flatMap(n=>[[n,"5",4,hubs("front"),2,"Front wheel suspension"],[n,"3",4,hubs("rear"),2,"AWD rear suspension"]]),
+  // Parts combines both drawing positions. Each bearing revision must be searchable on its own.
+  ["32334084","2+4",9,[...passenger,...rear],3],
+  ...revisions.map(n=>[n,"5+3",8,[...hubs("front"),...hubs("rear")],2])
 ];
 
 const entry=new URL(process.argv[2]),offline=entry.protocol==="file:";
@@ -69,7 +88,7 @@ try{
       return {w,h,l,t,r,b,blocked,controls,isolated,visible,selected,camera,target,preview,drawn,quadrants:[...quadrants]};
     };
   });
-  async function check(id,n,members,sites){
+  async function check(id,n,members,minQuadrants){
     await ready();
     const frame=await capture.evaluate(read=>read());
     assert(frame,"Missing grouped frame");
@@ -77,29 +96,43 @@ try{
     assert(isolated?.field==="unit"&&isolated.id===id&&visible===n&&!selected&&!frame.preview,id);
     assert.equal(frame.drawn.length,n,id);
     if(members)assert.deepEqual(frame.drawn.sort(),[...members].sort(),id);
-    // At Fit the two struts and the opposing rear rockers straddle the
-    // centreline. The combined window view also has a forward rocker.
-    if(sites>1)assert(l<w/2&&r>w/2&&frame.quadrants.length>=sites,JSON.stringify(frame));
+    // Opposite hands should span the frame. The two axles can project
+    // into the same quadrants, so require all eight mesh IDs above.
+    if(minQuadrants>1)assert(l<w/2&&r>w/2&&frame.quadrants.length>=minQuadrants,JSON.stringify(frame));
     assert(l>0&&r<w&&t>0&&b<h&&Math.max(r-l,b-t)>70&&!blocked.length,JSON.stringify(frame));
     assert(controls.length===7&&controls.every(e=>e.hit),JSON.stringify(controls));
     return frame;
   }
-  for(const [number,pos,count,members,sites=1] of cases){
+  for(const [number,pos,count,members,minQuadrants=1,sheet] of cases){
     let button;
-    if(pos==="2+4"){
-      // Only the standalone reference should combine all three locations.
-      await el("#assemblyBack").tap();
+    if(pos.includes("+")){
+      if(await el("#assemblyPanel").isVisible())await el("#assemblyBack").tap();
       await el("#search").fill(number);
       const row=el('#results details[data-kind="unit"][data-status="candidate"]');
       await row.locator("summary").tap();
       button=row.locator("[data-unit-view]");
     }else{
       await el("#assemblyQuery").fill(number);
-      button=el('#assemblyResults [data-position="'+pos+'"] [data-unit-view]');
+      let list=el("#assemblyResults");
+      if(sheet){
+        // Multi-sheet results start collapsed. The RWD comparison also
+        // prints the code but must never expose an assembly button.
+        const row=name=>list.locator("details").filter({has:page.getByText(name,{exact:true})});
+        const variant=row("RWD rear suspension"),target=row(sheet);
+        if(!await variant.evaluate(el=>el.open))await variant.locator("summary").tap();
+        await variant.locator(".drawingBody").waitFor();
+        assert.equal(await variant.locator("[data-unit-view]").count(),0);
+        if(!await target.evaluate(el=>el.open))await target.locator("summary").tap();
+        list=target;
+      }
+      button=list.locator('[data-position="'+pos+'"] [data-unit-view]');
     }
     const id=await button.getAttribute("data-unit-view");
-    if(members)assert(id.endsWith("/"+pos+"/"+number),id);
-    const verify=()=>check(id,count,members,sites);
+    const label=await button.getAttribute("aria-label"),hub=revisions.includes(number);
+    assert(label.includes(number),label);
+    if(hub)assert(!label.includes(revisions.find(n=>n!==number)),label);
+    if(members)assert(id.endsWith("/"+pos+"/"+(hub?revisions.join("+"):number)),id);
+    const verify=()=>check(id,count,members,minQuadrants);
     await button.tap();
     await verify();
     await page.setViewportSize(small);await verify();
@@ -120,5 +153,5 @@ try{
     assert.equal(await page.evaluate(()=>p2Inspect().isolated),null,id);
   }
   await capture.dispose();assert.deepEqual(errors,[]);
-  console.log("Twelve related models, including separate and combined switch locations, clear phone controls after Fit and resize.");
+  console.log("Twenty-two related models clear phone controls after Fit and resize, including both hub choices and each axle.");
 }finally{await browser.close();}

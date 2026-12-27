@@ -50,7 +50,7 @@ test("only the exact reference owns its 3D links, including shared group keys",(
       }
     }
   }
-  assert.equal(keys.size,271);
+  assert.equal(keys.size,282);
   assert.deepEqual(relatedDrawings("panels-front-door-r"),[]);
   assert.deepEqual(relatedDrawings(bar).map(d=>d.page),[38,129]);
   assert.deepEqual(numbers("4 / 17"),[17,36,67]);
@@ -64,23 +64,36 @@ test("only the exact reference owns its 3D links, including shared group keys",(
   assert.deepEqual(find("10/1").flatMap(d=>d.devices.map(r=>r.id)),["10/1","10/1"]);
 });
 
-test("parking harness groups stay separate from sensors and the two open connections",()=>{
+test("parking harnesses, estimated junctions and sensor faces keep distinct links",()=>{
   const parking=find("95")[0];
   assert.equal(parking.printed,"94/146");
   assert.equal(parking.page,95);
-  assert.equal(parking.parts.length,69);
-  assert.deepEqual(parking.devices.filter(d=>d.relationship==="context").map(d=>d.id),["4/184","94/512","94/541"]);
+  assert.deepEqual(numbers("sheet 94/146"),[95]);
+  assert.deepEqual(numbers("PAS_3_G3","Safety & parking"),[95]);
+  for(const q of ["PDF 96","PDF 97","PAS_G3","PAS_2_G3","94/512.1","94/541.1"])
+    assert(!find(q).some(s=>s.parts?.some(id=>parking.parts.includes(id))),q);
+  assert.match(parking.note,/Optional PAS_3_G3.*six sensors per bumper/);
+  assert.match(parking.note,/Body.*floor side only.*tail cap in Rear_Bumper/);
+  assert.match(parking.note,/left-side placements.*estimates.*pinouts are unverified/);
+  assert.doesNotMatch(parking.note,/connections are open|cap is a placeholder/i);
+  assert.equal(parking.parts.length,80);
+  assert.deepEqual(parking.devices.filter(d=>d.relationship==="context").map(d=>d.id),["4/184"]);
+  const transfer=["takeoff","lead","shell"].map(p=>"front-bumper-parking-transfer-"+p);
+  const body=["socket","holder","guide","lead"].map(p=>"end-supports-front-extension-parking-"+p+"-l");
+  const floor=["socket","grommet","branch","edge-clip"].map(p=>"cargo-rear-floor-loom-"+p);
   const sensors=parking.devices.filter(d=>d.id.startsWith("7/"));
   const pair=stem=>["-l","-r"].map(side=>stem+side);
   for(const [end,ids,faces,inline,size] of [
     ["Front",["7/349","7/351","7/348","7/350","7/352","7/353"],
-     ["inner-parking-sensor","corner-sensor","front-flank-sensor-face"],"94/512",34],
+     ["inner-parking-sensor","corner-sensor","front-flank-sensor-face"],"94/512",36],
     ["Rear",["7/345","7/347","7/344","7/346","7/354","7/355"],
      ["rear-inboard-sensor-face","rear-outboard-sensor-face","rear-flank-sensor-face"],"94/541",23]
   ]){
     const prefix=end.toLowerCase()+"-bumper-";
     const rows=sensors.filter(d=>d.label.startsWith(end+" "));
     assert.deepEqual(rows.map(d=>d.id),ids);
+    assert.deepEqual(rows.map(d=>d.label),["inner","outer","side"].flatMap(place=>
+      ["left","right"].map(hand=>[end,hand,place,"sensor"].join(" "))));
     assert.deepEqual(rows.map(d=>d.parts),faces.flatMap(pair).map(face=>[prefix+face]));
     assert.deepEqual(rows.map(d=>d.relationship),ids.map((_,i)=>end==="Front"&&i<4?"component":"group"));
     const group=end+"_Bumper";
@@ -94,9 +107,22 @@ test("parking harness groups stay separate from sensors and the two open connect
     assert.equal(loom.parts.length,size);
     assert(loom.parts.every(id=>id.startsWith(prefix)));
     assert.equal(loom.parts.filter(id=>id.includes("-plug-")).length,6);
-    assert.deepEqual(find(inline).flatMap(s=>s.devices.map(d=>[s.page,d.id,d.relationship,d.parts])),
-      [[95,inline,"context",[]]]);
+    const front=end==="Front",junction=front?[transfer[2],...body]:floor;
+    const label=front?"Front bumper to body connector":"Rear bumper to floor connector";
+    assert.deepEqual(numbers(inline+(front?" rear":" front")),[]);
+    assert.deepEqual(numbers(inline+" right"),[]);
+    if(front)assert.deepEqual(loom.parts.slice(-2),transfer.slice(0,2));
+    else assert(loom.parts.includes("rear-bumper-rear-parking-harness-tail-cap"));
+    for(const q of [inline,inline.replace("/"," / "),label]){
+      assert.deepEqual(find(q).flatMap(s=>s.devices.map(d=>[s.page,d.id,d.label,d.relationship,d.parts])),
+        [[95,inline,label,"group",junction]]);
+    }
+    for(const id of junction){
+      assert.deepEqual(relatedDrawings(id).map(s=>s.page),[95],id);
+      assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>d.id)),[inline],id);
+    }
   }
+  for(const id of body)assert.deepEqual(numbers(id.slice(0,-1)+"r"),[]);
   assert.equal(new Set(parking.parts).size,parking.parts.length);
 });
 
@@ -164,7 +190,8 @@ test("each lock motor has only its own latch case, socket and loom plug",()=>{
     assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>[s.page,s.printed,d.label,d.relationship,d.parts])),
       [[page,printed,side+" "+end+" lock motor","group",parts]]);
     for(const key of parts)assert.deepEqual(relatedDrawings(key).map(s=>s.page),[page],key);
-    for(const name of ["lock-loom-keeper","lock-loom-lead","lock-loom-feed-clip","latch-guide"])
+    for(const name of ["lock-loom-keeper","lock-loom-lead","lock-loom-feed-clip","latch-guide",
+                       "carrier-jacket","carrier-saddle-1","carrier-saddle-2","carrier-saddle-3"])
       assert.deepEqual(relatedDrawings(part(name)),[]);
     const context=find(module).find(s=>s.page===page);
     assert.deepEqual(context.devices.map(d=>[d.relationship,d.parts]),[["context",[]]]);

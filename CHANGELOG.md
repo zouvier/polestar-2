@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #14](https://github.com/zouvier/polestar-2/pull/14)
+
+The Part numbers tab now links 1,060 components on the factory wheels. A search shows the evidence for the number you entered, including related kits and separate units.
+
+### Changed
+
+- Browse 58 kits and 2,183 separate references in the same scrolling list. Open a result to check the source and equipment details.
+- Keep confidence labels consistent in search results, part records and the exported catalogue when a part has several numbers.
+
+### Checks and limits
+
+- Checked all 5,380 component records and compared 7,888 exported reference rows on desktop and phone.
+- The linked components include 2 documented matches, 368 candidates and 690 possible matches. Check the year, market, fitted options and side before ordering. A kit number applies to the complete set.
+
 ## 2026-12-27 · [PR #13](https://github.com/zouvier/polestar-2/pull/13)
 
 Parts now has a Wiring tab. Search by name, device number or drawing page, then jump between a part in the car and its electrical drawing. Fuse details also link to the relevant pages.

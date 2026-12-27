@@ -729,7 +729,7 @@ async function main(){
   click("back",()=>{
     const id=s.selected;
     s.selected="";catalogue();flags();retint();sync();$("scroll").scrollTop=scrollList;
-    if(browser.wiring.resume()){fromExample=false;return;}
+    if(browser.wiring.resume()||browser.drawings.resume()){fromExample=false;return;}
     const origin=typeof fromExample==="string"?fromExample:"";
     const row=fromExample?$("fuseMatches").querySelector('[data-example="'+id+'"][data-origin="'+origin+'"]'):
       [...all("#results [data-id]")].find(b=>b.dataset.id===id);
@@ -1520,6 +1520,10 @@ async function main(){
   setupCatalogue();wheelInfo();views();flags();clearPoints();
   if(!preview)await overlay.init();
   function route(){
+    if(location.hash==="#diagrams"||location.hash.startsWith("#diagrams?")){
+      mode("car");resetList();drawer("parts");catalogue();
+      browser.drawings.open(null,new URLSearchParams(location.hash.split("?")[1]).get("q")||"");return;
+    }
     if(location.hash==="#wiring"||location.hash.startsWith("#wiring?")){
       mode("car");resetList();drawer("parts");catalogue();
       browser.wiring.open(null,new URLSearchParams(location.hash.split("?")[1]).get("q")||"");return;

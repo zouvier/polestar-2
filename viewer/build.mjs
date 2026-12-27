@@ -6,6 +6,8 @@ import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { gzipSync, crc32 } from "node:zlib";
 import { encodeSTL } from "./pack-stl.mjs";
+import drawings from "../config/wiring.json" with {type:"json"};
+import {validateAssemblies} from "./assembly-index.js";
 import { validateReferences } from "./part-numbers.js";
 import { validateFuses } from "./fuses.js";
 import { fileURLToPath } from "node:url";
@@ -466,6 +468,7 @@ try{
       data.gauges.push({name:"sweep",check:true,dxf,blob:blob(fd,bytes)});
     }
     validateReferences(data.layers);
+    validateAssemblies(data.layers,drawings);
     validateFuses(data.layers);
     const manifest=blob(fd,Buffer.from(JSON.stringify(data)));
     fs.writeFileSync(fd,tail.replace("MANIFEST_ID",manifest));

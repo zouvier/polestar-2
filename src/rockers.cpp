@@ -151,6 +151,25 @@ std::vector<openings::Slot> returns(const std::string& part){
     for(double x:{1306.,1372.65})
         rib(x,x+2.48,{{814.78,264.9},{840.,263.8},{840.,266.8},
             {821.,284.6},{814.78,284.6}});
+    // Fold the heel back around the two open clip wells seen on 31672591.
+    // Project the plan at clip height onto a slightly inward leaning wall.
+    // The lip heights and the second well's rake past the door shelf at
+    // full travel are estimates.
+    auto pocket=[&](double x,double rake,Poly plan){
+        openings::Plane wall{{x,820.*side,heelZ},{rake,-.085*side,1.}};
+        for(auto& p:plan){
+            V d=V{p.x,side*p.y,heelZ}-wall.origin;
+            p={dot(d,wall.u),dot(d,wall.v)};
+        }
+        out.push_back({wall,std::move(plan),-10.3,13.5});
+    };
+    pocket(heel[0],0.,{{1307.5,820.4},{1328.6,820.4},{1328.6,814.8},
+                       {1330.8,814.8},{1330.8,822.45},{1307.5,822.45}});
+    pocket(heel[1],.024,{{1352.,814.8},{1354.24,814.8},{1354.24,817.28},
+                         {1354.56,817.8},{1355.52,818.76},{1357.4,819.12},
+                         {1359.,820.4},{1373.85,820.4},{1373.85,822.45},
+                         {1357.3,822.45},{1355.11,819.5},{1353.65,817.14},
+                         {1352.,816.98}});
     // Rear top return tucks behind the removable flare without
     // merging the wheel opening and the sill cover.
     // Slot the lap for the curved end of the pressed wheel arch jamb.

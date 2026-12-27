@@ -455,7 +455,7 @@ async function main(){
         const bytes=await previewData;
         if(id!==epoch)return;
         for(const r of records)if(preview.ranges[r.blob])
-          proxies.set(r,meshFor(r,previewGeometry(r,bytes,preview.ranges[r.blob])));
+          proxies.set(r,meshFor(r,previewGeometry(r,bytes,preview.ranges[r.blob],preview.indexEncoding)));
       }
       showingPreview=quick;
       shown=needed.map(r=>quick&&r!==chosen?proxies.get(r):cached.get(r));

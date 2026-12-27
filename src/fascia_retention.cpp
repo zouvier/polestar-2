@@ -208,6 +208,11 @@ void seam(Parts& out,bool left){
     rail.z.extrude(plan(roundCorners(q,1.9,3)),.48,2.69);
     rail.z.extrude(plan(roundCorners({{45.,864.},{51.,867.},{61.,874.},{92.,891.},
         {108.,891.},{108.,893.5},{91.,893.5},{58.,876.32},{45.,869.}},1.,3)),-4.35,1.);
+    // Turn down the outer edge of the shoe behind the wing split.
+    // Follow the two lands and stop short of the arch.
+    rail.z.extrude(plan(roundCorners({{10.,868.},{26.,871.},{44.,874.4},{64.,879.4},
+        {89.,893.},{105.,901.},{152.,901.},{152.,903.5},{105.,903.5},{89.,895.5},
+        {64.,882.},{44.,876.9},{26.,873.5},{10.,870.5}},1.,3)),-6.2,1.4);
     // Keep the shoe clear of the inside of the arch and the short
     // turned edge on the front wing.
     for(auto p:eyes){

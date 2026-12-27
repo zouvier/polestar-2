@@ -1,4 +1,5 @@
 import {restoreSTL} from "./part-stl.js";
+import {unpackIndices} from "./preview-indices.js";
 import * as T from "three";
 
 export const mm=({x,y,z})=>[x*1000,-z*1000,y*1000];
@@ -64,7 +65,8 @@ export async function loadPreview({hash}){
   if(!/^[0-9a-f]{64}$/.test(hash))throw Error("Invalid preview hash");
   return inflate(await verifiedBytes(hash));
 }
-export function previewGeometry(record,bytes,[offset,n,count]){
+export function previewGeometry(record,bytes,[offset,n,count],encoding="raw"){
+  if(encoding!=="raw"&&encoding!=="delta16")throw Error("Unknown preview index encoding");
   const geo=new T.BufferGeometry();
   function take(Type,length){
     const data=new Type(bytes.buffer,bytes.byteOffset+offset,length);
@@ -81,7 +83,8 @@ export function previewGeometry(record,bytes,[offset,n,count]){
     pos[i]=record.min[k]+q[i]/65535*(record.max[k]-record.min[k]);
   }
   geo.setAttribute("position",new T.BufferAttribute(pos,3));
-  geo.setIndex(new T.BufferAttribute(take(Uint16Array,count),1));
+  const indices=encoding==="delta16"?unpackIndices(take(Uint8Array,2*count)):take(Uint16Array,count);
+  geo.setIndex(new T.BufferAttribute(indices,1));
   geo.setAttribute("normal",new T.BufferAttribute(take(Int8Array,n*3),3,true));
   if(record.color)geo.setAttribute("color",new T.BufferAttribute(take(Uint8Array,n*4),4,true));
   geo.boundingBox=new T.Box3(new T.Vector3(...record.min),new T.Vector3(...record.max));

@@ -110,7 +110,24 @@ void shieldPanels(std::vector<BodyPanel>& parts,const Opening& opening){
             row.push_back(at(a,mix(k.lower,k.upper,v),1.8+2.8*std::sin(pi*v)));
         }
     }
-    parts.push_back({rail.name,closeSheet(rail,{3.25,0,0})});
+    // Turn the hidden edge toward the bumper. The return follows the
+    // lower lip and rolls outboard as the trim turns up the sides.
+    // Keep the painted front, vent and cassette mounting lands unchanged.
+    auto skirt=rail;
+    skirt.name+=" inside";
+    for(auto& row:skirt.poles){
+        double y=std::abs(row.front().y);
+        double turn=ease((row.front().z-612.)/19.);
+        double drop=(4.25-1.25*ease((y-366.)/72.))*(1.-turn);
+        double side=std::copysign(3.45*ease((row.front().z-614.)/14.),row.front().y);
+        for(int j=0;j<int(row.size());j++){
+            double fade=1.-ease(greville(j,int(row.size()))/.47);
+            // Retreat along X as the edge turns out. A lateral offset
+            // alone folds the return through the curved outside wall.
+            row[j]+=V{3.25+.46*std::abs(side)*fade,side*fade,-drop*fade};
+        }
+    }
+    parts.push_back({rail.name,closeSheet(rail,skirt)});
     Patch face{"SmartZone face",{},false};
     for(int i=0;i<108;i++){
         double u=greville(i,108);
@@ -130,7 +147,16 @@ void shieldPanels(std::vector<BodyPanel>& parts,const Opening& opening){
             row.push_back(at(990.*(t-.5),z,5.8+1.4*std::sin(pi*(z-z1)/(z2-z1))-.188*roll));
         }
     }
-    parts.push_back({face.name,closeSheet(face,{3.85,0,0})});
+    auto back=face;
+    back.name+=" inside";
+    for(auto& row:back.poles){
+        double rise=4.3-1.45*ease((std::abs(row.back().y)-335.)/130.);
+        for(int j=0;j<int(row.size());j++){
+            row[j].x+=3.85;
+            row[j].z+=rise*ease((greville(j,int(row.size()))-.81)/.19);
+        }
+    }
+    parts.push_back({face.name,closeSheet(face,back)});
 }
 void shieldDetails(Model& m,const rim::Face& face,const rim::Face& tray){
     auto add=[&](std::string name,Mat mat,Solid part){
@@ -177,7 +203,7 @@ void hatchDetails(Model& m,const rim::Face& face,bool upper){
         add("lower reflector",Graphite,{{40,971},{face.width-2,964.9},{face.width-2,968},
                    {51,973},{42,973}},1.0,.47);
 }
-std::vector<BodyPanel> carriers(const Lamps& bay,const Skin& skin){
+std::vector<BodyPanel> carriers(const Lamps& bay,const Skin& skin,Patch* rearDatum=nullptr){
     std::vector<BodyPanel> parts;
     auto light=[&](const Opening& rim,std::string stem){
         auto cover=stem+" cover R",tub=stem+" carrier R";
@@ -232,10 +258,37 @@ std::vector<BodyPanel> carriers(const Lamps& bay,const Skin& skin){
                     double corner=ease((u-.76)/.13)*ease((.69-v)/.57);
                     row[j].x-=4.8*corner;
                     row[j]-=rim.outward*(2.3+2.1*brow+1.37*foot+3.04*corner+t*deep);
+                    // Return the lower carrier rim behind the bumper lip.
+                    double turn=ease((u-.93)/.07);
+                    if(j==0){
+                        row[j].x+=2.6*turn;
+                        row[j].y-=7.4*ease((u-.748)/.071);
+                        row[j].z-=11.4*ease((u-.77)/.089);
+                    }else row[j]+=V{1.3,-4.8,-5.6}*(turn*ease((.235-v)/.205));
+                    // Bend the next two rows back toward the lens seat.
+                    if(j==1 || j==2)
+                        row[j]+=rim.outward*((j==1?11.:6.)*ease((u-.81)/.11)*ease((1.-u)/.026));
                 }else row[j]-=rim.outward*(17.*draw);
             }
         }
         rim::pair(parts,{tub,closeSheet(shell,-rim.outward*4.2)});
+        if(!front){
+            // Keep the internal optical datum and move only the lens perimeter
+            // toward the quarter and bumper. Fade before the rising outboard tip.
+            if(rearDatum)*rearDatum=clear;
+            for(size_t i=0;i<clear.poles.size();++i){
+                auto& row=clear.poles[i];
+                double u=greville(int(i),int(clear.poles.size()));
+                double top=3.4*ease((u-.10)/.22)*(1.-ease((u-.80)/.18));
+                double bottom=3.4*ease((u-.09)/.22)*(1.-ease((u-.47)/.21));
+                for(size_t j=0;j<row.size();++j){
+                    double v=greville(int(j),int(row.size()));
+                    double foot=bottom*ease((.19-v)/.19);
+                    row[j].z+=top*ease((v-.81)/.19)-foot;
+                    row[j]+=rim.outward*(.28*foot);
+                }
+            }
+        }
         rim::pair(parts,{cover,closeSheet(clear,-rim.outward*1.85)});
     };
     light(bay.head,"Headlamp");light(bay.tail,"Outer tail lamp");
@@ -445,10 +498,28 @@ void rearDetails(Model& m,const rim::Face& face){
         for(int j=0;j<128;j++){
             double u=greville(j,128);
             auto& row=outside.poles.emplace_back();
+            // Back the gaps at the 1004 mm quarter and 824 mm bumper
+            // rails (panels.cpp). Follow the drop toward the wheel,
+            // then the rising lens tip. Recess the top farther to clear
+            // the raked cover. These are estimated model offsets.
+            V edge=face.plate.at(u*face.plate.spansU(),top?face.plate.spansV():0.);
+            double sill=824.+.6-2.2*ease((u-.54)/.11);
+            edge.z=top?1004.-.7:std::max(sill,edge.z-5.85);
+            row.push_back(edge-face.n*(top?4.9:3.45));
+            // Wrap the two black edges around the narrow outer end. The
+            // upper return overlaps the unused part of the lens in projection
+            // and the lower lip steps back to clear it.
+            double corner=ease((u-.915)/.071);
+            double skirt=.146*ease((u-.664)/.160)+.854*ease((u-.864)/.098);
+            // Share the tapered height between the lips. At the tip,
+            // .919 plus the .068 edge band leaves .013 of the span open.
+            double lip=top?.642*corner:(.919-.642*corner)*skirt;
             for(P section:Poly{{.002,2.26},{.029,2.28},{.046,2.33},{.068,2.39}}){
-                double v=top?1.-section.x:section.x;
+                double h=section.x+lip*(section.x/.068);
+                double v=top?1.-h:h;
                 V q=face.plate.at(u*face.plate.spansU(),v*face.plate.spansV());
-                row.push_back(q-face.n*section.y);
+                double step=top?0.:1.42*skirt*ease((section.x-.015)/.034);
+                row.push_back(q-face.n*(section.y+step));
             }
         }
         m.both("Tail lamps",name,Sensor,sampleBand(closeSheet(outside,-face.n*.41),3,3));
@@ -546,7 +617,8 @@ void addOptics(Model& model,const Skin& skin){
     Lamps bay(fasciaOpenings(skin));
     headCase(model);
     pod::install(model);
-    const auto all=carriers(bay,skin);
+    Patch rearDatum;
+    const auto all=carriers(bay,skin,&rearDatum);
     auto& cassette=all.at(8).faces.front();
     for(auto& part:all){
         bool head=part.name.starts_with("Headlamp"),tail=part.name.starts_with("Outer tail")||part.name.starts_with("Liftback");
@@ -562,7 +634,7 @@ void addOptics(Model& model,const Skin& skin){
             hatchDetails(model,{part.faces.front(),{1,0,0},upper?249.:1242.},upper);
         }
         if(part.name=="Headlamp cover R")headDetails(model,{part.faces.front(),bay.head.outward,686.,nose::beamHeight});
-        if(part.name=="Outer tail lamp cover R")rearDetails(model,{part.faces.front(),bay.tail.outward,482.});
+        if(part.name=="Outer tail lamp cover R")rearDetails(model,{rearDatum,bay.tail.outward,482.});
         model.add(head?"Headlights":tail?"Tail lamps":"SmartZone",part.name,mat,
              openings::pierce(smart::mould(part.name,sampleBand(part.faces,3,3)),part.name),Print::Skip,"Separate shell fitted to the reconstructed panel opening");
     }

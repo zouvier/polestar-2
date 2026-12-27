@@ -72,7 +72,27 @@ BodyPanel fog(const Loop& intake){
             row[j]-=reveal.outward*(draw*21.);
         }
     }
-    return {pocket.name,closeSheet(pocket,-reveal.outward*3.6)};
+    // The sensor strip flares on the inside of the bezel. Stop the
+    // return short of the lamp pocket and leave both optical seats unchanged.
+    const auto start=pocket.poles.front();
+    auto back=pocket;
+    back.name+=" inside";
+    for(int i=0;i<int(back.poles.size());++i){
+        auto& row=back.poles[i];
+        double u=greville(i,int(back.poles.size()));
+        double span=1.-ease(u/.12);
+        double flare=3.9*(1.-ease((u-.50)/.12));
+        for(int j=0;j<int(row.size());++j){
+            double v=greville(j,int(row.size()));
+            // Follow the grille duct at its outboard wall without bridging the joint.
+            double pull=span*(start[j].y-513.25);
+            pocket.poles[i][j]-=V{.52*pull,pull,0.};
+            row[j]-=reveal.outward*3.6;
+            row[j]-=V{.52*pull,pull-1.8*span,0.};
+            row[j].z+=flare*(ease((v-.75)/.25)-ease((.25-v)/.25));
+        }
+    }
+    return {pocket.name,closeSheet(pocket,back)};
 }
 BodyPanel blade(const Skin& skin,int i){
     Project nose{skin.raw,View::Nose};

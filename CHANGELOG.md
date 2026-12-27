@@ -2,6 +2,21 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #22](https://github.com/zouvier/polestar-2/pull/22)
+
+In Diagrams, search for 32334084. Choose position 2 to see the front passenger window switch or position 4 to see both rear switches. In Explode, each wheel speed sensor now moves with its screw and short lead.
+
+### Changed
+
+- The stock model keeps all 5,568 IDs. Four plugs with short leads bring the count to 5,572. Two bands mark where each lead stops.
+- The hood rolls down over the lamps. The door trim has new edges at the center post. Open the hatch to see the rear glass seal move while the roof edge stays in place.
+- The source ZIP includes the changelog and contribution guide and can be packed from files dated before 1980.
+
+### Checks and limits
+
+- Four wheel setups passed the installed overlap checks. Parts can still cross in Explode. The fixed-wheel display print leaves out the four leads.
+- The four right-side gauges met the gap targets on the panel meshes but fell short on the smooth surfaces. Wiring and mounts are estimates. Physical fit remains unverified.
+
 ## 2026-12-27 · [PR #21](https://github.com/zouvier/polestar-2/pull/21)
 
 In Diagrams, search for 32208554. Open each drawing to see where the same brace fits around two different coolant pumps in the model. If a wheel change fails, the retry message leaves the selected part in view.

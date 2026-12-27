@@ -17,6 +17,9 @@
     "near": ["cooling-front-heat-exchanger-frame", "cooling-front-heat-exchanger-core"],
     "wiring": [],
     "note": "The front cooling stack represents several functions together. It only locates the condenser. The heat pump branch and the drive radiator have distinct service parts.",
+    "targets": {
+      "6": {"32382007": []}
+    },
     "positions": {"1": ["31686549", "31686551"], "2": ["31684225"], "3": ["988846"], "4": ["988845"], "5": ["32249314"], "6": ["32382007"], "7": ["32245295"]}
   },
   {
@@ -67,6 +70,10 @@
     "near": ["cockpit-climate-centre-riser", "cockpit-climate-face-branch-l", "cockpit-climate-face-branch-r", "cockpit-speaker-grille", "wheel-wells-rear-pressure-vent-cage-l"],
     "wiring": [118],
     "note": "The riser feeds left and right dash branches. The center grille shares the outlet area with a speaker. The rear pressure vent is separate from the floor ducts.",
+    "shared": {"32329293": ["19"]},
+    "targets": {
+      "19": {"32329293": ["cockpit-speaker-grille"]}
+    },
     "positions": {"1": ["31497899"], "2": ["31497900"], "3": ["32226571"], "4": ["32226572"], "5": ["32226573"], "6": ["32226574"], "7": ["31497898"], "8": ["31688840"], "9": ["31688842"], "10": ["31688844"], "11": ["31688846"], "12": ["31442636"], "13": ["31442637"], "14": ["30640826"], "15": ["30640826"], "16": ["31688645"], "17": ["31688646"], "18": ["30640943"], "19": ["32277413", "32277414", "32329293", "32329294"], "20": ["986116"], "21": ["986498"], "22": ["31369380"], "23": ["32289547"]}
   },
   {
@@ -217,6 +224,10 @@
     "near": ["cockpit-dash-rail-left", "cockpit-dash-rail", "cockpit-textile-fascia", "cockpit-speaker-grille", "cockpit-display-cradle"],
     "wiring": [118],
     "note": "The driver and passenger trim strips flank the screen support. The grille locates the center speaker. Audio grade, ash finish and airbag openings vary.",
+    "shared": {"32329293": ["17"]},
+    "targets": {
+      "17": {"32329293": ["cockpit-speaker-grille"]}
+    },
     "positions": {"1": ["986116"], "2": ["986498"], "3": ["31688592"], "4": ["31688593"], "5": ["31688594", "32219239"], "6": ["30622715"], "7": ["32219237"], "8": ["32234537"], "9": ["30622715"], "10": ["32219253"], "11": ["30622715"], "12": ["30640820"], "13": ["30746956"], "14": ["30640943"], "15": ["30640943"], "16": ["30622725"], "17": ["32277413", "32277414", "32329293", "32329294", "32409341"], "18": ["30640943"], "19": ["30640973"], "20": ["30640847"], "21": ["31688898"], "22": ["31477900"], "23": ["986116"], "24": ["986498"], "25": ["31688763"], "26": ["30643492"], "27": ["30622715"], "28": ["31688765"], "29": ["31688752"], "30": ["30622715"], "31": ["31688753", "31688759"], "32": ["30622715"], "33": ["31688512"], "34": ["31477900"], "35": ["31684783", "31688920", "31689766", "32329255"], "36": ["30622715"], "37": ["31417443"], "38": ["31684787", "31688866", "31688924", "31689770"], "39": ["30622715"], "40": ["31688938"], "41": ["30622715"], "42": ["31684785", "31688864", "31688922", "31689768"], "43": ["30622715"], "44": ["31417443"], "45": ["31688940"], "46": ["30622715"]}
   },
   {
@@ -266,7 +277,61 @@
     "relation": "assembly",
     "near": ["glazing-seals-a-pillar-applique-l", "door-frames-front-door-mirror-triangle-l", "cladding-front-door-cladding-l", "cladding-rear-door-cladding-l", "panels-liftback"],
     "wiring": [],
-    "note": "The left pillar, front and rear door mouldings show separate trim runs. The hatch marks the rear garnish area only. Clip counts and lamp parts differ.",
+    "note": "The left pillar, front and rear door mouldings show separate trim runs. The hatch marks the rear garnish area only. Clip counts and lamp parts differ. The rear door has nine modeled clips per side. The listing gives thirteen.",
+    "targets": {
+      "5": {
+        "30622612": [
+          "cladding-front-door-blade-clip-1-r",
+          "cladding-front-door-blade-clip-1-l",
+          "cladding-front-door-blade-clip-2-r",
+          "cladding-front-door-blade-clip-2-l",
+          "cladding-front-door-blade-clip-3-r",
+          "cladding-front-door-blade-clip-3-l",
+          "cladding-front-door-blade-clip-4-r",
+          "cladding-front-door-blade-clip-4-l",
+          "cladding-front-door-blade-clip-5-r",
+          "cladding-front-door-blade-clip-5-l",
+          "cladding-front-door-blade-clip-6-r",
+          "cladding-front-door-blade-clip-6-l",
+          "cladding-front-door-blade-clip-7-r",
+          "cladding-front-door-blade-clip-7-l",
+          "cladding-front-door-blade-clip-8-r",
+          "cladding-front-door-blade-clip-8-l",
+          "cladding-front-door-blade-clip-9-r",
+          "cladding-front-door-blade-clip-9-l",
+          "cladding-front-door-blade-clip-10-r",
+          "cladding-front-door-blade-clip-10-l",
+          "cladding-front-door-blade-clip-11-r",
+          "cladding-front-door-blade-clip-11-l",
+          "cladding-front-door-blade-clip-12-r",
+          "cladding-front-door-blade-clip-12-l",
+          "cladding-front-door-blade-clip-13-r",
+          "cladding-front-door-blade-clip-13-l"
+        ]
+      },
+      "7": {
+        "30622612": [
+          "cladding-rear-door-blade-clip-1-r",
+          "cladding-rear-door-blade-clip-1-l",
+          "cladding-rear-door-blade-clip-2-r",
+          "cladding-rear-door-blade-clip-2-l",
+          "cladding-rear-door-blade-clip-3-r",
+          "cladding-rear-door-blade-clip-3-l",
+          "cladding-rear-door-blade-clip-4-r",
+          "cladding-rear-door-blade-clip-4-l",
+          "cladding-rear-door-blade-clip-5-r",
+          "cladding-rear-door-blade-clip-5-l",
+          "cladding-rear-door-blade-clip-6-r",
+          "cladding-rear-door-blade-clip-6-l",
+          "cladding-rear-door-blade-clip-7-r",
+          "cladding-rear-door-blade-clip-7-l",
+          "cladding-rear-door-blade-clip-8-r",
+          "cladding-rear-door-blade-clip-8-l",
+          "cladding-rear-door-blade-clip-9-r",
+          "cladding-rear-door-blade-clip-9-l"
+        ]
+      }
+    },
     "positions": {"1": ["31672585", "31672586"], "2": ["31672587", "31672588"], "3": ["986060"], "4": ["31672645", "31672646"], "5": ["30622612"], "6": ["31672647", "31672648"], "7": ["30622612"], "8": ["31699070"], "9": ["39797990", "39798012"], "10": ["40003105", "40003113"], "11": ["32260465"], "12": ["32260466"], "13": ["32260467"], "14": ["32260468"], "15": ["31672580", "31672581"], "16": ["31672582", "31672583"], "17": ["31349957"], "18": ["30640612"], "19": ["39797375"], "20": ["31353605"], "21": ["30746672"], "22": ["32227792"], "23": ["32227793"], "24": ["32227794"], "25": ["32259055"], "26": ["31383777"], "27": ["32259558"], "28": ["30622862"], "29": ["32259537"], "30": ["998119"], "31": ["30746975"], "32": ["30648194"]}
   },
   {
@@ -316,7 +381,16 @@
     "relation": "assembly",
     "near": ["badges-nose-star-a", "badges-nose-star-b", "badges-hatch-star-a", "badges-hatch-star-b"],
     "wiring": [],
-    "note": "The nose star stays fixed and the rear star travels with the hatch. Each emblem spans two modeled halves. Finish and market lettering vary.",
+    "note": "The nose star stays fixed and the rear star travels with the hatch. Each emblem spans two modeled halves. Finish and market lettering vary. The lower and upper pieces also share a whole-emblem reference.",
+    "shared": {"40007887": ["1", "2", "5"], "40007895": ["3", "4", "6"]},
+    "targets": {
+      "1": {"40007887": ["badges-nose-star-b"]},
+      "2": {"40007887": ["badges-nose-star-a"]},
+      "3": {"40007895": ["badges-hatch-star-b"]},
+      "4": {"40007895": ["badges-hatch-star-a"]},
+      "5": {"40007887": ["badges-nose-star-a", "badges-nose-star-b"]},
+      "6": {"40007895": ["badges-hatch-star-a", "badges-hatch-star-b"]}
+    },
     "positions": {"1": ["40007887"], "2": ["40007887"], "3": ["40007895"], "4": ["40007895"], "5": ["40007887"], "6": ["40007895"], "7": ["32285178", "32285179", "32285674", "32285675", "32396479", "32396480", "32396481", "32396482", "32396483", "32396484", "32396485", "32396486", "32396517", "32396518", "32396644", "32396645", "32396855", "32396856", "32417189", "32417190"], "8": ["40003137"], "9": ["40010438", "40010439", "40010441", "40010442", "40010443", "40011208", "40015550", "40015551"], "10": ["32285688"], "11": ["32285786"]}
   },
   {
@@ -327,6 +401,12 @@
     "near": ["panels-front-bumper-cover", "front-bumper-front-tow-eye-cap-r", "front-bumper-front-flank-sensor-face-l", "front-bumper-front-flank-sensor-face-r", "front-bumper-fog-lamp-l"],
     "wiring": [95, 126],
     "note": "The cover surrounds a right tow cap, side sensor positions and a left fog opening. Lamps and sensors are separate. Check the MY24 fascia, paint and washer options.",
+    "shared": {"39795011": ["2"]},
+    "targets": {
+      "2": {
+        "39795011": ["front-bumper-front-tow-eye-cap-r"]
+      }
+    },
     "positions": {"1": ["36011896", "36011903", "36011904", "36011908", "36011910", "36011911", "36011916", "36011917", "36011918", "36011919", "36011920", "36011921", "36011922", "40010953", "40010954", "40010955", "40011270", "40015788", "40015793", "40015798", "40015801"], "2": ["39795011"], "3": ["39795922", "39795931"]}
   },
   {
@@ -336,7 +416,28 @@
     "relation": "assembly",
     "near": ["front-compartment-bin-front-moulding", "front-compartment-bin-shoulder-cover-l", "front-compartment-bin-shoulder-cover-r", "front-compartment-cowl-corner-cover-l", "front-compartment-cowl-corner-cover-r"],
     "wiring": [],
-    "note": "Front bin mouldings and rear corners show the fixed cover layout. The cowl and LHD insulation are separate. Clip positions remain approximate.",
+    "note": "Front bin mouldings and rear corners show the fixed cover layout. The cowl and LHD insulation are separate. Clip positions remain approximate. The model has six shoulder clips and four on the front strip. Verify quantity. The surround clips have no separate match.",
+    "targets": {
+      "3": {
+        "30622612": [
+          "front-compartment-deck-clip-274-r",
+          "front-compartment-deck-clip-387-r",
+          "front-compartment-deck-clip-537-r",
+          "front-compartment-deck-clip-274-l",
+          "front-compartment-deck-clip-387-l",
+          "front-compartment-deck-clip-537-l"
+        ]
+      },
+      "5": {
+        "30622612": [
+          "front-compartment-deck-clip-110-r",
+          "front-compartment-deck-clip-223-r",
+          "front-compartment-deck-clip-110-l",
+          "front-compartment-deck-clip-223-l"
+        ]
+      },
+      "10": {"30622612": []}
+    },
     "positions": {"1": ["31688394", "31688395"], "2": ["32277358"], "3": ["30622612"], "4": ["32219765"], "5": ["30622612"], "6": ["32277228", "32277229"], "7": ["32244365"], "8": ["31109179"], "9": ["30746690"], "10": ["30622612"], "11": ["32234902", "32234903"], "12": ["31689574"], "13": ["32377649", "32463346"], "14": ["30622628"], "15": ["31688438", "31688439"], "16": ["32368003", "32368004"], "17": ["31108657"], "18": ["30622995"]}
   },
   {
@@ -357,6 +458,19 @@
     "near": ["door-hardware-front-door-latch-case-l", "door-hardware-front-door-latch-case-r", "handles-front-door-keyless-pad-l", "handles-front-door-keyless-pad-r", "pillar-hardware-front-striker-plate-l"],
     "wiring": [108, 110, 111],
     "note": "The latches and optional keyless pads move with both doors. The left striker stays fixed. The driver cylinder is on the left. Double locking remains unconfirmed.",
+    "targets": {
+      "1": {"40000434": ["handles-front-door-pull-l"], "40000436": ["handles-front-door-pull-r"]},
+      "4": {"32239115": ["handles-front-door-pull-rear-seal-r"]},
+      "14": {"32353195": ["pillar-hardware-front-striker-plate-r", "pillar-hardware-front-striker-plate-l"]},
+      "15": {
+        "30640894": [
+          "pillar-hardware-front-striker-top-head-l",
+          "pillar-hardware-front-striker-bottom-head-l",
+          "pillar-hardware-front-striker-top-head-r",
+          "pillar-hardware-front-striker-bottom-head-r"
+        ]
+      }
+    },
     "positions": {"1": ["40000434", "40000436"], "2": ["32239116"], "3": ["32239114"], "4": ["32239115"], "5": ["30747095", "30747097"], "6": ["986062"], "7": ["30666584"], "8": ["31462403"], "9": ["31675639"], "11": ["30640597"], "12": ["31675635"], "13": ["31675637"], "14": ["32353195"], "15": ["30640894"], "16": ["986061", "986062"], "17": ["31675645"], "18": ["973884"], "19": ["32310772"], "20": ["32353629", "32353630", "32353631", "32353632"], "22": ["32310772"], "23": ["32353633", "32353634"], "24": ["VOLVO-32310773"]}
   },
   {
@@ -367,6 +481,9 @@
     "near": ["door-trim-front-door-trim-card-l", "door-trim-front-door-trim-card-r", "door-trim-front-door-midrange-veil-l", "door-trim-front-door-pocket-light-l", "door-trim-front-door-pocket-light-r"],
     "wiring": [118, 135, 136],
     "note": "The cards and pocket lights follow both front doors. The left grille locates the audio branch. K504 and interior finish choices need confirmation.",
+    "targets": {
+      "2": {"31407693": ["door-trim-front-door-release-lever-l"], "31407694": ["door-trim-front-door-release-lever-r"]}
+    },
     "positions": {"1": ["31684673", "31684674", "31684856", "31689751", "31689752", "32344520", "32344523"], "2": ["31407693", "31407694"], "3": ["32237926", "32237927"], "4": ["31393867"], "5": ["31467430"], "6": ["31467431"], "7": ["31693001"], "8": ["31684678", "31684682", "31684690", "31684691", "31684858", "31684859", "31684864", "31684865", "31689754", "31689755", "31689760", "31689761", "31693369", "31693398", "32274116", "32274128", "32285873", "32285874", "32285875", "32285876"], "9": ["30622715"], "10": ["988088"], "11": ["30622905"], "12": ["30622905"], "13": ["32274482"], "14": ["31407692"], "15": ["986064"], "16": ["986498"], "17": ["30622725"], "18": ["31393268"], "19": ["986041"], "20": ["987175"], "21": ["32260496"]}
   },
   {
@@ -387,6 +504,10 @@
     "near": ["cabin-trim-carpet", "cabin-trim-inner-mat-floor-pin-l", "cabin-trim-inner-mat-floor-pin-r"],
     "wiring": [],
     "note": "One fitted carpet spans both LHD front footwells in the model. The catalog separates left and right. The pins locate the floor attachments for removable mats.",
+    "targets": {
+      "3": {"8641612": ["cabin-trim-inner-mat-floor-pin-l", "cabin-trim-outer-mat-floor-pin-l"]},
+      "8": {"8641612": ["cabin-trim-inner-mat-floor-pin-r", "cabin-trim-outer-mat-floor-pin-r"]}
+    },
     "positions": {"1": ["31696015"], "2": ["8641613"], "3": ["8641612"], "4": ["32216685"], "6": ["31696017"], "7": ["8641613"], "8": ["8641612"], "9": ["31672680"], "11": ["32216792"], "13": ["31403384"], "14": ["30622574"]}
   },
   {
@@ -406,7 +527,13 @@
     "relation": "variant",
     "near": ["smartzone-smartzone-face", "front-bumper-intake-louvre-1", "front-bumper-front-flank-sensor-saddle-l", "front-bumper-fog-bezel-l", "front-bumper-fog-lamp-l"],
     "wiring": [126],
-    "note": "The drawing shows an open grille. The MY24 SmartZone is closed. The lower intake, sensor support and fog area provide context only. Shared hardware needs separate checks.",
+    "note": "The drawing shows an open grille. The MY24 SmartZone is closed. Only the right tow-eye cap at position 12 has a direct match. Check the finish. The lower intake, sensor support and fog area provide context only.",
+    "shared": {"39795011": ["12"]},
+    "targets": {
+      "12": {
+        "39795011": ["front-bumper-front-tow-eye-cap-r"]
+      }
+    },
     "positions": {"1": ["31698053", "40008423", "40008426", "40008431", "40008433", "40008442", "40009057", "40010971", "40011193", "40011197"], "2": ["40009039", "40009040", "40009044", "40009045", "40009058", "40009059", "40009061", "40009062", "40009065", "40009066", "40011203", "40011204", "40016571"], "3": ["32337733"], "4": ["30776072"], "5": ["986116"], "6": ["986498"], "7": ["31663670"], "8": ["31663668", "31663669"], "9": ["30776072"], "10": ["31690329", "31690330"], "11": ["39795922", "39795931"], "12": ["39795011"], "13": ["31663662", "31663663"], "14": ["30640541"], "15": ["30640995"], "16": ["30640541"], "17": ["31663678"], "18": ["30640541"], "19": ["30776072"], "20": ["31663679"], "21": ["31663953"], "22": ["31663680", "31663681", "32132266", "32132267"], "23": ["32132078"], "24": ["30640541"], "25": ["30763619"], "26": ["30776072"], "27": ["31663673"], "28": ["31663674"], "29": ["31663675", "31663676"], "30": ["31663677"], "31": ["32296214"], "32": ["31690333", "31690334"], "33": ["32227704", "32227705"], "34": ["31663738", "31663739", "31663741", "31663742", "32417585"], "35": ["985181"], "36": ["31109428", "987282"]}
   },
   {
@@ -486,7 +613,11 @@
     "relation": "assembly",
     "near": ["overhead-headliner-surround", "overhead-front-assist-grip-l", "overhead-console-carrier", "overhead-console-control-plate", "overhead-rear-ceiling-lens-r"],
     "wiring": [121, 134],
-    "note": "The EV05 surround frames the panoramic opening. Console and rear lamp positions show where separate electronics meet the lining. The solid roof uses a different liner.",
+    "note": "The EV05 surround frames the panoramic opening. Console and rear lamp positions show where separate electronics meet the lining. The solid roof uses a different liner. Check the rear handle change at chassis 139503.",
+    "targets": {
+      "12": {"39838197": ["overhead-front-assist-grip-r", "overhead-front-assist-grip-l"]},
+      "13": {"39838197": ["overhead-rear-assist-grip-r", "overhead-rear-assist-grip-l"]}
+    },
     "positions": {"1": ["31684573", "31684575"], "2": ["32260910"], "3": ["32275707"], "4": ["986114"], "5": ["32403275"], "6": ["31463876"], "7": ["31463877"], "8": ["31463877"], "9": ["32132424"], "10": ["31699001"], "11": ["30622636"], "12": ["39838197"], "13": ["39838197", "39838199"], "14": ["30640816"], "15": ["30643492"]}
   },
   {
@@ -536,7 +667,20 @@
     "relation": "assembly",
     "near": ["panels-hood", "bonnet-hardware-hood-hinge-forward-link-l", "hood-fittings-hood-striker-l", "front-compartment-latch-case-l"],
     "wiring": [],
-    "note": "The hood and left striker lift away from the fixed latch. The hinge link shows only part of the mechanism. Release cables differ by steering side.",
+    "note": "The hood and left striker lift away from the fixed latch. The hinge link shows only part of the mechanism. Release cables differ by steering side. Only the six latch screws have matching models for this shared code.",
+    "targets": {
+      "14": {"30640912": []},
+      "21": {
+        "30640912": [
+          "front-compartment-latch-outer-screw-r",
+          "front-compartment-latch-outer-screw-l",
+          "front-compartment-latch-aft-screw-r",
+          "front-compartment-latch-aft-screw-l",
+          "front-compartment-latch-forward-screw-r",
+          "front-compartment-latch-forward-screw-l"
+        ]
+      }
+    },
     "positions": {"1": ["31108719"], "2": ["31108730", "31108731"], "3": ["982927"], "4": ["985175"], "5": ["31688415"], "6": ["31108724", "31108725"], "7": ["30622598"], "9": ["31688397", "32219364"], "10": ["32234444"], "11": ["30622993"], "12": ["32219777", "32396638"], "13": ["31688414", "32396639"], "14": ["30640912"], "15": ["988756", "988893"], "16": ["31688337", "31688338"], "17": ["31688339", "32244167"], "18": ["31688340"], "19": ["31688341", "32244168", "32417118", "32417119"], "20": ["8622743", "999574"], "21": ["30640912"], "22": ["982729"], "23": ["999140"], "24": ["30640797"], "25": ["31108766", "31108767", "31688342", "32244169"], "26": ["31688343"]}
   },
   {
@@ -587,6 +731,9 @@
     "near": ["front-seats-cushion-centre-core-l", "front-seats-backrest-core-l", "front-seats-thigh-cushion-core-l", "front-seats-seatback-shell-l", "front-seats-cushion-switch-l"],
     "wiring": [139],
     "note": "The left driver seat has a separate thigh extension, padding and back shell. The switch bank locates the power option. Foam codes and heater equipment need confirmation.",
+    "targets": {
+      "12": {"32206474": ["front-seats-seatback-shell-l"]}
+    },
     "positions": {"1": ["31699117", "32272579"], "2": ["31699114", "32272081", "32272925", "32281444", "32367751", "32367752"], "3": ["32367755"], "4": ["32206475", "32248712"], "5": ["32212952"], "6": ["32212743"], "7": ["32392289", "32392290", "32392291", "32392292", "32392297", "32392298"], "8": ["32212951"], "9": ["32212742"], "10": ["32212743"], "11": ["30622708"], "12": ["31467337", "31467338", "32130402", "32206474", "32206687"], "13": ["30746642"], "14": ["31446975", "32130403", "32130405", "32206813"], "15": ["31465344"], "16": ["31467309", "31467310", "32206811"], "17": ["30746649"], "18": ["32206815", "32206816", "32272099", "32272100"], "19": ["32206817", "32206818", "32272005", "32272006", "32272926", "32272927", "32272928", "32272929"], "20": ["30746677"], "21": ["30622524"], "22": ["31419541", "32315222"], "23": ["986060"], "24": ["31419962"], "25": ["31465348", "31465349", "31498355", "31498356"], "26": ["31467316", "31467317"], "27": ["32214949"], "28": ["30776075"], "29": ["981494"], "30": ["31699118"], "31": ["31699116"], "32": ["30746600"], "33": ["30746600"], "34": ["30622524"], "35": ["32315485", "32346100", "32346101"], "36": ["30776075"], "37": ["32212742", "32212952", "32248711", "32288601"], "38": ["32367950"], "39": ["32332578"], "40": ["30746630"], "41": ["988251"], "42": ["31109159"], "43": ["986022"], "44": ["31109163"], "45": ["31467331", "32281445"], "46": ["31467330", "32281446"]}
   },
   {
@@ -597,6 +744,28 @@
     "near": ["front-seats-inner-slide-l", "front-seats-outer-slide-l", "front-seats-track-motor-l", "front-seats-cushion-motor-l", "front-seats-outer-travel-cable-l"],
     "wiring": [139],
     "note": "The left driver seat moves above fixed rails. The track motor differs from the cushion drive. Shaft lengths and longitudinal motor revision require a chassis check.",
+    "targets": {
+      "2": {
+        "32137607": [
+          "front-seats-inner-aft-track-screw-l",
+          "front-seats-inner-leading-track-screw-l",
+          "front-seats-outer-aft-track-screw-l",
+          "front-seats-outer-leading-track-screw-l"
+        ]
+      },
+      "7": {"32341760": ["front-seats-track-motor-l"]},
+      "8": {"32332033": ["front-seats-outer-travel-cable-l"]},
+      "10": {"32206555": ["front-seats-inner-travel-cable-l"]},
+      "22": {
+        "32206519": [
+          "front-seats-inner-centre-squab-wire-l",
+          "front-seats-inner-edge-squab-wire-l",
+          "front-seats-outer-centre-squab-wire-l",
+          "front-seats-outer-edge-squab-wire-l"
+        ]
+      },
+      "27": {"32206587": ["front-seats-extension-bed-l"]}
+    },
     "positions": {"1": ["32206556", "32206558"], "2": ["32137607"], "3": ["32206577"], "4": ["31109032"], "5": ["31109024"], "6": ["32206553", "32341806"], "7": ["32288793", "32341760"], "8": ["32332033"], "9": ["32206554"], "10": ["32206555"], "11": ["32206535"], "12": ["31109021"], "13": ["32206573"], "14": ["32272002"], "15": ["32206532"], "16": ["32206533"], "17": ["32260827"], "18": ["31109021"], "19": ["31109031"], "20": ["32260826"], "21": ["31109023"], "22": ["32206519"], "23": ["32206538"], "24": ["31109022"], "25": ["31109030"], "26": ["32206547"], "27": ["32206587"], "28": ["31109036"], "29": ["32206588"], "30": ["31109037"], "31": ["32248272"], "32": ["30622990"], "33": ["31446982"], "34": ["30746643"], "35": ["32272930"], "36": ["986047", "986497"], "37": ["32260819"], "38": ["32211872"], "39": ["32367950"], "40": ["32332578"], "41": ["30746600"]}
   },
   {
@@ -607,6 +776,9 @@
     "near": ["rear-bumper-plate-light-cassette", "rear-bumper-hatch-camera", "panels-liftback"],
     "wiring": [99, 129],
     "note": "The plate light carrier and camera sit on the fixed bumper below the moving hatch. They locate the illustrated handle area only. Neither circuit identifies the handle.",
+    "targets": {
+      "1": {"32417394": []}
+    },
     "positions": {"1": ["32417394"], "2": ["32131250"], "3": ["999569"], "4": ["31391859"]}
   },
   {
@@ -767,6 +939,19 @@
     "near": ["door-hardware-rear-door-latch-case-l", "door-hardware-rear-door-latch-case-r", "handles-rear-door-keyless-pad-l", "handles-rear-door-keyless-pad-r", "pillar-hardware-rear-striker-plate-r"],
     "wiring": [109, 110, 111],
     "note": "The rear latch cases and optional handle pads move past fixed strikers. The right striker shows the body side. LT01 and LT02 kit contents remain unresolved.",
+    "targets": {
+      "1": {"40000434": ["handles-rear-door-pull-l"], "40000436": ["handles-rear-door-pull-r"]},
+      "3": {"32239115": ["handles-rear-door-pull-rear-seal-l", "handles-rear-door-pull-rear-seal-r"]},
+      "13": {"32353195": ["pillar-hardware-rear-striker-plate-r", "pillar-hardware-rear-striker-plate-l"]},
+      "14": {
+        "30640894": [
+          "pillar-hardware-rear-striker-top-head-l",
+          "pillar-hardware-rear-striker-bottom-head-l",
+          "pillar-hardware-rear-striker-top-head-r",
+          "pillar-hardware-rear-striker-bottom-head-r"
+        ]
+      }
+    },
     "positions": {"1": ["40000434", "40000436"], "2": ["32239116"], "3": ["32239115"], "4": ["30747097"], "5": ["986062"], "6": ["30666584"], "7": ["32310936"], "11": ["30640597"], "12": ["31675641"], "13": ["32353195"], "14": ["30640894"], "15": ["986061", "986062"], "16": ["32310949", "32310950", "32310951", "32310952"], "18": ["32310709", "32310710"]}
   },
   {
@@ -777,6 +962,9 @@
     "near": ["door-trim-rear-door-trim-card-l", "door-trim-rear-door-trim-card-r", "door-trim-rear-door-lower-speaker-grille-r", "door-trim-rear-door-pocket-light-l", "door-trim-rear-door-pocket-light-r"],
     "wiring": [118, 135, 136],
     "note": "Both moving cards carry pocket lighting. The right lower grille locates a speaker. Armrest, upholstery and chassis alternatives remain unresolved.",
+    "targets": {
+      "2": {"31407693": ["door-trim-rear-door-release-lever-l"], "31407694": ["door-trim-rear-door-release-lever-r"]}
+    },
     "positions": {"1": ["31684692", "31684695", "31684866", "31684867", "31689762", "31689763", "31696435", "31696436", "32285885", "32285886", "32285887", "32285888"], "2": ["31407693", "31407694"], "3": ["31393867"], "4": ["31467430"], "5": ["31467431"], "6": ["31693001"], "7": ["31684698", "31684702", "31684868", "31684869", "31689764", "31689765", "31693391", "31693392"], "8": ["30622715"], "9": ["988088"], "10": ["30622905"], "11": ["30622915"], "12": ["31407692"], "13": ["986064"], "14": ["986498"], "15": ["30622725"], "16": ["31393268"], "17": ["986041"], "18": ["987175"], "19": ["32260496"]}
   },
   {
@@ -887,6 +1075,9 @@
     "near": ["front-seats-cushion-centre-core-r", "front-seats-backrest-core-r", "front-seats-thigh-cushion-core-r", "front-seats-seatback-shell-r", "front-seats-cushion-switch-r"],
     "wiring": [144],
     "note": "The right passenger seat has a separate thigh extension and shell. The switch bank locates the power option. Occupancy sensing and heater versions remain unresolved.",
+    "targets": {
+      "12": {"32206474": ["front-seats-seatback-shell-r"]}
+    },
     "positions": {"1": ["31699115", "32272580"], "2": ["31699114", "32272081", "32272925", "32281444", "32333279", "32367751", "32367752"], "3": ["32367755"], "4": ["32206475", "32248712"], "5": ["32212952"], "6": ["32212743"], "7": ["32392289", "32392290", "32392291", "32392292", "32392297", "32392298"], "8": ["32212951"], "9": ["32212742"], "10": ["32212743"], "11": ["30622708"], "12": ["31467337", "31467338", "32130402", "32206474", "32206687"], "13": ["30746642"], "14": ["31467023", "32130404", "32130406", "32206814"], "15": ["31465345"], "16": ["31467309", "31467310", "32206812"], "17": ["30746649"], "18": ["32206815", "32206816", "32272099", "32272100"], "19": ["32206817", "32206818", "32272005", "32272006", "32272926", "32272927", "32272928", "32272929"], "20": ["30746677"], "21": ["30622524"], "22": ["31419542", "32315223"], "23": ["986060"], "24": ["31419962"], "25": ["31465348", "31465349", "31498355", "31498356"], "26": ["31467316", "31467317"], "27": ["32214949"], "28": ["30776075"], "29": ["981494"], "30": ["31699118"], "31": ["31699116"], "32": ["30746600"], "33": ["30746600"], "34": ["30622524"], "35": ["32315485", "32346100", "32346101"], "36": ["30776075"], "37": ["32212742", "32212952", "32248711", "32288601"], "38": ["32367950"], "39": ["32332578"], "40": ["30746630"], "41": ["988251"], "42": ["31109159"], "43": ["986022"], "44": ["31109163"], "45": ["32272805", "32272806", "32379576"], "46": ["31467330", "32281446"], "47": ["31467331", "32281445"]}
   },
   {
@@ -897,6 +1088,28 @@
     "near": ["front-seats-inner-slide-r", "front-seats-outer-slide-r", "front-seats-track-motor-r", "front-seats-cushion-motor-r", "front-seats-outer-travel-cable-r"],
     "wiring": [144],
     "note": "The right passenger base has separate rails and drives. The circuit locates the track motor. Item 13 lacks a function label and the N803 frame is conditional.",
+    "targets": {
+      "2": {
+        "32137607": [
+          "front-seats-inner-aft-track-screw-r",
+          "front-seats-inner-leading-track-screw-r",
+          "front-seats-outer-aft-track-screw-r",
+          "front-seats-outer-leading-track-screw-r"
+        ]
+      },
+      "7": {"32341760": ["front-seats-track-motor-r"]},
+      "8": {"32332033": ["front-seats-outer-travel-cable-r"]},
+      "10": {"32206555": ["front-seats-inner-travel-cable-r"]},
+      "22": {
+        "32206519": [
+          "front-seats-inner-centre-squab-wire-r",
+          "front-seats-inner-edge-squab-wire-r",
+          "front-seats-outer-centre-squab-wire-r",
+          "front-seats-outer-edge-squab-wire-r"
+        ]
+      },
+      "27": {"32206587": ["front-seats-extension-bed-r"]}
+    },
     "positions": {"1": ["32338541", "32338542"], "2": ["32137607"], "3": ["32206576"], "4": ["31109032"], "5": ["31109024"], "6": ["32341806"], "7": ["32288793", "32341760"], "8": ["32332033"], "9": ["32206554"], "10": ["32206555"], "11": ["32206535"], "12": ["31109021"], "13": ["32206574"], "14": ["32314222"], "15": ["32206532"], "16": ["32206533"], "17": ["32260827"], "18": ["31109021"], "19": ["31109031"], "20": ["32260826"], "21": ["31109023"], "22": ["32206519"], "23": ["32206544"], "24": ["31109022"], "25": ["31109030"], "26": ["32206547"], "27": ["32206587"], "28": ["31109036"], "29": ["32206588"], "30": ["31109037"], "31": ["32248273"], "32": ["30622990"], "33": ["31446982"], "35": ["32272931"], "36": ["986047", "986497"], "37": ["32260819"], "38": ["32211872"], "39": ["32272955"], "40": ["30640957"], "41": ["32367950"], "42": ["32332578"], "43": ["30746600"]}
   },
   {
@@ -927,6 +1140,32 @@
     "near": ["panels-front-door-l", "panels-front-door-r", "panels-rear-door-l", "panels-rear-door-r", "door-hardware-rear-door-lower-hinge-leaf-r"],
     "wiring": [],
     "note": "Four moving skins mark the door shells. The right rear door and its lower hinge have different production breaks. A hinge leaf represents only part of the joint.",
+    "targets": {
+      "13": {
+        "30622875": [
+          "pillar-hardware-front-lower-hinge-forward-bolt-r",
+          "pillar-hardware-front-lower-hinge-forward-bolt-l",
+          "pillar-hardware-front-lower-hinge-aft-bolt-r",
+          "pillar-hardware-front-lower-hinge-aft-bolt-l",
+          "pillar-hardware-front-upper-hinge-forward-bolt-r",
+          "pillar-hardware-front-upper-hinge-forward-bolt-l",
+          "pillar-hardware-front-upper-hinge-aft-bolt-r",
+          "pillar-hardware-front-upper-hinge-aft-bolt-l"
+        ]
+      },
+      "15": {
+        "30622875": [
+          "pillar-hardware-rear-lower-hinge-forward-bolt-r",
+          "pillar-hardware-rear-lower-hinge-forward-bolt-l",
+          "pillar-hardware-rear-lower-hinge-aft-bolt-r",
+          "pillar-hardware-rear-lower-hinge-aft-bolt-l",
+          "pillar-hardware-rear-upper-hinge-forward-bolt-r",
+          "pillar-hardware-rear-upper-hinge-forward-bolt-l",
+          "pillar-hardware-rear-upper-hinge-aft-bolt-r",
+          "pillar-hardware-rear-upper-hinge-aft-bolt-l"
+        ]
+      }
+    },
     "positions": {"1": ["32407145", "32407146"], "2": ["981914"], "3": ["31477917", "8755918"], "4": ["32407147", "32407148", "32420165"], "5": ["981914"], "6": ["31477917", "8755918"], "7": ["32228602", "32228603"], "8": ["32228604", "32228605"], "9": ["32228606", "32228607"], "10": ["32228844", "32228845", "32407407", "32407408"], "11": ["988885"], "12": ["30622847"], "13": ["30622875"], "14": ["30624622"], "15": ["30622875"], "16": ["31662622"], "17": ["31662623"], "18": ["31424536"], "19": ["30769382"], "20": ["30769377"], "21": ["32228596"], "22": ["31109079"], "23": ["31109078"], "24": ["31109081"], "25": ["30640877"], "26": ["31393268"], "27": ["30666584"], "28": ["30622904"], "29": ["31479639"], "30": ["32228597"], "31": ["31109078"], "32": ["30640877"], "33": ["31393268"], "34": ["30622904"], "35": ["30622599"], "36": ["30622904"], "37": ["30622904"], "38": ["30622599"]}
   },
   {
@@ -986,7 +1225,11 @@
     "relation": "assembly",
     "near": ["underbody-front-service-shield", "underbody-front-lower-transverse-panel", "underbody-rear-axle-shield", "underbody-rear-service-panel-l", "underbody-rear-service-panel-r"],
     "wiring": [],
-    "note": "The front covers, rear axle shield and paired service panels are distinct. A repeated catalog number on a bracket leaves its exact scope unresolved.",
+    "note": "The front covers, rear axle shield and paired service panels are distinct. A repeated catalog number on a bracket leaves its exact scope unresolved. Only position 29 identifies the modeled transverse panel.",
+    "targets": {
+      "10": {"31694434": []},
+      "29": {"31694434": ["underbody-front-lower-transverse-panel"]}
+    },
     "positions": {"1": ["31694976"], "2": ["31694977"], "3": ["32352816"], "4": ["30746744"], "5": ["31694426"], "6": ["32219859"], "7": ["32219925"], "8": ["31694685"], "9": ["30746744"], "10": ["31694434", "32226787"], "11": ["32226788"], "12": ["32369532"], "13": ["32369533"], "14": ["985786"], "15": ["31109229"], "16": ["986063"], "17": ["3541113"], "18": ["986063"], "19": ["30683256"], "20": ["31440534"], "21": ["985186"], "22": ["30640939"], "23": ["30622628"], "24": ["986063"], "25": ["30640541"], "26": ["30622901"], "27": ["31109208"], "28": ["999400"], "29": ["31694434"], "30": ["31694431"], "31": ["31694432"], "32": ["31497850"], "33": ["31497851"], "34": ["32396516"], "35": ["31479387"]}
   },
   {
@@ -1027,6 +1270,46 @@
     "near": ["cladding-front-wheel-flare-l", "cladding-front-wheel-flare-r", "cladding-rear-wheel-flare-l", "cladding-rear-wheel-flare-r"],
     "wiring": [],
     "note": "All four fixed arch trims are distinct from liners and metal fenders. The front pin count differs between the model and illustration.",
+    "targets": {
+      "2": {
+        "31109124": [
+          "cladding-front-arch-pin-6-r",
+          "cladding-front-arch-pin-6-l",
+          "cladding-front-arch-pin-7-r",
+          "cladding-front-arch-pin-7-l",
+          "cladding-front-arch-pin-8-r",
+          "cladding-front-arch-pin-8-l",
+          "cladding-front-arch-pin-9-r",
+          "cladding-front-arch-pin-9-l",
+          "cladding-front-arch-pin-10-r",
+          "cladding-front-arch-pin-10-l",
+          "cladding-front-arch-pin-11-r",
+          "cladding-front-arch-pin-11-l",
+          "cladding-front-arch-pin-12-r",
+          "cladding-front-arch-pin-12-l",
+          "cladding-front-arch-pin-13-r",
+          "cladding-front-arch-pin-13-l"
+        ]
+      },
+      "4": {
+        "31109124": [
+          "cladding-rear-arch-pin-4-r",
+          "cladding-rear-arch-pin-4-l",
+          "cladding-rear-arch-pin-5-r",
+          "cladding-rear-arch-pin-5-l",
+          "cladding-rear-arch-pin-6-r",
+          "cladding-rear-arch-pin-6-l",
+          "cladding-rear-arch-pin-7-r",
+          "cladding-rear-arch-pin-7-l",
+          "cladding-rear-arch-pin-8-r",
+          "cladding-rear-arch-pin-8-l",
+          "cladding-rear-arch-pin-9-r",
+          "cladding-rear-arch-pin-9-l",
+          "cladding-rear-arch-pin-10-r",
+          "cladding-rear-arch-pin-10-l"
+        ]
+      }
+    },
     "positions": {"1": ["31672601", "31672602"], "2": ["31109124"], "3": ["31672603", "31672604"], "4": ["31109124"]}
   },
   {
@@ -1036,7 +1319,39 @@
     "relation": "assembly",
     "near": ["wheel-wells-front-liner-l", "wheel-wells-front-liner-r", "wheel-wells-rear-liner-l", "wheel-wells-rear-liner-r"],
     "wiring": [],
-    "note": "Fixed liners show all four wheel openings. Separate protective panels and optional mudflaps have no verified installation here.",
+    "note": "Fixed liners show all four wheel openings. Separate protective panels and optional mudflaps have no verified installation here. The modeled screw counts differ from the sheet.",
+    "targets": {
+      "2": {
+        "30640602": [
+          "wheel-wells-front-liner-edge-1-screw-l",
+          "wheel-wells-front-liner-edge-2-screw-l",
+          "wheel-wells-front-liner-edge-3-screw-l",
+          "wheel-wells-front-liner-edge-4-screw-l",
+          "wheel-wells-front-liner-edge-5-screw-l",
+          "wheel-wells-front-liner-edge-1-screw-r",
+          "wheel-wells-front-liner-edge-2-screw-r",
+          "wheel-wells-front-liner-edge-3-screw-r",
+          "wheel-wells-front-liner-edge-4-screw-r",
+          "wheel-wells-front-liner-edge-5-screw-r"
+        ]
+      },
+      "9": {
+        "30640602": [
+          "wheel-wells-rear-liner-edge-7-screw-l",
+          "wheel-wells-rear-liner-edge-8-screw-l",
+          "wheel-wells-rear-liner-edge-9-screw-l",
+          "wheel-wells-rear-liner-edge-10-screw-l",
+          "wheel-wells-rear-liner-edge-11-screw-l",
+          "wheel-wells-rear-liner-edge-12-screw-l",
+          "wheel-wells-rear-liner-edge-7-screw-r",
+          "wheel-wells-rear-liner-edge-8-screw-r",
+          "wheel-wells-rear-liner-edge-9-screw-r",
+          "wheel-wells-rear-liner-edge-10-screw-r",
+          "wheel-wells-rear-liner-edge-11-screw-r",
+          "wheel-wells-rear-liner-edge-12-screw-r"
+        ]
+      }
+    },
     "positions": {"1": ["31694435", "31694436"], "2": ["30640602"], "3": ["30746744"], "4": ["3541113"], "5": ["999400"], "6": ["32226969", "32226970"], "7": ["980740"], "8": ["32352544", "32352545"], "9": ["30640602"], "10": ["980740"], "11": ["3541113"], "12": ["32260658", "32260659"], "13": ["32341467"], "14": ["30622844"], "15": ["32341471"], "16": ["30622844"], "17": ["9133417"]}
   },
   {
@@ -1047,6 +1362,115 @@
     "near": ["window-lifts-front-door-lift-motor-drive-l", "window-lifts-front-door-lift-motor-drive-r", "window-lifts-rear-door-lift-motor-drive-l", "window-lifts-rear-door-lift-motor-drive-r"],
     "wiring": [19, 113, 114],
     "note": "Each motor stays on its door as the glass moves. The front CAN groups and left and right door circuits locate drives only. Front and rear guides differ.",
+    "targets": {
+      "3": {
+        "999404": [
+          "window-lifts-front-door-lift-drum-screw-1-r",
+          "window-lifts-front-door-lift-drum-screw-1-l",
+          "window-lifts-front-door-lift-drum-screw-2-r",
+          "window-lifts-front-door-lift-drum-screw-2-l",
+          "window-lifts-front-door-lift-drum-screw-3-r",
+          "window-lifts-front-door-lift-drum-screw-3-l"
+        ]
+      },
+      "4": {
+        "974687": [
+          "window-lifts-front-door-lift-access-plug-2-r",
+          "window-lifts-front-door-lift-access-plug-2-l",
+          "window-lifts-front-door-lift-access-plug-3-r",
+          "window-lifts-front-door-lift-access-plug-3-l"
+        ]
+      },
+      "5": {
+        "30622725": [
+          "window-lifts-front-door-lift-plate-bolt-1-r",
+          "window-lifts-front-door-lift-plate-bolt-1-l",
+          "window-lifts-front-door-lift-plate-bolt-2-r",
+          "window-lifts-front-door-lift-plate-bolt-2-l",
+          "window-lifts-front-door-lift-plate-bolt-3-r",
+          "window-lifts-front-door-lift-plate-bolt-3-l",
+          "window-lifts-front-door-lift-plate-bolt-4-r",
+          "window-lifts-front-door-lift-plate-bolt-4-l",
+          "window-lifts-front-door-lift-plate-bolt-5-r",
+          "window-lifts-front-door-lift-plate-bolt-5-l",
+          "window-lifts-front-door-lift-plate-bolt-6-r",
+          "window-lifts-front-door-lift-plate-bolt-6-l",
+          "window-lifts-front-door-lift-plate-bolt-7-r",
+          "window-lifts-front-door-lift-plate-bolt-7-l",
+          "window-lifts-front-door-lift-plate-bolt-8-r",
+          "window-lifts-front-door-lift-plate-bolt-8-l",
+          "window-lifts-front-door-lift-plate-bolt-9-r",
+          "window-lifts-front-door-lift-plate-bolt-9-l",
+          "window-lifts-front-door-lift-plate-bolt-10-r",
+          "window-lifts-front-door-lift-plate-bolt-10-l",
+          "window-lifts-front-door-lift-plate-bolt-11-r",
+          "window-lifts-front-door-lift-plate-bolt-11-l",
+          "window-lifts-front-door-lift-plate-bolt-12-r",
+          "window-lifts-front-door-lift-plate-bolt-12-l",
+          "window-lifts-front-door-lift-plate-bolt-13-r",
+          "window-lifts-front-door-lift-plate-bolt-13-l"
+        ]
+      },
+      "8": {
+        "986035": [
+          "window-lifts-front-door-leading-lift-upper-guide-fixing-r",
+          "window-lifts-front-door-leading-lift-upper-guide-fixing-l",
+          "window-lifts-front-door-leading-lift-lower-guide-fixing-r",
+          "window-lifts-front-door-leading-lift-lower-guide-fixing-l",
+          "window-lifts-front-door-trailing-lift-upper-guide-fixing-r",
+          "window-lifts-front-door-trailing-lift-upper-guide-fixing-l",
+          "window-lifts-front-door-trailing-lift-lower-guide-fixing-r",
+          "window-lifts-front-door-trailing-lift-lower-guide-fixing-l"
+        ]
+      },
+      "11": {
+        "999404": [
+          "window-lifts-rear-door-lift-drum-screw-1-r",
+          "window-lifts-rear-door-lift-drum-screw-1-l",
+          "window-lifts-rear-door-lift-drum-screw-2-r",
+          "window-lifts-rear-door-lift-drum-screw-2-l",
+          "window-lifts-rear-door-lift-drum-screw-3-r",
+          "window-lifts-rear-door-lift-drum-screw-3-l"
+        ]
+      },
+      "12": {"974687": ["window-lifts-rear-door-lift-access-plug-2-r", "window-lifts-rear-door-lift-access-plug-2-l"]},
+      "13": {
+        "30622725": [
+          "window-lifts-rear-door-lift-plate-bolt-1-r",
+          "window-lifts-rear-door-lift-plate-bolt-1-l",
+          "window-lifts-rear-door-lift-plate-bolt-2-r",
+          "window-lifts-rear-door-lift-plate-bolt-2-l",
+          "window-lifts-rear-door-lift-plate-bolt-3-r",
+          "window-lifts-rear-door-lift-plate-bolt-3-l",
+          "window-lifts-rear-door-lift-plate-bolt-4-r",
+          "window-lifts-rear-door-lift-plate-bolt-4-l",
+          "window-lifts-rear-door-lift-plate-bolt-5-r",
+          "window-lifts-rear-door-lift-plate-bolt-5-l",
+          "window-lifts-rear-door-lift-plate-bolt-6-r",
+          "window-lifts-rear-door-lift-plate-bolt-6-l",
+          "window-lifts-rear-door-lift-plate-bolt-7-r",
+          "window-lifts-rear-door-lift-plate-bolt-7-l",
+          "window-lifts-rear-door-lift-plate-bolt-8-r",
+          "window-lifts-rear-door-lift-plate-bolt-8-l",
+          "window-lifts-rear-door-lift-plate-bolt-9-r",
+          "window-lifts-rear-door-lift-plate-bolt-9-l",
+          "window-lifts-rear-door-lift-plate-bolt-10-r",
+          "window-lifts-rear-door-lift-plate-bolt-10-l",
+          "window-lifts-rear-door-lift-plate-bolt-11-r",
+          "window-lifts-rear-door-lift-plate-bolt-11-l",
+          "window-lifts-rear-door-lift-plate-bolt-12-r",
+          "window-lifts-rear-door-lift-plate-bolt-12-l"
+        ]
+      },
+      "16": {
+        "986035": [
+          "window-lifts-rear-door-single-lift-upper-guide-fixing-r",
+          "window-lifts-rear-door-single-lift-upper-guide-fixing-l",
+          "window-lifts-rear-door-single-lift-lower-guide-fixing-r",
+          "window-lifts-rear-door-single-lift-lower-guide-fixing-l"
+        ]
+      }
+    },
     "positions": {"1": ["31675630", "31675631"], "2": ["31349756", "31349757"], "3": ["999404"], "4": ["974687"], "5": ["30622725"], "6": ["31675646", "31675647"], "7": ["30699885"], "8": ["986035"], "9": ["31675632", "31675633"], "10": ["31349758", "31349759"], "11": ["999404"], "12": ["974687"], "13": ["30622725"], "14": ["31675648", "31675649", "32310937", "32310938"], "15": ["31301724"], "16": ["986035"]}
   },
   {
@@ -1066,7 +1490,14 @@
     "relation": "assembly",
     "near": ["front-compartment-lower-windscreen-cowl", "front-compartment-cowl-service-cover", "front-compartment-cowl-corner-cover-l", "front-compartment-cowl-corner-cover-r", "cowl-hardware-wiper-washer-tee"],
     "wiring": [],
-    "note": "The fixed cowl, service cover and corners show distinct layers. The washer tee marks a branch. Drain valve hand and hose routing remain unresolved.",
+    "note": "The fixed cowl, service cover and corners show distinct layers. The washer tee marks a branch. Drain valve hand and hose routing remain unresolved. The two washer branches are separate from the supply hose.",
+    "shared": {"31416183": ["3"], "31352294": ["4"], "30622606": ["5"]},
+    "targets": {
+      "3": {"31416183": ["cowl-hardware-wiper-washer-union-l", "cowl-hardware-wiper-washer-union-r"]},
+      "4": {"31352294": ["cowl-hardware-wiper-washer-tee"]},
+      "5": {"30622606": ["cowl-hardware-wiper-washer-branch-l", "cowl-hardware-wiper-washer-branch-r"]},
+      "6": {"30622606": []}
+    },
     "positions": {"1": ["31694300"], "2": ["31378973"], "3": ["31416183"], "4": ["31352294"], "5": ["30622606"], "6": ["30622606"], "7": ["31694461"], "8": ["31694462"], "9": ["32226813", "32226814"], "10": ["30648194"], "11": ["30640873", "30769399"], "12": ["9133602"], "13": ["30622628"], "14": ["31694302", "31694303"], "15": ["31694304", "31694305"], "16": ["30622628"], "17": ["31689181"], "18": ["32132401"], "19": ["32244442", "32244443", "32314231", "32314232"], "20": ["986851"]}
   },
   {
@@ -1106,7 +1537,27 @@
     "relation": "assembly",
     "near": ["brakes-rear-caliper-proxy-l", "brakes-rear-replacement-disc-l", "brakes-rear-caliper-proxy-r", "brakes-rear-parking-brake-actuator-l", "brakes-rear-parking-brake-actuator-r"],
     "wiring": [67],
-    "note": "The left 340 mm disc and both calipers locate the brakes. Page 67 shows the parking brake motors. Verify ET02 versus ET01 and the disc set marked STD before matching parts.",
+    "note": "The left 340 mm disc and both calipers locate the brakes. Page 67 shows the parking brake motors. Verify ET02 versus ET01 and the disc set marked STD before matching parts. Positions 11 and 15 share a carrier mounting detail.",
+    "shared": {"30640777": ["11", "15"]},
+    "targets": {
+      "11": {
+        "30640777": [
+          "suspension-rear-upright-lower-caliper-pin-l",
+          "suspension-rear-upright-lower-caliper-pin-r",
+          "suspension-rear-upright-upper-caliper-pin-l",
+          "suspension-rear-upright-upper-caliper-pin-r"
+        ]
+      },
+      "15": {
+        "30640777": [
+          "suspension-rear-upright-lower-caliper-pin-l",
+          "suspension-rear-upright-lower-caliper-pin-r",
+          "suspension-rear-upright-upper-caliper-pin-l",
+          "suspension-rear-upright-upper-caliper-pin-r"
+        ]
+      },
+      "18": {"30640811": ["brakes-rear-disc-retainer-l", "brakes-rear-disc-retainer-r"]}
+    },
     "positions": {"1": ["36012908", "36012909", "36012913", "36012914"], "2": ["31400425"], "3": ["30665014"], "4": ["30665018"], "5": ["30665013", "30683788"], "6": ["31400435"], "7": ["31400426", "31400429"], "8": ["31400435"], "9": ["30648017"], "10": ["36003297", "36012915"], "11": ["30640777"], "12": ["30666833"], "13": ["32373450", "32373451"], "14": ["32300814"], "15": ["30640777"], "16": ["32379535"], "18": ["30640811"], "19": ["31400016"]}
   },
   {
@@ -1116,7 +1567,27 @@
     "relation": "assembly",
     "near": ["brakes-front-caliper-proxy-l", "brakes-front-caliper-proxy-r", "brakes-front-replacement-disc-l", "brakes-front-replacement-disc-r"],
     "wiring": [],
-    "note": "The 19-inch brake label corresponds to 375 mm discs inside 20-inch Performance wheels. Check handed disc kits, the pad change at chassis 79963 and the guard change at 140800.",
+    "note": "The 19-inch brake label corresponds to 375 mm discs inside 20-inch Performance wheels. Check handed disc kits, the pad change at chassis 79963 and the guard change at 140800. Positions 5 and 8 share a caliper mounting detail. Check quantities.",
+    "shared": {"30622811": ["5", "8"]},
+    "targets": {
+      "5": {
+        "30622811": [
+          "suspension-front-upright-lower-caliper-pin-l",
+          "suspension-front-upright-lower-caliper-pin-r",
+          "suspension-front-upright-upper-caliper-pin-l",
+          "suspension-front-upright-upper-caliper-pin-r"
+        ]
+      },
+      "8": {
+        "30622811": [
+          "suspension-front-upright-lower-caliper-pin-l",
+          "suspension-front-upright-lower-caliper-pin-r",
+          "suspension-front-upright-upper-caliper-pin-l",
+          "suspension-front-upright-upper-caliper-pin-r"
+        ]
+      },
+      "11": {"30640811": ["brakes-front-disc-retainer-l", "brakes-front-disc-retainer-r"]}
+    },
     "positions": {"1": ["36010541", "36010542"], "2": ["32287306"], "3": ["32287305"], "4": ["32301143", "32301144"], "5": ["30622811"], "6": ["32301133", "32373194"], "7": ["32300889"], "8": ["30622811"], "9": ["32276051", "32276052", "32373452", "32373453"], "10": ["985203"], "11": ["30640811"], "12": ["31400016"]}
   },
   {
@@ -1156,7 +1627,10 @@
     "relation": "location",
     "near": ["suspension-front-upright-l", "suspension-front-bearing-envelope-l", "suspension-front-upright-r", "suspension-front-bearing-envelope-r"],
     "wiring": [67],
-    "note": "Both front uprights and bearings locate the wheel ends. Sensors, leads and mounts are missing. Page 67 separates the left and right sensors. Check connectors and screws.",
+    "note": "Both front uprights and bearings locate the wheel ends. Sensors, leads and mounts are missing. Page 67 separates the left and right sensors. Check connectors and screws. The model only uses this screw reference on the rear inverter cover.",
+    "targets": {
+      "2": {"30640964": []}
+    },
     "positions": {"1": ["32279594"], "2": ["30640964"]}
   },
   {
@@ -1166,7 +1640,10 @@
     "relation": "location",
     "near": ["suspension-rear-upright-l", "suspension-rear-bearing-envelope-l", "suspension-rear-upright-r", "suspension-rear-bearing-envelope-r"],
     "wiring": [67],
-    "note": "Both rear uprights and bearings mark the sensor area. The sensors appear on page 67 but lack meshes. Factory 19 sensor and knuckle listings change at chassis 416944.",
+    "note": "Both rear uprights and bearings mark the sensor area. The sensors appear on page 67 but lack meshes. Factory 19 sensor and knuckle listings change at chassis 416944. The model only uses this screw reference on the rear inverter cover.",
+    "targets": {
+      "2": {"30640964": []}
+    },
     "positions": {"1": ["31362355", "32424276"], "2": ["30640964"]}
   },
   {
@@ -1396,7 +1873,10 @@
     "relation": "location",
     "near": ["cockpit-speaker-grille", "door-trim-front-door-midrange-veil-l", "door-trim-front-door-midrange-veil-r", "door-trim-rear-door-lower-speaker-grille-l", "door-trim-rear-door-lower-speaker-grille-r"],
     "wiring": [118],
-    "note": "The dash and door grilles locate example speakers. Left-hand drive and the audio package narrow the list. The grille meshes cannot identify the drivers or subwoofer.",
+    "note": "The dash and door grilles locate example speakers. Left-hand drive and the audio package narrow the list. The grille meshes cannot identify the drivers or subwoofer. The matching window drive screws serve a different purpose.",
+    "targets": {
+      "15": {"999404": []}
+    },
     "positions": {"1": ["32201744", "32350709", "32350710"], "2": ["30640825", "30640943"], "3": ["31350435", "32265311", "32265312", "32265313", "32265314", "32350736", "32350737"], "4": ["32265366", "32265367"], "5": ["32137565"], "6": ["30622994"], "7": ["31456870", "31456871", "32350707", "32350708"], "8": ["30640943"], "9": ["31456836", "31456837", "32350711"], "10": ["32264768", "32264769"], "11": ["31438477", "31456830", "32350712"], "12": ["986061"], "13": ["986498"], "14": ["31489043", "32265248"], "15": ["999404"], "16": ["31489121", "32200034"], "17": ["986061"], "18": ["986498"], "19": ["31438338", "31456872"], "20": ["32212681", "32212682"], "21": ["30640947"], "22": ["3542187"], "23": ["30640847"], "24": ["32200183", "32350738"], "25": ["31109412"]}
   },
   {
@@ -1447,6 +1927,9 @@
     "near": ["brakes-rear-parking-brake-actuator-plug-l", "brakes-rear-parking-brake-actuator-plug-r", "cowl-hardware-wiper-motor-receptacle"],
     "wiring": [67, 131],
     "note": "The shared connector drawing covers unrelated vehicles and equipment. The rear brake plugs and wiper receptacle locate named examples. The fixed receptacle does not identify its mating housing.",
+    "targets": {
+      "1": {"31346553": ["brakes-rear-parking-brake-actuator-plug-l", "brakes-rear-parking-brake-actuator-plug-r"]}
+    },
     "positions": {"1": ["30644646", "30644733", "30644773", "30644796", "30644810", "30644909", "30656635", "30656637", "30656639", "30656642", "30656644", "30656645", "30656647", "30656655", "30656657", "30656659", "30656667", "30656669", "30656670", "30656678", "30656679", "30656680", "30656688", "30656689", "30656690", "30656691", "30656692", "30656697", "30656698", "30656702", "30656703", "30656704", "30656705", "30656735", "30656844", "30656845", "30669156", "30669157", "30669159", "30669160", "30669169", "30669170", "30669173", "30669644", "30669648", "30682746", "30682776", "30682791", "30682797", "30682868", "30728365", "30728382", "30728384", "30728385", "30728830", "30728832", "30728833", "30765323", "30765324", "30765495", "30765498", "30765500", "30765584", "30765585", "30765588", "30765590", "30772467", "30772468", "30772471", "30772664", "30772665", "30797986", "31252011", "31252012", "31252013", "31252014", "31252041", "31252171", "31252175", "31252177", "31252179", "31252239", "31252240", "31252242", "31252484", "31252713", "31252714", "31252715", "31252811", "31252817", "31252820", "31252826", "31252849", "31252978", "31266839", "31268195", "31268291", "31268292", "31268300", "31268399", "31268607", "31268609", "31268843", "31268844", "31288306", "31288308", "31326203", "31326204", "31328452", "31328483", "31328617", "31328653", "31328695", "31328819", "31337283", "31346140", "31346258", "31346339", "31346340", "31346342", "31346343", "31346345", "31346347", "31346348", "31346390", "31346553", "31346677", "31384934", "31384944", "31384961", "31384976", "31407006", "31407137", "31409089", "31409233", "31409234", "31409235", "31409237", "31409244", "31409245", "31409250", "31409253", "31409255", "31409256", "31409260", "31409261", "31409339", "31409740", "31450213", "31450330", "31450647", "31450648", "31450649", "31450864", "31450879", "31450881", "31450882", "31450883", "31456650", "31473923", "31475023", "31475139", "31499020", "31499033", "31499196", "31654166", "31654940", "31654946", "31682275", "31682276", "31682412", "31682413", "31682414", "31682439", "31682533", "32142317", "32142590", "32200081", "32200282", "32200283", "32200284", "32212386", "32212397", "32212865", "32265214", "3962004", "8645661", "8676156", "8676855", "8688177", "8690666", "8690671", "8690676", "9168651", "9168794", "9168902", "9187018", "9441322", "9441564", "978305", "978306", "978307", "978309", "981801"]}
   },
   {
@@ -1635,6 +2118,9 @@
     "near": ["drivetrain-front-drive-electronics-case", "drivetrain-front-asynchronous-motor-case", "drivetrain-front-side-plug-housing", "drivetrain-front-sleeve-clip"],
     "wiring": [48, 51],
     "note": "Separate heater, charger and front motor leads appear here. The model shows a local three-sleeve support at the drive. The loose runs and position 3 endpoints are unresolved.",
+    "targets": {
+      "6": {"32359433": ["drivetrain-front-sleeve-clip"]}
+    },
     "positions": {"1": ["32266022"], "2": ["32376031"], "3": ["32340729"], "4": ["32340749"], "5": ["32359570"], "6": ["32359433"], "7": ["30640936"], "8": ["31109221"], "9": ["30622995"], "10": ["31308572"], "11": ["32359434"], "12": ["30624255"], "13": ["30746789"]}
   },
   {
@@ -1708,6 +2194,12 @@
     "near": ["headlights-lower-lamp-housing-l", "headlights-lower-lamp-housing-r", "front-bumper-fascia-upper-bridge"],
     "wiring": [131],
     "note": "The lamp areas locate the optional system. Page 131 shows pump 6/104 on a V316 branch. It cannot establish V331 fit. The model lacks these jets and lines.",
+    "targets": {
+      "4": {"30622606": []},
+      "5": {"30622606": []},
+      "6": {"30622606": []},
+      "9": {"31352294": []}
+    },
     "positions": {"1": ["31693190"], "2": ["31693191"], "3": ["31696297"], "4": ["30622606"], "5": ["30622606"], "6": ["30622606"], "7": ["31416170"], "8": ["31378972"], "9": ["31352294"], "10": ["31378973"]}
   },
   {
@@ -1798,6 +2290,9 @@
     "near": ["mirrors-mirror-loom-connector-l", "mirrors-mirror-loom-connector-r", "rear-bumper-plate-light-cassette"],
     "wiring": [98, 129],
     "note": "The two mirror loom ends illustrate the heated mirror entries. The plate lamp is a separate example. The sheet also lists audio housings. Camera coax and fixed sockets remain distinct.",
+    "targets": {
+      "1": {"31384132": ["mirrors-mirror-loom-connector-l", "mirrors-mirror-loom-connector-r"]}
+    },
     "positions": {"1": ["30656635", "30656637", "30656639", "30656645", "30656647", "30656669", "30656671", "30656677", "30656678", "30656679", "30656680", "30656683", "30656684", "30656688", "30656692", "30656730", "30656844", "30658216", "30658217", "30668205", "30669156", "30669165", "30669636", "30669640", "30682776", "30682794", "30728830", "30728832", "30728833", "30765379", "30765498", "30765500", "30765681", "30772415", "30772416", "30772417", "30772478", "30772664", "31252171", "31252239", "31252240", "31252242", "31252282", "31252484", "31252713", "31252714", "31252715", "31268100", "31288306", "31288309", "31288310", "31328452", "31328477", "31328480", "31346345", "31346350", "31384132", "31407177", "31409233", "31409234", "31409240", "31409244", "31409246", "31409247", "31409365", "31409759", "31450650", "31499010", "31499025", "31499029", "31499043", "31499381", "32142590", "32268118", "32322116", "6849549", "8688211", "8688349", "8688401", "9168651", "9168818", "9187017", "9187020", "9187023", "9441560", "976416", "978309", "981801"]}
   },
   {
@@ -1848,6 +2343,19 @@
     "near": ["drivetrain-rear-drive-electronics-case", "drivetrain-rear-upper-inverter-cover"],
     "wiring": [30, 48, 51],
     "note": "The IHRA and its triangular upper cover locate the rear electronics. The end plate has seven screws in the list and eight modeled heads. Their correspondence is unresolved.",
+    "targets": {
+      "6": {
+        "30640964": [
+          "drivetrain-rear-cover-head-1",
+          "drivetrain-rear-cover-head-2",
+          "drivetrain-rear-cover-head-3",
+          "drivetrain-rear-cover-head-4",
+          "drivetrain-rear-cover-head-5",
+          "drivetrain-rear-cover-head-6",
+          "drivetrain-rear-cover-head-7"
+        ]
+      }
+    },
     "positions": {"1": ["36003954"], "2": ["32439124"], "3": ["32144731"], "5": ["32144732"], "6": ["30640964"], "7": ["985181"], "8": ["32263433"], "9": ["985181"], "10": ["985188"]}
   },
   {
@@ -2002,6 +2510,20 @@
     ],
     "wiring": [95],
     "note": "One row lists all twelve parking sensors. The four front inner and outer plugs show locations only. The other eight shells retain their candidate reference. Sockets, contacts and sensor bodies remain separate.",
+    "targets": {
+      "1": {
+        "31682642": [
+          "front-bumper-front-flank-sensor-plug-l",
+          "front-bumper-front-flank-sensor-plug-r",
+          "rear-bumper-rear-flank-sensor-plug-l",
+          "rear-bumper-rear-flank-sensor-plug-r",
+          "rear-bumper-rear-inboard-sensor-plug-l",
+          "rear-bumper-rear-inboard-sensor-plug-r",
+          "rear-bumper-rear-outboard-sensor-plug-l",
+          "rear-bumper-rear-outboard-sensor-plug-r"
+        ]
+      }
+    },
     "positions": {"1": ["30644648", "30644649", "30644713", "30644734", "30656225", "30656635", "30656637", "30656639", "30656641", "30656643", "30656645", "30656647", "30656669", "30656672", "30656674", "30656675", "30656678", "30656679", "30656680", "30656683", "30656684", "30656688", "30656698", "30656700", "30656701", "30656735", "30669659", "30682745", "30682794", "30728339", "30728365", "30728366", "30728382", "30765319", "30765320", "30765321", "30765322", "30765379", "30765498", "30765500", "30772478", "30772665", "30772666", "30782138", "31252171", "31252173", "31252175", "31252282", "31252283", "31252293", "31252713", "31252714", "31252715", "31268190", "31268510", "31268909", "31288309", "31288310", "31288313", "31288314", "31288935", "31328452", "31328473", "31328697", "31328839", "31337003", "31346261", "31346341", "31346342", "31346343", "31346345", "31346736", "31384632", "31409171", "31409233", "31409237", "31409238", "31409244", "31409255", "31438065", "31450012", "31450576", "31475170", "31499012", "31499021", "31499033", "31499061", "31654854", "31682642", "32142317", "6849784", "8645532", "8645612", "8676256", "8688180", "8688349", "8690676", "9168888", "9168890", "9187020", "9441560", "9494861", "977929"]}
   },
   {
@@ -2012,6 +2534,10 @@
     "near": ["charging-inlet-base", "charging-connector-face", "charging-lower-protective-cap", "battery-spine-top-cover"],
     "wiring": [48, 54],
     "note": "The left rear inlet and pack spine illustrate the cable areas. CJ05 is the closer US comparison. CJ06 differs at the inlet. The full runs, ducts and installed code are unknown.",
+    "targets": {
+      "24": {"32265998": ["charging-lower-protective-cap"]},
+      "30": {"30622725": []}
+    },
     "positions": {"1": ["32376538"], "2": ["32359431"], "3": ["32359425"], "4": ["32359426"], "5": ["31308564", "998171"], "6": ["30746747"], "7": ["30769444"], "8": ["32236031"], "9": ["32267526"], "10": ["985026"], "11": ["986499"], "12": ["32212585", "32322804"], "13": ["985026"], "14": ["986499"], "15": ["32340931"], "16": ["985026"], "17": ["986499"], "18": ["32434755", "32434756"], "19": ["32286652"], "20": ["32359428"], "21": ["32212353"], "22": ["32232682", "32331782", "32383931", "32383932"], "23": ["32265885", "32265886"], "24": ["32265998", "32265999"], "25": ["32359139", "32359140"], "26": ["32406222", "32406223", "32406364", "32406365"], "27": ["32376408"], "28": ["32268030"], "29": ["30769444"], "30": ["30622725"], "31": ["999232"], "32": ["30640812"], "33": ["985026"], "34": ["986499"], "35": ["985866"], "36": ["30746507"], "37": ["30746915"], "38": ["988868"], "39": ["985852"]}
   },
   {
@@ -2082,6 +2608,38 @@
     "near": ["battery-battery-tray", "battery-spine-top-cover", "battery-aft-top-cover", "battery-forward-cover-r"],
     "wiring": [23, 48],
     "note": "The later drawing places the bracket at 14 and revises cover 18. The same model illustrates both pack ranges. The low-voltage loom changes one chassis number later.",
+    "shared": {"32402504": ["19"], "31109317": ["22"], "32202913": ["30"]},
+    "targets": {
+      "19": {"32402504": ["battery-footwell-cover-r"]},
+      "22": {
+        "31109317": [
+          "battery-forward-rim-head-01-l",
+          "battery-forward-rim-head-02-l",
+          "battery-forward-rim-head-03-l",
+          "battery-forward-rim-head-04-l",
+          "battery-forward-rim-head-05-l",
+          "battery-forward-rim-head-06-l",
+          "battery-forward-rim-head-07-l",
+          "battery-forward-rim-head-08-l",
+          "battery-forward-rim-head-09-l",
+          "battery-forward-rim-head-10-l",
+          "battery-forward-rim-head-11-l",
+          "battery-forward-rim-head-01-r",
+          "battery-forward-rim-head-02-r",
+          "battery-forward-rim-head-03-r",
+          "battery-forward-rim-head-04-r",
+          "battery-forward-rim-head-05-r",
+          "battery-forward-rim-head-06-r",
+          "battery-forward-rim-head-07-r",
+          "battery-forward-rim-head-08-r",
+          "battery-forward-rim-head-09-r",
+          "battery-forward-rim-head-10-r",
+          "battery-forward-rim-head-11-r"
+        ]
+      },
+      "30": {"32202913": ["battery-forward-bridge-l", "battery-forward-bridge-r"]},
+      "49": {"30622725": []}
+    },
     "positions": {"1": ["36012189", "36012190", "36012191", "36012192", "36012193", "36012194", "36012195", "36012196", "36051441", "36051442", "36051443", "36051444", "36051445", "36051446", "36051447", "36051448"], "2": ["32402045"], "3": ["30769371"], "4": ["32290689"], "5": ["32290858"], "6": ["32299260"], "7": ["32299263"], "8": ["32299120"], "9": ["32402211"], "10": ["32402212"], "11": ["32402213"], "12": ["32402214"], "13": ["32402060"], "14": ["32402047"], "15": ["31370216"], "16": ["30643492"], "17": ["32402053"], "18": ["32402503"], "19": ["32402504"], "20": ["32223755"], "21": ["32223756"], "22": ["31109193", "31109317"], "23": ["989852"], "24": ["31109189"], "25": ["985919"], "26": ["32336583"], "27": ["980443"], "28": ["32263392"], "29": ["32263393"], "30": ["32202913"], "31": ["32336862"], "32": ["32336858"], "33": ["30640782"], "34": ["985187"], "35": ["30640968"], "36": ["32336809"], "37": ["999341"], "38": ["32336810"], "39": ["999341"], "40": ["31109187"], "41": ["31109186"], "42": ["31109184"], "43": ["30640980"], "44": ["31109247"], "45": ["32290896", "32299483"], "46": ["32290897", "32299367"], "47": ["32441230"], "48": ["32402543"], "49": ["30622725"], "50": ["31320543"], "51": ["31320542"]}
   },
   {
@@ -2092,6 +2650,38 @@
     "near": ["battery-battery-tray", "battery-spine-top-cover", "battery-aft-top-cover", "battery-forward-cover-l"],
     "wiring": [23, 48],
     "note": "The tray, spine and rear hump locate the pack. Position 14 is edge protection here. Check chassis and pack codes before distinguishing the exchange units.",
+    "shared": {"32402504": ["19"], "31109317": ["22"], "32202913": ["30"]},
+    "targets": {
+      "19": {"32402504": ["battery-footwell-cover-r"]},
+      "22": {
+        "31109317": [
+          "battery-forward-rim-head-01-l",
+          "battery-forward-rim-head-02-l",
+          "battery-forward-rim-head-03-l",
+          "battery-forward-rim-head-04-l",
+          "battery-forward-rim-head-05-l",
+          "battery-forward-rim-head-06-l",
+          "battery-forward-rim-head-07-l",
+          "battery-forward-rim-head-08-l",
+          "battery-forward-rim-head-09-l",
+          "battery-forward-rim-head-10-l",
+          "battery-forward-rim-head-11-l",
+          "battery-forward-rim-head-01-r",
+          "battery-forward-rim-head-02-r",
+          "battery-forward-rim-head-03-r",
+          "battery-forward-rim-head-04-r",
+          "battery-forward-rim-head-05-r",
+          "battery-forward-rim-head-06-r",
+          "battery-forward-rim-head-07-r",
+          "battery-forward-rim-head-08-r",
+          "battery-forward-rim-head-09-r",
+          "battery-forward-rim-head-10-r",
+          "battery-forward-rim-head-11-r"
+        ]
+      },
+      "30": {"32202913": ["battery-forward-bridge-l", "battery-forward-bridge-r"]},
+      "49": {"30622725": []}
+    },
     "positions": {"1": ["36003805", "36003806", "36003807", "36003808", "36003809", "36003810", "36003811", "36003812", "36051336", "36051337", "36051338", "36051339", "36051340", "36051341", "36051342", "36051343"], "2": ["32402045"], "3": ["30769371"], "4": ["32290689"], "5": ["32290858"], "6": ["32299260"], "7": ["32299263"], "8": ["32299120"], "9": ["32402211"], "10": ["32402212"], "11": ["32402213"], "12": ["32402214"], "13": ["32402060"], "14": ["31370216"], "15": ["32402047"], "16": ["30643492"], "17": ["32402053"], "18": ["32223026"], "19": ["32402504"], "20": ["32223755"], "21": ["32223756"], "22": ["31109193", "31109317"], "23": ["989852"], "24": ["31109189"], "25": ["985919"], "26": ["32336583"], "27": ["980443"], "28": ["32263392"], "29": ["32263393"], "30": ["32202913"], "31": ["32336862"], "32": ["32336858"], "33": ["30640782"], "34": ["985187"], "35": ["30640968"], "36": ["32336809"], "37": ["999341"], "38": ["32336810"], "39": ["999341"], "40": ["31109187"], "41": ["31109186"], "42": ["31109184"], "43": ["30640980"], "44": ["31109247"], "45": ["32290896", "32299483"], "46": ["32290897", "32299367"], "47": ["32441230"], "48": ["32402543"], "49": ["30622725"], "50": ["31320543"], "51": ["31320542"]}
   },
   {
@@ -2131,7 +2721,16 @@
     "relation": "assembly",
     "near": ["front-compartment-filler-neck", "front-compartment-blue-washer-cap", "cowl-hardware-wiper-washer-tee", "cowl-hardware-wiper-washer-branch-l", "cowl-hardware-wiper-washer-branch-r"],
     "wiring": [131],
-    "note": "The filler and split feed locate opposite ends. The model uses a tee where the drawing shows a Y. Reservoir variants and the intervening hose run remain unresolved.",
+    "note": "The filler and split feed locate opposite ends. The model uses a tee where the drawing shows a Y. Reservoir variants and the intervening hose run remain unresolved. Only the short split branches have matching hose geometry.",
+    "shared": {"31352294": ["21"], "30622606": ["22"], "31416183": ["23"]},
+    "targets": {
+      "8": {"30622606": []},
+      "18": {"30622606": []},
+      "20": {"30622606": []},
+      "21": {"31352294": ["cowl-hardware-wiper-washer-tee"]},
+      "22": {"30622606": ["cowl-hardware-wiper-washer-branch-l", "cowl-hardware-wiper-washer-branch-r"]},
+      "23": {"31416183": ["cowl-hardware-wiper-washer-union-l", "cowl-hardware-wiper-washer-union-r"]}
+    },
     "positions": {"1": ["31696280", "31696281"], "2": ["32274158"], "3": ["32237969"], "4": ["30784330"], "5": ["32237467"], "6": ["30784332"], "7": ["31378973"], "8": ["30622606"], "9": ["31696260"], "10": ["31349850"], "11": ["32237341"], "12": ["30769466"], "13": ["986499"], "14": ["30622995", "30624357"], "15": ["31378972"], "16": ["31416170"], "17": ["31109047"], "18": ["30622606"], "19": ["31378973"], "20": ["30622606"], "21": ["31352294"], "22": ["30622606"], "23": ["31416183"]}
   },
   {
@@ -2262,6 +2861,10 @@
     "near": ["suspension-front-inverted-damper-l", "suspension-front-inverted-damper-r", "suspension-front-damper-adjuster-l", "suspension-front-damper-adjuster-r", "suspension-front-strut-rod-nut-l"],
     "wiring": [],
     "note": "The adjusters sit low on the struts. The left upper rod shows item 4, whose nut changes at chassis 410000. Item 5 is the clamp screw. No separate clamp nut is listed.",
+    "shared": {"30746561": ["5"]},
+    "targets": {
+      "5": {"30746561": ["suspension-front-upright-clamp-bolt-l", "suspension-front-upright-clamp-bolt-r"]}
+    },
     "positions": {"1": ["32333158", "32333159"], "2": ["32283667"], "3": ["32221158"], "4": ["30741325", "30746991"], "5": ["30746561"]}
   },
   {
@@ -2351,7 +2954,35 @@
     "relation": "assembly",
     "near": ["suspension-rear-upright-l", "suspension-rear-upright-r", "suspension-rear-lower-spring-arm-l", "suspension-rear-lower-spring-arm-r"],
     "wiring": [],
-    "note": "Both uprights and spring arms show the AWD layout. Knuckles change at chassis 310689 and 416944. The hub kit, arm kit and arm shield have separate listings.",
+    "note": "Both uprights and spring arms show the AWD layout. Knuckles change at chassis 310689 and 416944. The hub kit, arm kit and arm shield have separate listings. The front and rear hub screw lengths conflict. Item 22 shows two joints. Check bolt quantities.",
+    "targets": {
+      "4": {"30670602": ["drivetrain-rear-axle-bolt-l", "drivetrain-rear-axle-bolt-r"]},
+      "5": {
+        "30746608": [
+          "suspension-rear-upright-register-high-aft-l",
+          "suspension-rear-upright-register-high-aft-r",
+          "suspension-rear-upright-register-high-forward-l",
+          "suspension-rear-upright-register-high-forward-r",
+          "suspension-rear-upright-register-low-aft-l",
+          "suspension-rear-upright-register-low-aft-r",
+          "suspension-rear-upright-register-low-forward-l",
+          "suspension-rear-upright-register-low-forward-r"
+        ]
+      },
+      "12": {"30622791": ["suspension-rear-camber-inner-pin-l", "suspension-rear-camber-inner-pin-r"]},
+      "14": {"30622791": ["suspension-rear-camber-outer-pin-l", "suspension-rear-camber-outer-pin-r"]},
+      "15": {"30746541": ["suspension-rear-camber-inner-nut-l", "suspension-rear-camber-inner-nut-r"]},
+      "16": {"30746541": ["suspension-rear-camber-outer-nut-l", "suspension-rear-camber-outer-nut-r"]},
+      "22": {
+        "30746612": [
+          "suspension-rear-toe-inner-pin-l",
+          "suspension-rear-toe-inner-pin-r",
+          "suspension-rear-spring-fork-pin-l",
+          "suspension-rear-spring-fork-pin-r"
+        ]
+      },
+      "23": {"30746612": ["suspension-rear-toe-outer-pin-l", "suspension-rear-toe-outer-pin-r"]}
+    },
     "positions": {"1": ["31681851", "31681852", "32402776", "32402777", "32479282", "32479283"], "2": ["32221447"], "3": ["32370046", "32451810", "32451846"], "4": ["30670602"], "5": ["30746608"], "6": ["31681694"], "7": ["32315278", "32315279"], "8": ["32268170"], "9": ["31109386"], "10": ["30741283"], "11": ["30640899"], "12": ["30622791"], "13": ["32333575"], "14": ["30622791"], "15": ["30746541"], "16": ["30746541"], "17": ["31681846"], "18": ["32329030", "32329031"], "19": ["32221320", "32221323"], "20": ["987605"], "21": ["30622792"], "22": ["30746612"], "23": ["30746612"], "24": ["988370"], "25": ["32283085", "32283121"], "26": ["999400"]}
   },
   {
@@ -2362,6 +2993,9 @@
     "near": ["suspension-front-steering-rack", "suspension-front-rack-assist-barrel", "suspension-front-steering-link-l", "suspension-front-steering-link-r", "cockpit-column-rack-wiper"],
     "wiring": [26, 68],
     "note": "The rack, assist housing and links show the left-hand-drive layout. Exchange units change at chassis 318855 and 419919. Check joint, rod and boot kit contents separately.",
+    "targets": {
+      "6": {"32221099": ["cockpit-column-rack-wiper"]}
+    },
     "positions": {"1": ["36003597", "36011990", "36012272"], "2": ["32283512", "32283514"], "3": ["30746500"], "4": ["32333943"], "5": ["32333942"], "6": ["32221099"], "7": ["30622968"], "8": ["32315446"]}
   },
   {
@@ -2371,7 +3005,10 @@
     "relation": "assembly",
     "near": ["subframes-front-cradle-front-crossmember", "subframes-front-cradle-rear-crossmember", "end-supports-front-lower-frame-ribbed-web", "end-supports-front-lower-crossmember"],
     "wiring": [],
-    "note": "The cradle, lower crossmember and lower impact beam have separate listings. The model splits each into pieces. D203 brackets change at factory 19 chassis 315502. Sizes are estimates.",
+    "note": "The cradle, lower crossmember and lower impact beam have separate listings. The model splits each into pieces. D203 brackets change at factory 19 chassis 315502. Sizes are estimates. The matching wishbone screw belongs to a separate joint.",
+    "targets": {
+      "14": {"30746615": []}
+    },
     "positions": {"1": ["32395141"], "2": ["32346884"], "3": ["986745"], "4": ["986790"], "5": ["986792"], "6": ["31681549"], "7": ["31681596"], "8": ["32236022"], "9": ["32236022"], "10": ["987809"], "11": ["989009"], "12": ["989005"], "13": ["987444"], "14": ["30746615"], "15": ["987996"], "16": ["32346853", "32441068"], "17": ["30670562"]}
   },
   {
@@ -2382,6 +3019,24 @@
     "near": ["suspension-front-wishbone-arm-l", "suspension-front-wishbone-arm-r", "suspension-front-upright-l", "suspension-front-upright-r"],
     "wiring": [],
     "note": "Both arms and uprights show the front axle. Check AG02 with XA0F or the separate XA0E hub kit. The same hub screw has conflicting lengths on the front and rear sheets.",
+    "shared": {"30746561": ["10"]},
+    "targets": {
+      "6": {"30670602": ["drivetrain-front-axle-bolt-l", "drivetrain-front-axle-bolt-r"]},
+      "7": {
+        "30746608": [
+          "suspension-front-upright-register-high-aft-l",
+          "suspension-front-upright-register-high-aft-r",
+          "suspension-front-upright-register-high-forward-l",
+          "suspension-front-upright-register-high-forward-r",
+          "suspension-front-upright-register-low-aft-l",
+          "suspension-front-upright-register-low-aft-r",
+          "suspension-front-upright-register-low-forward-l",
+          "suspension-front-upright-register-low-forward-r"
+        ]
+      },
+      "10": {"30746561": ["suspension-front-upright-clamp-bolt-l", "suspension-front-upright-clamp-bolt-r"]},
+      "12": {"30746615": ["suspension-front-wishbone-leading-pin-l", "suspension-front-wishbone-leading-pin-r"]}
+    },
     "positions": {"1": ["32333546", "32333547"], "2": ["32283990"], "3": ["32395075"], "4": ["31681837", "31681838"], "5": ["32331434", "32370046", "32451810", "32451845", "32451846"], "6": ["30670602"], "7": ["30746608"], "8": ["32246344"], "9": ["31476060"], "10": ["30746561"], "11": ["30746632"], "12": ["30746615"], "13": ["30746921"]}
   },
   {
@@ -2411,7 +3066,10 @@
     "relation": "assembly",
     "near": ["cockpit-steering-column", "cockpit-column-intermediate-shaft", "cockpit-column-rack-coupling"],
     "wiring": [26, 111],
-    "note": "The left-hand column and shaft lead to the rack. Check RR01 or RR02. The factory 19 lock changes at chassis 241238. Only the PDF shows the lock circuit. No lock or harness mesh.",
+    "note": "The left-hand column and shaft lead to the rack. Check RR01 or RR02. The factory 19 lock changes at chassis 241238. Only the PDF shows the lock circuit. No lock or harness mesh. The seal at the rack input has a conflicting column illustration.",
+    "targets": {
+      "15": {"32221099": []}
+    },
     "positions": {"1": ["32246996", "32325176"], "2": ["32246209", "32395429"], "3": ["32221231"], "4": ["983888"], "5": ["999560"], "6": ["30624152", "988177"], "7": ["986200"], "8": ["985039"], "9": ["32372028"], "10": ["32257495"], "11": ["31477936"], "12": ["31442540"], "13": ["31442539"], "14": ["30640825"], "15": ["32221099"], "16": ["32315448"]}
   },
   {
@@ -2431,7 +3089,11 @@
     "relation": "assembly",
     "near": ["drivetrain-front-asynchronous-motor-case", "drivetrain-front-reduction-cover-l", "drivetrain-front-reduction-cover-r", "drivetrain-front-formed-acoustic-jacket", "drivetrain-front-drive-electronics-case"],
     "wiring": [17, 24, 48, 51],
-    "note": "The asynchronous motor, covers and adjacent inverter locate the AWD front drive. The US Performance motor designation DAEAB does not resolve the C710 and C70B exchange options.",
+    "note": "The asynchronous motor, covers and adjacent inverter locate the AWD front drive. The US Performance motor designation DAEAB does not resolve the C710 and C70B exchange options. The shared tower screws belong to the rear mount in this model.",
+    "targets": {
+      "6": {"32382495": ["drivetrain-front-output-lip-left-insert", "drivetrain-front-output-lip-right-insert"]},
+      "7": {"30746712": []}
+    },
     "positions": {"1": ["36003784", "36003804"], "2": ["32299402"], "3": ["30624328"], "4": ["11994"], "5": ["32335796"], "6": ["32382495"], "7": ["30746712"], "8": ["32362263", "32411609"], "9": ["999231"], "10": ["989005"], "11": ["31686301"], "12": ["32339741"]}
   },
   {
@@ -2441,7 +3103,11 @@
     "relation": "assembly",
     "near": ["drivetrain-front-halfshaft-l", "drivetrain-front-halfshaft-r", "drivetrain-rear-halfshaft-l", "drivetrain-rear-halfshaft-r"],
     "wiring": [],
-    "note": "Each side and axle has a distinct exchange shaft. The catalog rules out separate rear boot kit service. Complete shaft numbers do not identify boots, joints or spacers.",
+    "note": "Each side and axle has a distinct exchange shaft. The catalog rules out separate rear boot kit service. Complete shaft numbers do not identify boots, joints or spacers. Neither boot kit inset establishes an axle for the shared screw.",
+    "targets": {
+      "15": {"30670602": []},
+      "19": {"30670602": []}
+    },
     "positions": {"1": ["36003829"], "2": ["30735856"], "3": ["32436419"], "4": ["36003828"], "5": ["30735856"], "6": ["32436419"], "7": ["36003707"], "8": ["31437853"], "9": ["32436419"], "10": ["36003706"], "11": ["30735856"], "12": ["32436419"], "15": ["30670602"], "19": ["30670602"]}
   },
   {
@@ -2462,6 +3128,10 @@
     "near": ["drivetrain-rear-permanent-magnet-motor-case", "drivetrain-rear-reduction-cover-l", "drivetrain-rear-reduction-cover-r", "drivetrain-rear-output-lip-left-insert", "drivetrain-rear-output-lip-right-insert"],
     "wiring": [51],
     "note": "The rear motor and shaft exits locate the drive. Both exchange units exclude the inverter and sound insulation. Check CI0C and the factory 19 change at chassis 421702.",
+    "targets": {
+      "5": {"32382495": ["drivetrain-rear-output-lip-left-insert", "drivetrain-rear-output-lip-right-insert"]},
+      "8": {"30746712": ["subframes-rear-tower-pin-l", "subframes-rear-tower-pin-r"]}
+    },
     "positions": {"1": ["36003895", "36011192"], "2": ["32299402"], "3": ["30746925"], "4": ["11994"], "5": ["32382495"], "6": ["32391744"], "7": ["31109068"], "8": ["30746712"], "9": ["32389558"], "10": ["31109413"], "11": ["32389212"], "12": ["31109413"], "13": ["32439185"]}
   }
 ]

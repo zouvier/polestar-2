@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #19](https://github.com/zouvier/polestar-2/pull/19)
+
+In Parts → Diagrams, try 30622925 and 31308581. Both lead to the same sill screws. Each keeps its own confidence label. Back returns to the number you chose.
+
+### Fixed
+
+- Repeated numbers now link to the parts shown at each drawing position. If a part fails to load, you can retry from the same row.
+- The right tow-eye cap appears on both bumper drawings. The open grille still carries a different configuration warning.
+
+### Checks and limits
+
+- Checked selection and return on desktop and emulated phones, including offline use. Tested a failed load and retry in the streamed viewer.
+- The 50 window carrier bolts and the lower charging inlet cap have possible matches only. Confirm the equipment and physical fit separately.
+
 ## 2026-12-27 · [PR #18](https://github.com/zouvier/polestar-2/pull/18)
 
 Open Cabin → Charging mat → Wiring to inspect the center console loom. Zoom in on the three front plugs or the two capped rear ends. Choose Loom only to hide the console.

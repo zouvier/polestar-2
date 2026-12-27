@@ -271,7 +271,8 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
     return aux||!panel.hidden;
   }
   function render(){
-    if(wiring.active()||drawings.active())return;
+    // A failed detail load restores the list without invoking Back.
+    if(wiring.active()||drawings.resume(false))return;
     let items=sectionItems();
     updateAssemblies(items);
     if(assembly.value)items=groups.find(g=>g.key===assembly.value).items;
@@ -421,7 +422,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,inView,hid
       context.querySelector("div").replaceChildren(...(rows.length?[linkedFuses(rows,node)]:[]));
     }
     const box=$("partReferences"),group=numbers.byId.get(id);
-    const ref=group&&numbers.search(search.value).matchingReference(group);
+    const ref=group&&numbers.search(drawings.selectedNumber(id)||search.value).matchingReference(group);
     // Put an uncertain identification before the 3D controls, even on a phone.
     const anchor=ref?.status==="possible"?$("partName"):$("resolution");
     if(box.previousElementSibling!==anchor)anchor.after(box);

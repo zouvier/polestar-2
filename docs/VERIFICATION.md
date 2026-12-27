@@ -37,10 +37,29 @@ The [diagram index](../config/assemblies.json) records 4,139 printed numbers acr
 
 There are two ways from a drawing to the car.
 
-- A number links to a model part only where the part reference cites the same drawing and code. On the factory wheels, 603 distinct numbers make 1,327 links to 1,057 components across 665 drawing and number combinations. A repeated code cannot locate a specific occurrence on its own. The viewer shows the confidence of the individual reference.
+- A direct link requires the cited drawing and printed code or alias. If a reference has several eligible positions, even across drawings, the index requires a reviewed list of model IDs for each position and number. Location sheets also require explicit targets. An empty list withholds a match. Unlocated drawings have no direct links. A drawing for another configuration can repeat a documented part under the conditions below. The viewer retains the confidence of the individual reference. Neither a match nor a count establishes vehicle fit.
 - A drawing can also show a related assembly, a nearby part or a different configuration as context. These shortcuts never assign a number. Ten drawings have no reliable 3D location. Where a circuit is relevant, the PDF links use the same page numbers as the wiring index.
 
-Check the index with `node --test viewer/*.test.mjs`. Run `node viewer/assembly-check.mjs http://127.0.0.1:8000/ review-model` against the matching streamed build, or pass the file URL of its standalone document instead of the HTTP URL. The browser check covers desktop and phone, a left glass run and its return path, a shared fastener, a complete bumper harness, an unavailable location, option groups, copying and reuse of loaded geometry. The checker blocks requests to external hosts.
+The right front tow-eye cap 39795011 is the only direct link from a different configuration. [Front bumper cover, position 2](https://sweden-parts.pl/schemat/zderzak-przedni-p-033108601300-20900c8af8a588396) and [Front grille and bumper fittings, position 12](https://sweden-parts.pl/schemat/zderzak-przedni-elementy-nadwozia-p-033108601400-20900c8af8a48754d) identify the same paintable cover. The open grille differs from the closed SmartZone. Other fittings on that drawing remain context only. Verify the finish and vehicle equipment separately.
+
+| Wheel setup | Distinct numbers | Components | Drawing and number pairs | Links across pairs | Drawing, position and number combinations | Buttons |
+|---|---:|---:|---:|---:|---:|---:|
+| `factory20` | 593 | 1,094 | 631 | 1,219 | 651 | 1,231 |
+| `square20`, `study19` or `study21` (each) | 587 | 1,058 | 625 | 1,183 | 645 | 1,195 |
+
+Each link counts an ID once per drawing and number. Buttons count each position separately. The linked combinations cover 655 original rows on the factory wheels and 649 on each other setup. Repeated rows at the same position share a search result.
+
+In `assemblies.json`, `targets[position][number]` lists the approved stock IDs for the US left-hand-drive Performance model. Use `[]` to withhold a direct match at an eligible position. A repeated claim, location reference or exact documented number on a variant drawing needs an explicit list. Keep alternative markets, unverified assembly children and unsupported uses outside the list.
+
+To repeat the same ID and number, also list each approved position string in `shared[number]` on its drawing. Examples include a shared brake detail and both halves of a whole emblem. Each participating position needs its own nonempty target list and the same reference must cite each drawing. A variant also requires the exact documented number and a matching approval on an assembly drawing. A citation alone cannot expand that list. Validation checks these constraints. Reviewing the drawing is still necessary to identify the right component.
+
+Use `links(table, value, position)` for buttons. Omitting the position returns their union. Reverse entries retain `hit` for numbers and `positionHits` for precise highlights, including after showing all positions.
+
+The possible 30622725 carrier reference covers only the window regulator drawing. Position 5 has 13 modeled bolts per front door and position 13 has 12 per rear door. These are model counts. The head style and lengths differ. The specification and strength grade need verification. The inserts, drive screws, guide screws, battery and charging cable hardware stay separate.
+
+Check the index with `node --test viewer/*.test.mjs`. Run `node viewer/assembly-check.mjs http://127.0.0.1:8000/ review-model` against the matching streamed build, or pass the file URL of its standalone document instead of the HTTP URL. The browser check covers desktop and phone, a left glass run and its return path, the shared tow-eye cap in both directions, a shared fastener, a complete bumper harness, an unavailable location, option groups, copying and reuse of loaded geometry. The checker blocks requests to external hosts.
+
+Use `node viewer/assembly-selection-check.mjs http://127.0.0.1:8000/` to check the selected number, its confidence and the return to the same position. Only the streamed test simulates a failed load and retry. Use a file URL for the offline checks.
 
 ## Wiring lookup
 
@@ -72,9 +91,9 @@ Run `python tools/console-loom-check.py review-model` on a generated set. The ch
 
 The [MY24 E400V36 catalogue](https://sweden-parts.pl/schematy/polestar-2/?rok=2024&silnik=E400V36) is an index of possible applications. Equipment, market and production changes matter even within this selection. Each result links to its own evidence. A drawing that identifies a complete unit does not prove the number of a smaller piece.
 
-On factory20, the 5,433 component IDs include 2 documented matches, 368 candidates and 690 possible matches. The remaining 4,373 have no applicable OE or manufacturer match. Kits and separate references stay outside that count. Across the catalogue, 3,005 distinct normalized strings include alternate spellings and non-OE identifiers.
+On factory20, the 5,433 component IDs include 2 documented matches, 368 candidates and 740 possible matches. The remaining 4,323 have no applicable OE or manufacturer match. Kits and separate references stay outside that count. Across the catalogue, 3,005 distinct normalized strings include alternate spellings and non-OE identifiers.
 
-`viewer/stream-check.mjs` compares the records and confidence level against every exported factory component and checks aliases and wheel choices. For groups with multiple references, the strongest applicable OE or manufacturer evidence sets the search filter. Each number retains its own status in the details and export. Compare the model CSV with the same build of the viewer. The release files on v2.0.0 retain the earlier catalogue.
+`viewer/stream-check.mjs` compares the records and confidence level against every exported factory component and checks aliases and wheel choices. By default, each part takes the strongest applicable OE or manufacturer status. An exact OE or manufacturer search uses the selected number’s status for the badge and filter. Both sill screws show as possible for `30622925` and candidate for `31308581`. The viewer CSV keeps the part status in `oe_manufacturer_status` and each number’s status in `reference_status`. Compare the model CSV with the same build of the viewer. The release files on v2.0.0 retain the earlier catalogue.
 
 ## v2.0.0 stock assembly
 

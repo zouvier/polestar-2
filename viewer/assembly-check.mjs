@@ -87,9 +87,43 @@ try{
       await shared.locator("summary").click();
       const pos=shared.locator('[data-position="5"] .drawingRefs');
       await pos.locator("button.link").click();
-      assert.equal(await pos.locator("[data-near]").count(),44);
+      assert.equal(await pos.locator("[data-near]").count(),26);
+      assert.equal(await pos.locator('[data-near^="cladding-front-door-blade-clip-"]').count(),26);
       assert.match(await pos.innerText(),/several positions/);
-      assert.equal(await shared.locator('[data-position="7"] [data-near]').count(),0);
+      const rear=shared.locator('[data-position="7"] .drawingRefs');
+      assert.equal(await rear.locator("[data-near]").count(),0);
+      await rear.locator("button.link").click();
+      assert.equal(await rear.locator("[data-near]").count(),18);
+      assert.equal(await rear.locator('[data-near^="cladding-rear-door-blade-clip-"]').count(),18);
+      await seek("999404");
+      const speakers=rows.filter({hasText:"Cabin speakers and subwoofer"});
+      await speakers.locator("summary").click();
+      assert.match(await speakers.locator('[data-position="15"]').innerText(),/No direct 3D match/);
+      assert.equal(await speakers.locator(".drawingRefs [data-near]").count(),0);
+      // A shared cap keeps the other drawing's configuration warning.
+      const cap="front-bumper-front-tow-eye-cap-r",capButton='.drawingRefs [data-near="'+cap+'"]';
+      const cover=rows.filter({hasText:"Front bumper cover"});
+      const grille=rows.filter({hasText:"Front grille and bumper fittings"});
+      const checkCap=async()=>{
+        for(const [row,pos] of [[cover,"2"],[grille,"12"]]){
+          await row.locator("summary").click();
+          assert.equal(await row.locator(".found").innerText(),"39795011");
+          assert.equal(await row.locator(".found").evaluate(b=>b.closest("[data-position]").dataset.position),pos);
+          assert.equal(await row.locator(".drawingRefs [data-near]").count(),1);
+          assert.equal(await row.locator(capButton+" small").innerText(),"39795011 · Documented");
+        }
+        assert.match(await grille.locator(".drawingBody").innerText(),/Different configuration/);
+      };
+      await seek("39795011");assert.equal(await rows.count(),2);await checkCap();
+      await pick('[data-position="12"] '+capButton);
+      assert.equal(await el("#partId").textContent(),cap);
+      await pick("#partAssemblies");
+      assert(await grille.locator(capButton).evaluate(b=>document.activeElement===b));
+      await pick("#assemblyBack");await el("#search").fill(cap);
+      await pick('#results [data-id="'+cap+'"]');
+      await pick("#partAssemblies");await checkCap();
+      assert.equal(await el(".callouts .found").count(),2);
+      await pick("#assemblyBack");await el("#search").fill("");await pick("#assemblyShortcut");
       await seek("31108768");
       const direct='.drawingRefs [data-near="'+seal+'"]';
       assert.match(await el(direct).innerText(),/31108768 · Possible match/);

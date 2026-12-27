@@ -5109,6 +5109,72 @@
       "references": [
         {"type": "oe", "number": "32260275", "status": "possible", "sources": ["sp24body106"]}
       ]
+    },
+    {
+      "ids": [
+        "window-lifts-front-door-lift-plate-bolt-1-r",
+        "window-lifts-front-door-lift-plate-bolt-1-l",
+        "window-lifts-front-door-lift-plate-bolt-2-r",
+        "window-lifts-front-door-lift-plate-bolt-2-l",
+        "window-lifts-front-door-lift-plate-bolt-3-r",
+        "window-lifts-front-door-lift-plate-bolt-3-l",
+        "window-lifts-front-door-lift-plate-bolt-4-r",
+        "window-lifts-front-door-lift-plate-bolt-4-l",
+        "window-lifts-front-door-lift-plate-bolt-5-r",
+        "window-lifts-front-door-lift-plate-bolt-5-l",
+        "window-lifts-front-door-lift-plate-bolt-6-r",
+        "window-lifts-front-door-lift-plate-bolt-6-l",
+        "window-lifts-front-door-lift-plate-bolt-7-r",
+        "window-lifts-front-door-lift-plate-bolt-7-l",
+        "window-lifts-front-door-lift-plate-bolt-8-r",
+        "window-lifts-front-door-lift-plate-bolt-8-l",
+        "window-lifts-front-door-lift-plate-bolt-9-r",
+        "window-lifts-front-door-lift-plate-bolt-9-l",
+        "window-lifts-front-door-lift-plate-bolt-10-r",
+        "window-lifts-front-door-lift-plate-bolt-10-l",
+        "window-lifts-front-door-lift-plate-bolt-11-r",
+        "window-lifts-front-door-lift-plate-bolt-11-l",
+        "window-lifts-front-door-lift-plate-bolt-12-r",
+        "window-lifts-front-door-lift-plate-bolt-12-l",
+        "window-lifts-front-door-lift-plate-bolt-13-r",
+        "window-lifts-front-door-lift-plate-bolt-13-l"
+      ],
+      "applicability": "MY24 E400V36, window regulator item 5. Front carrier plate screw. The model has 13 per side. Possible fastening role only. The head and shank dimensions differ. Verify SEMS M5 × 14 × 16.50, grade, quantity and US fit. The CK29 or CK38 battery and charging harness listings describe separate uses.",
+      "references": [
+        {"type": "oe", "number": "30622725", "status": "possible", "sources": ["wiring13_e02", "wiring13_e03", "wiring13_e61", "wiring13_e62", "sp24body026"]}
+      ]
+    },
+    {
+      "ids": [
+        "window-lifts-rear-door-lift-plate-bolt-1-r",
+        "window-lifts-rear-door-lift-plate-bolt-1-l",
+        "window-lifts-rear-door-lift-plate-bolt-2-r",
+        "window-lifts-rear-door-lift-plate-bolt-2-l",
+        "window-lifts-rear-door-lift-plate-bolt-3-r",
+        "window-lifts-rear-door-lift-plate-bolt-3-l",
+        "window-lifts-rear-door-lift-plate-bolt-4-r",
+        "window-lifts-rear-door-lift-plate-bolt-4-l",
+        "window-lifts-rear-door-lift-plate-bolt-5-r",
+        "window-lifts-rear-door-lift-plate-bolt-5-l",
+        "window-lifts-rear-door-lift-plate-bolt-6-r",
+        "window-lifts-rear-door-lift-plate-bolt-6-l",
+        "window-lifts-rear-door-lift-plate-bolt-7-r",
+        "window-lifts-rear-door-lift-plate-bolt-7-l",
+        "window-lifts-rear-door-lift-plate-bolt-8-r",
+        "window-lifts-rear-door-lift-plate-bolt-8-l",
+        "window-lifts-rear-door-lift-plate-bolt-9-r",
+        "window-lifts-rear-door-lift-plate-bolt-9-l",
+        "window-lifts-rear-door-lift-plate-bolt-10-r",
+        "window-lifts-rear-door-lift-plate-bolt-10-l",
+        "window-lifts-rear-door-lift-plate-bolt-11-r",
+        "window-lifts-rear-door-lift-plate-bolt-11-l",
+        "window-lifts-rear-door-lift-plate-bolt-12-r",
+        "window-lifts-rear-door-lift-plate-bolt-12-l"
+      ],
+      "applicability": "MY24 E400V36, window regulator item 13. Rear carrier plate screw. The model has 12 per side. Possible fastening role only. The head and shank dimensions differ. Verify SEMS M5 × 14 × 16.50, grade, quantity and US fit. The CK29 or CK38 battery and charging harness listings describe separate uses.",
+      "references": [
+        {"type": "oe", "number": "30622725", "status": "possible", "sources": ["wiring13_e02", "wiring13_e03", "wiring13_e61", "wiring13_e62", "sp24body026"]}
+      ]
     }
   ],
   "kits": [
@@ -8603,13 +8669,6 @@
       "applicability": "Polestar 2 MY24 E400V36. CK29 or CK38. US Performance fit unverified.",
       "references": [
         {"type": "oe", "number": "32402543", "status": "possible", "sources": ["wiring13_e02", "wiring13_e03"]}
-      ]
-    },
-    {
-      "name": "Door carrier, battery and charging harness screw · M5 × 14",
-      "applicability": "MY24 E400V36. Front and rear door carriers at 5 and 13. Also listed at pack item 49 for CK29 or CK38 and on the charging harness. Verify the full M5 × 14 × 16.50 specification. US fit unconfirmed.",
-      "references": [
-        {"type": "oe", "number": "30622725", "status": "possible", "sources": ["wiring13_e02", "wiring13_e03", "wiring13_e61", "wiring13_e62", "sp24body026"]}
       ]
     },
     {

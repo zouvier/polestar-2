@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #25](https://github.com/zouvier/polestar-2/pull/25)
+
+Turn the assembled car to the side to see the crease across both doors and the roof taper into the hatch. Isolate a part or open Measure to see its original shape.
+
+### Changed
+
+- The hood slopes into the nose. The lamp surrounds, side glass and lower trim follow the new contours. Paint, lighting, camera settings and part IDs stay the same.
+- The viewer changes only the assembled display. Section, Motion and Explode use the original geometry. The model files and downloads are unchanged.
+
+### Checks and limits
+
+- Desktop and phone checks covered part selection, isolation and the return to the assembled view. Mesh checks found no new flipped or collapsed triangles.
+- The contours are visual estimates. They do not establish physical fit or clearance.
+
 ## 2026-12-27 · [PR #23](https://github.com/zouvier/polestar-2/pull/23)
 
 In Wiring, search for 94/512 to inspect the front parking lead or 94/541 to see the rear socket, grommet and clip. Open a door to see the cable jacket and its three saddles move with it.

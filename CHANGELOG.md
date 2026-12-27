@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-27 · [PR #20](https://github.com/zouvier/polestar-2/pull/20)
+
+In Parts → Wiring, search for 7/56 to see the left rear wheel speed sensor or 6/57 for the left rear door lock group. Change wheels and choose Results to return to the same row.
+
+### Changed
+
+- The stock model keeps all 5,433 part IDs and adds 84 parts, including sensor screws, door lock plugs and tray hardware. The hood, roof, glass and door edges have new profiles.
+- Swipe vertically to scroll Explode. Drag sideways to move a slider. STL downloads keep each part in its installed position.
+
+### Checks and limits
+
+- Four wheel setups passed the installed overlap checks. Parts can still cross in Explode, and lamp screws can hit trim on the way out. Mounts and loom routes are estimates. Physical fit remains unverified.
+- Checked Wiring returns on desktop and emulated phones. At 320 × 568, controls can cover part of the isolated valve core. Use full detail to inspect the glass seals.
+
 ## 2026-12-27 · [PR #19](https://github.com/zouvier/polestar-2/pull/19)
 
 In Parts → Diagrams, try 30622925 and 31308581. Both lead to the same sill screws. Each keeps its own confidence label. Back returns to the number you chose.

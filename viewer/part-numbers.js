@@ -60,6 +60,8 @@ export function indexPart(r,material){
   if(seatPan.test(r.component_id))aliases.push("front seat cushion pan");
   if(r.component==="Climate air filter")aliases.push("cabin filter");
   if(r.class==="Charging"||r.component==="Charge flap L")aliases.push("charge port");
+  if(r.component_id==="charging-status-window")aliases.push("charge port LED","charging indicator");
+  if(r.component_id==="charging-lower-protective-cap")aliases.push("DC cap");
   if(r.class==="Cargo")aliases.push("trunk");
   if(r.class==="Brakes"&&r.component.includes("replacement disc"))aliases.push(r.component.split(" ")[0]+" rotor",r.component.split(" ")[0]+" brake disc");
   if(r.component.includes("Upright register"))aliases.push("wheel bearing screw","wheel hub mounting bolt");

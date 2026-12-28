@@ -5,14 +5,15 @@ const $=id=>document.getElementById(id);
 const text=(id,value)=>$(id).textContent=value;
 const paint="panels-charge-flap-l",door="charge-flap";
 export const inletLED="charging-status-window";
-const isCap=k=>k==="charging-lower-protective-cap"||k==="charging-cap-tether";
+const dcCap="charging-lower-protective-cap";
+const isCap=k=>k===dcCap||k==="charging-cap-tether";
 // US MY24 manual article 48b981e858c58771c0a801517251d3af.
 // Durations and brightness are illustrative. There is no live data.
 const details={
   welcome:["White · Welcome","#ffffff","Welcome light."],
   wait:["Yellow · Waiting","#ffce22","Waiting for charging to start."],
   ongoing:["Pulsing green · Charging","#28df75","Charging. The green pulses slow as the battery fills.",1450],
-  done:["Green · Complete","#28df75","Charging complete. The light goes out shortly afterwards."],
+  done:["Green · Complete","#28df75","Charging complete. The light then goes out."],
   scheduled:["Blue · Scheduled","#3885ff","A charging schedule is active."],
   stopping:["Flashing yellow · Stopping","#ffce22","Charging is stopping.",980],
   fault:["Red · Fault","#ff303b","A charging fault has been reported."],
@@ -48,6 +49,7 @@ export function inletPanel({s,src,view,choose,player,adjust,context,mesh,part,ba
   }
   function setView(next){
     mode=next;
+    updateGuide();
     for(const b of document.querySelectorAll("[data-inlet]"))
       b.setAttribute("aria-pressed",String(b.dataset.inlet===mode));
     $("portFade").value=mode==="hinge"?13:100;
@@ -75,16 +77,20 @@ export function inletPanel({s,src,view,choose,player,adjust,context,mesh,part,ba
     cancel();
     if(!active())return;
     const key=choice.value;
-    const [,color,label,duration]=details[key];
+    const [,color,label,period]=details[key];
+    const charging=key==="ongoing";
+    $("inletPulse").hidden=!charging;
+    const duration=charging&&$("inletNear").checked?period*2:period;
     dot.style.background=color;level=key==="off"?0:1;
-    text("inletMeaning",label+(duration&&reduce.matches?" Reduced motion keeps the preview steady.":""));
+    const meaning=label+(duration&&reduce.matches?" Reduced motion keeps the preview steady.":"");
+    if($("inletMeaning").textContent!==meaning)text("inletMeaning",meaning);
     colorize();
     if(!duration||reduce.matches||document.hidden)return;
     const driver={phase:0};
     pulse=animate(driver,{phase:1,duration,ease:"linear",loop:true,onUpdate(){
       if(!active())return;
       const v=(1+Math.cos(driver.phase*2*Math.PI))*.5;
-      const n=key==="ongoing"?.07+.93*v:v>.37?1:.015;
+      const n=charging ? .07+.93*v : v>.37 ? 1 : .015;
       if(Math.abs(level-n)<.045)return;
       level=n;++tick;colorize();
     }});
@@ -98,7 +104,11 @@ export function inletPanel({s,src,view,choose,player,adjust,context,mesh,part,ba
     $("inletPause").hidden=!moving;text("inletPause",job?.paused?"Resume":"Pause");
     $("capView").disabled=!a;
     if(!a&&!cap)conceal(false);
-    const note=mode==="hinge"?"The moving arm wraps around the quarter panel. The pin, bracket and arm are estimates.":a?"The strip beside the round socket shows the selected state. The button sits above the catch.":
+    updateGuide();
+  }
+  function updateGuide(){
+    const note=mode==="hinge"?"The moving arm wraps around the quarter panel. The pin, bracket and arm are estimates.":
+      s.channels[door]?"The strip beside the round socket shows the selected state. The button sits above the catch.":
       "On the car, press the rear edge of the left charge door. Here, tap the flap or select Open door.";
     if($("inletGuide").textContent!==note)text("inletGuide",note);
   }
@@ -107,7 +117,8 @@ export function inletPanel({s,src,view,choose,player,adjust,context,mesh,part,ba
     controller.stop();
     const ok=await choose(raised?src.channels[door].max:0);
     if(!ok||!active())return;
-    choice.value="welcome";conceal(false);setView("panel");
+    choice.value="welcome";$("inletEarly").checked=true;
+    conceal(false);setView("panel");
     read(controller.active);state();
   }
   function move(){
@@ -125,10 +136,13 @@ export function inletPanel({s,src,view,choose,player,adjust,context,mesh,part,ba
   slider.step=src.playback ? .1 : 1;
   slider.oninput=()=>adjust(+slider.value);
   choice.onchange=state;
+  $("inletPulse").onchange=state;
   $("inletMove").onclick=move;
   $("capView").onclick=reveal;
   $("inletPause").onclick=()=>player().pause();
   $("portPart").onclick=()=>part(paint);
+  $("portIndicator").onclick=()=>part(inletLED);
+  $("portCap").onclick=()=>part(dcCap);
   $("portBattery").onclick=battery;
   $("portFade").oninput=opacity;
   for(const key of ["motionInlet","packInlet","keyInlet"])$(key).onclick=()=>open(false);

@@ -1,5 +1,5 @@
 import * as T from "three";
-import {poseMatrices,world} from "./geometry.js";
+import {poseMatrices,posedMatrix,world} from "./geometry.js";
 
 const $=id=>document.getElementById(id);
 const mm=v=>Math.round(v).toLocaleString("en-US")+" mm";
@@ -223,8 +223,8 @@ export function openingInspector({src,s,view,save,switchLens,adjust,settle,refre
       for(const value of release()?[0,1.5,3.5]:[0,Math.round(openings[key].limit_deg/2),openings[key].limit_deg]){
         const matrices=poseMatrices(src,{...s.channels,[key]:value});
         for(const m of focus){
-          const track=m.userData.record.motion_track;
-          if(track)poses.push({geometry:m.geometry,matrix:matrices[track]});
+          const r=m.userData.record;
+          if(r.motion_track)poses.push({geometry:m.geometry,matrix:posedMatrix(m,r,matrices)});
         }
       }
       const side=key.endsWith("-l")?1:-1;

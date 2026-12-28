@@ -199,9 +199,20 @@ export function poseMatrices({tracks,channels,release,playback},values){
   for(const k of Object.keys(tracks))pose(k);
   return poses;
 }
-export function position(mesh,r,poses,explode,stack){
-  const m=mesh.matrix;
+// Reuse the same rest registration for animation, travel framing and picks.
+// A linked mechanism (both ends of a strut, a hinge and its pins) shares
+// one vehicle-frame translation. A fitted panel carries its own local seat.
+export function posedMatrix(mesh,r,poses,m=new T.Matrix4()){
   if(r.motion_track)m.copy(poses[r.motion_track]);else m.identity();
+  const seat=mesh.userData?.seat;
+  if(seat){
+    if(mesh.userData.linkage)m.premultiply(seat);
+    else m.multiply(seat);
+  }
+  return m;
+}
+export function position(mesh,r,poses,explode,stack){
+  const m=posedMatrix(mesh,r,poses,mesh.matrix);
   if(explode||stack){
     const t=world(r.explode_mm).multiplyScalar(explode/100).addScaledVector(world(r.stack_mm),stack/100);
     if(r.spread_path_mm)t.add(world(spreadOffset(r.spread_path_mm,explode/100,stack/100)));

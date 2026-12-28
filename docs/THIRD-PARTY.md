@@ -4,7 +4,7 @@ The vehicle reference was constructed procedurally from the [documented dimensio
 
 ## Hosted exterior
 
-The hosted viewer streams adapted third-party exterior surfaces and appearance data with permission to show the assembled car. These assets are separate from the procedural model and are absent from the source package, standalone viewer and exports. The [MIT license](../LICENSE) for the original software grants no rights to these assets.
+The hosted viewer streams adapted third-party exterior surfaces and appearance data with permission to show the assembled car. The same exterior stays linked to existing parts and assemblies across tools. These assets are separate from the procedural model and are absent from the source package, standalone viewer and exports. The [MIT license](../LICENSE) for the original software grants no rights to these assets.
 
 ## Bundled components
 

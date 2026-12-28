@@ -27,7 +27,7 @@ import { remote,signalSurface,litFinish } from "./remote.js";
 import { configuration } from "./appearance.js";
 import { viewport } from "./stage.js";
 import { overlays } from "./overlay.js";
-import {unpack,geometry,position,poseMatrices,mm,finish,binarySTL,previewIndex,loadPreview,previewGeometry} from "./geometry.js";
+import {unpack,geometry,position,poseMatrices,posedMatrix,mm,finish,binarySTL,previewIndex,loadPreview,previewGeometry} from "./geometry.js";
 
 const $=id=>document.getElementById(id),all=q=>document.querySelectorAll(q);
 const show=(id,on)=>$(id).hidden=!on;
@@ -90,12 +90,15 @@ async function main(){
       indexPart(r,src.materials[r.mat].name);
     }
   }
+  const keys=Object.keys(channels);
+  const native=Object.fromEntries(keys.map(k=>[k,0])),parked={...native};
   const s={mode:"car",pack:"alone",cut:"closed",bay:"",wheel:src.selected,axle:"front",tool:"",selected:"",isolated:null,
     hidden:new Set(),explode:0,stack:0,deep:false,compare:false,section:false,
-    axis:"x",at:2303,flip:false,channels:Object.fromEntries(Object.keys(channels).map(k=>[k,0])),
+    axis:"x",at:2303,flip:false,channels:{...native},
     points:[],collapsed:false};
   const stage=$("stage"),wheel=()=>wheels.find(r=>r.id===s.wheel);
-  const expanded=()=>!!(s.explode||s.stack),posed=()=>Object.values(s.channels).some(Boolean);
+  const expanded=()=>!!(s.explode||s.stack),posed=()=>keys.some(k=>s.channels[k]!==parked[k]);
+  const settings=()=>s.tool==="survey"?native:s.channels;
   const view=viewport(picked,displayViews,fatal);
   const lamps=lights(view);
   const trial=src.phone?testBlock(src.phone,view,save,()=>trayView("left")):null;
@@ -114,7 +117,12 @@ async function main(){
   let exterior=null,exteriorError=false;
   try{exterior=await loadExterior(src,material);}
   catch{exteriorError=true;}
-  let displayExterior=false;
+  // The hosted display starts partway along the sampled seat rails.
+  // The installed survey, saved study poses and standalone files keep
+  // their original coordinates. Fixed belt anchors have no seat track.
+  if(exterior)for(const k of ["front-seat-l","front-seat-r"]){
+    if(src.tracks[k]?.[55])s.channels[k]=parked[k]=55;
+  }
   let originals=[],styled=0;
   const preview=previewIndex(),proxies=new Map();
   let previewData,showingPreview=false,displayed;
@@ -245,8 +253,10 @@ async function main(){
     const lift=highlight?"":leaf?.partColor(r);
     const reading=!highlight&&roof?.bright(r);
     const latch=highlight?"":opening?.partTint(r);
-    const lettered=r.component_id==="rear-bumper-plate-insert"&&!highlight&&intact()&&!technical(s.tool);
-    const key=[r.skin,reading,lift,latch,circuit,r.mat,r.finish_role,r.color,highlight,lit?r.signal:"",lamp,
+    const lettered=r.component_id==="rear-bumper-plate-insert"&&(exterior||(!highlight&&intact()&&!technical(s.tool)));
+    const exposed=!!r.skin&&(!installed()||expanded()||s.section||!!s.hidden.size||
+      !!r.motion_track&&(s.moving||posed()||s.tool==="inlet"||s.tool==="cargo"));
+    const key=[r.skin,exposed,reading,lift,latch,circuit,r.mat,r.finish_role,r.color,highlight,lit?r.signal:"",lamp,
       r.component_id===inletLED&&s.tool==="inlet"?"inlet":"",lettered?"plate":""].join("-");
     if(!materials.has(key)){
       const m=finish(src.materials[r.mat],r.color,highlight,r,styling);
@@ -272,7 +282,7 @@ async function main(){
       if(lamp)lamps.decorate(m,lamp);
       if(reading){m.emissive.setHex(0xffdda3);m.emissiveIntensity=1.85;m.color.setHex(0xfff4da);}
       if(lettered)plate(m,r);
-      if(r.skin)exterior.apply(m,r.skin);
+      if(r.skin)exterior.apply(m,r.skin,exposed);
       materials.set(key,m);
     }
     return materials.get(key);
@@ -316,9 +326,9 @@ async function main(){
     }
     const r=current();
     if(r&&(s.tool==="parts"||s.tool==="survey")&&!s.compare&&!s.hidden.has(r.component_id)&&s.isolated?.field!=="component_id"){
-      const target=shown.find(m=>m.userData.record===r);
-      if(target&&shown.length>1){
-        view.accent([target],s.tool==="survey"?(cutaway?0:.12):+$("contextLevel").value/100);
+      const targets=shown.filter(m=>m.userData.record===r);
+      if(targets.length&&shown.length>targets.length){
+        view.accent(targets,s.tool==="survey"?(cutaway?0:.12):+$("contextLevel").value/100,s.tool==="parts");
         return;
       }
     }
@@ -338,31 +348,30 @@ async function main(){
   }
   const technical=tool=>["measure","survey","section","inlet","cargo","motion","explode"].includes(tool);
   const intact=()=>installed()&&!expanded()&&!posed()&&!s.moving&&!s.hidden.size&&!s.section&&!opening?.active();
-  const showExterior=tool=>!!exterior&&intact()&&["","paint","views","parts","key","wheel"].includes(tool)&&
-    !(tool==="parts"&&s.selected);
   function present(meshes){
     let count=0;
-    // Complete the display copies before replacing the last committed scene.
-    const next=intact()&&!technical(s.tool)?meshes.map(mesh=>{
+    // Keep the established closed-car framing. Everywhere else fit the
+    // actual displayed geometry, including posed, hidden or separated parts.
+    const inspection=s.tool==="survey"?current():s.compare&&overlay.selected?.study?
+      lookup.get(overlay.selected.id):null;
+    const rest=intact()&&(exterior||!technical(s.tool))?meshes.map(mesh=>{
       const part=body(mesh);
       if(part!==mesh)count++;
+      part.matrix.identity();
       return part;
-    }):meshes;
-    // Use the established framing and catalogue for both detail levels.
-    // Only the meshes added to the display scene change. Pick, measurement
-    // and motion tools always operate on their native component records.
-    displayExterior=showExterior(s.tool);
-    if(!displayExterior)exterior?.release();
-    const scene=displayExterior?exterior.compose(meshes):next;
-    originals=meshes;shown=next;styled=count;
+    }):null;
+    // A registered check compares one exact part with its own native data.
+    // The display package remains the surrounding vehicle in that case too.
+    shown=exterior?exterior.compose(meshes,{selected:current(),inspection,section:s.section}):rest||meshes;
+    originals=meshes;styled=count;
     for(const m of shown)if(screenPart(m.name))m.visible=true;
     retint();pose();
     const tiresPresent=layers[s.wheel].every(r=>r.role!=="tyre"||!s.hidden.has(r.component_id));
-    view.set(scene,wheel(),installed()&&!expanded()&&tiresPresent,styled>0,displayExterior?shown:null);
+    view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent,!!exterior||styled>0,exterior?rest:null);
   }
   function retint(){
-    if(displayExterior)exterior.tint();
-    for(const mesh of shown){
+    if(exterior)exterior.tint();
+    else for(const mesh of shown){
       const r=mesh.userData.record;
       if(r)mesh.material=material(r);
     }
@@ -375,7 +384,7 @@ async function main(){
   }
   function pose(movingOnly=false){
     const moveUnderfloor=underfloorMotion(s);
-    const poses=(s.compare&&overlay.poses)||poseMatrices(src,s.channels);
+    const poses=(s.compare&&overlay.poses)||poseMatrices(src,settings());
     for(const mesh of shown){
       const r=mesh.userData.record;
       if(!r||(movingOnly&&!r.motion_track))continue;
@@ -415,8 +424,7 @@ async function main(){
       if(overlay.point)view.witness(overlay.point);else view.marker(overlay.selected.mesh);
     }else if((kind==="pair"||kind==="point")&&s.compare&&overlay.selected?.study){
       const g=overlay.selected;
-      const context=shown.find(m=>m.userData.record?.component_id===g.id);
-      const meshes=context?[g.mesh,context]:[g.mesh];
+      const meshes=[g.mesh,...shown.filter(m=>m.userData.record?.component_id===g.id)];
       const cut=kind==="point"&&g.study.info.section;
       if(cut){
         inspectionLayers=inspectionParts(cut);
@@ -441,12 +449,12 @@ async function main(){
     }else if(kind==="bay"&&s.bay){
       view.frame("keep",view.projection,shown.filter(m=>bay(m.userData.record)===s.bay),.68);
     }else if(["selected","pillar","example"].includes(kind)&&s.selected){
-      const m=shown.find(m=>m.name===s.selected);
+      const targets=shown.filter(m=>m.name===s.selected);
       let angle=kind==="pillar"?[-6.35,2.4,s.selected.endsWith("-l")?7.7:-7.7]:"keep";
       // Look at the rear-facing ports, screen and light bar from behind.
       // The phone tray is easiest to read from above.
       if(kind==="example")angle=s.selected.startsWith("centre-console-charging-")?"phone":[1,.23,.34];
-      if(m)view.frame(angle,view.projection,m,s.isolated?.field==="component_id"?1:.72);
+      if(targets.length)view.frame(angle,view.projection,targets,s.isolated?.field==="component_id"?1:.72);
     }else if(kind==="keep")view.frame("keep");
     else view.frame(kind==="overlay"?"angle":kind,orthogonal.has(kind)?"ortho":"persp");
   }
@@ -486,8 +494,8 @@ async function main(){
     }
     const id=++epoch;
     cached.begin();
-    // Preview meshes live separately. Use the exact selection and any seats
-    // it needs. All cuts, measurements and motion use original data.
+    // The native selection and its seats remain available independently
+    // of the display meshes. Cuts, measurements and motion load full detail.
     const quick=!unit&&!!preview&&installed()&&s.wheel===src.selected&&!full()&&
       !["measure","inlet","cargo"].includes(s.tool);
     const chosen=unit?null:current();
@@ -551,14 +559,14 @@ async function main(){
       stage.toggleAttribute("data-unit-only",s.isolated?.field==="unit");
       flags();
       if(focus)frame(focus);
-      stage.dataset.shown=String(shown.length);
+      stage.dataset.shown=String(originals.length);
       stage.dataset.ready=(s.compare?"compare":s.mode)+"-"+s.wheel;
       stage.dataset.busy="false";
       stage.dataset.revision=String(id);
       show("quickView",quick);
       show("resolution",quick&&!!chosen);
       const count=needed.length.toLocaleString("en-US")+" of "+records.length.toLocaleString("en-US");
-      text("density",displayExterior?count+" components loaded. Select a surface to inspect the corresponding part or assembly.":count+
+      text("density",exterior?count+" components loaded. Select a surface to inspect the corresponding part or assembly.":count+
         (quick?" components. Simplified exterior and cabin context. Select a part to load its full geometry.":" components. Opening, sectioning or removing parts also reveals concealed structure."));
       show("loading",false);
       if(exteriorError&&!stage.dataset.exteriorError){
@@ -628,8 +636,9 @@ async function main(){
     $("scroll").scrollTop=0;
     flags();
     // Switching tools on an already loaded car need not start a new load.
-    if(intact()&&displayed?.mode==="car"&&!displayed.compare&&!displayed.isolated&&
-       (technical(previous)!==technical(tool)||displayExterior!==showExterior(tool)))present(originals);
+    if((exterior&&previous==="survey"&&tool!==previous)||
+       (!exterior&&intact()&&displayed?.mode==="car"&&!displayed.compare&&!displayed.isolated&&
+         technical(previous)!==technical(tool)))present(originals);
     else retint();
     if(loomMotion&&!view.manual)frameConsoleMotion();
     if(tool&&document.activeElement?.matches(":focus-visible"))$("closeTool").focus({preventScroll:true});
@@ -748,7 +757,8 @@ async function main(){
       retryRow.focus({preventScroll:true});
     }else browser.render();
   }
-  function select(r,fromList=false,row){
+  let contextEdited=false;
+  function select(r,fromList=false,row,surface=false){
     if(!r)return;
     if(s.collapsed)collapse(false);
     if(s.mode==="battery"&&isPack(r)&&!packVisible(r,s.cut)){s.cut=cutFor(r);packUI();}
@@ -757,13 +767,20 @@ async function main(){
     if(!sameScope){s.mode="car";s.compare=false;views();}
     if(s.isolated&&!inIsolation(s.isolated,r))s.isolated=null;
     s.hidden.delete(r.component_id);s.selected=r.component_id;
+    if(exterior&&!contextEdited){
+      // Direct picks are already visible. Keep the full finish around them.
+      // Internal parts reached via search can be behind an opaque panel.
+      const level=surface||exterior.has(r)?100:28;
+      $("contextLevel").value=level;text("contextRead",level+"%");
+    }
+    if(surface&&exterior)view.hold();
     drawer("parts");catalogue();clearPoints();
     $("partData").open=false;
     if(fromList)$("back").focus({preventScroll:true});
     // Approach the thin trim from outside on a list pick. Keep the user's
     // orbit on scene picks, refocus and return from isolation.
     const pillar=fromList&&s.mode==="car"&&/^glazing-seals-a-pillar-applique-[lr]$/.test(s.selected);
-    sync(pillar?"pillar":fromList&&fromExample?"example":"selected",{row});
+    sync(surface&&exterior?null:pillar?"pillar":fromList&&fromExample?"example":"selected",{row});
   }
   const stepButtons=stepFiles({$,current,save,message});
   function detail(r){
@@ -923,7 +940,7 @@ async function main(){
   click("contextFit",()=>frame("keep"));
   click("partPlus",()=>view.zoom(.72));click("partMinus",()=>view.zoom(1/.72));
   for(const [id,read] of [["contextLevel","contextRead"],["packAlpha","packReading"]]){
-    $(id).oninput=()=>{text(read,$(id).value+"%");showContext();};
+    $(id).oninput=()=>{if(id==="contextLevel")contextEdited=true;text(read,$(id).value+"%");showContext();};
   }
   for(const [id,yaw,pitch] of [["turnLeft",-1,0],["turnRight",1,0],["tiltUp",0,-1],["tiltDown",0,1]]){
     click(id,()=>view.orbit(yaw*Math.PI/8,pitch*Math.PI/12));
@@ -994,7 +1011,7 @@ async function main(){
   }
   function closeAll(){
     actuator?.stop();
-    for(const k of Object.keys(s.channels)){s.channels[k]=0;sliders[k](0);}
+    for(const k of keys){s.channels[k]=parked[k];sliders[k](parked[k]);}
     actuator?.display();
   }
   function resetPoses(){roof?.reset();resetSpreads();closeAll();}
@@ -1030,9 +1047,11 @@ async function main(){
       }
       s.channels[key]=value;poseChanged();
     });
+    sliders[key](parked[key]);
     $("basisMotion").append(node("dt",c.title),node("dd",c.basis));
   }
   text("motionNote",src.notice+" Windows follow their doors. Folding a backrest clears the front seat and stows the ski passage if needed. The lid opens before the holder lifts. Trial travel is "+src.seat_stroke_mm+" mm for each seat, "+(src.thigh_stroke_mm?src.thigh_stroke_mm+" mm for the thigh support, ":"")+src.armrest_stroke_mm+" mm for the arm pad and "+src.insert_travel_mm+" mm for the holder.");
+  if(parked["front-seat-l"])$("motionNote").append(" Reset parks both front seats at 55% of their travel. The sliders run from fully forward (0%) to fully back (100%).");
   for(const [key,label] of [["explode","Assembly spacing"],["stack","Within assemblies"]]){
     sliders[key]=addSlider("spreads",key,label,100,"%",value=>{
       actuator?.stop();s[key]=value;
@@ -1045,8 +1064,9 @@ async function main(){
   click("assemble",()=>{resetSpreads();poseChanged(true);});
   click("spreadFit",()=>frame("keep"));click("motionFit",()=>frame("keep"));
 
+  let approximate=false;
   function clearPoints(){
-    s.points=[];view.mark([]);text("result","Choose the first point.");$("points").replaceChildren();
+    approximate=false;s.points=[];view.mark([]);text("result","Choose the first point.");$("points").replaceChildren();
   }
   function picked(hit){
     if(s.tool==="survey"){survey.pick(hit);return;}
@@ -1065,17 +1085,22 @@ async function main(){
         setLids([hit.object.userData.record.motion_track]);return;
       }
       if(roof?.pick(hit.object.userData.record)||leaf?.pick(hit.object.userData.record))return;
-      if(hit.object.userData.record)select(hit.object.userData.record);
+      if(hit.object.userData.record)select(hit.object.userData.record,false,null,true);
       else if(s.compare&&s.tool!=="compare")toggle("compare");
       return;
     }
     if(expanded())return;
     if(s.points.length===2)clearPoints();
     s.points.push(hit.point.clone());
-    const li=node("div",(s.points.length===1?"A · ":"B · ")+(hit.object.userData.record?.component||hit.object.name));
-    li.append(node("code",mm(hit.point).map(fmt).join(" / ")+" mm"));
-    $("points").append(li);view.mark(s.points);
-    text("result",s.points.length<2?"Choose the second point.":(s.points[0].distanceTo(s.points[1])*1000).toFixed(1)+" mm");
+    const {record,seat,finish}=hit.object.userData;
+    const display=!!(seat||finish?.skin);
+    approximate||=display;
+    const li=node("div",(s.points.length===1?"A · ":"B · ")+(record?.component||hit.object.name)+
+      (display?" · Display surface":""));
+    li.append(node("code",mm(hit.point).map(display?Math.round:fmt).join(" / ")+" mm"));
+    $("points").append(li);view.mark(s.points,approximate);
+    text("result",s.points.length<2?"Choose the second point.":(approximate?"Display estimate ≈ ":"")+
+      (s.points[0].distanceTo(s.points[1])*1000).toFixed(approximate?0:1)+" mm");
   }
   click("clear",clearPoints);click("endMeasure",()=>drawer(""));
   function clearClip(){s.section=false;view.setCut(null);flags();}
@@ -1402,7 +1427,7 @@ async function main(){
       " at "+fmt(lowest.z_mm)+" mm. "+r.basis);
   }
   table("dimensions",src.checks.filter(r=>/manual|drawing/i.test(r.basis)).map(r=>[r.dimension,fmt(r.target_mm)]),false);
-  text("sourceNote",(exteriorError?"Exterior unavailable. Showing the original model. Reload to retry.":exterior?"The assembled car uses a separate exterior model. Select a surface to inspect the corresponding reconstructed part or assembly.":"The assembled car shows estimated body contours.")+" Measurements, sections, motion and isolated parts use the original geometry, as do the drawing, STEP and STL files. The dimension sheet describes the generated "+wheel().label+" setup. Local STL previews stay on this device.");
+  text("sourceNote",(exteriorError?"Exterior unavailable. Showing the original model. Reload to retry.":exterior?"Select an exterior surface to inspect its corresponding reconstructed part or assembly.":"The assembled car shows estimated body contours.")+" Measure and Section use the visible surfaces. Display fits are estimates. Surface checks, saved comparisons, part dimensions, drawings, STEP and STL files use original component data. The dimension sheet describes the generated "+wheel().label+" setup. Local STL previews stay on this device.");
   let sheetZoom=1;
   function sheet(delta){
     sheetZoom=T.MathUtils.clamp(sheetZoom+delta,1,8);
@@ -1666,7 +1691,7 @@ async function main(){
     }
   });
   inlet=inletPanel({s,src,view,player:()=>actuator,context:showContext,
-    mesh:id=>cached.get(lookup.get(id)),
+    mesh:id=>shown.find(m=>m.name===id),
     async choose(value){
       if(s.collapsed)collapse(false);
       keySim.reset();returnToVehicle();resetPoses();
@@ -1717,7 +1742,7 @@ async function main(){
           const matrices=poseMatrices(src,channel);
           for(const m of shown){
             const r=m.userData.record;if(!r?.motion_track)continue;
-            const next=matrices[r.motion_track];
+            const next=posedMatrix(m,r,matrices);
             if(!next.equals(m.matrix))extra.push({matrix:next,geometry:m.geometry});
           }
         }
@@ -1747,10 +1772,10 @@ async function main(){
   keySim=remote({s,player:actuator,seeCar,lamps,home:()=>{
     resetPoses();seeCar();
   },change(){
-    if(displayExterior)exterior.signals();
+    exterior?.signals();
     for(const m of shown){
-      const r=m.userData.record;
-      if(r?.signal)m.material=material(r);
+      const r=m.userData.finish||m.userData.record;
+      if(r?.signal&&!r.skin)m.material=material(r);
     }
     view.draw();
   }});
@@ -1771,11 +1796,16 @@ async function main(){
       })
     }:null,opening:opening?.stats(),remote:keySim.stats(),lighting:lamps.stats(),packMotion:packMotion.state(),animation:actuator.state(),block:trial?.stats(),
     signals:shown.filter(m=>m.userData.record?.signal&&keySim.isLit(m.userData.record.signal)).map(m=>m.name),
-    ...view.stats(),exterior:displayExterior?exterior.stats():null,styled,preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
-    trayGlass:shown.some(m=>m.visible&&screenPart(m.name)),inlet:inlet?.stats(),cargo:cargo?.stats(),survey:survey.read(),trayCamera,isolatedCharger,switchSet,switchSide,pattern:switchNotes.stats(),visible:shown.length,loaded:cached.size,channels:{...s.channels},explode:s.explode,stack:s.stack,
+    ...view.stats(),exterior:exterior?.stats()??null,styled,preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
+    trayGlass:shown.some(m=>m.visible&&screenPart(m.name)),inlet:inlet?.stats(),cargo:cargo?.stats(),survey:survey.read(),trayCamera,isolatedCharger,switchSet,switchSide,pattern:switchNotes.stats(),visible:originals.length,rendered:shown.length,loaded:cached.size,
+    channels:s.compare&&overlay.poses?{...native,...overlay.selected.study.info[overlay.state].settings}:{...settings()},
+    explode:s.explode,stack:s.stack,
     measurements:s.points.map(mm),isolated:s.isolated&&{...s.isolated},hidden:s.hidden.size,
     overlay:s.compare?overlay.selected?.name||null:null,check:s.compare?overlay.state:null,source:{...src.files},
-    matrices:Object.fromEntries(shown.filter(m=>ids.includes(m.name)).map(m=>[m.name,m.matrix.toArray()]))
+    matrices:Object.fromEntries(shown.filter(m=>ids.includes(m.name)).map(m=>[m.name,m.matrix.toArray()])),
+    surfaces:shown.filter(m=>ids.includes(m.name)).map(m=>({id:m.name,kind:m.userData.finish?.skin||"",
+      finish:m.material.name,visible:m.visible,accent:m.layers.isEnabled(1),matrix:m.matrix.toArray(),
+      at:view.project(m.geometry.boundingBox.getCenter(new T.Vector3()).applyMatrix4(m.matrix))}))
   })});
   setupCatalogue();wheelInfo();views();flags();clearPoints();
   if(!preview)await overlay.init();

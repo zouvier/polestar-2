@@ -2,13 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {createHash} from "node:crypto";
 import {gzipSync} from "node:zlib";
-import {BoxGeometry,Mesh,MeshStandardMaterial,Texture,TextureLoader} from "three";
+import {BoxGeometry,DoubleSide,Matrix4,Mesh,MeshStandardMaterial,Texture,TextureLoader} from "three";
 import {decodeExterior,encodeExterior} from "./exterior-codec.js";
 import {loadExterior,retain} from "./exterior.js";
-import {verifiedBytes} from "./geometry.js";
+import {position,posedMatrix,verifiedBytes} from "./geometry.js";
+import {fitInterior} from "./interior-fit.js";
 
 const hash=b=>createHash("sha256").update(b).digest("hex");
 const record=(component_id,group="Panels",layer="exterior")=>({component_id,class:group,layer});
+function part(r){
+  const m=new Mesh(new BoxGeometry(),new MeshStandardMaterial());
+  m.name=r.component_id;m.userData.record=r;
+  return m;
+}
 const triangle=()=>{
   const words=new Uint32Array(27);
   new Float32Array(words.buffer).set([
@@ -76,10 +82,10 @@ test("missing and changed blocks are rejected and a new request can recover",asy
 
 test("optional exterior routes clicks to native records and follows hazard pulses",async t=>{
   const guide={...record("guide","Headlights"),signal:"front"},star=record("star","Badges");
-  const layout=[[3,3,"drl",guide.component_id],[3,3,"badge",star.component_id]];
+  const layout=[[3,3,"drl",guide.component_id],[3,3,"badge",star.component_id],[3,3,"paint",star.component_id]];
   const blocks=new Map();
   const save=b=>{const id=hash(b);blocks.set("blocks/"+id+".bin",b);return id;};
-  const data=encodeExterior(new Uint32Array([...triangle(),...triangle()]),layout);
+  const data=encodeExterior(new Uint32Array(layout.flatMap(()=>[...triangle()])),layout);
   const manifest={version:1,layout,geometry:[save(gzipSync(data))],base:save("color"),mask:save("mask")};
   let block=null;
   const saved=globalThis.document;
@@ -97,9 +103,9 @@ test("optional exterior routes clicks to native records and follows hazard pulse
     if(r.signal&&pulse)mat.emissive.setRGB(6,1,0);
     return mat;
   });
-  const native=new Mesh(new BoxGeometry(),new MeshStandardMaterial());
-  native.userData.record=record("window-lifts-front-door-cable-l","Window lifts");
-  const scene=skin.compose([native]);
+  const native=part(record("window-lifts-front-door-cable-l","Window lifts"));
+  const lamp=part(guide),badge=part(star);
+  const scene=skin.compose([lamp,badge,native]);
   skin.tint();
   assert.equal(scene[0].userData.record,guide);
   assert.equal(scene[1].userData.finish.finish_role,"paint");
@@ -110,6 +116,92 @@ test("optional exterior routes clicks to native records and follows hazard pulse
     assert.deepEqual(skin.stats().lit,pulse?["guide"]:[]);
     assert.equal(scene[1].material,paint);
   }
+  assert.deepEqual(skin.compose([badge]),scene.slice(1,3));
+  assert.deepEqual(skin.compose([lamp,native]),[scene[0],native]);
+  assert.deepEqual(skin.compose([lamp,badge],{inspection:star}),[scene[0],badge]);
+  const missing=part(record("shared","Badges"));
+  assert.deepEqual(skin.compose([badge,missing],{selected:missing.userData.record}),[...scene.slice(1,3),missing]);
+  const screen=part(src.layers.exterior[2]);
+  const screens=skin.compose([screen]);
+  assert.equal(screens.length,2);
+  assert(screens.every(m=>m.geometry.boundingBox&&m.geometry.boundingSphere));
+  const coat=new MeshStandardMaterial();
+  skin.apply(coat,"paint",true);
+  assert.equal(coat.side,DoubleSide);
+  // Loaded, isolated and cabin views all use the same copy. Repeated
+  // poses may never compound the fit or touch native inspection buffers.
+  const trim=part({...record("door-trim-front-door-waist-return-l","Door trim","cabin"),
+    motion_track:"door",explode_mm:[50,0,0],stack_mm:[0,0,100]});
+  const [display]=skin.compose([trim]);
+  assert.notEqual(display,trim);
+  assert.equal(display.geometry,trim.geometry);
+  const poses={door:new Matrix4().makeRotationY(Math.PI/2)};
+  const expected=poses.door.clone().multiply(new Matrix4().makeTranslation(0,-.028,-.03));
+  for(let i=0;i<3;i++){
+    assert.equal(skin.compose([lamp,trim]).at(-1),display);
+    position(display,trim.userData.record,poses,0,0);
+    assert.deepEqual(display.matrix,expected);
+    position(display,trim.userData.record,poses,100,100);
+    assert.deepEqual(display.matrix,new Matrix4().makeTranslation(.05,.1,0).multiply(expected));
+    assert(trim.matrix.equals(new Matrix4()));
+  }
   skin.release();
   assert.equal(skin.stats().retained,0);
+});
+
+test("mounted pivots and moving links keep one frame through travel and framing",()=>{
+  for(const [fixed,moving] of [
+    [record("pillar-hardware-front-upper-hinge-spindle-l","Pillar hardware"),record("door-hardware-front-door-upper-hinge-leaf-l","Door hardware")],
+    [record("charging-flap-hinge-shaft","Charging"),record("flap-carrier-inlet-swing-arm","Flap carrier")],
+    [record("hatch-linkage-gate-drive-lower-pin-r","Hatch linkage"),record("hatch-linkage-gate-drive-barrel-r","Hatch linkage")],
+    [record("bonnet-hardware-hood-forward-spindle-l","Bonnet hardware"),record("bonnet-hardware-hood-hinge-forward-link-l","Bonnet hardware")]
+  ]){
+    moving.motion_track="joint";
+    const a=part(fixed),b=part(moving);
+    for(const m of [a,b]){
+      fitInterior(m.userData.record,m);
+      m.userData.seat=m.matrix.clone();
+    }
+    assert(!a.matrix.equals(new Matrix4()));
+    for(const angle of [0,.32,1.1,0]){
+      const poses={joint:new Matrix4().makeRotationX(angle)};
+      const frame=posedMatrix(b,moving,poses);
+      position(b,moving,poses,0,0);
+      assert.deepEqual(b.matrix,frame);
+      assert.deepEqual(frame,a.matrix.clone().multiply(poses.joint));
+    }
+  }
+});
+
+test("post clearance fits only display pressings and preserves seat belt mounts",()=>{
+  for(const [side,sign] of [["l",1],["r",-1]]){
+    for(const [name,coarse] of [["b-pillar",false],["b-pillar-inner",false],["b-pillar-inner",true]]){
+      const r=record("aperture-supports-"+name+"-"+side,"Aperture supports");
+      const mesh=part(r),source=mesh.geometry;
+      source.scale(.01,.02,.01).translate(2.5,.4,sign*.775);
+      const before=source.attributes.position.array.slice();
+      r.v=source.attributes.position.count+(coarse?10:0);
+      fitInterior(r,mesh);
+      assert.notEqual(mesh.geometry,source);
+      assert.deepEqual(source.attributes.position.array,before);
+      assert.deepEqual(mesh.geometry.index.array,source.index.array);
+      assert(mesh.matrix.equals(new Matrix4()));
+      const {position,normal}=mesh.geometry.attributes;
+      for(let i=0;i<position.count;i++){
+        assert.equal(position.getX(i),before[3*i]);
+        assert.equal(position.getY(i),before[3*i+1]);
+        const expected=.760+.2*(sign*before[3*i+2]-.760)-(coarse?.015:0);
+        assert(Math.abs(sign*position.getZ(i)-expected)<1e-6);
+        assert(Number.isFinite(normal.getZ(i)));
+      }
+      assert(mesh.geometry.boundingBox&&mesh.geometry.boundingSphere);
+    }
+    for(const name of ["post-belt-guide-roller","post-belt-upper-runner","gold-webbing"]){
+      const r=record("front-seats-"+name+"-"+side,"Front seats","cabin");
+      const m=part(r),source=m.geometry;
+      fitInterior(r,m);
+      assert.equal(m.geometry,source);
+      assert(m.matrix.equals(new Matrix4()));
+    }
+  }
 });

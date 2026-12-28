@@ -2,6 +2,10 @@
 
 The vehicle reference was constructed procedurally from the [documented dimensions and illustrations](SOURCES.md). No Polestar engineering files, third-party car meshes or copies of the brochures are in this package. Model names identify the subject. This project is independent of Polestar, Brembo and the wheel suppliers.
 
+## Hosted exterior
+
+The hosted viewer streams adapted third-party exterior surfaces and appearance data with permission to show the assembled car. These assets are separate from the procedural model and are absent from the source package, standalone viewer and exports. The [MIT license](../LICENSE) for the original software grants no rights to these assets.
+
 ## Bundled components
 
 - The optional local Apple silicon build incorporates unmodified [Manifold 4.0.0](https://github.com/elalish/manifold/tree/v4.0.0) under [Apache 2.0](licenses/Manifold-Apache-2.0.txt) and [nlohmann/json 3.12.0](https://github.com/nlohmann/json/tree/v3.12.0) under [MIT](licenses/nlohmann-json-MIT.txt). It links to system Zlib, libc++ and libSystem. The published release includes source and models. No compiled CLI binary is distributed.

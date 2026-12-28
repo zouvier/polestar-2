@@ -18,7 +18,8 @@ async function groupBytes(id){
   if(!(start>=0&&start<end&&end<=bytes.length))throw Error("Bad geometry offsets");
   return bytes.subarray(start,end);
 }
-function verifiedBytes(hash){
+export function verifiedBytes(hash){
+  if(!/^[a-f0-9]{64}$/.test(hash))throw Error("Invalid geometry hash");
   let result=pages.get(hash);
   if(!result){
     result=(async()=>{
@@ -56,7 +57,7 @@ export async function unpack(id){
   }
   return inflate(bytes);
 }
-async function inflate(bytes){
+export async function inflate(bytes){
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }

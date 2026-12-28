@@ -177,8 +177,9 @@ export function viewport(onPick,onMove,onFail){
     focused=focus;aimPadding=padding;
     // For an adjustable spacing, frame the two end positions once. The
     // slider leaves the orbit target, zoom and view direction untouched.
+    const bounds=frameReference||model.children;
     const subjects=focus?(Array.isArray(focus)?focus:[focus]).flatMap(m=>m.userData?.frameLimits||m):
-      extra.length?model.children.concat(extra):model.children;
+      extra.length?bounds.concat(extra):bounds;
     // Both framing passes take extrema of linear functions of a vertex.
     // If all eight corners lie inside the extrema already sampled, no point
     // of this mesh can extend the frame. Never use a corner to set the fit.
@@ -349,7 +350,9 @@ export function viewport(onPick,onMove,onFail){
       badge.style.top=T.MathUtils.clamp((p[0][1]+p[1][1])*.5,52,h)+"px";
     }
   }
-  function set(meshes,wheel,showFloor,styled=false){
+  let frameReference=null;
+  function set(meshes,wheel,showFloor,styled=false,reference=null){
+    frameReference=reference;
     shaped=styled;
     model.clear();
     for(const mesh of meshes)model.add(mesh);

@@ -1,4 +1,5 @@
 import { stepFiles } from "./step-files.js";
+import {loadExterior} from "./exterior.js";
 import {bodyView} from "./body-view.js";
 import {plate} from "./plate.js";
 import {meshCache} from "./mesh-cache.js";
@@ -109,6 +110,11 @@ async function main(){
   cached.background(document.hidden);
   document.addEventListener("visibilitychange",()=>cached.background(document.hidden));
   const body=bodyView(meshFor);
+  // A missing optional block must not disable the component model.
+  let exterior=null,exteriorError=false;
+  try{exterior=await loadExterior(src,material);}
+  catch{exteriorError=true;}
+  let displayExterior=false;
   let originals=[],styled=0;
   const preview=previewIndex(),proxies=new Map();
   let previewData,showingPreview=false,displayed;
@@ -240,7 +246,7 @@ async function main(){
     const reading=!highlight&&roof?.bright(r);
     const latch=highlight?"":opening?.partTint(r);
     const lettered=r.component_id==="rear-bumper-plate-insert"&&!highlight&&intact()&&!technical(s.tool);
-    const key=[reading,lift,latch,circuit,r.mat,r.finish_role,r.color,highlight,lit?r.signal:"",lamp,
+    const key=[r.skin,reading,lift,latch,circuit,r.mat,r.finish_role,r.color,highlight,lit?r.signal:"",lamp,
       r.component_id===inletLED&&s.tool==="inlet"?"inlet":"",lettered?"plate":""].join("-");
     if(!materials.has(key)){
       const m=finish(src.materials[r.mat],r.color,highlight,r,styling);
@@ -266,6 +272,7 @@ async function main(){
       if(lamp)lamps.decorate(m,lamp);
       if(reading){m.emissive.setHex(0xffdda3);m.emissiveIntensity=1.85;m.color.setHex(0xfff4da);}
       if(lettered)plate(m,r);
+      if(r.skin)exterior.apply(m,r.skin);
       materials.set(key,m);
     }
     return materials.get(key);
@@ -331,6 +338,8 @@ async function main(){
   }
   const technical=tool=>["measure","survey","section","inlet","cargo","motion","explode"].includes(tool);
   const intact=()=>installed()&&!expanded()&&!posed()&&!s.moving&&!s.hidden.size&&!s.section&&!opening?.active();
+  const showExterior=tool=>!!exterior&&intact()&&["","paint","views","parts","key","wheel"].includes(tool)&&
+    !(tool==="parts"&&s.selected);
   function present(meshes){
     let count=0;
     // Complete the display copies before replacing the last committed scene.
@@ -339,13 +348,20 @@ async function main(){
       if(part!==mesh)count++;
       return part;
     }):meshes;
+    // Use the established framing and catalogue for both detail levels.
+    // Only the meshes added to the display scene change. Pick, measurement
+    // and motion tools always operate on their native component records.
+    displayExterior=showExterior(s.tool);
+    if(!displayExterior)exterior?.release();
+    const scene=displayExterior?exterior.compose(meshes):next;
     originals=meshes;shown=next;styled=count;
     for(const m of shown)if(screenPart(m.name))m.visible=true;
     retint();pose();
     const tiresPresent=layers[s.wheel].every(r=>r.role!=="tyre"||!s.hidden.has(r.component_id));
-    view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent,styled>0);
+    view.set(scene,wheel(),installed()&&!expanded()&&tiresPresent,styled>0,displayExterior?shown:null);
   }
   function retint(){
+    if(displayExterior)exterior.tint();
     for(const mesh of shown){
       const r=mesh.userData.record;
       if(r)mesh.material=material(r);
@@ -541,9 +557,15 @@ async function main(){
       stage.dataset.revision=String(id);
       show("quickView",quick);
       show("resolution",quick&&!!chosen);
-      text("density",needed.length.toLocaleString("en-US")+" visible of "+records.length.toLocaleString("en-US")+
+      const count=needed.length.toLocaleString("en-US")+" of "+records.length.toLocaleString("en-US");
+      text("density",displayExterior?count+" components loaded. Select a surface to inspect the corresponding part or assembly.":count+
         (quick?" components. Simplified exterior and cabin context. Select a part to load its full geometry.":" components. Opening, sectioning or removing parts also reveals concealed structure."));
       show("loading",false);
+      if(exteriorError&&!stage.dataset.exteriorError){
+        stage.dataset.exteriorError="true";
+        text("toast","Exterior unavailable. Showing original model. Reload to retry.");
+        show("toast",true);
+      }
       if(!shown.length)message("No components visible. Use Restore all.");
       $("export").disabled=!current()?.mm||!cached.get(current());
     }catch(e){
@@ -607,7 +629,7 @@ async function main(){
     flags();
     // Switching tools on an already loaded car need not start a new load.
     if(intact()&&displayed?.mode==="car"&&!displayed.compare&&!displayed.isolated&&
-       technical(previous)!==technical(tool))present(originals);
+       (technical(previous)!==technical(tool)||displayExterior!==showExterior(tool)))present(originals);
     else retint();
     if(loomMotion&&!view.manual)frameConsoleMotion();
     if(tool&&document.activeElement?.matches(":focus-visible"))$("closeTool").focus({preventScroll:true});
@@ -1380,7 +1402,7 @@ async function main(){
       " at "+fmt(lowest.z_mm)+" mm. "+r.basis);
   }
   table("dimensions",src.checks.filter(r=>/manual|drawing/i.test(r.basis)).map(r=>[r.dimension,fmt(r.target_mm)]),false);
-  text("sourceNote","The assembled car shows estimated body contours. Measurements, sections, motion and isolated parts use the original geometry, as do the drawing, STEP and STL files. The dimension sheet describes the generated "+wheel().label+" setup. Local STL previews stay on this device.");
+  text("sourceNote",(exteriorError?"Exterior unavailable. Showing the original model. Reload to retry.":exterior?"The assembled car uses a separate exterior model. Select a surface to inspect the corresponding reconstructed part or assembly.":"The assembled car shows estimated body contours.")+" Measurements, sections, motion and isolated parts use the original geometry, as do the drawing, STEP and STL files. The dimension sheet describes the generated "+wheel().label+" setup. Local STL previews stay on this device.");
   let sheetZoom=1;
   function sheet(delta){
     sheetZoom=T.MathUtils.clamp(sheetZoom+delta,1,8);
@@ -1725,6 +1747,7 @@ async function main(){
   keySim=remote({s,player:actuator,seeCar,lamps,home:()=>{
     resetPoses();seeCar();
   },change(){
+    if(displayExterior)exterior.signals();
     for(const m of shown){
       const r=m.userData.record;
       if(r?.signal)m.material=material(r);
@@ -1748,7 +1771,7 @@ async function main(){
       })
     }:null,opening:opening?.stats(),remote:keySim.stats(),lighting:lamps.stats(),packMotion:packMotion.state(),animation:actuator.state(),block:trial?.stats(),
     signals:shown.filter(m=>m.userData.record?.signal&&keySim.isLit(m.userData.record.signal)).map(m=>m.name),
-    ...view.stats(),styled,preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
+    ...view.stats(),exterior:displayExterior?exterior.stats():null,styled,preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
     trayGlass:shown.some(m=>m.visible&&screenPart(m.name)),inlet:inlet?.stats(),cargo:cargo?.stats(),survey:survey.read(),trayCamera,isolatedCharger,switchSet,switchSide,pattern:switchNotes.stats(),visible:shown.length,loaded:cached.size,channels:{...s.channels},explode:s.explode,stack:s.stack,
     measurements:s.points.map(mm),isolated:s.isolated&&{...s.isolated},hidden:s.hidden.size,
     overlay:s.compare?overlay.selected?.name||null:null,check:s.compare?overlay.state:null,source:{...src.files},

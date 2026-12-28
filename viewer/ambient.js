@@ -9,7 +9,7 @@ uniform highp sampler2D surface;
 uniform vec2 dims;
 uniform vec2 invProjection;
 uniform float nearZ, farZ, perspective, strength;
-uniform bool useAO;
+uniform bool useAO,shaped;
 float depthAt(vec2 pos) {
   float d=texelFetch(surface,ivec2(clamp(pos,vec2(0.),dims-1.)),0).x;
   if(perspective<.5)return mix(nearZ,farZ,d);
@@ -24,8 +24,16 @@ vec3 displacement(vec2 pos,vec2 offset,float z,vec2 stepMM,vec2 ray){
 vec3 slope(vec2 p,vec2 v,float z,vec2 stepMM,vec2 ray){
   vec3 a=displacement(p,v,z,stepMM,ray),b=-displacement(p,-v,z,stepMM,ray);
   vec3 pick=abs(a.z)<abs(b.z)?a:b;
-  if(abs(pick.z)>7.*stepMM.y)return vec3(v*stepMM,0.);
-  return pick;
+  if(abs(pick.z)<=7.*stepMM.y)return pick;
+  // Technical views retain the original channel-floor estimate.
+  vec3 floorStep=vec3(v*stepMM,0.);
+  if(!shaped)return floorStep;
+  // A continuous surface near grazing incidence can exceed the step
+  // limit on both sides. Keep its tangent if the signed steps agree.
+  // A channel floor has opposing steps or a large change in depth rate.
+  if(a.z*b.z<=0.)return floorStep;
+  float mismatch=abs(a.z-b.z)/max(abs(a.z),abs(b.z));
+  return mix(pick,floorStep,smoothstep(.14,.38,mismatch));
 }
 float visibility(vec2 p,float z){
   vec2 ray=(p*2./dims-1.)*invProjection*perspective;
@@ -81,7 +89,7 @@ export function ambient(renderer) {
     enabled=!!samples;
   }
   const mesh=new T.BufferGeometry(),u={
-    lighting:{value:null},surface:{value:null},dims:{value:size},strength:{value:1},useAO:{value:true},
+    lighting:{value:null},surface:{value:null},dims:{value:size},strength:{value:1},useAO:{value:true},shaped:{value:false},
     nearZ:{value:0},farZ:{value:0},perspective:{value:0},invProjection:{value:new T.Vector2()}
   };
   mesh.setAttribute("position",new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
@@ -92,7 +100,7 @@ export function ambient(renderer) {
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1);
   scene.add(panel);
   let counts={};
-  function draw(model,view,strength=1){
+  function draw(model,view,strength=1,shaped=false){
     renderer.getDrawingBufferSize(size);
     // Keep both the colour pipeline and contact shadows stable through a drag or zoom.
     const ready=enabled&&size.x*size.y<=3600000;
@@ -116,7 +124,7 @@ export function ambient(renderer) {
     renderer.render(model,view);
     counts={triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,ambient:ready};
     if(!ready&&!ghost)return;
-    u.strength.value=strength;u.useAO.value=ready;
+    u.strength.value=strength;u.useAO.value=ready;u.shaped.value=shaped;
     u.nearZ.value=view.near;u.farZ.value=view.far;
     u.perspective.value=view.isPerspectiveCamera?1:0;
     const m=view.projectionMatrix.elements;

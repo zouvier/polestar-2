@@ -1,5 +1,6 @@
 import { stepFiles } from "./step-files.js";
 import {bodyView} from "./body-view.js";
+import {plate} from "./plate.js";
 import {meshCache} from "./mesh-cache.js";
 import {partBrowser} from "./catalogue.js";
 import {availableUnit,inIsolation} from "./unit-views.js";
@@ -238,7 +239,9 @@ async function main(){
     const lift=highlight?"":leaf?.partColor(r);
     const reading=!highlight&&roof?.bright(r);
     const latch=highlight?"":opening?.partTint(r);
-    const key=[reading,lift,latch,circuit,r.mat,r.finish_role,r.color,highlight,lit?r.signal:"",lamp,r.component_id===inletLED&&s.tool==="inlet"?"inlet":""].join("-");
+    const lettered=r.component_id==="rear-bumper-plate-insert"&&!highlight&&intact()&&!technical(s.tool);
+    const key=[reading,lift,latch,circuit,r.mat,r.finish_role,r.color,highlight,lit?r.signal:"",lamp,
+      r.component_id===inletLED&&s.tool==="inlet"?"inlet":"",lettered?"plate":""].join("-");
     if(!materials.has(key)){
       const m=finish(src.materials[r.mat],r.color,highlight,r,styling);
       if(lift){
@@ -262,6 +265,7 @@ async function main(){
       if(!highlight)litFinish(m,r.signal,lit);
       if(lamp)lamps.decorate(m,lamp);
       if(reading){m.emissive.setHex(0xffdda3);m.emissiveIntensity=1.85;m.color.setHex(0xfff4da);}
+      if(lettered)plate(m,r);
       materials.set(key,m);
     }
     return materials.get(key);
@@ -339,7 +343,7 @@ async function main(){
     for(const m of shown)if(screenPart(m.name))m.visible=true;
     retint();pose();
     const tiresPresent=layers[s.wheel].every(r=>r.role!=="tyre"||!s.hidden.has(r.component_id));
-    view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent);
+    view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent,styled>0);
   }
   function retint(){
     for(const mesh of shown){

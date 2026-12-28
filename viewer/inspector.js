@@ -1,5 +1,6 @@
 import { stepFiles } from "./step-files.js";
 import {loadExterior} from "./exterior.js";
+import {cabinSurround} from "./interior-fit.js";
 import {bodyView} from "./body-view.js";
 import {plate} from "./plate.js";
 import {meshCache} from "./mesh-cache.js";
@@ -27,7 +28,7 @@ import { remote,signalSurface,litFinish } from "./remote.js";
 import { configuration } from "./appearance.js";
 import { viewport } from "./stage.js";
 import { overlays } from "./overlay.js";
-import {unpack,geometry,position,poseMatrices,posedMatrix,mm,finish,binarySTL,previewIndex,loadPreview,previewGeometry} from "./geometry.js";
+import {unpack,geometry,position,poseMatrices,posedMatrix,mm,finish,binarySTL,previewIndex,previewOrder,loadPreview,previewGeometry} from "./geometry.js";
 
 const $=id=>document.getElementById(id),all=q=>document.querySelectorAll(q);
 const show=(id,on)=>$(id).hidden=!on;
@@ -125,6 +126,10 @@ async function main(){
   }
   let originals=[],styled=0;
   const preview=previewIndex(),proxies=new Map();
+  // Keep the installed cabin in the exact cache even when the rest of the
+  // car uses the streamed preview. Standalone and fallback views are unchanged.
+  const cabin=new Set(preview&&exterior?
+    previewOrder([...layers.cabin,...layers.exterior.filter(cabinSurround)]):[]);
   let previewData,showingPreview=false,displayed;
   let lookup=new Map(),records=[],epoch=0,shown=[],scrollList=0;
   const current=()=>lookup.get(s.selected);
@@ -243,6 +248,7 @@ async function main(){
   function visible(r){
     if(s.hidden.has(r.component_id))return false;
     if(s.isolated)return inIsolation(s.isolated,r);
+    if(installed()&&cabin.has(r))return true;
     return baseScope(r)&&(!r.hiddenStructure||roof?.active()||ducts()||leaf?.active()||full()||r.component_id===s.selected||s.mode==="battery"&&isPack(r));
   }
   function material(r){
@@ -254,8 +260,10 @@ async function main(){
     const reading=!highlight&&roof?.bright(r);
     const latch=highlight?"":opening?.partTint(r);
     const lettered=r.component_id==="rear-bumper-plate-insert"&&(exterior||(!highlight&&intact()&&!technical(s.tool)));
-    const exposed=!!r.skin&&(!installed()||expanded()||s.section||!!s.hidden.size||
-      !!r.motion_track&&(s.moving||posed()||s.tool==="inlet"||s.tool==="cargo"));
+    // Moving sheets and glass are visible from the inside even at rest.
+    // Keep their sidedness independent of the other controls.
+    const exposed=!!r.skin&&(!!r.motion_track||r.skin==="glass"||r.skin==="roof"||
+      !installed()||expanded()||s.section||!!s.hidden.size);
     const key=[r.skin,exposed,reading,lift,latch,circuit,r.mat,r.finish_role,r.color,highlight,lit?r.signal:"",lamp,
       r.component_id===inletLED&&s.tool==="inlet"?"inlet":"",lettered?"plate":""].join("-");
     if(!materials.has(key)){
@@ -354,7 +362,9 @@ async function main(){
     // actual displayed geometry, including posed, hidden or separated parts.
     const inspection=s.tool==="survey"?current():s.compare&&overlay.selected?.study?
       lookup.get(overlay.selected.id):null;
-    const rest=intact()&&(exterior||!technical(s.tool))?meshes.map(mesh=>{
+    // The cabin is inside the envelope. Do not build extra display copies
+    // of its exact meshes for framing.
+    const rest=intact()&&(exterior||!technical(s.tool))?meshes.filter(m=>!cabin.has(m.userData.record)).map(mesh=>{
       const part=body(mesh);
       if(part!==mesh)count++;
       part.matrix.identity();
@@ -502,18 +512,20 @@ async function main(){
     // Stage a related view without changing the selected ID, open drawing or
     // previous isolation. A failed or superseded request leaves them intact.
     const needed=unit?records.filter(r=>inIsolation(unit.scope,r)):
-      records.filter(r=>quick?r===chosen||!!preview.ranges[r.blob]:visible(r));
-    const exact=quick?previewOriginals(chosen,needed):needed;
+      records.filter(r=>quick?r===chosen||cabin.has(r)||!!preview.ranges[r.blob]:visible(r));
+    const detailed=quick?new Set([...cabin,...previewOriginals(chosen,needed)]):null;
+    const exact=detailed?[...detailed]:needed;
     const todo=exact.filter(r=>!cached.get(r));
     stage.dataset.busy="true";
     show("resolution",false);
     show("quickView",false);
     // Keep progress for a cold load, without flashing it over short local work.
     const first=quick&&!proxies.size;
+    const loadingCabin=first&&cabin.size>0;
     let progressTimer;
     if(first||todo.length){
       $("loading").querySelector("span").hidden=false;
-      text("progress",first?"Loading exterior preview…":"Loading full detail…");
+      text("progress",loadingCabin?"Loading vehicle and cabin…":first?"Loading exterior preview…":"Loading full detail…");
       if(first||!shown.length)show("loading",true);
       else progressTimer=setTimeout(()=>{if(id===epoch)show("loading",true);},150);
     }
@@ -523,7 +535,7 @@ async function main(){
         while(next<todo.length&&id===epoch){
           const r=todo[next++];await cached.request(r);
           ++completed;
-          if(id===epoch&&completed%36===0)text("progress","Full detail · "+Math.round(100*completed/todo.length)+"%");
+          if(id===epoch&&completed%36===0)text("progress",(loadingCabin?"Vehicle and cabin":"Full detail")+" · "+Math.round(100*completed/todo.length)+"%");
         }
       }
       const jobs=Array.from({length:Math.min(6,todo.length)},loader);
@@ -533,7 +545,7 @@ async function main(){
       if(quick&&!proxies.size){
         const bytes=await previewData;
         if(id!==epoch)return;
-        for(const r of records)if(preview.ranges[r.blob])
+        for(const r of records)if(!cabin.has(r)&&preview.ranges[r.blob])
           proxies.set(r,meshFor(r,previewGeometry(r,bytes,preview.ranges[r.blob],preview.indexEncoding)));
       }
       if(unit){
@@ -542,7 +554,7 @@ async function main(){
         s.isolated=unit.scope;
         if(hadHidden&&s.tool==="parts")browser.clearHiddenLabels();
       }
-      const meshes=needed.map(r=>quick&&!exact.includes(r)?proxies.get(r):cached.get(r));
+      const meshes=needed.map(r=>detailed&&!detailed.has(r)?proxies.get(r):cached.get(r));
       if(s.compare&&overlay.selected)meshes.push(...overlay.meshes);
       present(meshes);
       showingPreview=quick;
@@ -584,6 +596,7 @@ async function main(){
       if(unit)show("quickView",showingPreview);
       else restoreDetailControls(request);
       fatal(e,shown.length>0||s.tool==="phone");
+      if(loadingCabin&&!shown.length)text("progress","Vehicle data unavailable. Choose Vehicle to retry.");
       return false;
     }
     finally{clearTimeout(progressTimer);}

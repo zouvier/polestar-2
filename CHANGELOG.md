@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-28 · [PR #30](https://github.com/zouvier/polestar-2/pull/30)
+
+The hosted viewer keeps the full cabin visible before, during and after Motion. The first view takes longer to load. The README now shows the car in Space.
+
+### Changed
+
+- The assembled car loads all 1,577 cabin parts and 335 nearby parts from the start. Opening the hood no longer changes the steering wheel, seats or trim behind the glass.
+- The README explains how to inspect parts, move panels and take measurements. Choose Colors → Space to match the image. The default paint remains Magnesium.
+
+### Checks and limits
+
+- The first view loads about 121 MB of model data, up from 15 MB. After the first full Motion in the stock configuration, both versions have loaded the same 305 MB of model data.
+- Desktop and emulated touch checks covered selection, motion, pause, reset, section cuts and exploded views. Small rendering differences can remain around windows and trim. Physical fit remains unverified.
+
 ## 2026-12-28 · [PR #29](https://github.com/zouvier/polestar-2/pull/29)
 
 The hosted viewer keeps the same exterior when you select a part or switch tools. Both front seats now start farther back to line up with the fixed belts.

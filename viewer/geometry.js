@@ -42,6 +42,18 @@ export function previewIndex(){
   directory??=JSON.parse(groups.textContent);
   return directory.preview;
 }
+// Adjacent cabin parts often share one compressed block. Let the bounded
+// loaders start different blocks first instead of waiting on the same fetch.
+// Only request order changes. Display order still comes from the catalogue.
+export function previewOrder(records){
+  const seen=new Set(),first=[],rest=[];
+  for(const r of records){
+    const group=directory.entries?.[Number(r.blob.slice(1))]?.[0];
+    (seen.has(group)?rest:first).push(r);
+    seen.add(group);
+  }
+  return first.concat(rest);
+}
 export async function unpack(id){
   const block=document.getElementById(id);
   let bytes;

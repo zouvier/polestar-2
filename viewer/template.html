@@ -564,13 +564,22 @@
         <p id="inletGuide">Left rear quarter. Tap the painted door or use the slider.</p>
         <div class="split"><label class="label" for="inletState">Indicator preview</label><i id="portDot" aria-hidden="true"></i></div>
         <select id="inletState"></select>
+        <div class="row" id="inletPulse" role="radiogroup" aria-label="Green pulse speed" hidden>
+          <label class="check"><input type="radio" name="inletStage" id="inletEarly" value="early" checked>Early · Faster</label>
+          <label class="check"><input type="radio" name="inletStage" id="inletNear" value="near">Near full · Slower</label>
+        </div>
         <p aria-live="polite" id="inletMeaning"></p>
-        <label for="portFade" class="split">Car opacity <output id="portReading">100%</output></label>
-        <input type="range" id="portFade" min="0" max="100" value="100">
-        <div class="row"><button id="portPart" data-icon="parts">Inspect door</button>
+        <p>The socket LED shows high-voltage battery charging status. Climate control and other loads can still draw power from the outlet when charging is scheduled or complete.
+          <a class="link" href="https://www.polestar.com/us/manual/polestar-2/2024/article/48b981e858c58771c0a801517251d3af/" target="_blank" rel="noopener noreferrer">2024 US manual ↗</a></p>
+        <div class="matrix">
+          <button id="portIndicator">Inspect indicator</button>
+          <button id="portCap">Inspect DC cap</button>
+          <button id="portPart" data-icon="parts">Inspect door</button>
           <button id="portBattery">Battery</button>
         </div>
-        <p>US port, simulated states. The cap and strap can be hidden to inspect the graphic underneath. The hinge travel, recess and flash timing are estimates. No connection to a car.</p>
+        <label for="portFade" class="split">Car opacity <output id="portReading">100%</output></label>
+        <input type="range" id="portFade" min="0" max="100" value="100">
+        <p>US port simulation. Pulse speeds are illustrative. Hinge travel and recess depth are estimates. No live vehicle data.</p>
       </section>
       <section id="cargoPanel" hidden>
         <div class="row" role="group" aria-label="Cargo view">

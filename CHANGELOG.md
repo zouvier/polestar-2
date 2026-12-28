@@ -2,6 +2,34 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-28 · [PR #26](https://github.com/zouvier/polestar-2/pull/26)
+
+Inspect the charging indicator or DC cap from the charge port. In the charging preview, switch from Early to Near full to see the green pulses slow down.
+
+### Changed
+
+- Search Parts for “charging indicator” or “DC cap” to find each part directly. “Charge port LED” is now an exact alias for the indicator.
+- The guide updates when you switch between Pocket and Hinge, even with the door paused.
+
+### Checks and limits
+
+- Desktop and phone checks covered both parts, search, keyboard and touch controls. Reduced motion keeps the light steady.
+- The pulse speeds are illustrative. The viewer uses no live vehicle data. The indicator’s OE number remains unknown. The cap’s possible reference is 32265998.
+
+## 2026-12-27 · [PR #25](https://github.com/zouvier/polestar-2/pull/25)
+
+Turn the assembled car to the side to see the crease across both doors and the roof taper into the hatch. Isolate a part or open Measure to see its original shape.
+
+### Changed
+
+- The hood slopes into the nose. The lamp surrounds, side glass and lower trim follow the new contours. Paint, lighting, camera settings and part IDs stay the same.
+- The viewer changes only the assembled display. Section, Motion and Explode use the original geometry. The model files and downloads are unchanged.
+
+### Checks and limits
+
+- Desktop and phone checks covered part selection, isolation and the return to the assembled view. Mesh checks found no new flipped or collapsed triangles.
+- The contours are visual estimates. They do not establish physical fit or clearance.
+
 ## 2026-12-27 · [PR #24](https://github.com/zouvier/polestar-2/pull/24)
 
 In Wiring, open page 129 and compare the leads under 10/314 and 10/415. Open the liftback to see which lead moves and which stays on the body.

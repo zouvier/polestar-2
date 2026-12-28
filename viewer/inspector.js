@@ -1,4 +1,5 @@
 import { stepFiles } from "./step-files.js";
+import {bodyView} from "./body-view.js";
 import {meshCache} from "./mesh-cache.js";
 import {partBrowser} from "./catalogue.js";
 import {availableUnit,inIsolation} from "./unit-views.js";
@@ -106,6 +107,8 @@ async function main(){
   });
   cached.background(document.hidden);
   document.addEventListener("visibilitychange",()=>cached.background(document.hidden));
+  const body=bodyView(meshFor);
+  let originals=[],styled=0;
   const preview=previewIndex(),proxies=new Map();
   let previewData,showingPreview=false,displayed;
   let lookup=new Map(),records=[],epoch=0,shown=[],scrollList=0;
@@ -302,8 +305,8 @@ async function main(){
     }
     const r=current();
     if(r&&(s.tool==="parts"||s.tool==="survey")&&!s.compare&&!s.hidden.has(r.component_id)&&s.isolated?.field!=="component_id"){
-      const target=cached.get(r);
-      if(target&&shown.includes(target)&&shown.length>1){
+      const target=shown.find(m=>m.userData.record===r);
+      if(target&&shown.length>1){
         view.accent([target],s.tool==="survey"?(cutaway?0:.12):+$("contextLevel").value/100);
         return;
       }
@@ -321,6 +324,22 @@ async function main(){
       return;
     }
     view.accent([],1);
+  }
+  const technical=tool=>["measure","survey","section","inlet","cargo","motion","explode"].includes(tool);
+  const intact=()=>installed()&&!expanded()&&!posed()&&!s.moving&&!s.hidden.size&&!s.section&&!opening?.active();
+  function present(meshes){
+    let count=0;
+    // Complete the display copies before replacing the last committed scene.
+    const next=intact()&&!technical(s.tool)?meshes.map(mesh=>{
+      const part=body(mesh);
+      if(part!==mesh)count++;
+      return part;
+    }):meshes;
+    originals=meshes;shown=next;styled=count;
+    for(const m of shown)if(screenPart(m.name))m.visible=true;
+    retint();pose();
+    const tiresPresent=layers[s.wheel].every(r=>r.role!=="tyre"||!s.hidden.has(r.component_id));
+    view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent);
   }
   function retint(){
     for(const mesh of shown){
@@ -402,12 +421,12 @@ async function main(){
     }else if(kind==="bay"&&s.bay){
       view.frame("keep",view.projection,shown.filter(m=>bay(m.userData.record)===s.bay),.68);
     }else if(["selected","pillar","example"].includes(kind)&&s.selected){
-      const m=cached.get(current());
+      const m=shown.find(m=>m.name===s.selected);
       let angle=kind==="pillar"?[-6.35,2.4,s.selected.endsWith("-l")?7.7:-7.7]:"keep";
       // Look at the rear-facing ports, screen and light bar from behind.
       // The phone tray is easiest to read from above.
       if(kind==="example")angle=s.selected.startsWith("centre-console-charging-")?"phone":[1,.23,.34];
-      if(m&&shown.includes(m))view.frame(angle,view.projection,m,s.isolated?.field==="component_id"?1:.72);
+      if(m)view.frame(angle,view.projection,m,s.isolated?.field==="component_id"?1:.72);
     }else if(kind==="keep")view.frame("keep");
     else view.frame(kind==="overlay"?"angle":kind,orthogonal.has(kind)?"ortho":"persp");
   }
@@ -495,13 +514,10 @@ async function main(){
         s.isolated=unit.scope;
         if(hadHidden&&s.tool==="parts")browser.clearHiddenLabels();
       }
+      const meshes=needed.map(r=>quick&&!exact.includes(r)?proxies.get(r):cached.get(r));
+      if(s.compare&&overlay.selected)meshes.push(...overlay.meshes);
+      present(meshes);
       showingPreview=quick;
-      shown=needed.map(r=>quick&&!exact.includes(r)?proxies.get(r):cached.get(r));
-      for(const m of shown)if(screenPart(m.name))m.visible=true;
-      if(s.compare&&overlay.selected)shown.push(...overlay.meshes);
-      retint();pose();
-      const tiresPresent=layers[s.wheel].every(r=>r.role!=="tyre"||!s.hidden.has(r.component_id));
-      view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent);
       // Keep the controls tied to the last scene that actually made it to
       // the screen, even if several newer requests supersede one another.
       displayed={deep:s.deep,mode:s.mode,compare:s.compare,cut:s.cut,wheel:s.wheel,selected:s.selected,
@@ -584,7 +600,11 @@ async function main(){
     for(const k of Object.keys(headings))show(k+"Panel",k===tool);
     text("heading",headings[tool]||"");
     $("scroll").scrollTop=0;
-    flags();retint();
+    flags();
+    // Switching tools on an already loaded car need not start a new load.
+    if(intact()&&displayed?.mode==="car"&&!displayed.compare&&!displayed.isolated&&
+       technical(previous)!==technical(tool))present(originals);
+    else retint();
     if(loomMotion&&!view.manual)frameConsoleMotion();
     if(tool&&document.activeElement?.matches(":focus-visible"))$("closeTool").focus({preventScroll:true});
     if(!tool&&previous)document.querySelector('[data-tool="'+previous+'"]')?.focus({preventScroll:true});
@@ -791,7 +811,7 @@ async function main(){
     // Check the Wiring close-up before the preview can replace its mesh.
     // Fit the next vehicle scene without changing direction or projection.
     const refit=installed()&&displayed?.selected===id&&browser.wiring.isOrigin(id)&&
-      view.framedOn(cached.get(current()));
+      view.framedOn(shown.find(m=>m.userData.record===current()));
     s.selected="";catalogue();flags();retint();sync(refit?"keep":null,{back:true});
     if(!browser.drawings.active())$("scroll").scrollTop=scrollList;
     if(browser.wiring.resume()||browser.drawings.resume()){fromExample=false;return;}
@@ -1356,7 +1376,7 @@ async function main(){
       " at "+fmt(lowest.z_mm)+" mm. "+r.basis);
   }
   table("dimensions",src.checks.filter(r=>/manual|drawing/i.test(r.basis)).map(r=>[r.dimension,fmt(r.target_mm)]),false);
-  text("sourceNote","Bundled geometry and motion use the generated layers and reports. The dimension sheet describes the generated "+wheel().label+" setup. Local STL previews stay on this device.");
+  text("sourceNote","The assembled car shows estimated body contours. Measurements, sections, motion and isolated parts use the original geometry, as do the drawing, STEP and STL files. The dimension sheet describes the generated "+wheel().label+" setup. Local STL previews stay on this device.");
   let sheetZoom=1;
   function sheet(delta){
     sheetZoom=T.MathUtils.clamp(sheetZoom+delta,1,8);
@@ -1724,7 +1744,7 @@ async function main(){
       })
     }:null,opening:opening?.stats(),remote:keySim.stats(),lighting:lamps.stats(),packMotion:packMotion.state(),animation:actuator.state(),block:trial?.stats(),
     signals:shown.filter(m=>m.userData.record?.signal&&keySim.isLit(m.userData.record.signal)).map(m=>m.name),
-    ...view.stats(),preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
+    ...view.stats(),styled,preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
     trayGlass:shown.some(m=>m.visible&&screenPart(m.name)),inlet:inlet?.stats(),cargo:cargo?.stats(),survey:survey.read(),trayCamera,isolatedCharger,switchSet,switchSide,pattern:switchNotes.stats(),visible:shown.length,loaded:cached.size,channels:{...s.channels},explode:s.explode,stack:s.stack,
     measurements:s.points.map(mm),isolated:s.isolated&&{...s.isolated},hidden:s.hidden.size,
     overlay:s.compare?overlay.selected?.name||null:null,check:s.compare?overlay.state:null,source:{...src.files},

@@ -351,9 +351,34 @@ async function check(mobile){
     if("inlet" in await get()){
       await ready(url+"#charge");
       await page.waitForFunction(()=>p2Inspect().inlet?.mode==="panel");
+      const hingeGuide=/^The moving arm wraps around the quarter panel\./;
+      const openGuide=/^The strip beside the round socket shows the selected state\./;
+      const closedGuide=/^On the car, press the rear edge of the left charge door\./;
+      async function checkView(mode,guide){
+        await pick("inlet",mode);
+        assert.equal((await get()).inlet.mode,mode);
+        assert.match(await page.locator("#inletGuide").textContent(),guide);
+      }
       assert.equal((await get()).channels["charge-flap"],0);
       assert(await page.locator("#capView").isDisabled());
-      await click("inletMove");await done();
+      await checkView("hinge",hingeGuide);
+      await checkView("panel",closedGuide);
+      await click("inletMove");
+      if(!mobile){
+        await page.waitForFunction(()=>p2Inspect().animation?.progress>.08);
+        await click("inletPause");
+        const held=await get();
+        assert(held.animation?.paused);
+        await checkView("hinge",hingeGuide);
+        assert(await page.locator("#inletPause").isVisible());
+        assert.equal(await page.locator("#inletPause").innerText(),"Resume");
+        assert.deepEqual((await get()).animation,held.animation);
+        await checkView("car",openGuide);
+        await checkView("panel",openGuide);
+        assert.equal((await get()).channels["charge-flap"],held.channels["charge-flap"]);
+        await click("inletPause");
+      }
+      await done();
       const opened=await get();
       assert.equal(opened.channels["charge-flap"],98);
       assert(opened.inlet.cap);
@@ -370,22 +395,48 @@ async function check(mobile){
         const actual=(await get()).inlet;
         assert.equal(actual.state,key);
         assert.equal(actual.pulsing,animated&&!mobile);
+        assert.equal(await page.locator("#inletPulse").isVisible(),key==="ongoing");
+        if(key==="ongoing"){
+          assert(await page.isChecked("#inletEarly"));
+          await click("inletNear");
+          assert(await page.isChecked("#inletNear"));
+          if(mobile)assert.deepEqual((await get()).inlet,actual);
+          else await page.waitForFunction(()=>p2Inspect().inlet.level<.2);
+        }
         // Verify the emitter in the scene as well as the text label in the panel.
         if(!actual.pulsing)assert.equal(actual.window.reduce((n,x,i)=>n+((x>.44?1:0)<<i),0),bright,key);
         if(key==="scheduled")await shot("inlet-open");
       }
-      await pick("inlet","hinge");
+      await checkView("hinge",hingeGuide);
+      await checkView("panel",openGuide);
+      await checkView("hinge",hingeGuide);
       assert.equal((await get()).accents,3);
       await set("portFade",23);assert.equal((await get()).strength,.23);
       await set("inletSlider",71);assert.equal((await get()).channels["charge-flap"],71);
       await shot("inlet-hinge");
       await click("inletMove");await done();
       assert((await get()).inlet.cap);
-      await pick("inlet","car");await click("portBattery");
+      await checkView("car",closedGuide);await click("portBattery");
       const battery=await get();
       assert.equal(battery.inlet,null);assert.equal(battery.mode,"battery");
       await click("packInlet");assert.equal((await get()).channels["charge-flap"],0);
       await click("portPart");assert.equal((await get()).selected,"panels-charge-flap-l");
+      const led="charging-status-window",cap="charging-lower-protective-cap";
+      for(const [route,button,id] of [["#port","portCap",cap],["#charge","portIndicator",led]]){
+        await ready(url+route);
+        await page.waitForFunction(()=>p2Inspect().inlet?.state==="welcome");
+        if(id===cap)await click("capView");
+        await page.selectOption("#inletState","ongoing");
+        assert(await page.isChecked("#inletEarly"));
+        await click(button);
+        const picked=await get();
+        assert.equal(picked.inlet,null);assert.equal(picked.selected,id);
+      }
+      await click("back");
+      for(const [term,id] of [["charge port LED",led],["charging indicator",led],["DC cap",cap]]){
+        await page.fill("#search",term);
+        assert.deepEqual(await page.locator("#results > *").evaluateAll(rows=>rows.map(r=>r.dataset.id)),[id],term);
+      }
     }
     if("divider" in (await get()).channels){
       await ready(url+"#cargo");

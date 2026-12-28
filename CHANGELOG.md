@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-28 · [PR #28](https://github.com/zouvier/polestar-2/pull/28)
+
+The assembled car has a new exterior. Both raised stars follow your paint color. Select a surface to inspect the corresponding part or assembly in the procedural model.
+
+### Changed
+
+- The hosted viewer streams the exterior separately. The front keeps the original sensor assembly. The trim meets the painted panels beside both rear doors, and the rear plate still reads ZOUVIER.
+- The viewer keeps the existing handles, side markings, wheels, tires, brakes and underbody. Measurements, sections, motion, isolated parts, the standalone viewer and exports use the procedural model.
+
+### Checks and limits
+
+- Desktop and touch checks covered selection on both sides. Full-detail checks covered the underside edges and inner liftback panel. Reflections can differ between lamps.
+- The streamed surfaces and appearance data are adapted with permission. The software license grants no rights to those assets. The display does not establish physical fit.
+
 ## 2026-12-28 · [PR #27](https://github.com/zouvier/polestar-2/pull/27)
 
 The hood now has a flatter center and sharper corners above the headlights. A narrow seam runs under each rear quarter trim, and the rear plate reads ZOUVIER.

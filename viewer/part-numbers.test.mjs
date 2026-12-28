@@ -114,6 +114,30 @@ function indexed(component_id,component,assembly){
   return r;
 }
 
+test("charge port searches distinguish the indicator, DC cap, tether and painted door",()=>{
+  const led="charging-status-window",cap="charging-lower-protective-cap",flap="panels-charge-flap-l";
+  const parts=[[led,"Status window"],[cap,"Lower protective cap"],["charging-cap-tether","Cap tether"],
+    ["charging-dc-recess","DC recess"],["charging-release-button","Release button"]].map(([component_id,component])=>{
+    const r={component_id,component,class:"Charging",assembly:"Charge port L"};
+    indexPart(r,component_id===led?"Daytime LED":"");
+    return r;
+  });
+  parts.push(indexed(flap,"Charge flap L","Charge flap L"));
+  // The LED material alone can match the words, but only the alias ranks as an exact title.
+  assert.equal(stock.search("charge port LED").rank(parts[0]),0);
+  for(const [query,id] of [["charge port LED",led],["charging indicator",led],[led,led],["DC cap",cap],
+    [cap,cap],["32265998",cap],["DC cap 3226-5998",cap],[flap,flap],["31663691",flap],
+    ["charging indicator 32265998"],["charge port LED 31663691"],["DC cap 31663691"],["cap tether 32265998"]]){
+    const q=stock.search(query);
+    assert.deepEqual(parts.filter(q.accepts).map(r=>r.component_id),id?[id]:[],query);
+    assert.deepEqual([...q.kits,...q.standalone],[],query);
+  }
+  assert.equal(status(stock.byId.get(led)),"unknown");
+  assert.equal(status(stock.byId.get("charging-cap-tether")),"unknown");
+  assert.equal(status(stock.byId.get(cap)),"possible");
+  assert.equal(status(stock.byId.get(flap)),"candidate");
+});
+
 test("side words filter the part itself, not an upright or a reference title",()=>{
   for(const [letter,side,other] of [["L","left","right"],["R","right","left"]]){
     const hand=letter.toLowerCase(),assembly="Front suspension "+letter;

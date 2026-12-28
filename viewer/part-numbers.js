@@ -35,6 +35,8 @@ function rank(name,phrase,words){
 }
 
 const seatPan=/^front-seats-plinth-[lr]$/;
+// In these groups a separate L or R with a complete number denotes the model side.
+const sideByCode=/^(?:front-bumper-(?:front-flank-sensor-sleeve|fog-bezel|fascia-wing-shoe)|brakes-rear-replacement-disc)-[lr]$/;
 
 export function indexPart(r,material){
   const sides=[r.component,r.assembly].map(n=>n.endsWith(" R")?"right":n.endsWith(" L")?"left":"");
@@ -146,6 +148,7 @@ for(const group of entries){
     }
     if(code==="32327109")parking("vp09","front centre black long");
     if(code==="31680782")parking("vp09","rear outer black long");
+    if(code==="31663680"||code==="31663681")add("jt02");
     if(code==="36011922")add("jt02 vp07 fk6f tv02");
     if(code==="36011917")add("jt02 vp07 tv02");
     if(code==="36011910")add("jt02 vp07 tv01");
@@ -308,7 +311,8 @@ export function references(wheel){
         // A shared listing may mention both hands. "Upright" is not a side.
         if(w==="left"||w==="right")return side?side===w:text.split(" ").includes(w);
         // In Plinth L/R and the pan title, the other hand can occur inside a word.
-        if((w==="l"||w==="r")&&side&&(number||words.length>1)&&seatPan.test(group?.ids?.[0]))return side[0]===w;
+        if((w==="l"||w==="r")&&side&&(number||words.length>1)&&
+           (seatPan.test(group?.ids?.[0])||exact&&sideByCode.test(group?.ids?.[0])))return side[0]===w;
         // A partial number in a citation must not match a different code.
         return text.includes(w)||(!/\d/.test(w)&&evidence?.includes(w));
       });

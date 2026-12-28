@@ -1317,14 +1317,14 @@
     },
     {
       "ids": ["front-bumper-fog-bezel-l"],
-      "applicability": "Polestar 2 lower left front bumper trim around the fog light. Listed in gloss black through 2026. Check US bumper and finish.",
+      "applicability": "Polestar 2 lower left front bumper trim around the fog light. MY24 E400V36 item 22 lists this cover for JT02. Listed in gloss black through 2026. Check US bumper and finish.",
       "references": [
         {"type": "oe", "number": "31663680", "status": "candidate", "sources": ["ext31663680aleto", "ext31663680omega", "sp24body102"]}
       ]
     },
     {
       "ids": ["front-bumper-fog-bezel-r"],
-      "applicability": "Polestar 2 lower right front bumper trim around the fog light. Listed for 2021–25. Check US bumper and finish.",
+      "applicability": "Polestar 2 lower right front bumper trim around the fog light. MY24 E400V36 item 22 lists this cover for JT02. Listed for 2021–25. Check US bumper and finish.",
       "references": [
         {"type": "oe", "number": "31663681", "status": "candidate", "sources": ["ext31663681aleto", "ext31663681ebay", "sp24body102"]}
       ]
@@ -5158,15 +5158,15 @@
       ]
     },
     {
-      "ids": ["front-bumper-front-flank-sensor-saddle-l"],
-      "applicability": "MY24 E400V36, item 32. Front left SAP retainer. Verify lateral position. Excludes sensor. US fit unconfirmed.",
+      "ids": ["front-bumper-front-flank-sensor-sleeve-l"],
+      "applicability": "MY24 E400V36, item 32. Front left SAP retainer, shown by the receiver sleeve. The drawing shows an open grille. Check the lateral position and bumper revision. Excludes sensor and cable saddle. US fit unconfirmed.",
       "references": [
         {"type": "oe", "number": "31690333", "status": "possible", "sources": ["sp24body102"]}
       ]
     },
     {
-      "ids": ["front-bumper-front-flank-sensor-saddle-r"],
-      "applicability": "MY24 E400V36, item 32. Front right SAP retainer. Verify lateral position. Excludes sensor. US fit unconfirmed.",
+      "ids": ["front-bumper-front-flank-sensor-sleeve-r"],
+      "applicability": "MY24 E400V36, item 32. Front right SAP retainer, shown by the receiver sleeve. The drawing shows an open grille. Check the lateral position and bumper revision. Excludes sensor and cable saddle. US fit unconfirmed.",
       "references": [
         {"type": "oe", "number": "31690334", "status": "possible", "sources": ["sp24body102"]}
       ]

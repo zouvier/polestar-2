@@ -6,7 +6,7 @@ For the checks below, [generate a local copy](../README.md#generate-the-viewer-a
 
 ## Separating the parts
 
-- `seat-mechanisms.step` contains the modeled front floor bridges, anchors, channels, runners, lift parts, drive components, pressed tray, springs and retainers. The carpet has real openings. The floor pan is a separate part. Cushions, upholstery, switches and visible belt trim belong to the mesh assembly.
+- `seat-mechanisms.step` contains the modeled front floor bridges, anchors, channels, runners, lift parts, drive components, pressed tray, springs and retainers. The carpet has real openings. The floor pan is a separate part. Use the mesh assembly for the cushions, upholstery, switches and parked belt webbing.
 - `console-inserts.step` contains the two wells, cup deck, insert, finger profiles, release pieces, cassette, liner, pad, support, socket carrier, charger bezel, housing, plate and arm pad runners. The [center tunnel harness](VERIFICATION.md#center-tunnel-harness) has its own 12-piece `console-loom.step` in a full build. Use the component meshes to inspect wires, trim, hinges and switches together.
 - In the inspector, select a part in the parts list and isolate its assembly. The assembly remains in its installed frame. Moving the controls is for examining the geometry. Individual STL downloads use the installed pose. Use `p2 pose` to save a posed assembly.
 
@@ -141,6 +141,8 @@ A camera fit to oblique donor photos consistently favored a wider back. Simply s
 
 Select **Front belt L** or **Front belt R**. The belt remains on the post when the front seat moves. One continuous parked ribbon emerges beside the winding, runs under the trim, turns over the shoulder roller, crosses the tongue sleeve and folds back round the lower pin. Separate contours define the coil, cheeks, fasteners, inner and outer covers, roller, moving plate and guide. The matching openings are present in the jamb facing, inner post and both trim panels. The dimensions and attachment scheme in `src/restraints.cpp` are inferred. The spool internals, crash mechanisms, sensing, fastener threads and loaded web path are outside the study.
 
+In a full build, [`post-belt.step`](../tests/belt_products.hpp) covers 66 pieces on the two front posts. `belt-bridges.step` contains four head restraint plates that move with the seats. The [gold belt searches](VERIFICATION.md#related-assembly-views) show ten pieces per side, including the webbing and tongue. Each number refers to a complete unit.
+
 `tools/front-belt-check.py` reads back both GLB assemblies. It checks fourteen pin stacks at 36 angles each and the openings, web route, plate, sleeve and roller gaps. A deliberately displaced head must hit its first seat. These checks describe separation in an unloaded illustration. Do not derive restraint or structural modifications from the openings or fasteners here.
 
 ## Steering column
@@ -191,6 +193,8 @@ The assumed divider is at Y−118, the armrest at Y+10 and the hatch at Y+19. Th
 `.venv/bin/python tools/rear-seat-check.py review-model` probes 194 nominal radii along 16 rays per slice in the exported GLB, checks the opening in three configurations and runs 32 gauge trials in total. The keyed openings add 128 ray checks across both sides. The radius count and `peak_delta_mm` cover only circular sections. Negative controls include leaving the headrest down, closing the hatch and enlarging the cup probes. The moving case checks rigid poses. Real webbing, foam and cup fingers can deform. No part here should be used as a template for a seat, belt, child restraint or passenger safety component.
 
 ### Cargo floor section
+
+Search **Parts** for `cargo-load-floor-support-l`. Each side has a support rail, three screws and two clips. All 12 parts stay fixed in **Cargo**. The rails bear against the floor, pocket shelf and side flange. The [support check](../tests/cargo_support.cpp) probes both faces, the six screw passages and the head paths. The model leaves the pan and flange uncut. Attachment and load capacity remain unknown.
 
 In the local cargo view, choose **Plan · divider closed** and **Save 1:1 DXF**. The viewer saves `p2-cargo-floor.dxf` at the named pose regardless of slider positions. The floor cut at Z = 658.25 mm includes a small outline of the [rear parking loom](VERIFICATION.md#parking-sensor-harnesses) near the left side. Search **Parts** for `cargo-rear-floor-loom-branch`. The branch stays on the body as the hatch, divider and seats move.
 

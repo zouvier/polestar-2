@@ -354,6 +354,205 @@ function addAxleViews(records,strict,units,scopes,routes){
   }
 }
 
+// These service numbers describe whole assemblies. Keep the exact equipment
+// branches and original reference objects. Never number a modeled member.
+// Door tracks move with the trim. The front belts stay on the body posts.
+const consoleSite=names=>site("centre-console","Centre console","interior","",names.map(k=>"centre-console-"+k));
+const columnSite=(role,names)=>site("steering-column","Cockpit",role,"",names.map(k=>"cockpit-column-"+k));
+const doorKeys=(hand,keys,extras=[])=>site("front-door-"+hand,"Door trim","cabinside","front-door-"+hand,
+  [...keys.flatMap(k=>[k,k+"-inlay",k+"-foot"]),...extras].map(k=>"door-trim-front-door-"+k+"-"+hand));
+const jointEnds=["lower","upper"];
+const columnSites=[
+  columnSite("column",["rack-coupling","sliding-sleeve","intermediate-shaft","sleeve-band","wheel-shaft",
+    "guide-tube","guide-stop","reach-tube","rear-dust-ring","guide-end-ring","slotted-jacket",
+    "lever-support","lever-arm","adjuster-grip"]),
+  columnSite("joint",jointEnds.flatMap(end=>["cross","input-fork","output-fork"].map(k=>end+"-"+k))),
+  columnSite("bearing",["front-bearing","front-bearing-shield","rear-bearing",
+    ...jointEnds.flatMap(end=>["input","output"].flatMap(k=>["a","b"].map(h=>end+"-"+k+"-cup-"+h)))]),
+  columnSite("bracket",["left-hanger","right-hanger","hanger-spring"]),
+  columnSite("hardware",["lever-pivot","left-front-pivot","left-rear-pivot","right-front-pivot","right-rear-pivot"]),
+  columnSite("seal",["sleeve-wiper"])
+];
+const displaySite=site("centre-display","Cockpit","interior","",["cockpit-centre-display",
+  ...["surround","lower-mark","backing","case","receiver-tray","radio-casting","control-shield",
+    "upper-locator","lower-locator","rectangular-receptacle","signal-socket","socket-key","coax-shield","coax-insert"]
+    .map(k=>"cockpit-centre-display-"+k)]);
+// The complete position also contains other colours and restraint codes.
+// Check the set for drift, then route only the two reviewed EL01 choices.
+const beltPosition=["31675950","31675951","31675952","31675953","31675954","31675955",
+  "32131221","32131222","32131225","32131226","32131229","32131230","32333792","32333793",
+  "32333794","32333795","32333796","32333798","32333799","32333800","32333801","32333802",
+  "32333803","32333804","32386825","32386826","32386827","32386828","32386829","32386830",
+  "32386831","32386832","32386833","32386834","32386835","32386836"];
+function beltSite(hand){
+  return site("front-belt-"+hand,"Front seats","interior","",["gold-webbing","latch-plate","latch-sleeve",
+    ...["spindle","winding","reel-carrier","exit-spindle","reel-cap","reel-flank","reel-shield"].map(k=>"post-belt-"+k)]
+    .map(k=>"front-seats-"+k+"-"+hand));
+}
+const cabinViews=[
+  {source:"sp24body070",drawing:"Tunnel console",wiring:[90,117,120],position:"22",
+    codes:[["31469033","unit_vent_rear_al","unit_vent_rear_no","sp24body070"]],camera:"rear",
+    title:"Rear centre console air outlet assembly",
+    applicability:"2021 Norwegian donor and 2021–25 Polestar 2 listing. Black rear outlet with chrome trim. US 2024 console version unconfirmed.",
+    anchor:"centre-console-rear-port-module",
+    sites:[consoleSite(["rear-vents","outlet-piping",...["outlet-well","outlet-slide","outlet-bright-lip",
+      "outlet-thumbwheel","outlet-dial-edge",...[1,2,3,4,5,6,7].map(i=>"rear-vent-vane-"+i)].flatMap(pair)])],
+    note:"Estimated twin outlet, vanes and controls. Duct, bracket, console cover and USB module excluded. Check US trim."},
+  {source:"wiring13_e32",drawing:"Rear seat heater switch panel",wiring:[105],position:"1",
+    codes:[["31456674","unit_rear_heat_al","unit_rear_heat_si","wiring13_e32"]],camera:"rear",
+    title:"Rear seat heater switch assembly · centre console",
+    applicability:"Polestar 2 from 2021 and a 2021 Danish donor. Rear heater switch unit only. US 2024 Plus equipment and switch revision unconfirmed. MY24 E400V36 lists the charcoal rear console panel under NN02.",
+    anchor:"centre-console-seat-heater-surround",
+    sites:[consoleSite(["seat-heater-surround",...["seat-heater-key","seat-heater-relief",
+      "heater-lens-1","heater-lens-2","heater-lens-3"].flatMap(pair)])],
+    note:"NN02 charcoal panel only. Estimated two keys, six indicators and surround. Electronics and harness excluded. Check US equipment."},
+  {source:"mech13_4302150",drawing:"Electronic gear selector",wiring:[26,39,67,90],position:"1",
+    codes:[["32335832","unit_selector_pm","unit_selector_no","mech13_4302150"],["32324874","mech13_4302150"]],
+    conditions:["32335832 through chassis 241237.","32324874 from chassis 241238."],camera:"seat",
+    title:"Centre console gear selector assembly",
+    applicability:"MY24 E400V36 factory 19. 32335832 through chassis 241237, supported by earlier donor listings. 32324874 from 241238. Complete selector only. Confirm build, trim and US equipment.",
+    anchor:"centre-console-selector-housing",
+    sites:[consoleSite(["hollow-gear-selector","selector-throat","selector-cap","selector-light","shift-boot",
+      "selector-housing","selector-tail-seat","selector-socket","selector-socket-insert","selector-pivot-cover",
+      "selector-pivot-boot","selector-rail-l","selector-rail-r"])],
+    note:"Factory 19 only. Both ranges use one estimated lever and housing. The model follows the earlier design. Trim, loom plug and fasteners excluded. Check the build and V331 branch."},
+  {source:"wiring13_e71",drawing:"Center display",wiring:[120],position:"1",
+    codes:[["36012873","unit_display_no","unit_display_no_2","wiring13_e71"]],camera:"rear",
+    title:"Centre infotainment display assembly",
+    applicability:"2024 Norwegian long range dual motor. A second 2024 donor lists the same display number. US hardware version unconfirmed. Covers the multimedia display only. MY24 E400V36 lists this exchange unit with two hardware variants.",
+    anchor:"cockpit-centre-display",sites:[displaySite,site("centre-display","Cockpit","lens","",["cockpit-centre-display-lens"])],
+    note:"Exchange display only. Estimated screen, case and rear interfaces based on a different marking. Carrier, cables and head unit excluded. Confirm hardware revision."},
+  {source:"wiring13_e34",drawing:"Steering wheel switches",wiring:[69],position:"2",
+    codes:[["32266082","wiring13_e34"]],camera:"rear",
+    title:"Steering wheel cruise control switch assembly",
+    applicability:"Polestar 2 MY24 E400V36. Cruise controls at 2. US Performance fit unverified.",
+    anchor:"cockpit-steering-left-switch-base",
+    sites:[site("steering-wheel","Cockpit","interior","",["switch-base","switch-bed",
+      ...["decrease-distance","increase-distance","left-arrow","resume-and-increase","pilot-assist",
+        "reduce-speed","cruise"].flatMap(k=>[k,k+"-legend"])].map(k=>"cockpit-steering-left-"+k))],
+    note:"Left spoke only. Estimated base, bed and seven key faces with legends. Bezel, audio controls and electronics excluded. Check US button layout."},
+  {source:"mech13_6401200",drawing:"Steering column and lock",wiring:[26,111],position:"1",
+    codes:[["32325176","mech13_6401200","mech13_column"]],positionCodes:["32246996","32325176"],camera:"back",
+    title:"Steering column · RR01",
+    applicability:"MY24 E400V36 column item 1. Aleto lists LHD with intermediate shaft. Verify RR01, US build and included parts.",
+    anchor:"cockpit-column-intermediate-shaft",sites:columnSites,
+    note:"RR01 only. Estimated LHD column, shafts, joints and adjustment lever. Lock, wiring, covers and mounting screws excluded. Confirm shaft supply and US equipment."},
+  {source:"mech13_5204100",drawing:"Brake pedal and switch",wiring:[129],position:"1",
+    codes:[["32264200","unit_brake_pedal_ig","review_339543","mech13_5204100"]],camera:"back",
+    title:"Brake pedal assembly",
+    applicability:"2022–23 Polestar 2 from a Canadian recycler. Full brake pedal only. US 2024 Performance finish and steering configuration unconfirmed. MY24 E400V36 item 1 lists the assembly.",
+    anchor:"cockpit-brake",sites:[site("cockpit","Cockpit","interior","",["cockpit-brake","cockpit-brake-arm"])],
+    note:"Estimated pedal and arm only. Separate rubber pad, switch, mounting frame and clips excluded. Check steering hand and finish."},
+  {...switches,position:"1",codes:[["32319766","unit_window_master_no","wiring13_e31"]],
+    positionCodes:["32319766","32319767"],camera:"switchgear",title:"Driver door window switch panel",
+    applicability:"2024 Norwegian 310 kW donor, driver door, code L302. Complete window switch panel. US left-hand-drive switch layout and equipment unverified. MY24 E400V36 position 1 specifies L302.",
+    anchor:"door-trim-front-door-window-switch-1-l",
+    sites:[doorKeys("l",["window-switch-1","window-switch-2","window-switch-3","window-switch-4",
+      "window-inhibit","mirror-left-key","mirror-right-key"],["mirror-joystick","mirror-switch-collar"])],
+    note:"L302 only. Left driver door in this LHD model. Estimated window and mirror controls. Door locks, surround and electronics excluded. Verify US layout."},
+  {...switches,position:"3",codes:[["32256749","wiring13_e31"]],camera:"switchgear",
+    title:"Passenger front door lock switch",
+    applicability:"Polestar 2 MY24 E400V36. Listed for both steering hands. US Performance fit unverified.",
+    anchor:"door-trim-front-door-window-switch-1-r",sites:[doorKeys("r",["lock-key","unlock-key"])],
+    note:"Both steering hands listed. Right front passenger door in this LHD model. Estimated lock and unlock faces, inlays and feet. Window switch and switch body excluded."},
+  ...[["l","Left","32131225","unit_belt_fl_al"],["r","Right","32131226","unit_belt_fr_al"]].map(([hand,side,n,key])=>({
+    source:"unit_belts_sp",drawing:"Front seat belts",wiring:[72],position:"1",camera:hand==="l"?"rearR":"back",
+    codes:[[n,"unit_belts_sp",key]],positionCodes:beltPosition,title:side+" front gold seat belt assembly · EL01",
+    applicability:"2023–26 Polestar 2 catalogue, item 1, EL01 with ET02 and EM02. A 2022 Performance donor supports the number. US 2024 restraint code and revision unconfirmed.",
+    anchor:"front-seats-gold-webbing-"+hand,sites:[beltSite(hand)],
+    note:side+" front only. EL01 with ET02 and EM02. Estimated parked webbing, reel and tongue. Buckle, height adjuster and mountings excluded. Verify restraint code and revision."}))
+];
+
+// Match reviewed drawing and supplier identities, including sources whose
+// captions do not print a part number. A redirected listing needs review.
+const cabinSources={
+  mech13_4302150:["Sweden Parts · gear selector","https://sweden-parts.pl/schemat/dzwignia-skrzyni-biegow-kabina-pasazerska-p-033104302150-30900c8af89e62ea9"],
+  mech13_5204100:["Sweden Parts · brake pedal","https://sweden-parts.pl/schemat/uklad-sterowania-hamulcami-pedal-hamulca-p-033105204100-10900c8af88f7c038"],
+  mech13_6401200:["Sweden Parts · steering column","https://sweden-parts.pl/schemat/kolumna-kierownicy-p-033106401200-10900c8af88fd5faa"],
+  mech13_column:["Aleto · LHD column","https://aletoparts.com/detail/steering-column-polestar-2-21-with-cardan-shaft-lhd/"],
+  review_339543:["Finndel · brake pedal, 2022 AWD","https://finndel.no/delinfo.aspx?dnr=339543&f=760"],
+  sp24body070:["Sweden Parts · MY24 E400V36 · Tunnel console","https://sweden-parts.pl/schemat/skrzynia-biegow-konsola-tunelowa-p-033108852100-10900c8af89efb665"],
+  unit_belt_fl_al:["Aleto · 2022 driver belt","https://aletoparts.com/detail/drivers-seat-belt-with-squib-polestar-2-21-25-performance-dry-cleanable/"],
+  unit_belt_fr_al:["Aleto · 2022 passenger belt","https://aletoparts.com/detail/polestar-2-21-25-performance-passenger-seat-belt-dry-clean-ready/"],
+  unit_belts_sp:["Sweden Parts · MY24 E400V36 · Front restraint assemblies","https://sweden-parts.pl/schemat/przedni-pas-bezpieczenstwa-p-033108854100-10900c8af89e1f400"],
+  unit_brake_pedal_ig:["Ingenext · 32264200","https://ingenext.ca/products/polestar-2-brake-control-brake-pedal-32264200"],
+  unit_display_no:["Finndel · Heddal 2024 display","https://finndel.no/delinfo.aspx?dnr=78057&f=351"],
+  unit_display_no_2:["Finndel · Ragn-Sells 2024 display","https://finndel.no/delinfo.aspx?dnr=907229&f=502"],
+  unit_rear_heat_al:["Aleto · 31456674","https://aletoparts.com/detail/polestar-2-21-rear-seat-heated-control-buttons/"],
+  unit_rear_heat_si:["Sindal · 31456674","https://www.sindal-autoophug.dk/kontakt-saedevarme-polestar-2-polestar-2-21-22/p/7a39a4ee-992a-42e7-9d1e-9132b6339c74"],
+  unit_selector_no:["Finndel · 2024 · 32335832","https://finndel.no/delinfo.aspx?f=159&dnr=623614"],
+  unit_selector_pm:["Pacific Motors · 2024 · 32335832","https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/transmission-shifter-gear-selector-lever-switch-w-trim-32335832-polestar-2-2024"],
+  unit_vent_rear_al:["Aleto · 31469033","https://aletoparts.com/detail/polestar-2-21-25-center-console-air-vent-black-with-chrome-trim/"],
+  unit_vent_rear_no:["Finndel · 2021 · 31469033","https://finndel.no/delinfo.aspx?dnr=31795&f=750"],
+  unit_window_master_no:["Finndel · 2024 · L302","https://finndel.no/delinfo.aspx?f=159&dnr=623604"],
+  wiring13_e31:["Sweden Parts · Door and tailgate switches","https://sweden-parts.pl/schemat/przelacznik-drzwi-p-033103606200-20900c8af8a4e2a0e"],
+  wiring13_e32:["Sweden Parts · Rear seat heating control","https://sweden-parts.pl/schemat/przelacznik-element-grzejny-siedzenia-p-033103604710-10900c8af88f06662"],
+  wiring13_e34:["Sweden Parts · Steering wheel switches","https://sweden-parts.pl/schemat/przelacznik-kierownica-p-033103604410-10900c8af88ea7669"],
+  wiring13_e71:["Sweden Parts · Centre console display","https://sweden-parts.pl/schemat/wyswietlacz-w-srodkowej-konsoli-p-033103903300-10900c8af88ea766b"]
+};
+function addCabinViews(records,strict,units,scopes,routes){
+  // Read the current catalogue and drawing positions once. A second use,
+  // even as a prefixed alias on a different sheet, makes a code ambiguous.
+  const claims=new Map(),locations=new Map();
+  const assigned=new Set(catalogue.components.flatMap(g=>g.ids||[]));
+  const occupied=new Set([...scopes.values()].flatMap(s=>s.members));
+  for(const {codes} of cabinViews)for(const [code] of codes){
+    claims.set(code,[]);locations.set(code,[]);
+  }
+  for(const list of [catalogue.standalone,catalogue.kits,catalogue.components]){
+    for(const g of list)for(const ref of g.references){
+      for(const n of [ref.number,...ref.aliases||[]])if(typeof n==="string")claims.get(printedCode(n))?.push(g);
+    }
+  }
+  for(const t of axleTables)for(const [pos,values] of Object.entries(t.positions)){
+    if(Array.isArray(values))for(const n of values)if(typeof n==="string")locations.get(printedCode(n))?.push({t,pos,n});
+  }
+  for(const view of cabinViews){
+    const {source,drawing,wiring,position,codes,conditions,title,sites,anchor,camera,note}=view;
+    const numbers=codes.map(([n])=>n),number=numbers[0];
+    const group=claims.get(number)[0],table=locations.get(number)[0]?.t;
+    const scope=makeScope({number:numbers.join("+"),assembly:sites[0].assembly},table,position,sites);
+    const {members}=scope;
+    function valid(){
+      if(!group||!catalogue.standalone.includes(group)||group.name!==title||
+         group.applicability!==view.applicability||Object.keys(group).length!==3||
+         group.references.length!==codes.length||!table||table.name!==drawing||
+         table.relation!=="assembly"||!sameValues(table.wiring,wiring)||
+         sourceLink(table.sheet)!==cabinSources[source][1]||
+         !sameValues(table.positions[position],view.positionCodes||numbers)||
+         !Array.isArray(table.near)||!table.near.includes(anchor)||
+         records.get(anchor)?.component_id!==anchor)return false;
+      // A nearby socket or passenger window switch is a locator only.
+      if(!members.includes(anchor)){
+        const r=records.get(anchor),s=sites[0];
+        if(r.assembly_id!==s.assembly||r.class!==s.kind||r.role!==s.role||r.motion_track!==s.track)return false;
+      }
+      if(members.length<2||new Set(members).size!==members.length||scopes.has(scope.id)||
+         members.some(k=>assigned.has(k)||occupied.has(k))||!availableUnit(scope,records))return false;
+      return codes.every(([n,...sources],i)=>{
+        const owners=claims.get(n),slots=locations.get(n),ref=group.references[i],indexed=findAssemblies(n);
+        return owners.length===1&&owners[0]===group&&slots.length===1&&slots[0].t===table&&
+          slots[0].pos===position&&slots[0].n===n&&indexed.length===1&&indexed[0].table===table&&
+          table.targets?.[position]?.[n]===undefined&&table.shared?.[n]===undefined&&
+          !units.has(ref)&&ref?.number===n&&ref.type==="oe"&&ref.status==="candidate"&&
+          Object.keys(ref).length===4&&Array.isArray(ref.sources)&&ref.sources.length===sources.length&&
+          sources.includes(source)&&sources.every((k,j)=>ref.sources[j]===k&&
+            cabinSources[k].every((v,index)=>catalogue.sources[k]?.[index]===v));
+      });
+    }
+    if(!valid()){
+      if(strict)throw Error("Invalid related assembly "+source+" "+position+" "+number);
+      continue;
+    }
+    const refs=group.references;
+    const unit={table,position,scope,refs,conditions,title,note,camera,
+      ref:refs.length===1?refs[0]:undefined,number:refs.length===1?number:undefined};
+    for(const id of members)occupied.add(id);
+    for(const r of refs)units.set(r,unit);
+    routes.push(unit);scopes.set(scope.id,scope);
+  }
+}
+
 export function unitViews(records,strict=false){
   const routes=[],units=new Map(),scopes=new Map();
   for(const view of views){
@@ -399,6 +598,7 @@ export function unitViews(records,strict=false){
     }else routes.push(unit);
   }
   addAxleViews(records,strict,units,scopes,routes);
+  addCabinViews(records,strict,units,scopes,routes);
   return {
     at:(table,position,number)=>routes.find(r=>r.table===table&&r.position===position&&r.refs.some(ref=>ref.number===number)),
     forReference:ref=>units.get(ref),

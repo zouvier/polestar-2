@@ -378,8 +378,10 @@
     "parts": [
       "tail-lamps-outer-tail-lamp-cover-l",
       "tail-lamps-outer-light-guide-l",
+      "tail-lamps-lamp-stay-lead-jacket-l",
       "tail-lamps-outer-tail-lamp-cover-r",
       "tail-lamps-outer-light-guide-r",
+      "tail-lamps-lamp-stay-lead-jacket-r",
       "tail-lamps-liftback-light-bar",
       "tail-lamps-liftback-lower-light-guide",
       "cowl-hardware-wiper-motor-can",
@@ -401,7 +403,8 @@
         "relationship": "group",
         "parts": [
           "tail-lamps-outer-tail-lamp-cover-l",
-          "tail-lamps-outer-light-guide-l"
+          "tail-lamps-outer-light-guide-l",
+          "tail-lamps-lamp-stay-lead-jacket-l"
         ]
       },
       {
@@ -410,7 +413,8 @@
         "relationship": "group",
         "parts": [
           "tail-lamps-outer-tail-lamp-cover-r",
-          "tail-lamps-outer-light-guide-r"
+          "tail-lamps-outer-light-guide-r",
+          "tail-lamps-lamp-stay-lead-jacket-r"
         ]
       },
       {
@@ -481,7 +485,7 @@
         "parts": []
       }
     ],
-    "note": "V331 lamps and optional hands-free opening, wireless charging (INCHARGE) and rear heat (RSHEAT). The estimated charger plug and lead are separate from the rear tail, which stops short of the switch panel.",
+    "note": "V331 lamps and optional hands-free opening, wireless charging (INCHARGE) and rear heat (RSHEAT). The estimated charger plug and lead are separate from the rear tail, which stops short of the switch panel. The two fixed lamp leads are estimates. Both ends of each stub are unassigned.",
     "printed": "38/146"
   },
   {
@@ -2397,14 +2401,18 @@
     "parts": [
       "tail-lamps-outer-tail-lamp-cover-l",
       "tail-lamps-outer-light-guide-l",
+      "tail-lamps-lamp-stay-lead-jacket-l",
       "tail-lamps-outer-tail-lamp-cover-r",
       "tail-lamps-outer-light-guide-r",
+      "tail-lamps-lamp-stay-lead-jacket-r",
       "tail-lamps-liftback-light-bar",
       "tail-lamps-liftback-lower-light-guide",
       "tail-lamps-liftback-upper-light-l",
       "tail-lamps-liftback-upper-light-guide-l",
+      "tail-lamps-liftback-upper-lamp-lead-l",
       "tail-lamps-liftback-upper-light-r",
       "tail-lamps-liftback-upper-light-guide-r",
+      "tail-lamps-liftback-upper-lamp-lead-r",
       "tail-lamps-liftback-high-stop-lens",
       "tail-lamps-liftback-high-stop-light-guide",
       "rear-bumper-plate-light-cassette",
@@ -2419,7 +2427,8 @@
         "relationship": "group",
         "parts": [
           "tail-lamps-outer-tail-lamp-cover-l",
-          "tail-lamps-outer-light-guide-l"
+          "tail-lamps-outer-light-guide-l",
+          "tail-lamps-lamp-stay-lead-jacket-l"
         ]
       },
       {
@@ -2428,7 +2437,8 @@
         "relationship": "group",
         "parts": [
           "tail-lamps-outer-tail-lamp-cover-r",
-          "tail-lamps-outer-light-guide-r"
+          "tail-lamps-outer-light-guide-r",
+          "tail-lamps-lamp-stay-lead-jacket-r"
         ]
       },
       {
@@ -2446,7 +2456,8 @@
         "relationship": "group",
         "parts": [
           "tail-lamps-liftback-upper-light-l",
-          "tail-lamps-liftback-upper-light-guide-l"
+          "tail-lamps-liftback-upper-light-guide-l",
+          "tail-lamps-liftback-upper-lamp-lead-l"
         ]
       },
       {
@@ -2455,7 +2466,8 @@
         "relationship": "group",
         "parts": [
           "tail-lamps-liftback-upper-light-r",
-          "tail-lamps-liftback-upper-light-guide-r"
+          "tail-lamps-liftback-upper-light-guide-r",
+          "tail-lamps-liftback-upper-lamp-lead-r"
         ]
       },
       {
@@ -2486,7 +2498,7 @@
         ]
       }
     ],
-    "note": "V331 body, liftgate and bumper branches. The pedal and arm locate the LHD brake pedal group. The sensor is unmodeled. V317 lid lamps and rear fog alternatives are excluded.",
+    "note": "V331 body, liftgate and bumper branches. The pedal and arm locate the LHD brake pedal group. The sensor is unmodeled. V317 lid lamps and rear fog alternatives are excluded. The two fixed lamp leads are estimates. Both ends of each stub are unassigned. The estimated upper liftgate leads stop under the lamps. Neither reaches the lower bar in the model.",
     "printed": "128/146"
   },
   {

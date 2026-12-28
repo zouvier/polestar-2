@@ -430,21 +430,20 @@ async function main(){
     }else if(kind==="keep")view.frame("keep");
     else view.frame(kind==="overlay"?"angle":kind,orthogonal.has(kind)?"ortho":"persp");
   }
-  function restoreDetailControls(row){
+  function restoreDetailControls({row,back}){
     if(!displayed)return;
-    const {deep,mode,compare,cut,wheel,selected,isolated,hidden}=displayed;
+    const {deep,mode,compare,cut,wheel,isolated,hidden}=displayed;
+    const selected=back?"":displayed.selected;
     $("full").checked=s.deep=deep;
     show("quickView",showingPreview);
     show("resolution",showingPreview&&!!selected);
-    // An out-of-scope pick may already have switched the controls to
-    // Vehicle. Restore the scope of the scene that actually committed,
-    // without starting another load or changing the user's current tool.
+    // Back clears the pick but its replacement scene may still need the
+    // same request. Restore the committed scope without reopening detail.
     const changed=mode!==s.mode;
-    if(changed&&!s.selected)return;
-    if(s.selected){
+    if(s.selected||back){
       s.mode=mode;s.compare=compare;
       if(s.cut!==cut){s.cut=cut;packUI();}
-    }
+    }else if(changed)return;
     s.selected=selected;s.isolated=isolated;s.hidden=new Set(hidden);
     const sameWheel=wheel===s.wheel;
     if(!sameWheel){s.wheel=wheel;setupCatalogue();wheelInfo();}
@@ -454,10 +453,12 @@ async function main(){
       if(active)($("views").querySelector('[data-view="'+active+'"]')||$("views").firstChild).focus({preventScroll:true});
     }
     if(!current())browser.drawings.clearSelection();
-    if(s.tool==="parts")catalogue(sameWheel?row:null);
+    // Back already restored the list. Rebuilding it would drop row focus.
+    if(s.tool==="parts"&&(!back||!sameWheel))catalogue(sameWheel?row:null);
     flags();retint();
   }
-  async function sync(focus=null,row,unit){
+  async function sync(focus=null,request={}){
+    const {unit}=request;
     clearInspection();trial?.hide();
     // A saved study always belongs to the bundle's as-generated wheel layer.
     if(s.compare&&overlay.selected?.study&&s.wheel!==src.selected){
@@ -547,7 +548,7 @@ async function main(){
       cached.abort();
       if(first)previewData=undefined;
       if(unit)show("quickView",showingPreview);
-      else restoreDetailControls(row);
+      else restoreDetailControls(request);
       fatal(e,shown.length>0||s.tool==="phone");
       return false;
     }
@@ -692,7 +693,7 @@ async function main(){
     hidden:r=>s.hidden.has(r.component_id),
     showUnit:unit=>{
       if(!current()&&s.tool==="parts"&&browser.unitScope(unit.scope.id)===unit.scope&&availableUnit(unit.scope,lookup))
-        sync(unit.camera,null,unit);
+        sync(unit.camera,{unit});
     },
     select:(r,example=false,row)=>{scrollList=$("scroll").scrollTop;fromExample=example;select(r,true,row);}
   });
@@ -736,7 +737,7 @@ async function main(){
     // Approach the thin trim from outside on a list pick. Keep the user's
     // orbit on scene picks, refocus and return from isolation.
     const pillar=fromList&&s.mode==="car"&&/^glazing-seals-a-pillar-applique-[lr]$/.test(s.selected);
-    sync(pillar?"pillar":fromList&&fromExample?"example":"selected",row);
+    sync(pillar?"pillar":fromList&&fromExample?"example":"selected",{row});
   }
   const stepButtons=stepFiles({$,current,save,message});
   function detail(r){
@@ -807,7 +808,11 @@ async function main(){
   });
   click("back",()=>{
     const id=s.selected;
-    s.selected="";catalogue();flags();retint();sync();
+    // Check the Wiring close-up before the preview can replace its mesh.
+    // Fit the next vehicle scene without changing direction or projection.
+    const refit=installed()&&displayed?.selected===id&&browser.wiring.isOrigin(id)&&
+      view.framedOn(shown.find(m=>m.userData.record===current()));
+    s.selected="";catalogue();flags();retint();sync(refit?"keep":null,{back:true});
     if(!browser.drawings.active())$("scroll").scrollTop=scrollList;
     if(browser.wiring.resume()||browser.drawings.resume()){fromExample=false;return;}
     const origin=typeof fromExample==="string"?fromExample:"";

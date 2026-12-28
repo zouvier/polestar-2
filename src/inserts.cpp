@@ -1,4 +1,5 @@
 #include "parking.hpp"
+#include "plate_light.hpp"
 #include "rear_valance.hpp"
 #include "chin.hpp"
 #include "p2/rim.hpp"
@@ -454,10 +455,11 @@ Solid plateSeat(Solid bar,P centre,double face){
                         {3.20,face-.5},{3.60,face},{3.60,14.},{0.,14.}},56).Rotate(90.);
     return (bar+land)-bore.Translate({centre.x,centre.y,0.});
 }
+} // namespace
 // The US carrier is a separate H-shaped metal part. Derive the
 // blank from the nominal North American 12 by 6 inch design field.
 // Slot sizes, shell holes and the mounting transform are trial values.
-void rearPlate(Model& m){
+void plateLight::addPlate(Model& m){
     auto at= openings::plate();
     auto local=[&](std::string name,Mat mat,Solid part){
         m.add("Rear bumper",name,mat,part.Transform(at.matrix()),Print::Skip,
@@ -516,11 +518,19 @@ void rearPlate(Model& m){
     auto bar=prism(rect(-111.,-16.4,175.,16.4,4.9),3.6,3.5)
               +prism(rect(-104.,-10.4,168.,10.4,3.),-18.,23.);
     bar=bar-prism(rect(-73.,-6.9,73.,6.9,3.1),3.,9.);
+    Model seats;
     for(double y:{-91.,91.,154.}){
-        bar=bar-post(6.,.15,9.,{y,0.})-post(3.47,-22.,9.,{y,0.});
+        // Keep the visible floor of the well. Raise only the land
+        // inside the projected perimeter of the unchanged head.
+        bar=bar-post(6.,.15,9.,{y,0.})+post(5.44,0.,.82,{y,0.})-post(3.47,-22.,9.,{y,0.});
+        auto bridge=seat(bar,y);
+        seats.add("Rear bumper","Plate light bridge "+std::to_string(int(y)),Black,
+                  bridge.Transform(at.matrix()),Print::Skip,
+                  "Estimated bridge behind the valance opening. Smooth pilot, retention unknown");
         local("Plate light screw "+std::to_string(int(y)),Brake,screw({y,0.},.85,13.));
     }
-    local("Plate light cassette",Black,bar);
+    m.add("Rear bumper","Plate light cassette",Black,bar.Transform(at.matrix()),Print::Skip,
+          "Plate light study. Estimated head seats and pads at the original valance window");
     local("Plate light lens",Lamp,prism(rect(-72.,-6.,72.,6.,2.),3.7,3.8));
     for(double side:{-1.,1.})
         local(std::string("Plate light optic")+(side>0?" R":" L"),Chrome,
@@ -530,7 +540,9 @@ void rearPlate(Model& m){
     local("Rear camera bezel",Seal,bezel);
     local("Hatch camera",Lamp,ellipsoid({122.5,1.,14.14},{8.38,8.38,3.2},40));
     local("Rear camera aperture",Reflect,ellipsoid({122.5,1.,17.55},{4.2,4.2,.19},32));
+    m.append(seats);
 }
+namespace {
 void rearTrim(Model& m,const Patch& back){
     rearElectrics(m);
     rim::Face reflector{back,normalize(V{.7,.715,0}),2.*rearSpan};
@@ -603,7 +615,7 @@ void rearTrim(Model& m,const Patch& back){
     cells.push_back(reflector.ribbon({{rearSpan+619.,rib,rib+16.},{rearSpan+723.,rib,rib+16.},
           {rearSpan+796.,rib-6.,rib+10.}},8.35,.258,5.));
     m.both("Rear bumper","Reflex ribs",DarkRed,unite(cells));
-    rearPlate(m);
+    plateLight::addPlate(m);
 }
 } // namespace
 BodyPanel rearApron(BodyPanel lower,const Loop& rim){return joined(lower,rim);}

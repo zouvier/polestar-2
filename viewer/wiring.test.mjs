@@ -50,7 +50,7 @@ test("only the exact reference owns its 3D links, including shared group keys",(
       }
     }
   }
-  assert.equal(keys.size,282);
+  assert.equal(keys.size,286);
   assert.deepEqual(relatedDrawings("panels-front-door-r"),[]);
   assert.deepEqual(relatedDrawings(bar).map(d=>d.page),[38,129]);
   assert.deepEqual(numbers("4 / 17"),[17,36,67]);
@@ -269,6 +269,36 @@ test("center tunnel shortcuts show the assembly without assigning any whole harn
   }
   assert.deepEqual(table.wiring,[38,39,90,94,101,105,117,137]);
   assert.deepEqual(numbers("center console loom"),table.wiring);
+});
+
+test("fixed lamp stubs stay with their own body lamp on both sheets",()=>{
+  for(const [side,device] of [["l","10/314"],["r","10/315"]]){
+    const id="tail-lamps-lamp-stay-lead-jacket-"+side;
+    const group=["tail-lamps-outer-tail-lamp-cover-"+side,"tail-lamps-outer-light-guide-"+side,id];
+    assert.deepEqual(relatedDrawings(id).map(s=>[s.page,s.printed]),[[38,"38/146"],[129,"128/146"]]);
+    assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>[s.page,d.id,d.relationship,d.parts])),
+      [38,129].map(page=>[page,device,"group",group]));
+    for(const cut of ["factory20","square20","study19","study21"])assert(!references(cut).byId.has(id));
+    assert.equal(fuseLink(id),undefined);
+    for(const page of relatedDrawings(id))assert.match(page.note,/Both ends of each stub are unassigned/);
+    for(const other of ["10/314.1","10/415","10/416","10/417"])
+      assert(!find(other).some(s=>s.devices.some(d=>d.parts.includes(id))));
+  }
+});
+
+test("upper liftgate leads belong only to their own lamp on the rear lighting sheet",()=>{
+  for(const [side,device] of [["l","10/415"],["r","10/417"]]){
+    const id="tail-lamps-liftback-upper-lamp-lead-"+side;
+    const group=["tail-lamps-liftback-upper-light-"+side,"tail-lamps-liftback-upper-light-guide-"+side,id];
+    assert.deepEqual(relatedDrawings(id).map(s=>[s.page,s.printed]),[[129,"128/146"]]);
+    assert.deepEqual(find(id).flatMap(s=>s.devices.map(d=>[s.page,d.id,d.relationship,d.parts])),
+      [[129,device,"group",group]]);
+    for(const cut of ["factory20","square20","study19","study21"])assert(!references(cut).byId.has(id));
+    assert.equal(fuseLink(id),undefined);
+    assert.match(relatedDrawings(id)[0].note,/Neither reaches the lower bar in the model/);
+  }
+  assert.deepEqual(numbers("10/416"),[38,129]);
+  assert.deepEqual(numbers("10/19"),[129]);
 });
 
 test("console leads follow only their device groups, never a shared circuit or a connector ID",()=>{

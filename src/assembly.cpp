@@ -5,6 +5,7 @@
 #include "p2/rolling.hpp"
 #include "cockpit_frame.hpp"
 #include "display.hpp"
+#include "extension_keeper.hpp"
 #include <cctype>
 #include <algorithm>
 #include <stdexcept>
@@ -414,8 +415,10 @@ Assignment classify(const Part& part){
               "support",{0.,side*104.,0.},{0.,side*(has("web")?62.:220.),0.},true);
     if(group=="Wheel wells"&&has("liner")&&has("flap")){
         bool panel=has("access");
+        double offset=has("backing seat")?-38.:has("face seat")?195.:
+                      panel?142.:has("screw")?249.:74.;
         return item("Rear liner"+end,panel?"liner":"hardware",{0.,side*245.,75.},
-                 {0.,side*(panel?142.:has("screw")?249.:74.),0.},panel);
+                 {0.,side*offset,0.},panel);
     }
     if(group=="Wheel wells"&&(has("liner edge ")||has("liner abutment ")))
         return item((front?"Front liner":"Rear liner")+end,"hardware",
@@ -433,6 +436,13 @@ Assignment classify(const Part& part){
         bool hardware=has(" pin ")||has(" nut ");
         return item("Front cradle socket"+end,hardware?"fastener":"support",
             {-102.,292.*side,-248.},{has("flange")?-83.:0.,side*(has(" pin ")?-118.:has(" nut ")?118.:0.),0.},!hardware);
+    }
+    if(group=="Subframes"&&is("Front Drive shelf centre ")){
+        // Keep both pieces selectable in the shelf group. The lower seat
+        // follows the drive arm as it clears the eye, the post the tray.
+        if(has(" post "))return item("Front subframe","fastener",
+                {0.,-63.3*side,-286.},{0.,0.,35.});
+        return item("Front subframe","support",{-148.,0.,-293.});
     }
     if(group=="Subframes")return item(front?"Front subframe":"Rear subframe","support",
            {0.,0.,-286.},{0,side*211.,side?35.:-57.},true);
@@ -546,7 +556,7 @@ Assignment classify(const Part& part){
     }
     if(group=="End supports"&&(is("Front beam ")||is("Front extension ")||
                               is("Front rail landing ")||is("Front tow eye sleeve "))){
-        bool hardware=has(" bolt ")||has(" nut ")||has(" pin ");
+        bool hardware=has(" bolt ")||has(" nut ")||has(" pin ")||extension::keeper(name);
         double x=has(" bolt ")?-146.:has(" nut ")?242.:has("landing")?156.:
                  has("foot")?87.:has("sleeve")?-169.:has("cleat")?-107.:0.;
         double y=has(" pin ")?277.:has("outrigger")?153.:has("side tab")?62.:0.;
@@ -672,6 +682,42 @@ Json component(const Part& part,const std::string& id){
             {"assembly",a.title},{"assembly_id",fileId(a.title)},{"role",a.role},
             {"explode_mm",xyz(a.apart)},{"stack_mm",xyz(a.stack)},
             {"motion_track",links::track(part)},{"evidence",part.basis},{"primary",a.bodyPart},{"individual_stl",true},{"fit_verified",false}};
+    // Local display sequence, in vehicle mm. The paths add to the
+    // ordinary offsets, with advance = 30 * spacing + 100 * within.
+    // Nothing below changes an installed mesh or a part reference.
+    auto stageShelf=[&](const Json& knots){
+        result["spread_path_mm"]={{"rate",{30.,100.}},{"knots",knots}};
+    };
+    if(part.group=="Subframes"&&part.name.starts_with("Front Drive shelf centre ")){
+        const bool right=part.name.ends_with(" R");
+        const double hand=right?1.:-1.,y=right?232.:216.;
+        if(part.name.starts_with("Front Drive shelf centre post ")){
+            // In the sleeve, cancel the lateral spacing term and exactly
+            // follow the tray's 211 mm within stroke. Turn forward only
+            // above its rails, staying between the bin and pump carrier.
+            const double rise=right?119.:130.,dx=right?-70.:-83.;
+            auto axial=[&](double t,double z){return Json::array({t,0.,hand*2.11*t,z});};
+            stageShelf(Json::array({
+                axial(0.,0.),axial(.6,45.),axial(2.5,47.),axial(5.5,rise),
+                {6.2,0.,hand*(195.-y),rise},{8.,dx,hand*(177.-y),rise},
+                {130.,dx,hand*(177.-y),rise}}));
+        }else{
+            // Pass under the drive arm before moving outboard of the
+            // opening cover, then aft of the stabilizer.
+            const double out=hand*(380.-y);
+            stageShelf(Json::array({{0.,0.,0.,0.},{.08,0.,0.,-9.},{5.,0.,0.,-43.},
+                {11.,0.,out,-43.},{15.,70.,out,-43.},{130.,70.,out,-43.}}));
+        }
+    }
+    if(id=="cooling-expansion-tank-r"||id=="cooling-expansion-tank-cap-r"||
+       id=="cooling-expansion-tank-front-ear-screw-r"||id=="cooling-expansion-tank-rear-ear-screw-r"){
+        // Shared temporary clearance above the right post. The cap and
+        // both ear screws keep their original motion relative to the tank.
+        // Stay inboard of the web screws until clear on the return.
+        stageShelf(Json::array({{0.,0.,0.,0.},{.6,0.,0.,36.},{2.5,0.,-12.,36.},
+            {5.5,0.,-12.,94.},{8.,0.,-12.,94.},{11.,0.,-12.,36.},
+            {13.5,0.,0.,36.},{16.,0.,0.,0.},{130.,0.,0.,0.}}));
+    }
     if(part.group=="Rear bumper"&&part.name.starts_with("Plate carrier socket ")){
         // Clear the bore before turning up behind the valance. Following
         // the descending valance throughout would cross the rear beam
@@ -680,6 +726,8 @@ Json component(const Part& part,const std::string& id){
             {0.,0.,0.,0.},{6.,0.,0.,0.},{100.,51.,0.,190.}
         })}};
     }
+    if(part.group=="End supports"&&extension::keeper(part.name))
+        result["spread_path_mm"]=extension::path(part.name);
     if(frontParkingJoint(part)){
         // Sum of slider percentages. First unlock both J hooks, then
         // drop out of the crossover trough and below the lower cleat.

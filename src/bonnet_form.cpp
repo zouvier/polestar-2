@@ -155,7 +155,16 @@ double crownDraw(V p,double t,double h){
     const double q=clamp((.99-h)/.245);
     const double shoulder=mix(ease(q),1.-sqr(1.-q),.625);
     const double nose=ease((t-.022)/.089)*ease((fromLip(x,y)-12.)/22.);
-    return (fold+fall*ease((t-.067)/.14))*nose*shoulder*ease((.90-t)/.18);
+    // Spread the turn above the lamps. Ease the crest up and the
+    // adjacent ledge down before the fixed outer strip. Estimated mm.
+    auto band=[y](double mid,double half){
+        const double q=std::max(0.,1.-sqr((y-mid)/half));
+        return q*q*q;
+    };
+    const double lamp=ease((x-360.)/110.)*ease((720.-x)/150.);
+    const double roll=.35*band(630.,55.)-.30*band(585.,50.);
+    return (fold+fall*ease((t-.067)/.14))*nose*shoulder*ease((.90-t)/.18)
+           +lamp*roll;
 }
 
 // Estimated draw in mm. Lead the raised facet at its existing rake,

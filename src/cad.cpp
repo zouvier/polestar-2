@@ -13,6 +13,7 @@
 #include "tail_catch.hpp"
 #include "lamp_retention.hpp"
 #include "seat_trim.hpp"
+#include "belt_cad.hpp"
 #include "seat_returns.hpp"
 #include "sash_hardware.hpp"
 #include "window_lift.hpp"
@@ -21,6 +22,7 @@
 #include <GC_MakeArcOfCircle.hxx>
 #include "p2/scuttle.hpp"
 #include "p2/smartzone.hpp"
+#include "optic_details_cad.hpp"
 #include "p2/floor.hpp"
 #include "p2/rear_wall.hpp"
 #include "p2/wheelhouses.hpp"
@@ -41,6 +43,7 @@
 #include "front_axle.hpp"
 #include "p2/mouldings.hpp"
 #include "p2/cooling.hpp"
+#include "brake_housing.hpp"
 #include "mount_fasteners.hpp"
 #include "pickup_leads.hpp"
 #include "release_light.hpp"
@@ -757,6 +760,8 @@ Items pickupHardware(const Setup& setup){
     result.insert(result.end(),plugs.begin(),plugs.end());
     return result;
 }
+#include "brake_cad.hpp"
+
 struct LoomTools : mounts::NativeTools {
     static Body cable(const Loop& path,double r,int sides){
         return {ruledLoft(tubeRings(path,r,sides,false))};
@@ -813,6 +818,19 @@ Items rearReleaseLights(){
     };
     return {{"Rear door release light R",right,NeutralPlastic,tint},
             {"Rear door release light L",left(right),NeutralPlastic,tint}};
+}
+template<class AddSet> void beltModules(const AddSet& addSet){
+    Items posts,bridges;
+    auto add=[&](const std::string& name,Mat mat,const mounts::NativeBody& shape){
+        matched(posts,"Post belt "+name,shape.finish(),mat);
+    };
+    belt::Post<belt::CadTools,decltype(add)> post(add);
+    post.cage();post.guide();post.eye();post.anchor();post.supports();
+    belt::bridges<belt::CadTools>([&](const char* name,Mat mat,const mounts::NativeBody& shape){
+        matched(bridges,name,shape.Translate({0.,tracks::mid,0.}).finish(),mat);
+    });
+    addSet("post-belt.step","P2 | parked front belt hardware study",posts);
+    addSet("belt-bridges.step","P2 | estimated head restraint bridges",bridges);
 }
 Items displayParts(){
     gp_Trsf turn,tilt;
@@ -1788,6 +1806,7 @@ Json writeCad(const fs::path& out,const Skin& skin,const Setup& s,const Model* s
         sensorHardware(optics);
         machineParts(optics,pod::fittings(),false);
         addSet("optics.step","P2 | optical carriers and covers",optics);
+        optic::cad::modules<Items>(skin,ruledPatch,ruledLoft,matched,addSet);
         Items inserts;
         for(const auto& p:insertPatches(skin)){
             Mat mat=p.name=="Rear diffuser"?Sill:(p.name.starts_with("Intake")?Graphite:Black);
@@ -1870,6 +1889,8 @@ Json writeCad(const fs::path& out,const Skin& skin,const Setup& s,const Model* s
         addSet("hub-references.step","P2 | schematic AWD hub stack",hubs);
         mountModules(s,addSet);
         addSet("rear-release-lights.step","P2 | estimated rear opener lamps",rearReleaseLights());
+        beltModules(addSet);
+        brakeCAD::modules(s,addSet);
         save("body-and-discs.step","P2 MY24 | exterior and replacement disc references",parts);
         for(auto a:{s.front,s.rear})wheelCAD(parts,a,s);
         if(s.isStock()){

@@ -1,7 +1,7 @@
+#include "optic_details.hpp"
 #include "lamp_retention.hpp"
 #include "p2/smartzone.hpp"
 #include "front_sections.hpp"
-#include "p2/rim.hpp"
 #include <cmath>
 
 namespace p2 {
@@ -227,11 +227,11 @@ void shieldDetails(Model& m,const rim::Face& face,const rim::Face& tray){
     smart::add(m);
     addEngineeredPlaque(m,face);
 }
-void hatchDetails(Model& m,const rim::Face& face,bool upper){
+void hatchDetails(const optic::Sink& m,const optic::Lens& face,bool upper){
     auto add=[&](std::string label,Mat mat,Poly contour,double height,double thick){
         auto light=face.piece(contour,height,thick,8.);
         if(upper)m.both("Tail lamps","Liftback upper "+label,mat,light);
-        else m.add("Tail lamps","Liftback lower "+label,mat,light);
+        else m.strips("Tail lamps","Liftback lower "+label,mat,{light},false);
     };
     double h=upper?985.:841.;
     auto run=[&](double k){
@@ -370,7 +370,7 @@ std::vector<BodyPanel> carriers(const Lamps& bay,const Skin& skin,Patch* rearDat
 // that are parallel to the extrusion. A nonlinear per-vertex warp can
 // otherwise turn sliver triangles back across their neighbours.
 template<class Relief> Solid mould(const Solid& source,Relief depth){
-    constexpr double du=5.723,dv=3.351;
+    constexpr double du=optic::pitchY,dv=optic::pitchZ;
     auto clip=[](const Loop& ring,V normal,double c){
         Loop out;
         if(ring.empty())return out;
@@ -410,7 +410,7 @@ template<class Relief> Solid mould(const Solid& source,Relief depth){
                     if(poly.size()<3)continue;
                     for(auto& p:poly){
                         auto t=(p.x-u)/du,w=(p.y-v)/dv;
-                        double h=sign>0?(b-a)*t+(c-b)*w:(c-d)*t+(d-a)*w;
+                        double h=optic::cellX(a,b,c,d,t,w,sign>0);
                         p=V{p.z+a+h,p.x,p.y};
                     }
                     for(size_t k=2;k<poly.size();k++)net.quad(poly[0],poly[k-1],poly[k],poly[0]);
@@ -420,52 +420,26 @@ template<class Relief> Solid mould(const Solid& source,Relief depth){
     }
     return net.solid("Lamp moulding").WithPrecision(1.1e-6).RemoveDegenerates();
 }
-void headCase(Model& m){
-    auto add=[&](std::string name,Mat mat,Solid s){
-        m.both("Headlights",std::move(name),mat,s,Print::Skip,
+struct CaseMesh {
+    Model& m;
+    void add(std::string name,Mat mat,const Solid& blank){
+        m.both("Headlights",std::move(name),mat,mould(blank,optic::casingX),Print::Skip,
                "Lamp housing study from donor photos. Neither depth nor interfaces surveyed");
-    };
-    // Work in an unrolled lateral/elevation chart, then bend the complete
-    // molding round the bumper. Keep a real hollow space behind the ribs.
-    Poly wall=roundCorners({{522,702},{522,663},{566,655},{593,634},
-            {608,593},{698,583},{722,568},{752,536},{769,527},{804,527},
-            {832,546},{842,616},{844,701},{800,718},{714,724},{660,711},
-            {608,683},{577,680},{554,692}},8.);
-    auto x=[](double y,double z){
-        double w=y-520.;
-        return 106.+.451*w+.00128*w*w+19.*ease((z-588.)/58.)
-                   +19.5*ease((y-570.)/115.)*ease((z-596.)/47.);
-    };
-    auto wrap=[&](const Solid& s){return mould(s,x);};
-    // Pocket the rear of the deep lower shell and return the outside
-    // edges. The upper scallop leaves room for the inner radiator shroud.
-    Poly pocket=roundCorners({{526,694},{526,667},{568,659},{597,637},
-            {612,598},{701,588},{726,571},{755,540},{770,532},{802,532},
-            {827,549},{838,616},{840,698},{800,713},{715,719},{662,706},
-            {609,678},{577,675},{552,687}},6.);
-    Solid caseRim=prism(wall,5.,49.)-prism(pocket,9.,52.);
-    auto web=prism(wall,-15.,25.);
-    std::vector<Solid> ribs;
-    for(int j=0;j<15;j++){
-        double y=528.+j*21.5;
-        ribs.push_back(box({y,604.,-1.},{2.1,236.,15.}));
     }
-    for(int j=0;j<13;j++){
-        double z=534.+j*14.;
-        ribs.push_back(box({682.,z,-.2},{336.,2.1,13.4}));
+    void housing(std::string name,Mat mat,const optic::Housing& shell){
+        Solid rim=shell.rim.mesh()-shell.pocket.mesh();
+        std::vector<Solid> ribs;
+        for(auto& r:shell.ribs)ribs.push_back(box(r.center,r.size));
+        add(name,mat,rim+(unite(ribs)^shell.web.mesh()));
     }
-    add("Lower lamp housing",Sensor,wrap(caseRim+(unite(ribs)^web)));
-    add("Lamp service plate",Black,wrap(prism(wall,55.4,3.2)));
-    // Rearward facing service hatch and terminal. The connector is a
-    // closed placeholder, with no pin layout or electrical specification.
-    add("Lamp access lid",Graphite,wrap(prism(rect(702.,594.,805.,680.,12.),60.11,12.)));
-    add("Lamp harness socket",Seal,wrap(prism(rect(627.,616.,686.,665.,5.2),60.08,29.)
-        -prism(rect(631.,620.,682.,661.,4.),69.,25.)));
-    add("Lamp socket insert",Graphite,wrap(prism(rect(633.,622.,680.,659.,3.4),70.5,9.)));
-}
+    void plate(std::string name,Mat mat,const optic::Slab& s){add(name,mat,s.mesh());}
+    void socket(std::string name,Mat mat,const optic::Slab& s,const optic::Slab& hole){
+        add(name,mat,s.mesh()-hole.mesh());
+    }
+};
 // Depths are measured from the lens exterior. The high/low beam optics
 // and light guides are separate solids inside the two fitted carriers.
-void headDetails(Model& m,rim::Face face){
+void headDetails(const optic::Sink& m,optic::Lens face){
     auto lamp=[&](std::string id,Mat mat,Poly p,double depth,double thick=1.25){
         m.both("Headlights",id,mat,face.piece(std::move(p),-depth,thick,5.8));
     };
@@ -475,7 +449,7 @@ void headDetails(Model& m,rim::Face face){
     // Set the width and upsweep in the finished lens chart. Applying
     // the aperture rise a second time to a narrow light pipe pinches it
     // below the LED row. Keep the marker and upturned wing on their seats.
-    rim::Face lens{face.plate,face.n,face.width};
+    optic::Lens lens{face.plate,face.n,face.width};
     auto stripe=[&](std::string id,Mat mat,Poly path,double depth,double radius){
         m.both("Headlights",id,mat,lens.piece(roundCorners(path,radius),-depth,1.25,4.5));
     };
@@ -507,13 +481,13 @@ void headDetails(Model& m,rim::Face face){
     // Prismatic fields follow the two triangular US marker reflectors.
     // The pitch and profile are illustrative. Each tine has two facets.
     for(int band=0;band<2;band++){
-        std::vector<Solid> flutes;
+        optic::Layers flutes;
         for(int i=0;i<19;i++){
             double z=band?756.435+3.955*i:683.+3.2*i;
             double a=band?493.+1.475*(z-756.):451.+.478*(z-683.);
             double b=band?539.+1.36*(z-756.):477.+.982*(z-683.);
-            auto tine=drape({{a,z},{b,z+.9},{b+1.6,z+2.13},{a+1.7,z+1.21}},
-                          1.95,[&](P p){return face.point(p,-2.29-.262*(p.y-z));},face.n*.535);
+            auto tine=face.piece({{a,z},{b,z+.9},{b+1.6,z+2.13},{a+1.7,z+1.21}},
+                          0.,.535,1.95,[z](P p){return -2.29-.262*(p.y-z);});
             flutes.push_back(tine);
         }
         // The tines are part of one curved moulding in each field.
@@ -522,7 +496,7 @@ void headDetails(Model& m,rim::Face face){
         // Resolve the shallow upper tine roots before the union. Long web
         // chords can leave crossing faces at STL precision.
         flutes.push_back(face.piece(web,-2.947,.288,band?2.6:3.8));
-        m.both("Headlights",band?"Upper marker prisms":"Lower marker prisms",Gold,unite(flutes));
+        m.both("Headlights",band?"Upper marker prisms":"Lower marker prisms",Gold,flutes);
     }
     lamp("Marker blade",Alloy,{{507,750.5},{513,753.25},{534,754.3},{528,750.95}},2.47,.45);
     // Blue-grey projector bowls and the little stepped chrome facets
@@ -537,11 +511,11 @@ void headDetails(Model& m,rim::Face face){
     trim("Low beam shutter",Sensor,{{248,701},{263,663},{311,655},{368,661},{378,711}},7.8,6.35);
     // Crown the projector instead of putting a flat patch behind the guide.
     // Keep the clear outer cover and the silver lower step independent.
-    auto glass=drape(roundCorners({{262,699},{269,670},{288,663},{345,662},{368,671},{374,708}},8.6),
-                 3.4,[&](P p){
+    auto glass=face.piece(roundCorners({{262,699},{269,670},{288,663},{345,662},{368,671},{374,708}},8.6),
+                 0.,.72,3.4,[](P p){
                      double h=sqr((p.x-317.)/57.)+sqr((p.y-684.)/31.);
-                     return face.point(p,-3.04-2.74*clamp(h));
-                 },face.n*.72);
+                     return -3.04-2.74*clamp(h);
+                 });
     m.both("Headlights","Projector eye",Lamp,glass);
     trim("Lens catchlight",Reflect,{{343,704},{358,696},{360,670},{366,682},{367,705}},2.5,1.);
     trim("Projector rim",Chrome,{{254,665},{281,657},{345,656},{373,663},{361,653},
@@ -558,14 +532,14 @@ void headDetails(Model& m,rim::Face face){
     trim("Reflector shoe",Alloy,{{163,658},{245,671},{189,653},{210,640},
             {359,643},{381,650},{369,641},{342,638},{187,634}},5.6,1.4);
     trim("Reflector foot",Reflect,{{157,655},{164,658},{194,638},{186,634}},4.08,.5);
-    std::vector<Solid> teeth;
+    optic::Layers teeth;
     for(int i=0;i<7;i++){
         double a=162.7+i*3.65,b=655.45-i*2.89;
         teeth.push_back(face.piece({{a,b-1.},{a+.4,b+1.1},{a+6.8,b+.6},{a+2.,b-1.6}},-2.88,.89,3.));
     }
     teeth.push_back(face.piece({{162.6,655.1},{165.,656.3},{188.,638.5},{185.1,636.6}},
                                -3.34,.47,3.));
-    m.both("Headlights","Reflector foot ribs",Lamp,unite(teeth));
+    m.both("Headlights","Reflector foot ribs",Lamp,teeth);
     face.height=upperHeight;
     m.both("Headlights","Upper optic tray",Black,face.ribbon(
        {{134,741,742},{154,742,752},{190,746,762},{293,754,779},
@@ -579,7 +553,7 @@ void headDetails(Model& m,rim::Face face){
              4.,.91);
     }
 }
-void rearDetails(Model& m,const rim::Face& face){
+void rearDetails(const optic::Sink& m,const optic::Lens& face){
     // Thin opaque masks lie between the outer cover and the rear
     // housing, behind the active optical surfaces. Continue the
     // return down the side of the outer wing, where the lens tapers.
@@ -613,7 +587,7 @@ void rearDetails(Model& m,const rim::Face& face){
                 row.push_back(q-face.n*(section.y+step));
             }
         }
-        m.both("Tail lamps",name,Sensor,sampleBand(closeSheet(outside,-face.n*.41),3,3));
+        m.sheet(name,Sensor,closeSheet(outside,-face.n*.41));
     }
     auto rear=[&](std::string id,Mat mat,Poly p,double depth,double thick=1.25){
         m.both("Tail lamps",id,mat,face.piece(std::move(p),-depth,thick,6.5));
@@ -627,19 +601,19 @@ void rearDetails(Model& m,const rim::Face& face){
     pane("Marker prism",DarkRed,{{260,932},{297,949},{421,944},{407,900},
           {359,879},{283,886}},6.4,7.);
     pane("Side light blade",Red,{{294,916},{401,918},{398,925},{297,924}},3.5,2.);
-    std::vector<Solid> knurl;
+    optic::Layers knurl;
     for(int i=0;i<28;i++){
         double x=291.+4.18*i;
         knurl.push_back(face.ribbon({{x,931.,942.},{x+1.5,931.,942.}},-4.32,1.22,3.));
         knurl.push_back(face.ribbon({{x,905.,912.},{x+1.5,905.,912.}},-4.44,1.12,3.));
     }
     knurl.push_back(face.ribbon({{290.,904.,943.},{407.,904.,943.}},-5.19,.57,3.9));
-    m.both("Tail lamps","Marker diffusion grating",DarkRed,unite(knurl));
+    m.both("Tail lamps","Marker diffusion grating",DarkRed,knurl);
     // The clear reverse optic is a rounded trapezoid. The close-up
     // shows two pairs of fluted bars with a vertical prism field between.
     auto chamber=face.plate;
     reversePocket(chamber);
-    rim::Face reverse{chamber,face.n,face.width};
+    optic::Lens reverse{chamber,face.n,face.width};
     auto clear=[&](std::string name,Mat mat,Loop rows,double offset,double depth){
         m.both("Tail lamps",std::move(name),mat,reverse.ribbon(rows,-offset,depth,3.4));
     };
@@ -649,7 +623,7 @@ void rearDetails(Model& m,const rim::Face& face){
               {98,856,970},{109,858,968},{116,863,963},{117,871,957}},9.4,1.39);
     clear("Reverse inner mask",Lamp,{{25,876,952},{29,868,959},{38,865,962},
               {98,860,967},{109,863,964},{114,876,958}},7.8,1.);
-    std::vector<Solid> prisms;
+    optic::Layers prisms;
     for(int j=0;j<4;++j){
         double z=874.+14.6*j+(j>=2?26.:0.);
         double rake=j<2?-2.2:2.25;
@@ -657,14 +631,14 @@ void rearDetails(Model& m,const rim::Face& face){
         clear("Reverse reflector "+suffix,Reflect,{{32,z+.6,z+6.7},{35,z,z+7.3},
                {106,z+rake,z+7.3+rake},{109,z+.9+rake,z+6.+rake}},5.92,1.03);
         clear("Reverse edge "+suffix,Alloy,{{33,z+7.85,z+9.15},{108,z+rake+7.85,z+rake+9.15}},5.71,.72);
-        std::vector<Solid> etching;
+        optic::Layers etching;
         etching.push_back(reverse.ribbon({{35.,z+.42,z+6.53},{105.,z+rake+.42,z+rake+6.53}},
                                       -5.295,.365,3.5));
         for(int k=0;k<22;k++){
             double u=36.+3.16*k,v=z+1.+(u-35.)*rake/71.;
             etching.push_back(reverse.ribbon({{u,v,v+4.92},{u+.79,v,v+4.92}},-4.81,.67,2.));
         }
-        m.both("Tail lamps",j?"Reverse flutes "+suffix:"Reverse flutes",Lamp,unite(etching));
+        m.both("Tail lamps",j?"Reverse flutes "+suffix:"Reverse flutes",Lamp,etching);
     }
     for(int k=0;k<19;k++){
         double x=30.5+k*4.32;
@@ -672,7 +646,7 @@ void rearDetails(Model& m,const rim::Face& face){
         prisms.push_back(reverse.ribbon({{x+1.65,903.,923.4},{x+2.96,903.,923.4}},-5.93,1.42,3.));
     }
     prisms.push_back(reverse.ribbon({{30.,902.7,923.72},{112.,902.7,923.72}},-7.11,.425,3.5));
-    m.both("Tail lamps","Reverse prisms",Chrome,unite(prisms));
+    m.both("Tail lamps","Reverse prisms",Chrome,prisms);
     for(int j=0;j<6;++j){
         double z=874.+15.12*j;
         pane("Brake cell "+std::to_string(j+1),Red,{{133,z+1.},{142,z-.8},{157,z+3.},
@@ -684,7 +658,7 @@ void rearDetails(Model& m,const rim::Face& face){
     // divider stays on the original inner plane.
     auto rail=face.plate;
     tailReturn(rail);
-    rim::Face guide{rail,face.n,face.width};
+    optic::Lens guide{rail,face.n,face.width};
     Poly trace{{3,841},{143,841},{162,842},{175,851},{177,866},
                {177,960},{175,975},{164,984},{143,985},{3,985}};
     trace=openSpline(trace,6);
@@ -705,16 +679,44 @@ void rearDetails(Model& m,const rim::Face& face){
             row.push_back(q+V{-c.y,c.x,0});
         }
     }
-    m.both("Tail lamps","Inboard lamp return",Seal,sampleBand(closeSheet(land,{0,1.18,0}),3,3));
+    m.sheet("Inboard lamp return",Seal,closeSheet(land,{0,1.18,0}));
+}
+void layers(const optic::Sink& sink,const BodyPanel& part,const Lamps& bay,const Patch& rearDatum){
+    if(part.name=="Liftback light bar"||part.name=="Liftback upper light R"){
+        bool upper=part.name.ends_with(" R");
+        hatchDetails(sink,{part.faces.front(),{1,0,0},upper?249.:1242.},upper);
+    }
+    if(part.name=="Headlamp cover R")headDetails(sink,{part.faces.front(),bay.head.outward,686.,nose::beamHeight});
+    if(part.name=="Outer tail lamp cover R")rearDetails(sink,{rearDatum,bay.tail.outward,482.});
 }
 } // namespace
+
+void optic::details(const Skin& skin,const Sink& sink){
+    Lamps bay(fasciaOpenings(skin));
+    Patch rearDatum;
+    const auto all=carriers(bay,skin,&rearDatum);
+    for(const auto& part:all)layers(sink,part,bay,rearDatum);
+}
 
 std::vector<BodyPanel> opticalPatches(const Skin& skin){
     return carriers(Lamps(fasciaOpenings(skin)),skin);
 }
 void addOptics(Model& model,const Skin& skin){
     Lamps bay(fasciaOpenings(skin));
-    headCase(model);
+    CaseMesh cases{model};
+    optic::casing(cases);
+    optic::Sink sink{
+        [&](std::string group,std::string name,Mat mat,const optic::Layers& strips,bool paired){
+            std::vector<Solid> parts;
+            for(const auto& strip:strips)parts.push_back(strip.mesh());
+            auto body=parts.size()==1?parts.front():unite(parts);
+            if(paired)model.both(group,name,mat,body);
+            else model.add(group,name,mat,body);
+        },
+        [&](std::string name,Mat mat,const std::vector<Patch>& faces){
+            model.both("Tail lamps",name,mat,sampleBand(faces,optic::maskSteps,optic::maskSteps));
+        }
+    };
     pod::install(model);
     Patch rearDatum;
     const auto all=carriers(bay,skin,&rearDatum);
@@ -728,12 +730,7 @@ void addOptics(Model& model,const Skin& skin){
         }
         if(part.name=="SmartZone face"||part.name=="Lower shield surround")mat=Paint;
         if(part.name.starts_with("Liftback"))mat=part.name.starts_with("Liftback light ")&&part.name!="Liftback light bar"?Black:DarkRed;
-        if(part.name=="Liftback light bar"||part.name=="Liftback upper light R"){
-            bool upper=part.name.ends_with(" R");
-            hatchDetails(model,{part.faces.front(),{1,0,0},upper?249.:1242.},upper);
-        }
-        if(part.name=="Headlamp cover R")headDetails(model,{part.faces.front(),bay.head.outward,686.,nose::beamHeight});
-        if(part.name=="Outer tail lamp cover R")rearDetails(model,{rearDatum,bay.tail.outward,482.});
+        layers(sink,part,bay,rearDatum);
         model.add(head?"Headlights":tail?"Tail lamps":"SmartZone",part.name,mat,
              openings::pierce(smart::mould(part.name,sampleBand(part.faces,3,3)),part.name),Print::Skip,"Separate shell fitted to the reconstructed panel opening");
     }

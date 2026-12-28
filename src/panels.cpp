@@ -1577,7 +1577,15 @@ struct Aft {
             auto out=lip((lipY-halfGap)*u);
             auto in=light(u,1);
             double dy=sidePoint(1,r).y-mix(lipY-halfGap,light(1,1).y,r);
-            return s.above(mix(out.x,in.x,r),mix(out.y,in.y,r)+dy*ease((u-.72)/.28));
+            auto p=s.above(mix(out.x,in.x,r),mix(out.y,in.y,r)+dy*ease((u-.72)/.28));
+            // Gently crown the painted span between the rear fold (r=0)
+            // and the glass seat (r=1). Leave both ends and the outboard
+            // junctions on the original sheet. Estimated rise of 1 mm.
+            if(profile==AftProfile::Body){
+                double t=clamp((r-.20)/.60);
+                p.z+=sqr(4.*t*(1.-t))*ease((.84-u)/.72);
+            }
+            return p;
         },true);
         hatch.add(across,69,[&](double u,double t){
             auto p=tailPoint(t,u,-halfGap);

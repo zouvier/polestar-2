@@ -145,6 +145,77 @@ function checkShell(geo,source,euler){
   assert.equal(points.size-edges.size/2+ix.length/3,euler);
 }
 
+test("post cover keeps its three slots and thin return",async()=>{
+  const shape=new Shape();
+  shape.moveTo(-25,-150);shape.lineTo(-25,150);
+  shape.lineTo(25,150);shape.lineTo(25,-150);shape.closePath();
+  for(const y of [-120,0,120]){
+    const slot=new Path();
+    slot.absarc(0,y,4,0,2*Math.PI);
+    shape.holes.push(slot);
+  }
+  const plate=new ExtrudeGeometry(shape,{depth:1.45,curveSegments:32,bevelEnabled:false});
+  const {position,normal}=plate.attributes;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i);
+    if(Math.abs(normal.getZ(i))>.5||Math.abs(x)>=25||Math.abs(y)>=150)continue;
+    normal.setXYZ(i,-x/4,(120*Math.round(y/120)-y)/4,0);
+  }
+  plate.scale(.001,.001,.001).translate(2.4,1.2,.7);
+  const source=mergeVertices(plate.deleteAttribute("uv"),1e-7);
+  const geo=await reduce("sample-door-b-post-applique-r",source);
+  checkShell(geo,source,-4);
+  const mesh=new Mesh(geo,new MeshBasicMaterial());
+  for(const y of [1.08,1.2,1.32])for(const x of [.002,.006]){
+    const ray=new Raycaster(new Vector3(2.4+x,y+.0002,.71),new Vector3(0,0,-1));
+    assert.equal(ray.intersectObject(mesh).length,x<.004?0:1);
+  }
+});
+
+test("folded webbing retains both broad faces",async()=>{
+  const belt=new BoxGeometry(.042,.55,.0025,1,220,1);
+  const {position}=belt.attributes;
+  for(let i=0;i<position.count;i++)
+    position.setZ(i,position.getZ(i)+.036*Math.sin(position.getY(i)*12));
+  belt.computeVertexNormals();
+  belt.translate(2.9,.85,.55);
+  const geo=await reduce("sample-gold-webbing-l",belt);
+  checkShell(geo,belt,2);
+  const mesh=new Mesh(geo,new MeshBasicMaterial());
+  for(const y of [-.23,-.1,.05,.17,.24])for(const side of [-1,1]){
+    const z=.55+.036*Math.sin(y*12);
+    const ray=new Raycaster(new Vector3(2.903,.85+y,z+.02*side),new Vector3(0,0,-side));
+    const hits=ray.intersectObject(mesh);
+    assert.equal(hits.length,1);
+    assert((hits[0].point.z-z)*side>0);
+  }
+});
+
+test("door inlay keeps the rib walls and through openings",async()=>{
+  const shape=new Shape();
+  shape.moveTo(-240,-120);shape.lineTo(-240,120);
+  shape.lineTo(240,120);shape.lineTo(240,-120);shape.closePath();
+  for(let x=-200;x<=200;x+=80)for(const y of [-80,0,80]){
+    const hole=new Path();
+    hole.absarc(x+36,y+36,2.5,0,Math.PI/2);
+    hole.absarc(x-36,y+36,2.5,Math.PI/2,Math.PI);
+    hole.absarc(x-36,y-36,2.5,Math.PI,1.5*Math.PI);
+    hole.absarc(x+36,y-36,2.5,1.5*Math.PI,2*Math.PI);
+    shape.holes.push(hole);
+  }
+  const sheet=new ExtrudeGeometry(shape,{depth:4,curveSegments:8,bevelEnabled:false});
+  sheet.scale(.001,.001,.001).translate(2.4,1.2,.7);
+  const source=mergeVertices(sheet.deleteAttribute("uv"),1e-7);
+  const geo=await reduce("sample-door-inlay-web-l",source);
+  assert(geo.index.count<=source.index.count/3);
+  assert(geo.attributes.position.count<source.attributes.position.count);
+  const mesh=new Mesh(geo,new MeshBasicMaterial());
+  for(let x=-200;x<=200;x+=80)for(const y of [-80,0,80])for(const offset of [0,40]){
+    const ray=new Raycaster(new Vector3(2.4+(x+offset-.25)*.001,1.2+y*.001+.0003,.71),new Vector3(0,0,-1));
+    assert.equal(ray.intersectObject(mesh).length,offset?1:0);
+  }
+});
+
 for(const [id,steps] of [["sample-plate-side-screw-a",64],["sample-heel-clip-b",80]]){
   test(id+" preserves a narrow shoulder and central bore",async()=>{
     const section=[[2,-3],[6,-3],[6,-2],[3,-2],[3,1],[6,1],[6,2],[2,2],[2,-3]];

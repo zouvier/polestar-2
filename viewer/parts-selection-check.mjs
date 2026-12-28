@@ -13,6 +13,15 @@ const socket="cargo-rear-floor-loom-socket";
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{channel:"chrome"})});
 try{
+  // Start without a preview. The pick and Escape both need the same
+  // Vehicle request, even though Escape has already dismissed the detail.
+  for(const [mode,field,query,row,id=socket] of [
+    ["battery","wiringQuery","95",'[data-page="95"] [data-device="94/541"] [data-model="'+socket+'"]'],
+    ["wheel","search","cargo-rear-floor-loom",'#results [data-id="'+socket+'"]'],
+    ["cabin","assemblyQuery","Floor and right ABS wiring",'#assemblyResults [data-near="'+socket+'"]'],
+    ["battery","search","hood fuse 1",'#fuseMatches [data-origin="hood:1"][data-example="centre-console-rear-port-module"]',"centre-console-rear-port-module"],
+    ["car","wiringQuery","95",'[data-page="95"] [data-device="94/541"] [data-model="'+socket+'"]']
+  ])await cancelled(mode,field,query,row,id);
   for(const [width,height,query,id,input,change,mode] of [
     [320,568,"30622725",bolt,"touch"],[390,844,"lift plate bolt",bolt,"touch"],
     [1440,900,"30622725",bolt,"keyboard"],[1440,900,"lift plate bolt",bolt,"mouse"],
@@ -171,3 +180,67 @@ try{
     }finally{await page.close();}
   }
 }finally{await browser.close();}
+
+async function cancelled(mode,field,query,row,id){
+  const page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:"block"});
+  const el=s=>page.locator(s),ready=()=>el("#stage[data-busy=false]").waitFor();
+  const gate=Promise.withResolvers(),errors=[],statuses=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.route("**/*",route=>{
+    const u=new URL(route.request().url());
+    if(u.origin===entry.origin||["blob:","data:"].includes(u.protocol))return route.continue();
+    errors.push(u.href);return route.abort();
+  });
+  try{
+    await page.goto(new URL("#battery",entry).href);await ready();
+    if(mode!=="battery"&&mode!=="car"){
+      await el('#modes [data-mode="'+mode+'"]').click();await ready();
+    }
+    await el('[data-tool="parts"]').click();
+    if(mode==="car"){
+      await el("#assemblyShortcut").click();await el("#assemblyQuery").fill("32266081");
+      await el('#assemblyResults [data-position="1"] [data-unit-view]').click();await ready();
+      await el("#assemblyBack").click();
+    }
+    if(field!=="search")await el("#"+field.replace("Query","Shortcut")).click();
+    await el("#"+field).fill(query);
+    const button=el(row),scene=()=>page.evaluate(id=>{
+      const s=p2Inspect([id]),stage=document.getElementById("stage").dataset;
+      return {mode:s.mode,ready:stage.ready,revision:stage.revision,selected:s.selected,mesh:!!s.matrices[id],
+        pressed:[...document.querySelectorAll("#modes [aria-pressed=true]")].map(b=>b.dataset.mode),
+        views:[...document.querySelectorAll("#views [data-view]")].map(b=>b.dataset.view),
+        visible:s.visible,isolated:s.isolated,wheel:s.wheel,camera:s.camera,target:s.target,hash:location.hash};
+    },id);
+    await button.evaluate(b=>{b.scrollIntoView({block:"center"});b.focus({preventScroll:true});});
+    const before=await scene(),top=await el("#scroll").evaluate(e=>e.scrollTop);
+    assert.equal(before.mode,mode);assert.deepEqual(before.pressed,[mode]);
+    assert.equal(before.ready,mode+"-factory20");assert(!before.mesh&&!before.selected);
+    if(mode==="car")assert.equal(before.isolated?.field,"unit");
+    const hash=await el("#groups").evaluate(e=>JSON.parse(e.textContent).preview.hash);
+    const preview=new URL("blocks/"+hash+".bin",entry).href;
+    page.on("response",r=>{if(r.url()===preview)statuses.push(r.status());});
+    await page.route(preview,async route=>{
+      await gate.promise;await route.fulfill({status:503});
+    },{times:1});
+    await Promise.all([page.waitForRequest(preview),page.keyboard.press("Enter")]);
+    assert.equal((await scene()).selected,id);
+    await page.keyboard.press("Escape");
+    assert(await el("#stage[data-busy=true]").isVisible());
+    assert(await button.evaluate(b=>document.activeElement===b));
+    gate.resolve();
+    await el("#stage[data-busy=error]").waitFor();
+    assert.match(await el("#progress").innerText(),/Geometry group unavailable.*Try the action again/);
+    assert.deepEqual(await scene(),before);
+    assert(await button.evaluate(b=>document.activeElement===b));
+    assert.equal(await el("#scroll").evaluate(e=>e.scrollTop),top);
+    assert.equal(await el("#"+field).inputValue(),query);
+    await page.keyboard.press("Enter");await ready();
+    const retry=await scene();
+    assert(retry.mesh&&retry.selected===id&&retry.mode==="car"&&!retry.isolated);
+    assert.deepEqual(statuses,[503,200]);
+    await page.keyboard.press("Escape");await ready();
+    assert(await button.evaluate(b=>document.activeElement===b));
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({mode,field,query,id,cancelled:true,statuses}));
+  }finally{gate.resolve();await page.close();}
+}

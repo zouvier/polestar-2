@@ -74,6 +74,63 @@ const audio=["switch-base","switch-bed","voice","voice-legend","display-mode","d
 model("steering-wheel","Cockpit","interior","",[...audio,...["rim","spoke-carrier","left-switch-base",
   "left-switch-bed","left-cruise","left-cruise-legend","left-control-bezel","right-control-bezel"]
   .map(n=>"cockpit-steering-"+n)]);
+// Expected service boundaries are independent of the production sites.
+const onConsole=ids=>ids.map(k=>"centre-console-"+k);
+const hands=["l","r"];
+const tunnelOutlet=onConsole(["outlet-piping","rear-vents",...hands.flatMap(h=>[
+  "outlet-slide","outlet-thumbwheel","outlet-well","outlet-bright-lip","outlet-dial-edge",
+  ...Array.from({length:7},(_,i)=>"rear-vent-vane-"+(i+1))].map(k=>k+"-"+h))]);
+const heatPanel=onConsole(["seat-heater-surround",...hands.flatMap(h=>["heater-lens-1","heater-lens-2",
+  "heater-lens-3","seat-heater-relief","seat-heater-key"].map(k=>k+"-"+h))]);
+const selection=onConsole(["selector-cap","selector-throat","selector-light","shift-boot","hollow-gear-selector",
+  "selector-rail-l","selector-rail-r","selector-tail-seat","selector-pivot-boot","selector-pivot-cover",
+  "selector-socket","selector-socket-insert","selector-housing"]);
+const screen=["","-lens","-case","-surround","-lower-mark","-backing","-radio-casting","-receiver-tray","-control-shield",
+  "-lower-locator","-upper-locator","-signal-socket","-socket-key","-coax-insert","-coax-shield","-rectangular-receptacle"]
+  .map(k=>"cockpit-centre-display"+k);
+const cruise=["switch-bed","switch-base","cruise","cruise-legend","pilot-assist","pilot-assist-legend","left-arrow",
+  "left-arrow-legend","reduce-speed","reduce-speed-legend","resume-and-increase","resume-and-increase-legend",
+  "decrease-distance","decrease-distance-legend","increase-distance","increase-distance-legend"].map(k=>"cockpit-steering-left-"+k);
+const shaftRoles={
+  column:["intermediate-shaft","rack-coupling","wheel-shaft","guide-tube","sliding-sleeve","guide-stop","reach-tube",
+    "rear-dust-ring","guide-end-ring","slotted-jacket","sleeve-band","lever-arm","lever-support","adjuster-grip"],
+  bearing:["front-bearing","rear-bearing","front-bearing-shield",...["input","output"].flatMap(k=>
+    ["a","b"].flatMap(h=>["upper-"+k+"-cup-"+h,"lower-"+k+"-cup-"+h]))],
+  hardware:["left-front-pivot","left-rear-pivot","right-front-pivot","right-rear-pivot","lever-pivot"],
+  joint:["upper-cross","upper-input-fork","upper-output-fork","lower-cross","lower-input-fork","lower-output-fork"],
+  seal:["sleeve-wiper"],bracket:["left-hanger","right-hanger","hanger-spring"]
+};
+const shaftIds=names=>names.map(k=>"cockpit-column-"+k);
+const caps=keys=>keys.flatMap(k=>[k,k+"-foot",k+"-inlay"]);
+const master=[...caps(["mirror-right-key","mirror-left-key","window-switch-1","window-switch-2","window-switch-3",
+  "window-switch-4","window-inhibit"]),"mirror-switch-collar","mirror-joystick"].map(k=>"door-trim-front-door-"+k+"-l");
+const locks=caps(["lock-key","unlock-key"]).map(k=>"door-trim-front-door-"+k+"-r");
+const gold=h=>["post-belt-reel-carrier","post-belt-reel-cap","post-belt-reel-shield","post-belt-reel-flank",
+  "post-belt-spindle","post-belt-winding","post-belt-exit-spindle","latch-sleeve","latch-plate","gold-webbing"]
+  .map(k=>"front-seats-"+k+"-"+h);
+const brakePedal=["cockpit-brake","cockpit-brake-arm"];
+const selectors=["32335832","32324874"];
+const cabinCases=[
+  ["31469033","22",26,tunnelOutlet,"rear"],["31456674","1",11,heatPanel,"rear"],
+  ...selectors.map(n=>[n,"1",13,selection,"seat"]),
+  ["36012873","1",16,screen,"rear"],["32266082","2",16,cruise,"rear"],
+  ["32325176","1",40,shaftIds(Object.values(shaftRoles).flat()),"back"],["32264200","1",2,brakePedal,"back"],
+  ["32319766","1",23,master,"switchgear"],["32256749","3",6,locks,"switchgear"],
+  ["32131225","1",10,gold("l"),"rearR"],["32131226","1",10,gold("r"),"back"]
+];
+model("centre-console","Centre console","interior","",[...tunnelOutlet,...heatPanel,...selection,
+  "centre-console-rear-port-module","centre-console-outlet-side-return-l","centre-console-loom-selector-plug"]);
+model("centre-display","Cockpit","interior","",[...screen,"cockpit-centre-display-carrier"]);
+model("centre-display","Cockpit","lens","",["cockpit-centre-display-lens"]);
+model("steering-wheel","Cockpit","interior","",cruise);
+model("cockpit","Cockpit","interior","",[...brakePedal,"cockpit-brake-ribs"]);
+for(const [role,ids] of Object.entries(shaftRoles))model("steering-column","Cockpit",role,"",shaftIds(ids));
+for(const h of hands){
+  model("front-door-"+h,"Door trim","cabinside","front-door-"+h,h==="l"?master:locks);
+  model("front-belt-"+h,"Front seats","interior","",[...gold(h),"front-seats-belt-adjuster-"+h]);
+}
+const cabinNumbers=new Set(cabinCases.map(([code])=>code));
+
 const positions=[
   ["32266081","1",audio,"rear"],
   ["31688645","16",vents("left"),"rear"],["31688646","17",vents("right"),"rear"],
@@ -160,7 +217,7 @@ test("no inferred routes for missing, shared, conditional, superseded, kit or un
   for(const {table} of findAssemblies())for(const [pos,numbers] of Object.entries(table.positions)){
     for(const number of numbers)if(views.at(table,pos,number))active.push([number,pos]);
   }
-  const expected=[...items,...positions,...axleRows].map(([n,p])=>[n,p]);
+  const expected=[...items,...positions,...axleRows,...cabinCases].map(([n,p])=>[n,p]);
   for(const [,early,late] of drives)expected.push([early,"1"],[late,"1"]);
   assert.deepEqual(active.sort(),expected.sort());
   for(const number of ["32138752","32382460","32382636","31684226","32238225","32238226","32238224",
@@ -194,9 +251,10 @@ function change(obj,key,value,check){
   try{obj[key]=value;check();}finally{if(present)obj[key]=old;else delete obj[key];}
 }
 
-for(const args of [["original"],["source","31688645"],["steering","31688645"],["pages","32451697","32334084"],
-  ["alias","32334084"],["combined","31688645","32451697","32334084"],
-  ["audioPage","32266081"],["audioModel","32266081"],["audioAlias","32266081"],["mark","36003706"],
+for(const args of [["original"],["source","31688645"],["steering","31688645"],["pages","32451697","32334084","32319766","32256749"],
+  ["alias","32334084"],["combined","31688645","32451697","32334084","32319766","32256749"],
+  ["beltHand","32131225"],["selectorSplit","32335832","32324874"],["wrongDriver","32319766"],
+  ["displayReuse","36012873"],["rearTrim","31469033"],["audioPage","32266081","32266082"],["audioModel","32266081"],["audioAlias","32266081"],["mark","36003706"],
   ["shaftPage","36003706","36003707","36003828","36003829"],["shaftSource","36003828"],
   ["supplier","32333546","32333547","32283990","32268170"],["bearingSource","32451846","32370046"],
   ["option","32451846","32370046"],["variant","32268170","32451846","32370046"]]){
@@ -423,10 +481,12 @@ test("audio keys stay on the right spoke, separate from the left controls and tr
   assert.equal(view.scope.assembly,"steering-wheel");
   assert.match(view.note,/Right spoke only/);
   assert.deepEqual(view.ref.sources,["wiring13_e34"]);
-  assert.equal(views.at(table,"2","32266082"),undefined);
+  const left=views.at(table,"2","32266082");
+  assert.match(left.note,/Left spoke only/);assert.notEqual(left,view);
+  assert(!left.scope.members.some(k=>audio.includes(k)));
   assert.equal(views.at(table,"2","32266081"),undefined);
   assert.equal(views.at(table,"1","32266082"),undefined);
-  assert.equal(views.forReference(references("factory20").search("32266082").standalone[0].references[0]),undefined);
+  assert.equal(views.forReference(references("factory20").search("32266082").standalone[0].references[0]),left);
   const reject=()=>{
     const reduced=unitViews(records);
     assert.equal(reduced.forReference(view.ref),undefined);
@@ -527,7 +587,7 @@ test("unit routes reject ambiguous evidence, replacement numbers, variants and c
   }
 });
 
-test("the ten new groups share no pieces with each other or the twelve existing groups",()=>{
+test("the axle and audio groups share no pieces with the twelve earlier groups",()=>{
   const view=unitViews(records,true),choices=new Set(["32266081",...axleRows.map(([n])=>n)]);
   const prior=new Set(),added=new Set(),members=new Set(),selected=[];
   for(const group of catalogue.standalone)for(const ref of group.references){
@@ -537,7 +597,7 @@ test("the ten new groups share no pieces with each other or the twelve existing 
       assert.equal(ref.type,"oe");
       assert.equal(ref.status,"candidate");
       added.add(unit);selected.push(ref.number);
-    }else prior.add(unit);
+    }else if(!cabinNumbers.has(ref.number))prior.add(unit);
   }
   assert.equal(prior.size,12);assert.equal(added.size,10);
   assert.equal(selected.length,11);assert.deepEqual(new Set(selected),choices);
@@ -741,5 +801,117 @@ test("axle views reject stale codes, variant reuse, changed evidence and new ass
         change(group,"applicability",group.applicability.replace(from,to),reject);
     }
     assert.notEqual(unitViews(records,true).scopeFor(prior.scope.id),prior.scope);
+  }
+});
+
+test("cabin routes: exact members, hands, models and choices across all wheels",()=>{
+  const views=unitViews(records,true),occupied=new Set(),groups=new Set();
+  const old=new Set(),touched=new Set();
+  for(const group of catalogue.standalone)for(const ref of group.references){
+    const unit=views.forReference(ref);
+    if(!unit)continue;
+    if(cabinNumbers.has(ref.number))groups.add(unit);
+    else{old.add(unit);for(const id of unit.scope.members)occupied.add(id);}
+  }
+  assert.equal(old.size,22);assert.equal(occupied.size,138);
+  assert.equal(groups.size,11);assert.equal(cabinNumbers.size,12);
+  for(const unit of groups)for(const id of unit.scope.members){
+    assert(!occupied.has(id)&&!touched.has(id),id);touched.add(id);
+  }
+  assert.equal(touched.size,173);
+  for(const wheel of ["factory20","square20","study19","study21"]){
+    const index=references(wheel),direct=drawingReferences(index.byId);
+    for(const [code,pos,count,ids,camera] of cabinCases){
+      const table=sheet(code),match=index.search(code),[group]=match.standalone;
+      assert.equal(match.standalone.length,1);assert.equal(match.kits.length,0);
+      assert(![...records.values()].some(match.accepts));
+      const ref=match.matchingReference(group),u=views.forReference(ref);
+      assert.equal(ref.number,code);assert.equal(ref.status,"candidate");assert.equal(ref.type,"oe");
+      assert.equal(views.at(table,pos,code),u);assert.equal(u.camera,camera);
+      assert.equal(views.forReference({...ref}),undefined);
+      assert.equal(views.at({...table},pos,code),undefined);
+      assert.equal(views.at(table,Number(pos),code),undefined);
+      assert.equal(views.at(table,pos," "+code),undefined);
+      const key=selectors.includes(code)?selectors.join("+"):code;
+      assert.equal(u.scope.id,table.sheet+"/"+pos+"/"+key);
+      assert.equal(views.scopeFor(u.scope.id),u.scope);assert.equal(u.scope.members.length,count);
+      assert(Object.isFrozen(u.scope)&&Object.isFrozen(u.scope.members)&&Object.isFrozen(u.scope.sites));
+      assert.deepEqual([...u.scope.members].sort(),[...ids].sort());
+      assert.deepEqual([...records].filter(([,r])=>inIsolation(u.scope,r)).map(([k])=>k).sort(),[...ids].sort());
+      assert.equal(direct.links(table,code,pos),undefined);
+      for(const id of ids){
+        assert(!index.byId.has(id));assert(!direct.related(id).some(e=>e.hit));
+      }
+    }
+  }
+  for(const [code,pos,,ids] of cabinCases){
+    const table=sheet(code),unit=views.at(table,pos,code),next=new Map(records);
+    for(const id of ids){
+      const r=records.get(id);
+      for(const bad of [{...r,component_id:id+"-copy"},{...r,role:"other"},{...r,class:"Other"},
+        {...r,assembly_id:"other"},{...r,motion_track:undefined},{...r,motion_track:"other"}]){
+        next.set(id,bad);
+        assert(!inIsolation(unit.scope,bad));assert(!availableUnit(unit.scope,next));
+      }
+      next.set(id,r);
+    }
+    next.delete(ids.at(-1));
+    const lost=unitViews(next);
+    for(const ref of unit.refs){
+      assert(!lost.forReference(ref));assert(!lost.at(table,pos,ref.number));
+    }
+    assert(!lost.scopeFor(unit.scope.id));
+    assert.throws(()=>unitViews(next,true),/Invalid related assembly/);
+  }
+});
+
+test("cabin alternatives stay attached to their own conditions or have no view",()=>{
+  const units=unitViews(records,true),sel=units.at(sheet(selectors[0]),"1",selectors[0]);
+  assert.deepEqual(sel.refs.map(r=>r.number),selectors);
+  assert.deepEqual(sel.conditions,["32335832 through chassis 241237.","32324874 from chassis 241238."]);
+  assert.equal(sel,units.at(sheet(selectors[1]),"1",selectors[1]));
+  assert.equal(sel.ref,undefined);
+  for(const [code,pos] of cabinCases){
+    const table=sheet(code);
+    for(const [p,values] of Object.entries(table.positions)){
+      if(p!==pos)assert(!units.at(table,p,code));
+      else for(const n of values)if(!cabinNumbers.has(n))assert(!units.at(table,p,n),n);
+    }
+  }
+  for(const n of ["32319767","32246996","32279487","32256751","32247037","32230375","32267126","32212362",
+    "32255821","32226498","32333799","32333800","31699118","31699116","32206590"]){
+    for(const g of references("factory20").search(n).standalone)
+      for(const r of g.references)assert(!units.forReference(r),n);
+  }
+  for(const [n,needle] of [["32131225",/Left.*EL01.*ET02.*EM02/],["32131226",/Right.*EL01.*ET02.*EM02/],
+    ["32319766",/L302.*Left driver/],["32256749",/Right front passenger/],["31456674",/NN02/],["32325176",/RR01/]]){
+    assert.match(units.at(sheet(n),cabinCases.find(c=>c[0]===n)[1],n).note,needle);
+  }
+});
+
+test("cabin units fail closed on changed listings, option sets, duplicate numbers and new assignments",()=>{
+  const all=unitViews(records,true);
+  for(const [code,pos,,ids] of cabinCases){
+    const table=sheet(code),old=all.at(table,pos,code);
+    const [group]=references("factory20").search(code).standalone,ref=old.refs.find(r=>r.number===code);
+    const reject=()=>{
+      const current=unitViews(records);
+      assert(!current.at(table,pos,code));assert(!current.scopeFor(old.scope.id));
+      for(const r of old.refs)assert(!current.forReference(r));
+      assert.throws(()=>unitViews(records,true),/Invalid related assembly/);
+    };
+    change(ref,"status","possible",reject);change(ref,"type","hardware",reject);
+    change(ref,"sources",ref.sources.slice(1),reject);change(ref,"aliases",["31417444"],reject);
+    change(group,"applicability",group.applicability+" Supplied on other cars.",reject);
+    change(group,"name",group.name+" RHD",reject);
+    change(table,"relation","location",reject);change(table,"wiring",[67,68,69],reject);
+    change(table,"near",[],reject);
+    change(table.positions,pos,[...table.positions[pos],"30000000"],reject);
+    change(table,"targets",{[pos]:{[code]:[]}},reject);
+    change(table,"shared",{[code]:[pos]},reject);
+    change(sheet("31686169").positions,"99",["VOLVO-"+code],reject);
+    change(catalogue,"kits",[...catalogue.kits,{references:[{number:"other",aliases:["VOLVO-"+code]}]}],reject);
+    change(catalogue,"components",[...catalogue.components,{ids:[ids[0]],references:[{number:"other"}]}],reject);
+    for(const key of ref.sources)change(catalogue.sources[key],1,"other",reject);
   }
 });

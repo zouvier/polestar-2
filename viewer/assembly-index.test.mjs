@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import tables from "../config/assemblies.json" with {type:"json"};
 import drawings from "../config/wiring.json" with {type:"json"};
-import {references,sources} from "./part-numbers.js";
+import {indexPart,references,sources} from "./part-numbers.js";
 import {drawingReferences,findAssemblies,relatedAssemblies,systems,sourceLink,validateAssemblies} from "./assembly-index.js";
 
 test("every catalogue position is reachable without merging shared numbers",()=>{
@@ -471,6 +471,74 @@ test("carrier hardware keeps its possible grade and only two window positions",(
     }
   }
   assert.equal(keys,12);
+});
+
+test("front SAP retainers refer to the receiver sleeves, never cable saddles or sensors",()=>{
+  const table=diagram("Front grille and bumper fittings"),stem="front-bumper-front-flank-sensor-";
+  assert.equal(table.relation,"variant");
+  assert.equal(sourceLink(table.sheet),sources.sp24body102[1]);
+  assert.deepEqual(table.positions["32"],["31690333","31690334"]);
+  assert.deepEqual(table.near.filter(id=>id.startsWith(stem)),[stem+"sleeve-l"]);
+  for(const [hand,side,number] of [["l","left","31690333"],["r","right","31690334"]]){
+    const id=stem+"sleeve-"+hand,group=stock.get(id);
+    assert.deepEqual(group.ids,[id]);
+    assert.deepEqual(group.references,[{type:"oe",number,status:"possible",sources:["sp24body102"]}]);
+    assert(group.applicability.includes("Front "+side+" SAP retainer"));
+    assert.match(group.applicability,/open grille.*Excludes sensor and cable saddle/);
+    for(const piece of ["saddle","face","body","ring","harness"])assert(!stock.has(stem+piece+"-"+hand));
+    assert.equal(links.links(table,number,"32"),undefined);
+    assert(!links.related(id).some(e=>e.hit));
+  }
+});
+
+test("an exact reference plus L or R filters the side of a receiver, bezel, wing shoe or rear disc",()=>{
+  const index=references("factory20");
+  for(const [stem,name,left,right] of [
+    ["front-bumper-fascia-wing-shoe","Fascia wing shoe","31663662","31663663"],
+    ["front-bumper-fog-bezel","Fog bezel","31663680","31663681"],
+    ["front-bumper-front-flank-sensor-sleeve","Front flank sensor sleeve","31690333","31690334"],
+    ["brakes-rear-replacement-disc","Rear replacement disc","09.C939.11","09.C939.11"],
+    ["brakes-rear-replacement-disc","Rear replacement disc","09.C939.21","09.C939.21"]
+  ]){
+    const pair=["L","R"].map(side=>{
+      const r={component_id:stem+"-"+side.toLowerCase(),component:name+" "+side,assembly:""};
+      indexPart(r,"");
+      return r;
+    });
+    const hits=text=>pair.filter(index.search(text).accepts);
+    for(const [i,hand,code] of [[0,"L",left],[1,"R",right]]){
+      assert.deepEqual(hits(code+" "+hand),[pair[i]]);
+      assert.deepEqual(hits(hand+" "+code),[pair[i]]);
+      assert.deepEqual(hits(code+" L R"),[]);
+      assert.deepEqual(hits(code+" "+(i?"L":"R")),left===right?[pair[1-i]]:[]);
+      assert.equal(index.search(code+" "+hand).matchingReference(stock.get(pair[i].component_id)).number,code);
+    }
+  }
+});
+
+test("front fog trim keeps its JT02 side and cannot select a JT01 cover or a lamp",()=>{
+  const table=diagram("Front grille and bumper fittings"),index=references("factory20");
+  assert.deepEqual(table.positions["22"],["31663680","31663681","32132266","32132267"]);
+  const bezels=["L","R"].map(side=>{
+    const r={component_id:"front-bumper-fog-bezel-"+side.toLowerCase(),component:"Fog bezel "+side,assembly:"Front bumper"};
+    indexPart(r,"");
+    return r;
+  });
+  const found=query=>bezels.filter(index.search(query).accepts);
+  for(const [i,hand,other,number] of [[0,"left","right","31663680"],[1,"right","left","31663681"]]){
+    const group=stock.get(bezels[i].component_id),[ref]=group.references;
+    assert.equal(ref.number,number);
+    assert.equal(ref.status,"candidate");
+    assert(ref.sources.includes("sp24body102"));
+    assert.match(group.applicability,/item 22.*JT02/);
+    assert.deepEqual(found("JT02 fog bezel "+hand),[bezels[i]]);
+    assert.deepEqual(found(number+" JT02 "+hand),[bezels[i]]);
+    for(const tail of ["JT01","JT02 "+other,"JT02 VP07","JT02 lamp"])assert.deepEqual(found(number+" "+tail),[]);
+  }
+  for(const code of [...table.positions["22"],"31689174","31689175"]){
+    assert.equal(links.links(table,code),undefined);
+    if(!code.startsWith("3166368"))assert.deepEqual(found(code),[]);
+  }
 });
 
 test("only the documented right cap crosses the open-grille boundary",()=>{

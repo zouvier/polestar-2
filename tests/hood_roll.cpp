@@ -100,11 +100,16 @@ int main()try{
                     double angle=std::atan((section[i-4]-z)/20.);
                     const double limit=lip?.068:(y>760?.045:.042);
                     if(i>4)check(std::abs(angle-pitch)<limit,"Abrupt shoulder turn");
+                    // Spread the highlight as the crest runs into the ledge.
+                    if(x>=450&&x<=660&&y>=565&&y<=645)
+                        check(std::abs(angle-pitch)<2.*deg,"Sharp turn above headlamp");
                     pitch=angle;
                 }
                 prev=z;
             }
         }
+        const double fall=top(540.,585.)-top(540.,625.);
+        check(fall>3.5&&fall<3.8,"Lamp ledge fall");
         const double back=height(lid.at(6+side),890,sign*770);
         const double outer=height(wing,890,sign*770);
         const double inner=height(web.at(12+side),890,sign*770);

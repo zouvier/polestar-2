@@ -1,5 +1,6 @@
 #include "p2/impact.hpp"
 #include "p2/surface.hpp"
+#include "extension_keeper.hpp"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -84,6 +85,7 @@ std::vector<Part> fittings(){
     boxes(result);
     lowBracket(result);
     lowerFrame(result);
+    extension::addKeepers(result);
     return result;
 }
 void drill(const std::string& name,std::vector<openings::Hole>& holes){
@@ -144,8 +146,10 @@ static void emit(Model& m,const std::string& group,const Pieces& units,const cha
             auto f=p.datum;
             auto part=profile::mesh(p.section).Transform({f.u,f.normal,-f.v,f.origin});
             bool frame=p.name.starts_with("Front lower frame ")||p.name.starts_with("Front lower beam tongue ");
+            bool pin=p.name.starts_with("Front extension forward pin ")||p.name.starts_with("Front extension aft pin ");
             m.add(group,p.name,p.finish,openings::pierce(part,p.name),Print::Skip,
-                  frame?"32329688 visual frame study. Steps, seat heights, sections and location inferred":basis);
+                  frame?"32329688 visual frame study. Steps, seat heights, sections and location inferred":
+                  pin||extension::keeper(p.name)?extension::note:basis);
         }catch(const std::exception& e){throw std::runtime_error(p.name+" | "+e.what());}
     }
 }
@@ -380,7 +384,8 @@ void boxes(Pieces& out){
         for(double x:{304.,356.}){
             Plane f{{x,0.,505.},{0.,s,0.}};
             auto& stud=out.emplace_back(Part{"Front extension "+std::string(x<316.?"forward":"aft")+" pin"+side,Brake,f,{}}).section;
-            stud.turn({{0.,565.},{3.75,565.},{4.38,566.},{4.38,589.},{10.7,589.},
+            stud.turn({{0.,565.},{3.75,565.},{4.38,566.},{4.38,577.},{3.,577.},
+                      {3.,580.65},{4.38,580.65},{4.38,589.},{10.7,589.},
                       {11.1,590.},{11.1,591.4},{10.55,592.4},{0.,592.4}},60);
             stud.extrude(hexagon(8.2,.26),592.,597.6);
         }

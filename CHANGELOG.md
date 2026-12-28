@@ -30,6 +30,26 @@ Turn the assembled car to the side to see the crease across both doors and the r
 - Desktop and phone checks covered part selection, isolation and the return to the assembled view. Mesh checks found no new flipped or collapsed triangles.
 - The contours are visual estimates. They do not establish physical fit or clearance.
 
+## 2026-12-27 · [PR #24](https://github.com/zouvier/polestar-2/pull/24)
+
+In Wiring, open page 129 and compare the leads under 10/314 and 10/415. Open the liftback to see which lead moves and which stays on the body.
+
+### Changed
+
+- The stock model now has 5,634 parts. The 35 additions include four lamp leads, cargo floor supports and mounts for the front extensions, drive shelf, rear liners and plate light.
+- The hood, liftback and windshield seal have revised profiles. In Diagrams, try 32319766 for the driver’s window and mirror controls. The possible front side sensor retainer numbers now point to the sleeves.
+- Native STEP now covers more lamp, brake and front belt parts. The simplified display prints are unchanged.
+
+### Fixed
+
+- Back fits the vehicle in view after a Wiring close-up. It keeps your camera angle and leaves a manual zoom or orbit alone.
+- If you press Escape while a part loads and the request fails, the view controls now match the model still on screen.
+
+### Checks and limits
+
+- All 54 native tests passed, including both optional motion checks. The stock STEP file reopened with 3,514 solids. Another 2,120 parts have meshes only.
+- Installed overlap checks passed on four wheel setups. Parts still cross in Explode. Lowering just the rear liner flaps by 24 mm hits both tires. The leads have unassigned ends. Mounts and wiring are estimates. Physical fit remains unverified.
+
 ## 2026-12-27 · [PR #23](https://github.com/zouvier/polestar-2/pull/23)
 
 In Wiring, search for 94/512 to inspect the front parking lead or 94/541 to see the rear socket, grommet and clip. Open a door to see the cable jacket and its three saddles move with it.

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {hiddenStructure} from "./layers.js";
+import {installExterior} from "./exterior-package.mjs";
 import {buildPreview} from "./preview.mjs";
 
 const root=path.resolve(process.argv[2]||"out/P2-v2");
@@ -79,7 +80,13 @@ const {index:preview,bytes}=await buildPreview(src,id=>blocks.get(id));
 const previewFile=path.join(dir,preview.hash+".bin");
 if(!fs.existsSync(previewFile))fs.writeFileSync(previewFile,bytes,{flag:"wx"});
 assert(fs.readFileSync(previewFile).equals(bytes));
-const contents=head+inline+'<script type="application/json" id="groups">'+JSON.stringify({files,entries,preview})+'</script>\n'+tail;
+let contents=head+inline+'<script type="application/json" id="groups">'+JSON.stringify({files,entries,preview})+'</script>\n'+tail;
+// A separate, prepacked display skin may accompany the component viewer.
+if(process.argv[4]){
+  const skin=path.resolve(process.argv[4]);
+  const descriptor=JSON.parse(fs.readFileSync(path.join(skin,"exterior.json"),"utf8"));
+  contents=installExterior(contents,descriptor,path.join(skin,"blocks"),dir);
+}
 const file=path.join(out,"fast.html"),temp=file+"."+process.pid+".tmp";
 fs.writeFileSync(temp,contents,{flag:"wx"});fs.renameSync(temp,file);
 console.log("Entry bytes",Buffer.byteLength(contents),"offline bytes",page.length,"groups",files.length,"blocks",assigned.size);

@@ -23,6 +23,8 @@ In a local build, [compare the fixed and moving lamp leads](#follow-a-drawing-or
 | [Hosted Pages](https://zouvier.github.io/polestar-2/) | The scene links below open this separately published viewer. Its version can differ from a local build. |
 | [v2.0.0 files](#pick-a-file) | The original 5,380-part model, [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) and print archives are unchanged. |
 
+For the assembled view, the hosted viewer streams adapted third-party exterior surfaces and appearance data with permission. Measurements, sections, motion and isolated parts use the procedural model, as do the standalone viewer and exports. The MIT license grants no rights to [these streamed assets](docs/THIRD-PARTY.md#hosted-exterior).
+
 ## Before using a part
 
 **Rights and reuse.** Names, trademarks, logos, vehicle designs and other intellectual property belong to their respective rights holders. This project grants no permission to use them. The model and print files are provided for non-commercial educational visualization and evaluation of prototypes and display models. This notice grants no asset license. Including the model in a game, distributing it or reusing it in other ways may require separate permission from the relevant rights holders.

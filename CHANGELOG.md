@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-28 · [PR #27](https://github.com/zouvier/polestar-2/pull/27)
+
+The hood now has a flatter center and sharper corners above the headlights. A narrow seam runs under each rear quarter trim, and the rear plate reads ZOUVIER.
+
+### Changed
+
+- The assembled view reshapes the hood, lamp surrounds and bumper. The painted panels now reach closer to the fixed trim beside both rear doors.
+- The lettering sits on the existing plate insert. Paint, part IDs and the original geometry in technical views stay the same.
+
+### Checks and limits
+
+- In full detail, the mean vertical gap under the trim fell from 15.05 mm to 2.51 mm at 65 sample points per side. These are visual estimates in the viewer. They do not establish physical clearance.
+- Desktop checks covered preview and full detail. Phone checks used touch emulation. Some surfaces still intersect within individual parts. A small glint can appear at the tow cover seam in quick preview.
+
 ## 2026-12-28 · [PR #26](https://github.com/zouvier/polestar-2/pull/26)
 
 Inspect the charging indicator or DC cap from the charge port. In the charging preview, switch from Early to Near full to see the green pulses slow down.

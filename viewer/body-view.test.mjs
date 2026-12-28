@@ -3,6 +3,9 @@ import test from "node:test";
 import {BufferAttribute,BufferGeometry,Vector3} from "three";
 import {bodyView} from "./body-view.js";
 import {guardShape} from "./shape-guard.js";
+import {shapeFascia} from "./shape-fascia.js";
+import {shapeBonnet} from "./shape-bonnet.js";
+import {shapeQuarter} from "./shape-quarter.js";
 
 function mesh(record,geometry){
   return {userData:{record},geometry};
@@ -57,6 +60,55 @@ test("unaffected components and wheel layers reuse their mesh",()=>{
     assert.equal(show(m),m);
   }
 });
+
+// Small mirrored patches in the assembled car's coordinate system.
+for(const [shape,id,x,y,z] of [
+  [shapeFascia,"panels-front-bumper-cover",.03,.48,.32],
+  [shapeBonnet,"panels-hood",.67,.96,.35],
+  [shapeBonnet,"wheel-wells-front-liner-edge-10-keeper-",1.09,.67,.87],
+  [shapeQuarter,"panels-rear-quarter-and-roof-rail-",3.475,1.10,.78]
+]){
+  test(shape.name+" on "+id.replace(/-$/,"")+" is symmetric and preserves the technical mesh",()=>{
+    const show=bodyView(mesh);
+    const [left,right]=[1,-1].map(sign=>{
+      const component_id=id.endsWith("-")?id+(sign>0?"l":"r"):id;
+      const near=sign*z,far=sign*(z-.004);
+      const r={component_id,layer:"exterior",min:[x,y,Math.min(near,far)],max:[x+.004,y+.004,Math.max(near,far)]};
+      const g=triangle(false);
+      g.attributes.position.array.set([x,y,near,x+.004,y,near,x,y+.004,far]);
+      if(sign<0)g.setIndex([0,2,1]);
+      g.computeVertexNormals();
+      const source=mesh(r,g),original=g.clone(),patch=g.clone();
+      assert.equal(shape({...r,component_id:"panels-front-door-l"},patch),false);
+      assert.deepEqual(patch.attributes.position.array,g.attributes.position.array);
+      assert.deepEqual(patch.attributes.normal.array,g.attributes.normal.array);
+      assert.equal(shape(r,patch),true);
+      const once=patch.clone();
+      assert.equal(shape(r,patch),false);
+      assert.deepEqual(patch.attributes.position.array,once.attributes.position.array);
+      assert.deepEqual(patch.attributes.normal.array,once.attributes.normal.array);
+      assert.notDeepEqual(patch.attributes.position.array,g.attributes.position.array);
+      const display=show(source);
+      assert.notEqual(display,source);
+      assert.equal(display,show(source));
+      assert.notDeepEqual(display.geometry.attributes.position.array,g.attributes.position.array);
+      for(const name of ["position","normal"]){
+        assert.deepEqual(g.attributes[name].array,original.attributes[name].array);
+        assert.notEqual(g.attributes[name].array,display.geometry.attributes[name].array);
+      }
+      return [patch,display.geometry];
+    });
+    for(const [j,g] of left.entries())for(const name of ["position","normal"]){
+      for(let i=0;i<3;i++){
+        const a=new Vector3().fromBufferAttribute(g.attributes[name],i);
+        const b=new Vector3().fromBufferAttribute(right[j].attributes[name],i);
+        b.z=-b.z;
+        assert(a.distanceTo(b)<1e-6);
+        if(name==="normal")assert(Math.abs(a.length()-1)<1e-5);
+      }
+    }
+  });
+}
 
 test("the guard corrects a folded face without editing the original or its indices",()=>{
   const source=triangle(false),g=source.clone();

@@ -99,7 +99,7 @@ export function viewport(onPick,onMove,onFail){
   controls.maxZoom=500;controls.zoomSpeed=1.37;controls.screenSpacePanning=true;
   const caster=new T.Raycaster(),plane=new T.Plane();
   scene.traverse(obj=>{if(obj.isLight)obj.layers.enable(1);});
-  let accents=[],strength=1,gestureUntil=0,aimPadding=1;
+  let accents=[],strength=1,gestureUntil=0,aimPadding=1,shaped=false;
   function accent(meshes,opacity){
     for(const mesh of accents)mesh.layers.set(0);
     accents=opacity<1?meshes:[];
@@ -131,7 +131,7 @@ export function viewport(onPick,onMove,onFail){
       // Bring up a low studio fill only when looking up at dark shields.
       const elevation=(controls.target.y-camera.position.y)/Math.max(.0001,controls.target.distanceTo(camera.position));
       floorLight.intensity=11*T.MathUtils.smoothstep(elevation,.10,.97);
-      light.draw(scene,camera,strength);
+      light.draw(scene,camera,strength,shaped);
       const arrow=$("orbitCar");
       if(arrow){
         const v=direction();
@@ -349,7 +349,8 @@ export function viewport(onPick,onMove,onFail){
       badge.style.top=T.MathUtils.clamp((p[0][1]+p[1][1])*.5,52,h)+"px";
     }
   }
-  function set(meshes,wheel,showFloor){
+  function set(meshes,wheel,showFloor,styled=false){
+    shaped=styled;
     model.clear();
     for(const mesh of meshes)model.add(mesh);
     if(focused&&!(Array.isArray(focused)?focused.every(m=>meshes.includes(m)):meshes.includes(focused)))focused=null;

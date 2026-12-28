@@ -4,26 +4,24 @@
 >
 > The [MIT License](LICENSE) permits commercial use of the original software. It does **not** cover the model or print files. This project authorizes no commercial use of those assets. [Read the use and safety notes](#before-using-a-part).
 
-A full-size C++20 reference model for the US left-hand-drive Long range Dual motor. It starts in Magnesium with Zinc Nappa upholstery and staggered 20-inch Performance wheels.
+Explore a full-size 3D model of the US 2024 Polestar 2 Long range Dual motor. Find a part, see how it moves and measure the space around it. The C++20 model contains [5,634 parts in 129 assemblies](docs/VERIFICATION.md#stock-assembly-and-display-print).
 
-**[Explore the hosted viewer](https://zouvier.github.io/polestar-2/)** · [Download v2.0.0](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) · [Dimension drawings](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/dimensions.pdf) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+**[Open the hosted viewer](https://zouvier.github.io/polestar-2/)** · [Inspect the model](#inspect-it) · [Try a scene](#explore-the-hosted-scenes) · [Choose a file](#pick-a-file) · [Build locally](#build) · [Current changes](CHANGELOG.md)
 
-[![Studio render of the model in Midnight, with the 20-inch Performance wheels and Zinc Nappa seats](docs/viewer.png)](https://zouvier.github.io/polestar-2/)
+In **Vehicle**, choose **Motion → Front left** to open the driver’s door and look inside. Select **Reset positions** to close it again.
 
-The render above shows an [earlier build](docs/VERIFICATION.md#door-trim-and-lamp-revision) in **Midnight**. Select **Colors** in the viewer to try it.
+[![The hosted viewer showing the assembled Polestar 2 in Space](docs/viewer.png)](https://zouvier.github.io/polestar-2/)
 
-The [stock model from this source](docs/VERIFICATION.md#stock-assembly-and-display-print) has **5,634 parts in 129 assemblies**. The 35 additions include cargo floor supports, rear liner hardware and four short rear lamp leads.
+Choose **Colors → Space** to match the image. The default paint is **Magnesium**.
 
-In a local build, [compare the fixed and moving lamp leads](#follow-a-drawing-or-a-wire), inspect [the cargo floor from below](docs/CABIN.md#cargo-floor-section) or check [two adjacent door edges at full size](docs/MEASUREMENT.md#compare-the-left-door-edges).
-
-| Where to open it | What you get |
+| Where to start | What you get |
 | --- | --- |
-| [Local stream](#serve-a-local-copy) | Build this source and serve the page and its geometry blocks together. The viewer loads detail on demand. |
+| [Hosted viewer](https://zouvier.github.io/polestar-2/) | Explore the assembled car in your browser. Switch to **Cabin** for a closer look at the steering wheel controls, seats and door trim. |
+| [Local stream](#serve-a-local-copy) | Serve the model you build from this source with its geometry blocks. The viewer loads detail on demand. |
 | [Local offline build](#generate-the-viewer-and-verify-the-set) | Open `review-model/Open model.html` directly. The file includes the geometry and indexes. External evidence links need a connection. |
-| [Hosted Pages](https://zouvier.github.io/polestar-2/) | The scene links below open this separately published viewer. Its version can differ from a local build. |
-| [v2.0.0 files](#pick-a-file) | The original 5,380-part model, [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) and print archives are unchanged. |
+| [v2.0.0 downloads](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) | Get the [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html), [dimension drawings](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/dimensions.pdf) and [model and print files](#pick-a-file) for that release. |
 
-The hosted viewer streams adapted third-party exterior surfaces and appearance data with permission. Views, Parts, Motion, Explode and Section keep the same exterior, even when you select a part. Measure uses the points you pick on visible surfaces. Distances involving a display surface are estimates. Surface checks, part dimensions, the standalone viewer and exports use the procedural model. The MIT license grants no rights to [these streamed assets](docs/THIRD-PARTY.md#hosted-exterior).
+The hosted viewer streams adapted third-party exterior surfaces and appearance data with permission. Surface checks, part dimensions, the standalone viewer and exports use the procedural model. The MIT license grants no rights to [these streamed assets](docs/THIRD-PARTY.md#hosted-exterior).
 
 ## Before using a part
 
@@ -41,7 +39,17 @@ Treat the results as layout, visual and prototype studies. Never use these estim
 
 ## Inspect it
 
-Use a WebGL 2 browser and a local build for the steps below. In the stream, **Load full detail** replaces the simplified preview. Selecting a part loads its original mesh. Search **Parts** for the door jackets and front loom supports hidden in the preview. For either rear service flap screw, the preview also requests the original panel on that side and the rear axle shield. The offline file includes the geometry. Measurements, cuts and STL downloads use full detail in both viewers.
+Use a WebGL 2 browser. The left-hand-drive model starts with Zinc Nappa upholstery and staggered 20-inch Performance wheels. The hosted viewer loads the full interior up front. The cabin keeps the same detail while parked, when you select a part, during motion and after reset. Other parts can use the preview until you need more detail.
+
+- **Parts** lets you search by name, ID or number. Select a part and use **Fit part** to zoom in.
+- **Motion** opens the hood, hatch and doors. Use a slider to set a precise position.
+- **Explode** separates assemblies and their parts. Choose **Reassemble** before using **Section** or **Measure**.
+- **Section** cuts through the model. Pick X, Y or Z and move the slider. Use **Reverse** to see the other side.
+- **Measure** gives the straight-line distance between two points you pick on visible surfaces. Distances involving a display surface are estimates. [Check measurements against the car](docs/MEASUREMENT.md).
+
+In a local build, [compare the fixed and moving lamp leads](#follow-a-drawing-or-a-wire), inspect [the cargo floor from below](docs/CABIN.md#cargo-floor-section) or check [two adjacent door edges at full size](docs/MEASUREMENT.md#compare-the-left-door-edges).
+
+In the local stream, **Load full detail** replaces the simplified preview. Selecting a part loads its original mesh. Search **Parts** for the door jackets and front loom supports hidden in the preview. For either rear service flap screw, the preview also requests the original panel on that side and the rear axle shield. The offline file includes the geometry. Measurements, cuts and STL downloads use full detail in both viewers.
 
 On taller phones in portrait, the initial car view groups the wheel selector and [fit warning](#before-using-a-part) on a light background. Let each STL download finish before starting another.
 
@@ -53,7 +61,7 @@ On a phone, swipe up or down in **Explode** to scroll, even over a slider. Tap t
 
 To compare wheel setups, search **Parts** for `front-wheels-front-valve-core-l`. Choose **Part only**, then **Views → Change wheel setup**. The camera keeps its angle and allows room for the controls on small screens. After a manual zoom or drag, use **Fit part** to center it again.
 
-The [door cladding](https://zouvier.github.io/polestar-2/#parts?q=door%20cladding) moves with the door. The outer tail lamps and [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) stay on the body. See the earlier [panel joint](docs/PANEL-JOINTS.md) and [windshield](docs/PILLARS.md) comparisons. Use the matching full model for [seam and motion checks](docs/VERIFICATION.md#seams-and-roof-openings).
+The [door cladding](https://zouvier.github.io/polestar-2/#parts?q=door%20cladding) moves with the door. The outer tail lamps and [windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) stay on the body. Compare [door trim and lamps](docs/VERIFICATION.md#door-trim-and-lamp-revision), [panel joint](docs/PANEL-JOINTS.md) and [windshield](docs/PILLARS.md) details. Use the matching full model for [seam and motion checks](docs/VERIFICATION.md#seams-and-roof-openings).
 
 ### Find a part or a complete unit
 
@@ -124,7 +132,7 @@ The links in this table open the [hosted viewer](https://zouvier.github.io/poles
 | View | What to try |
 | --- | --- |
 | [Vehicle](https://zouvier.github.io/polestar-2/) | Drag to orbit. Pinch or scroll to zoom. Use the arrows, ±, or the on-screen controls. Selecting a surface keeps your viewing angle. Use **Fit part** to zoom in and **Surroundings** to fade nearby parts. Press F to frame. |
-| [Motion](https://zouvier.github.io/polestar-2/#motion) | Open the hood, hatch and doors. Pause, reverse, or move a slider. Inspect a hinge, strut or the first 3.5° of [latch release](https://zouvier.github.io/polestar-2/#latch). In the hosted viewer, **Reset positions** returns both front seats to their 55% starting point, with full travel still available. |
+| [Motion](https://zouvier.github.io/polestar-2/#motion) | Open the hood, hatch and doors. Pause, reverse, or move a slider. Inspect a hinge, strut or the first 3.5° of [latch release](https://zouvier.github.io/polestar-2/#latch). In the hosted viewer, both front seats start at 55% of their travel. **Reset positions** returns them there. This position is illustrative. Both sliders retain their full range. |
 | [Liftback](https://zouvier.github.io/polestar-2/#trunk) | Follow the [powered support](https://zouvier.github.io/polestar-2/#drive) at the roof and the [lock](https://zouvier.github.io/polestar-2/#catch) moving past its [striker](https://zouvier.github.io/polestar-2/#receiver) at the sill. |
 | [Key and lamps](https://zouvier.github.io/polestar-2/#key) | Try lock, unlock, tailgate and panic. Replay [Welcome lights](https://zouvier.github.io/polestar-2/#lights) at both ends from your current angle. The red triangle runs the hazards independently. |
 | [Finishes](https://zouvier.github.io/polestar-2/#colors) | Try six exterior colors or choose a custom color. Change the [seat trim](https://zouvier.github.io/polestar-2/#seats). The three finishes share a common seat shape. |
@@ -141,7 +149,7 @@ The links in this table open the [hosted viewer](https://zouvier.github.io/poles
 
 > **Unofficial model and print files.** For non-commercial educational visualization and prototype or display evaluation. The software's MIT license does not cover these files. No commercial asset use is authorized. Check [rights, fit and safety](#before-using-a-part) before downloading.
 
-These downloads belong to [v2.0.0](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0). That [earlier model](docs/VERIFICATION.md#v200-stock-assembly) has 5,380 parts. Check downloads against [SHA256SUMS.txt](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/SHA256SUMS.txt).
+These downloads belong to [v2.0.0](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0). The [stock model for this release](docs/VERIFICATION.md#v200-stock-assembly) has 5,380 parts. Check downloads against [SHA256SUMS.txt](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/SHA256SUMS.txt).
 
 | Download | Contents |
 | --- | --- |
@@ -161,7 +169,7 @@ For a fresh build, choose the file by purpose.
 - **Work in CAD** with `cad/vehicle.step` from a full build. The [stock STEP check](docs/VERIFICATION.md#native-cad-and-component-meshes) found 3,514 solids, including simplified shapes. Another 2,120 IDs have meshes only. Loading a subset alongside its parent can duplicate parts.
 - **Print a display model** from `print/factory20-1to24.3mf` or `print/factory20-full-mm.3mf`. Each is a single solid with fixed wheels. Use the separate parts assembly for the lamp leads, parking looms and cargo floor supports. [Check the file and scale](docs/VERIFICATION.md#stock-assembly-and-display-print) before slicing.
 - **Inspect the left door gap** in `parts/door-gap-proof/both-edges-mm.3mf`. Keep the two pieces together at 100% scale. The [sample](docs/MEASUREMENT.md#compare-the-left-door-edges) preserves their relative positions in a local frame.
-- **Compare a right-side contour** with the [door and hood gauges](docs/MEASUREMENT.md#quick-field-check). In the earlier comparison the smooth CAD surfaces came closer than the panel meshes. The flat prints have no spacer.
+- **Compare a right-side contour** with the [door and hood gauges](docs/MEASUREMENT.md#quick-field-check). The flat prints have no spacer.
 - **Compare two contact surfaces** with the [door and hood coupons](docs/MEASUREMENT.md#compare-a-pair-of-printed-surfaces). Open **Compare → Overlay**, choose a **1:1 sample pair** and try **Bring together**. Use the flat-backed halves at 100%. Printer accuracy, material behavior and physical fit remain unverified.
 
 ## Build

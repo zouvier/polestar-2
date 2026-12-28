@@ -1,3 +1,25 @@
+// Part of the lining is catalogued with the body. Keep the surfaces seen
+// through a window or from the seats, including the edges at the door
+// pockets, pillars, dashboard and rear glass. Leave buried parts on demand.
+export function cabinSurround({component_id:id,class:group}){
+  switch(group){
+    case "Door trim":
+    case "Door seals":return true;
+    case "Door hardware":return /-door-(carrier-|post-clip-|latch-|lock-loom-feed-clip-)/.test(id);
+    case "Pillar hardware":return id.includes("-striker-loop-");
+    case "Jambs":return /-aperture-|-[bc]-post-trim-|^jambs-(quarter-|c-post-|c-pillar-|tailgate-opening-seal)/.test(id);
+    case "Aperture supports":
+      return /-(jamb-facing|[abc]-pillar|roof-rail-facing|inner-roof-rail|roof-side-channel)-/.test(id)||
+        /-(rake|header|upper-hinge|upper-lock|lower-lock|quarter)-shut-face-/.test(id)||
+        /^aperture-supports-(windscreen-header|rear-roof-crossmember|tailgate-channel|tailgate-top-ledge|front-bulkhead|toe-corner)/.test(id);
+    case "Bulkhead fittings":return /^bulkhead-fittings-climate-(lower-tub|end-plate-|distribution-box)/.test(id);
+    case "Closure trim":return /-trim-panel$|-window-trim|-stop-lamp-trim$/.test(id);
+    case "Closure structure":return id==="closure-structure-liftback-inner-pressing";
+    case "Hatch linkage":return id.startsWith("hatch-linkage-gate-hinge-support-");
+    default:return false;
+  }
+}
+
 // Leave the inner mounting lands at their native heights. Fit only the
 // outboard wall to the door opening, including the rear door's swing near
 // the sill. Coarse inner triangles need more room beside the outer wall.

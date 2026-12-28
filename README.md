@@ -23,7 +23,7 @@ In a local build, [compare the fixed and moving lamp leads](#follow-a-drawing-or
 | [Hosted Pages](https://zouvier.github.io/polestar-2/) | The scene links below open this separately published viewer. Its version can differ from a local build. |
 | [v2.0.0 files](#pick-a-file) | The original 5,380-part model, [offline viewer](https://github.com/zouvier/polestar-2/releases/download/v2.0.0/Polestar-2-offline.html) and print archives are unchanged. |
 
-For the assembled view, the hosted viewer streams adapted third-party exterior surfaces and appearance data with permission. Measurements, sections, motion and isolated parts use the procedural model, as do the standalone viewer and exports. The MIT license grants no rights to [these streamed assets](docs/THIRD-PARTY.md#hosted-exterior).
+The hosted viewer streams adapted third-party exterior surfaces and appearance data with permission. Views, Parts, Motion, Explode and Section keep the same exterior, even when you select a part. Measure uses the points you pick on visible surfaces. Distances involving a display surface are estimates. Surface checks, part dimensions, the standalone viewer and exports use the procedural model. The MIT license grants no rights to [these streamed assets](docs/THIRD-PARTY.md#hosted-exterior).
 
 ## Before using a part
 
@@ -45,7 +45,7 @@ Use a WebGL 2 browser and a local build for the steps below. In the stream, **Lo
 
 On taller phones in portrait, the initial car view groups the wheel selector and [fit warning](#before-using-a-part) on a light background. Let each STL download finish before starting another.
 
-The first full-car motion loads the original parts. The viewer keeps recently used parts in the tab and frees older, unused detail after an idle period or when the tab moves into the background. A later visit may need to unpack parts again.
+Starting full-car motion loads any missing component detail. The viewer keeps recently used parts in the tab and frees older, unused detail after an idle period or when the tab moves into the background. A later visit may need to unpack parts again.
 
 Try **Explode** with the doors closed. **Assembly spacing** moves groups apart. **Within assemblies** separates their pieces. Watch each wheel speed sensor move with its screw and plug. At the charge port, the catch socket and plunger travel together through 55% on the second slider, then separate. [Parts can still pass through each other](docs/VERIFICATION.md#clearance-and-movement-limits). These paths illustrate the model. STL downloads keep the installed positions.
 
@@ -123,8 +123,8 @@ The links in this table open the [hosted viewer](https://zouvier.github.io/poles
 
 | View | What to try |
 | --- | --- |
-| [Vehicle](https://zouvier.github.io/polestar-2/) | Drag to orbit. Pinch or scroll to zoom. Use the arrows, ±, or the on-screen controls. Select a part to focus, then change context opacity to see where it sits. Press F to frame. |
-| [Motion](https://zouvier.github.io/polestar-2/#motion) | Open the hood, hatch and doors. Pause, reverse, or move a slider. Inspect a hinge, strut or the first 3.5° of [latch release](https://zouvier.github.io/polestar-2/#latch). |
+| [Vehicle](https://zouvier.github.io/polestar-2/) | Drag to orbit. Pinch or scroll to zoom. Use the arrows, ±, or the on-screen controls. Selecting a surface keeps your viewing angle. Use **Fit part** to zoom in and **Surroundings** to fade nearby parts. Press F to frame. |
+| [Motion](https://zouvier.github.io/polestar-2/#motion) | Open the hood, hatch and doors. Pause, reverse, or move a slider. Inspect a hinge, strut or the first 3.5° of [latch release](https://zouvier.github.io/polestar-2/#latch). In the hosted viewer, **Reset positions** returns both front seats to their 55% starting point, with full travel still available. |
 | [Liftback](https://zouvier.github.io/polestar-2/#trunk) | Follow the [powered support](https://zouvier.github.io/polestar-2/#drive) at the roof and the [lock](https://zouvier.github.io/polestar-2/#catch) moving past its [striker](https://zouvier.github.io/polestar-2/#receiver) at the sill. |
 | [Key and lamps](https://zouvier.github.io/polestar-2/#key) | Try lock, unlock, tailgate and panic. Replay [Welcome lights](https://zouvier.github.io/polestar-2/#lights) at both ends from your current angle. The red triangle runs the hazards independently. |
 | [Finishes](https://zouvier.github.io/polestar-2/#colors) | Try six exterior colors or choose a custom color. Change the [seat trim](https://zouvier.github.io/polestar-2/#seats). The three finishes share a common seat shape. |

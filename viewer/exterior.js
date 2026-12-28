@@ -1,9 +1,11 @@
 import {isFrontDetail,seatFrontDetail} from "./front-detail.js";
 import {shadeIntake,screens} from "./intake.js";
 import {fitInterior} from "./interior-fit.js";
-import {BackSide,BufferAttribute,BufferGeometry,Mesh,TextureLoader,SRGBColorSpace,LinearFilter} from "three";
+import {fitClosure} from "./closure-fit.js";
+import {BackSide,DoubleSide,BufferAttribute,BufferGeometry,Mesh,TextureLoader,SRGBColorSpace,LinearFilter} from "three";
 import {verifiedBytes,inflate} from "./geometry.js";
 import {decodeExterior} from "./exterior-codec.js";
+import {bindExterior} from "./exterior-bindings.js";
 import {seatAttachment} from "./attachments.js";
 
 // The material palette belongs to the viewer. Surface groups bind to existing
@@ -27,7 +29,13 @@ async function texture(hash,color){
   }finally{URL.revokeObjectURL(url);}
 }
 
-function surface(mat,kind,base,mask){
+function surface(mat,kind,base,mask,exposed){
+  // Single-sheet panels and glass can be viewed from either side when
+  // open or sectioned. Share the same triangles for rendering and picks.
+  if(exposed&&["paint","glass","roof","gloss","seal","cladding"].includes(kind)){
+    mat.side=DoubleSide;
+    mat.forceSinglePass=true;
+  }
   if(shadeIntake(mat,kind))return;
   // A mirrored insert can have its visible surface on the reverse side.
   if(kind==="reverseAtlas"){mat.side=BackSide;kind="atlas";}
@@ -92,8 +100,9 @@ export async function loadExterior(src,material){
     const packed=new Uint8Array(await new Blob(chunks).arrayBuffer());
     return decodeExterior(await inflate(packed),layout);
   };
-  const [data,color,channels]=await Promise.all([buffer(),texture(base,true),texture(mask,false)]);
+  const [decoded,color,channels]=await Promise.all([buffer(),texture(base,true),texture(mask,false)]);
   const records=new Map(src.layers.exterior.map(r=>[r.component_id,r]));
+  const data=bindExterior(decoded,records);
   const materials=new Map(src.materials.map((m,i)=>[m.name,i]));
   const fixed=data.map(({position,normal,uv,index,material:kind,id})=>{
     const r=records.get(id),mat=materials.get(finishes[kind]);
@@ -111,12 +120,14 @@ export async function loadExterior(src,material){
   });
   for(const {id,geometry} of screens()){
     const r=records.get(id),m=new Mesh(geometry,null);
+    geometry.computeBoundingBox();geometry.computeBoundingSphere();
+    m.userData.screen=true;
     m.name=id;m.matrixAutoUpdate=false;m.userData.record=r;
     m.userData.finish={...r,mat:materials.get(finishes.baffle),optic:"",color:false,finish_role:"",skin:"baffle"};
     fixed.push(m);
   }
-  const variants=new WeakMap();
-  let attached=[];
+  const variants=new WeakMap(),bound=new Set(fixed.map(m=>m.userData.record));
+  let surfaces=[],attached=[];
   function attach(mesh){
     const r=mesh.userData.record;
     if(variants.has(mesh))return variants.get(mesh);
@@ -124,31 +135,52 @@ export async function loadExterior(src,material){
     const m=new Mesh(geo,mesh.material);
     m.name=mesh.name;m.matrixAutoUpdate=false;m.userData.record=r;
     fitInterior(r,m);
-    if(geo===mesh.geometry&&!m.matrix.elements.slice(12,15).some(Boolean)){
+    const closure=fitClosure(r,m);
+    if(!closure&&m.geometry===mesh.geometry&&!m.matrix.elements.slice(12,15).some(Boolean)){
       variants.set(mesh,mesh);
       return mesh;
     }
+    // Keep the installed offset in the part's rest frame. The runtime
+    // rebuilds its world transform from the motion samples on every tick.
+    m.userData.seat=m.matrix.clone();
     if(r.component_id==="front-bumper-front-tow-eye-cap-r")m.userData.finish={...r,color:true};
-    if(geo!==mesh.geometry)mesh.geometry.addEventListener("dispose",()=>geo.dispose());
+    if(m.geometry!==mesh.geometry)mesh.geometry.addEventListener("dispose",()=>m.geometry.dispose());
     variants.set(mesh,m);
     return m;
   }
   return {
-    apply(mat,kind){surface(mat,kind,color,channels);},
-    compose(meshes){
-      attached=meshes.filter(m=>retain(m.userData.record)).map(attach);
-      return fixed.concat(attached);
+    apply(mat,kind,exposed){surface(mat,kind,color,channels,exposed);},
+    has:r=>bound.has(r),
+    compose(meshes,{selected,inspection,section=false}={}){
+      // The catalogue decides visibility. All surfaces of an ID travel
+      // together. A surface check needs the unmodified study subject only.
+      const visible=new Set(meshes.map(m=>m.userData.record));
+      surfaces=fixed.filter(m=>m.userData.record!==inspection&&visible.has(m.userData.record)&&
+        !(section&&m.userData.screen));
+      attached=[];
+      for(const mesh of meshes){
+        const r=mesh.userData.record;
+        if(!r||r===inspection)attached.push(mesh);
+        else if(retain(r))attached.push(attach(mesh));
+        // Some detail records share an assembly skin. They still need
+        // their own selectable native geometry when requested by name.
+        else if(!bound.has(r)&&(r===selected||!surfaces.length))attached.push(mesh);
+      }
+      return surfaces.concat(attached);
     },
-    release(){attached=[];},
+    release(){attached=[];surfaces=[];},
     signals(){
-      for(const m of fixed)if(m.userData.finish.signal)m.material=material(m.userData.finish);
+      for(const m of surfaces)if(m.userData.finish.signal)m.material=material(m.userData.finish);
     },
     tint(){
-      for(const m of fixed)m.material=material(m.userData.finish);
-      for(const m of attached)m.material=material(m.userData.finish||m.userData.record);
+      for(const m of surfaces)m.material=material(m.userData.finish);
+      for(const m of attached)if(m.userData.record)m.material=material(m.userData.finish||m.userData.record);
     },
-    stats(){return {groups:data.length,screens:fixed.length-data.length,retained:attached.length,
-      lit:fixed.filter(m=>m.userData.finish.signal&&m.material.emissive.r>3).map(m=>m.name),
-      triangles:layout.reduce((s,g)=>s+g[1]/3,0)};}
+    stats(){
+      const groups=surfaces.filter(m=>!m.userData.screen);
+      return {sourceGroups:layout.length,groups:groups.length,screens:surfaces.length-groups.length,retained:attached.length,
+        lit:groups.filter(m=>m.userData.finish.signal&&m.material.emissive.r>3).map(m=>m.name),
+        triangles:groups.reduce((n,m)=>n+m.geometry.index.count/3,0)};
+    }
   };
 }

@@ -1,4 +1,25 @@
-// Rigid seating offsets for the installed display only, in millimetres.
+// Leave the inner mounting lands at their native heights. Fit only the
+// outboard wall to the door opening, including the rear door's swing near
+// the sill. Coarse inner triangles need more room beside the outer wall.
+function fitPost(record,mesh){
+  const copy=mesh.geometry.clone(),p=copy.attributes.position;
+  const coarse=p.count<record.v&&record.component_id.includes("-inner-");
+  for(let i=0;i<p.count;i++){
+    const h=p.getY(i)*1000,z=p.getZ(i)*1000,r=Math.abs(z);
+    const limit=Math.min(760,700+.6*Math.max(0,640-h)-.345*Math.max(0,h-990)-.5*Math.max(0,h-1268));
+    let radius=r-.8*Math.max(0,r-limit);
+    if(coarse)radius-=Math.min(15,.9*Math.max(0,radius-(678-.28*Math.max(0,h-930))));
+    p.setZ(i,Math.sign(z)*radius*.001);
+  }
+  // Preserve split edges and accumulate normals in floating point even
+  // when the source is the compact, quantized preview.
+  copy.deleteAttribute("normal");
+  copy.computeVertexNormals();
+  copy.computeBoundingBox();copy.computeBoundingSphere();
+  mesh.geometry=copy;
+}
+
+// Seating offsets for the installed display only, in millimetres.
 // The windscreen, roof and quarter skins use their supplied vertices. Move
 // the adjacent trim inboard so that it stays behind the glazing.
 export function fitInterior(r,mesh){
@@ -27,15 +48,28 @@ export function fitInterior(r,mesh){
   else if(/^rear-bumper-plate-(?!light)/.test(id))x=4;
   else if(id==="closure-structure-hood-inner-pressing"){x=29;y=-74;}
   else if(id.startsWith("closure-structure-liftback-")){x=-80;y=id.endsWith("inner-pressing")?-62:-58;}
-  else if(r.class==="Hatch linkage"){x=-56;y=-46;z=inward*30;}
-  else if(r.class==="Bonnet hardware"){z=inward*33;y=-48;}
-  else if(r.class==="Charging"||r.class==="Flap carrier")z=-48;
-  else if(r.class==="Door hardware"){z=inward*62;y=-33;}
+  else if(r.class==="Hatch linkage"){
+    // Keep both clevises in the same frame as the sliding drive. A
+    // forward shift of the drive lifts its upper bolts through the glass
+    // as the hatch rotates. The roof hinge has a separate mounting land.
+    if(id.includes("-drive-"))y=-33;
+    else{x=-56;y=-46;}
+    z=inward*30;mesh.userData.linkage=true;
+  }
+  else if(r.class==="Bonnet hardware"){z=inward*33;y=-48;mesh.userData.linkage=true;}
+  else if(r.class==="Charging"||r.class==="Flap carrier"){
+    x=8;y=-30;z=-32;mesh.userData.linkage=true;
+  }
+  else if(r.class==="Door hardware"||r.class==="Pillar hardware"){
+    z=inward*62;y=-33;
+    mesh.userData.linkage=/-hinge-|-check-|-latch-/.test(id);
+  }
   else if(r.class==="Door seals"){z=inward*63;y=-55;}
   else if(r.class==="Door structure"){z=inward*54;y=-25;}
   else if(id.startsWith("aperture-supports-")||id.startsWith("jambs-")){
     if(/windscreen-header|rear-roof-crossmember/.test(id))y=-39;
     else if(/a-pillar|front-rake/.test(id)){x=26;y=-43;z=inward*40;}
+    else if(/^aperture-supports-b-pillar-(inner-)?[lr]$/.test(id))return fitPost(r,mesh);
     else if(/tailgate|lamp-pocket|gate-pocket|cargo-back/.test(id)){
       x=-47;y=-42;if(/-[lr]$/.test(id))z=inward*42;
     }else if(/roof-rail|roof-side|roof-carrier/.test(id)){y=-58;z=inward*58;}

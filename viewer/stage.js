@@ -100,7 +100,9 @@ export function viewport(onPick,onMove,onFail){
   const caster=new T.Raycaster(),plane=new T.Plane();
   scene.traverse(obj=>{if(obj.isLight)obj.layers.enable(1);});
   let accents=[],strength=1,gestureUntil=0,aimPadding=1,shaped=false;
-  function accent(meshes,opacity){
+  let pickContext=false;
+  function accent(meshes,opacity,allowContext=false){
+    pickContext=allowContext;
     for(const mesh of accents)mesh.layers.set(0);
     accents=opacity<1?meshes:[];
     strength=accents.length?opacity:1;
@@ -295,7 +297,7 @@ export function viewport(onPick,onMove,onFail){
     if(accents.length){
       caster.layers.set(1);
       const chosen=caster.intersectObjects(accents,false).find(clipped);
-      if(chosen||strength===0||accents.length>1)return chosen;
+      if(chosen||strength===0||(!pickContext&&accents.length>1))return chosen;
     }
     caster.layers.set(0);
     return caster.intersectObjects(model.children,false).find(clipped);
@@ -324,7 +326,7 @@ export function viewport(onPick,onMove,onFail){
     const t=e.changedTouches[0];
     if(document.elementFromPoint(t.clientX,t.clientY)!==canvas)e.preventDefault();
   },{passive:false});
-  let points=[],marker=null;
+  let points=[],marker=null,approximate=false;
   const projectPins=new Map();
   const line=$("markers").querySelector("line"),circles=$("markers").querySelectorAll("circle");
   function markerPositions(){
@@ -345,7 +347,7 @@ export function viewport(onPick,onMove,onFail){
     const badge=$("distance");
     line.style.display=p.length===2?"":"none";badge.hidden=p.length!==2;
     if(p.length===2){
-      badge.textContent=(points[0].distanceTo(points[1])*1000).toFixed(1)+" mm";
+      badge.textContent=(approximate?"≈ ":"")+(points[0].distanceTo(points[1])*1000).toFixed(approximate?0:1)+" mm";
       badge.style.left=T.MathUtils.clamp((p[0][0]+p[1][0])*.5,55,w-55)+"px";
       badge.style.top=T.MathUtils.clamp((p[0][1]+p[1][1])*.5,52,h)+"px";
     }
@@ -362,7 +364,7 @@ export function viewport(onPick,onMove,onFail){
   }
   dimensions();
   return {model,set,frame,draw,zoom,orbit,rapid,accent,setCut,project,dusk,
-    mark(p){points=p;draw();},
+    mark(p,estimate=false){points=p;approximate=estimate;draw();},
     pins(redraw,key="survey"){if(redraw)projectPins.set(key,redraw);else projectPins.delete(key);draw();},
     centerOn(center,span){
       const delta=center.clone().sub(controls.target);
@@ -381,7 +383,8 @@ export function viewport(onPick,onMove,onFail){
       draw();
     },
     marker(mesh){marker=mesh?mesh.geometry.boundingBox.getCenter(vec()):null;draw();},
-    framedOn(mesh){return !!mesh&&!manual&&focused===mesh;},
+    hold(){manual=true;focused=null;},
+    framedOn(mesh){return !!mesh&&!manual&&(focused===mesh||Array.isArray(focused)&&focused.includes(mesh));},
     get manual(){return manual;},
     get underneath(){return camera.position.y<-.05;},get view(){return activeView;},get projection(){return projection;},
     stats(){return {...light.counts(),

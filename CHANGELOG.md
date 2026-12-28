@@ -2,6 +2,21 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-28 · [PR #29](https://github.com/zouvier/polestar-2/pull/29)
+
+The hosted viewer keeps the same exterior when you select a part or switch tools. Both front seats now start farther back to line up with the fixed belts.
+
+### Changed
+
+- Views, Parts, Motion, Explode and Section share the same exterior. Selecting a surface keeps your viewing angle. Use Fit part to zoom in or Surroundings to fade nearby parts.
+- Both front seats start and reset at 55% of travel. The sliders keep their full range. Buckles move with the seats while the webbing and anchors stay fixed.
+- The viewer adjusts the door seals, pillar trim and liftback hardware for the displayed body. Measure and Section use the visible surfaces. Surface checks and saved studies use the original components.
+
+### Checks and limits
+
+- Desktop and emulated touch checks covered selection, moving parts, cuts and reset. Shared surfaces can represent an assembly. Display alignment is approximate and preview parts can overlap.
+- The model data, standalone viewer and exports stay separate from the streamed exterior. Existing asset permissions and software notices still apply.
+
 ## 2026-12-28 · [PR #28](https://github.com/zouvier/polestar-2/pull/28)
 
 The assembled car has a new exterior. Both raised stars follow your paint color. Select a surface to inspect the corresponding part or assembly in the procedural model.

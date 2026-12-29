@@ -2,6 +2,20 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-29 · [PR #31](https://github.com/zouvier/polestar-2/pull/31)
+
+The hosted and offline viewers now show the same exterior as the parked model. The assembly, printable parts and drawings follow that shape. Shared details point to the part that owns the surface.
+
+### Changed
+
+- All 5,634 component IDs remain in 129 assemblies. There are 5,396 separate solids and 238 references to shared surfaces.
+- The project keeps the detailed cabin, seats parked at 55% of travel and Magnesium paint. The CLI and five STEP subsets use the installed parts.
+
+### Checks and limits
+
+- The 1:1 parked model measures 4,618.224 mm long, 1,928.297 mm across the mirrors and 1,441.678 mm to the roof. These dimensions differ from the nominal vehicle dimensions.
+- Both cargo test boxes touch the closed liftback. Print backing, thicknesses and closed edges are estimates. Physical fit remains unverified.
+
 ## 2026-12-28 · [PR #30](https://github.com/zouvier/polestar-2/pull/30)
 
 The hosted viewer keeps the full cabin visible before, during and after Motion. The first view takes longer to load. The README now shows the car in Space.

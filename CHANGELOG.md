@@ -2,6 +2,15 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-29 · [PR #32](https://github.com/zouvier/polestar-2/pull/32)
+
+Search Wiring for the onboard charger module (32324575) or its circuit board (32324662) to find three drawings. Searching OBC also finds under-hood fuse 27 by name.
+
+### Changed
+
+- Device `4/238` shows the documented Polestar module and board references separately on PDF pages 30, 48 and 54. Neither identifier selects a 3D part.
+- Wiring and Parts accept the same common number separators. Installed revision, fit and separate board availability remain unverified.
+
 ## 2026-12-29 · [PR #31](https://github.com/zouvier/polestar-2/pull/31)
 
 The hosted and offline viewers now show the same exterior as the parked model. The assembly, printable parts and drawings follow that shape. Shared details point to the part that owns the surface.

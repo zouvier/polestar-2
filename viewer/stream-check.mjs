@@ -1,21 +1,20 @@
-// Exercise a streamed factory20 build against its original exported parts.
+// Exercise a streamed factory20 build against the installed project catalogue.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {gunzipSync} from "node:zlib";
 import {DoubleSide,Mesh,MeshBasicMaterial,Raycaster,Vector3} from "three";
 import {previewGeometry,world} from "./geometry.js";
-import {checkRearSeams} from "./rear-seam-check.mjs";
+import {createHash} from "node:crypto";
+import {cabinSurround} from "./interior-fit.js";
+import {exteriorHash} from "./appearance-package.mjs";
 import {chromium} from "playwright";
 import {recentChanges} from "./changes.mjs";
-import {references,status,referenceCSV,normalize} from "./part-numbers.js";
+import {references,status,normalize} from "./part-numbers.js";
 
 // The side view looks through the narrow flare-to-door joint at the
 // hinge post. Test the actual reduced meshes, not the full-detail source.
-function checkPreviewSeams(html,block){
-  const manifest=html.match(/<template id="b\d+"><!--(.*?)-->/)[1];
-  const {layers}=JSON.parse(gunzipSync(Buffer.from(manifest,"base64")));
-  const {preview}=JSON.parse(html.match(/id="groups">(.*?)<\/script>/)[1]);
+function checkPreviewSeams(layers,preview,block){
   const bytes=gunzipSync(block);
   for(const side of ["l","r"]){
     const label=layers.exterior.find(r=>r.component_id==="markings-front-door-power-decal-"+side);
@@ -48,66 +47,68 @@ function checkPreviewSeams(html,block){
     }
     pocket.dispose();
   }
+}
 
-  // Check both sides on the decoded display grid. The post sections
-  // sample the 2.4 mm toe and the roof stations follow screen_return.
-  for(const id of ["glazing-seals-windscreen-seal","panels-roof-leading-panel"]){
-    const row=layers.exterior.find(r=>r.component_id===id);
-    assert(row&&preview.ranges[row.blob],"Missing preview "+id);
-    const geo=previewGeometry(row,bytes,preview.ranges[row.blob],preview.indexEncoding);
-    const {position,normal}=geo.attributes,ix=geo.index.array;
-    assert(ix.length>0&&ix.length%3===0&&ix.length<row.i/2,"Expected compact "+id);
-    const mesh=new Mesh(geo,new MeshBasicMaterial({side:DoubleSide}));
-    const rubber=row.role==="seal";
-    const cuts=rubber?[[1350.0625,682.8125],[1400.0625,676.875],[1450.0625,671.0625],
-      [1500.0625,665.25],[1550.0625,659.4375],[1600.0625,653.25],[1700.0625,639.5625],[1800.0625,623.4375]]
-      :[[1931.4375,518.9375],[1937.1875,527.8125],[1921.5625,474.1875]];
-    for(const sign of [-1,1])for(const [x,y] of cuts){
-      const ray=new Raycaster(world([x,sign*y,1430]),new Vector3(0,-1,0),0,rubber ? .48 : .09);
-      const hits=ray.intersectObject(mesh);
-      assert(hits.length===2&&hits[1].distance-hits[0].distance>(rubber ? .002 : .0009),
-        `Thin or missing ${id} at ${x}, ${sign*y} mm`);
-    }
-    for(let i=0;i<ix.length;i+=3){
-      const [a,b,c]=Array.from(ix.subarray(i,i+3),j=>new Vector3().fromBufferAttribute(position,j));
-      const sum=new Vector3();
-      for(let j=i;j<i+3;j++)sum.add(new Vector3().fromBufferAttribute(normal,ix[j]));
-      assert(b.sub(a).cross(c.sub(a)).dot(sum)>0,`Invalid ${id} face ${i/3}`);
-    }
-    geo.dispose();
-    mesh.material.dispose();
+// The glass and roof now belong to the pinned project surfaces. Initial
+// requests include these four blocks, the preview and the complete cabin.
+const roofAndGlass=["greenhouse-windscreen","glazing-seals-windscreen-frit","panels-roof-leading-panel",
+  "panels-roof-header","glazing-seals-heated-rear-glass-frit","glazing-seals-a-pillar-applique-l",
+  "glazing-seals-a-pillar-applique-r","panels-rear-quarter-and-roof-rail-l","panels-rear-quarter-and-roof-rail-r"];
+const sha=b=>createHash("sha256").update(b).digest("hex");
+async function checkEntry(html,responses,first){
+  const descriptor=html.match(/id="exterior">([^<]+)</)[1];
+  assert.equal(sha(descriptor),exteriorHash);
+  const {geometry,base,mask,layout}=JSON.parse(descriptor);
+  const encoded=html.match(/<template id="b\d+"><!--(.*?)-->/)[1];
+  const model=JSON.parse(gunzipSync(Buffer.from(encoded,"base64")));
+  const {files,entries,preview}=JSON.parse(html.match(/id="groups">(.*?)<\/script>/)[1]);
+  assert.equal(model.exterior,exteriorHash);
+  assert.equal(model.selected,"factory20");
+  assert.deepEqual(model.projectFiles,inputs.files);
+  assert(!Object.keys(model.files).some(k=>k.startsWith("references/")));
+  const {cabin,exterior,factory20}=model.layers,rows=[...cabin,...exterior,...factory20];
+  const byId=new Map(rows.map(r=>[r.component_id,r]));
+  assert.equal(byId.size,parts.length);
+  for(const p of parts){
+    const r=byId.get(p.component_id);
+    assert.equal(r.shared_owner,p.shared_owner,p.component_id);
+    assert.equal(r.stl_crc32,p.stl_crc32,p.component_id);
+    if(r.shared_owner)assert(!r.blob&&!r.solid&&!r.mm&&byId.get(r.shared_owner)?.display,p.component_id);
   }
-
-  checkRearSeams(parts,layers.exterior,preview,bytes);
-
-  // Neither full-detail edge crosses these screen_post lines of sight.
-  // A long chord at the corner can hit the glass or trim before the bead.
-  for(const [id,hand,x,y,u,v,inside] of [
-    ["greenhouse-windscreen",1,1020.529,687.190,.8,0,-1],
-    ["greenhouse-windscreen",-1,1020.529,687.190,.8,0,-1],
-    ["glazing-seals-a-pillar-applique-l",-1,1957.7834992,608.3098399,-.8,.25,1]
-  ]){
-    const row=layers.exterior.find(r=>r.component_id===id);
-    assert(row&&preview.ranges[row.blob],"Missing preview "+id);
-    const geo=previewGeometry(row,bytes,preview.ranges[row.blob],preview.indexEncoding);
-    const mesh=new Mesh(geo,new MeshBasicMaterial({side:DoubleSide}));
-    // A parallel ray 1/16 mm inside the same edge must still hit both faces.
-    for(const offset of [0,inside/16]){
-      const at=z=>world([x-u*(z-1378),hand*(y+offset-v*(z-1378)),z]);
-      const start=at(1450),dir=at(950).sub(start),far=dir.length();
-      const ray=new Raycaster(start,dir.normalize(),0,far);
-      assert.equal(ray.intersectObject(mesh).length,offset ? 2 : 0,
-        (offset ? "Missing screen edge at " : "False screen mask at ")+id);
-    }
-    geo.dispose();
-    mesh.material.dispose();
+  const exact=new Set([...cabin,...exterior.filter(cabinSurround)]);
+  const group=id=>files[entries[Number(byId.get(id).blob.slice(1))][0]];
+  const expected=new Set([...geometry,base,mask,preview.hash,...Array.from(exact,r=>group(r.component_id))]);
+  assert.deepEqual(new Set(responses.keys()),expected);
+  for(const [hash,response] of responses){
+    assert(response.ok());
+    const body=await response.body();
+    assert.equal(sha(body),hash);
+    if(hash===preview.hash)checkPreviewSeams(model.layers,preview,body);
   }
+  assert(first.preview&&first.components===parts.length);
+  assert.equal(first.exterior.sourceGroups,layout.length);
+  assert.equal(first.exterior.groups,364);
+  assert.equal(first.exterior.triangles,530350);
+  assert.equal(first.exterior.screens,4);
+  assert.equal(first.loaded,exact.size);
+  assert.equal(first.previewMeshes,rows.filter(r=>preview.ranges[r.blob]&&!exact.has(r)).length);
+  assert.equal(first.visible,exact.size+first.previewMeshes+rows.filter(r=>!r.blob).length);
+  assert.equal(first.rendered,exact.size+first.previewMeshes+first.exterior.groups+first.exterior.screens);
+  assert.equal(first.channels["front-seat-l"],55);
+  assert.equal(first.channels["front-seat-r"],55);
+  for(const id of roofAndGlass){
+    const r=byId.get(id),shown=first.surfaces.filter(m=>m.id===id);
+    assert(!r.blob&&shown.length&&shown.every(m=>m.kind&&m.visible),id);
+    assert.equal(shown.reduce((n,m)=>n+3*m.triangles,0),r.display.i,id);
+  }
+  return {group,expected};
 }
 
 const [url,root="out/P2-v2",dest="output/playwright/stream"]=process.argv.slice(2);
 assert(url,"Pass the streamed site URL");
 fs.mkdirSync(dest,{recursive:true});
 const parts=JSON.parse(fs.readFileSync(path.join(root,"reports/parts.json"))).components;
+const inputs=JSON.parse(fs.readFileSync(path.join(root,"viewer-inputs.json")));
 const stock=references("factory20"),pane="greenhouse-windscreen",filter="bulkhead-fittings-climate-air-filter";
 const seal="glazing-seals-plus-panoramic-glass-seal";
 assert(!stock.byId.has(seal),"Choose an unnumbered seal for the unknown filter");
@@ -117,7 +118,7 @@ assert(caps.every(id=>!references("square20").byId.has(id)));
 for(const r of parts){
   const group=stock.byId.get(r.component_id);
   // A component can have several references with different confidence levels.
-  // Check the built catalogue against every row exported by the native model.
+  // Check the built catalogue against every row in the installed report.
   assert.deepEqual(r.references,group?.references??[],r.component_id);
   assert.equal(r.oe_manufacturer_status,status(group),r.component_id);
   assert.equal(r.fit_verified,false,r.component_id);
@@ -149,15 +150,19 @@ for(const wheel of JSON.parse(fs.readFileSync(path.join(root,"reports/wheels.jso
     }
   }
 }
-const browser=await chromium.launch({channel:"chrome",headless:true});
+const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+const browser=await chromium.launch({channel:executablePath?undefined:"chrome",executablePath,headless:true,
+  args:["--enable-gpu","--disable-background-networking","--num-raster-threads=1"]});
 try{
  for(const [label,width,height] of [["desktop",1440,900],["phone",390,844]]){
-  const page=await browser.newPage({viewport:{width,height},isMobile:label==="phone",hasTouch:label==="phone"});
-  const errors=[],blocks=[];
+  const page=await browser.newPage({acceptDownloads:false,viewport:{width,height},isMobile:label==="phone",hasTouch:label==="phone"});
+  const errors=[],blocks=[],responses=new Map();
+  const hashOf=r=>new URL(r.url()).pathname.match(/\/blocks\/([a-f0-9]{64})\.bin$/)?.[1];
+  page.on("response",r=>{if(hashOf(r))responses.set(hashOf(r),r);});
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",e=>{if(e.type()==="error")errors.push(e.text());});
-  page.on("request",r=>{if(r.url().includes("/blocks/"))blocks.push(r.url());});
-  // A cached download can still hide thousands of repeated decompressions.
+  page.on("request",r=>{if(r.url().includes("/blocks/"))blocks.push(hashOf(r));});
+  // A cached block can still hide thousands of repeated decompressions.
   await page.addInitScript(()=>{
     window.work={inflates:0,overlays:0};
     window.DecompressionStream=new Proxy(DecompressionStream,{construct(target,args){
@@ -184,20 +189,12 @@ try{
     await el("#search").fill(q);
     assert.deepEqual(await el("#results [data-id]").evaluateAll(a=>a.map(b=>b.dataset.id).sort()),ids,q);
   };
-  const download=async selector=>{
-    const [d]=await Promise.all([page.waitForEvent("download"),click(selector)]);
-    return fs.readFileSync(await d.path());
-  };
   try{
-    const [block,entry]=await Promise.all([
-      page.waitForResponse(r=>r.url().includes("/blocks/")),
-      page.goto(url,{waitUntil:"domcontentloaded"})
-    ]);
+    const entry=await page.goto(url,{waitUntil:"domcontentloaded"});
     await wait();
-    const first=await state();
-    assert(first.preview&&first.loaded===0&&first.visible<first.components&&first.components===parts.length);
-    assert.equal(blocks.length,1);
-    checkPreviewSeams(await entry.text(),await block.body());
+    const first=await page.evaluate(ids=>p2Inspect(ids),roofAndGlass);
+    const {group,expected:initial}=await checkEntry(await entry.text(),responses,first);
+    assert.equal(blocks.length,initial.size);
     await click("#changes summary");
     const latest=await el("#changes p").evaluateAll(a=>a.slice(0,-1).map(p=>p.outerHTML).join("\n"));
     assert.equal(latest,recentChanges());
@@ -393,12 +390,8 @@ try{
     await reset();assert.deepEqual(await counts(),totals);
     for(const id of ["search","category","assembly"])assert.equal(await el("#"+id).inputValue(),"");
     assert.equal(await el("[data-coverage=all]").getAttribute("aria-pressed"),"true");
-    assert.equal((await state()).loaded,0);assert.equal(blocks.length,1);
-    const csv=await download("#refCSV");
-    fs.writeFileSync(path.join(dest,label+".csv"),csv);
-    // The viewer groups the catalogue by geometry layer, the assembly report by build order.
-    const rows=value=>value.toString().trimEnd().split("\r\n").sort();
-    assert.deepEqual(rows(csv),rows(referenceCSV(parts,stock,"factory20")));
+    assert.equal((await state()).loaded,first.loaded);
+    assert.equal(blocks.length,initial.size);
     for(const q of ["31688222","3168 8222","3168-8222","8849agacmvz","102705",pane])await find(q,[pane]);
     await find("32134984",caps);await shot("shared");
     assert(await el("#results button").last().evaluate(e=>e.getBoundingClientRect().bottom<=document.getElementById("scroll").getBoundingClientRect().bottom));
@@ -415,15 +408,25 @@ try{
     await find("31688223",[]);assert.match(await el("#results").innerText(),/No matches/);
     await filters("candidate","Bulkhead fittings");
     await find("CUK29010",[filter]);await find("fp 29 010",[filter]);
-    assert.equal(blocks.length,1);
+    assert.equal(blocks.length,initial.size);
+    // The filter is in a warm cabin block, but is first decoded on selection.
+    assert(initial.has(group(filter)));
     await click('[data-id="'+filter+'"]');
     assert.equal((await state()).selected,filter);assert.equal((await state()).accents,1);
     assert.match(await el("#partReferences").innerText(),/Candidate/);
-    assert.equal(blocks.length,2);assert.equal((await state()).loaded,1);await shot("filter");
+    assert.equal(blocks.length,initial.size);assert.equal((await state()).loaded,first.loaded+1);await shot("filter");
     await click("#isolate");assert.equal((await state()).visible,1);await click("#back");
     await reset();
     await find(seal,[seal]);await click('[data-id="'+seal+'"]');
-    assert.match(await el("#partReferences").innerText(),/Not identified/);await click("#back");
+    assert.match(await el("#partReferences").innerText(),/Not identified/);
+    const parent=parts.find(r=>r.component_id===seal).shared_owner;
+    assert(parent&&((await el("#sharedSurface").textContent()).includes(parent)));
+    await click("#isolate");
+    const isolated=await page.evaluate(ids=>p2Inspect(ids),[seal,parent]);
+    assert.equal(isolated.selected,seal);assert.equal(isolated.surfaceOwner,parent);
+    assert(isolated.rendered&&isolated.rendered===isolated.surfaces.length);
+    assert(isolated.surfaces.every(m=>m.id===parent));
+    await click("#back");
     await find("windscreen frit",["glazing-seals-windscreen-frit"]);
     await find("3168 8222",[pane]);await click('[data-id="'+pane+'"]');
     assert.equal((await state()).selected,pane);
@@ -438,8 +441,7 @@ try{
     await click("#isolate");assert.equal(await el("#isolate").getAttribute("aria-pressed"),"true");
     assert.equal((await state()).visible,1);assert(!(await state()).preview);
     assert.match(await el(".downloads .warning").innerText(),/No commercial use/);
-    const bytes=await download("#export");
-    assert(bytes.equals(fs.readFileSync(path.join(root,parts.find(r=>r.component_id===pane).stl))));
+    assert.equal((await state()).surfaceOwner,pane);
     await click("#back");
     const covers=["l","r"].map(side=>"glazing-seals-a-pillar-applique-"+side);
     await find("windshield trim",covers);
@@ -454,19 +456,21 @@ try{
       await click("#isolate");
       assert.equal((await state()).visible,1);
       assert.equal((await state()).selected,id);
-      assert((await download("#export")).equals(fs.readFileSync(path.join(root,cover.stl))),id);
+      assert.equal((await state()).surfaceOwner,id);
       await click("#inContext");await click("#back");
     }
     const screws=parts.filter(p=>p.component_id.includes("upright-register-")).map(p=>p.component_id).sort();
     assert.equal(screws.length,16);
     await find("30746608 right",screws.filter(id=>id.endsWith("-r")));
     await find("3074 6608",screws);
-    const screw=screws.at(-1);
+    const screw=screws.at(-1),cold=group(screw),beforePick=blocks.length;
+    assert(!blocks.includes(cold),"Expected a cold suspension block");
     await click('[data-id="'+screw+'"]');
     assert.equal((await state()).selected,screw);assert.equal((await state()).accents,1);
     assert.match(await el("#partReferences").innerText(),/30746608/);
     await click("#isolate");assert.equal((await state()).visible,1);
-    assert((await download("#export")).equals(fs.readFileSync(path.join(root,parts.find(p=>p.component_id===screw).stl))));
+    assert.deepEqual(blocks.slice(beforePick),[cold]);
+    assert.equal(sha(await responses.get(cold).body()),cold);
     await shot("bearing");await click("#inContext");await click("#back");
     await reset();await click("[data-browse=numbered]");
     await find("32246372 left",["suspension-rear-lower-spring-arm-l"]);
@@ -547,7 +551,7 @@ try{
     await el('#results [data-id="'+pane+'"]').waitFor();
     assert.equal(await el("#search").inputValue(),"31688222");
     assert.deepEqual(errors,[]);
-    console.log(label,"verified",parts.length,"IDs,",stock.byId.size,"mapped, selection, kit exclusion, variants, preview, caching, modes, exact STL",bytes.length,"bytes");
+    console.log(label,"verified",parts.length,"IDs,",stock.byId.size,"mapped, selection, kit exclusion, variants, installed surfaces, caching, modes,",initial.size,"initial blocks");
   }catch(e){
     console.error(label,errors,await el("#progress").textContent());
     await page.screenshot({path:path.join(dest,"failed.png")});throw e;
@@ -556,12 +560,13 @@ try{
  if(process.argv.includes("--motion")&&["localhost","127.0.0.1"].includes(new URL(url).hostname)){
    // Only inject a failure on loopback. A missing block must stop the other
    // workers and must never send the preview through an exact motion.
-   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   const page=await browser.newPage({acceptDownloads:false,viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    const errors=[];
    page.on("pageerror",e=>errors.push(e.message));
    try{
      await page.goto(url,{waitUntil:"domcontentloaded"});
      await page.waitForSelector("#stage[data-busy=false]");
+     const before=await page.evaluate(()=>p2Inspect());
      await page.locator("[data-tool=motion]").tap();
      const fail=async selector=>{
        await page.route("**/blocks/*.bin",route=>route.fulfill({status:503}),{times:1});
@@ -570,9 +575,11 @@ try{
        assert.match(await page.locator("#progress").textContent(),/Geometry group unavailable/);
      };
      await fail('[data-opening="front-door-l"]');
-     await page.waitForFunction(()=>!p2Inspect().animation&&p2Inspect().loaded===0);
+     await page.waitForFunction(n=>!p2Inspect().animation&&p2Inspect().loaded===n,before.loaded);
      const result=await page.evaluate(()=>p2Inspect());
      assert(result.preview);
+     assert.equal(result.visible,before.visible);
+     assert.deepEqual(result.exterior,before.exterior);
      assert.equal(result.channels["front-door-l"],0);
      await page.locator("#closeTool").tap();
      await fail("#quickView");

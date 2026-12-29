@@ -23,11 +23,12 @@ for(const sheet of drawings)for(const id of sheet.parts){
 }
 fs.mkdirSync(dest,{recursive:true});
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{channel:"chrome"})});
+const browser=await chromium.launch({channel:executablePath?undefined:"chrome",executablePath,headless:true,
+  args:["--enable-gpu","--disable-background-networking","--num-raster-threads=1"]});
 try{
   for(const [label,width,height] of [["desktop",1440,900],["phone",390,844]]){
     const touch=label==="phone",errors=[],blocks=[];
-    const context=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,offline,serviceWorkers:"block"});
+    const context=await browser.newContext({acceptDownloads:false,viewport:{width,height},isMobile:touch,hasTouch:touch,offline,serviceWorkers:"block"});
     await context.route("**/*",route=>{
       const u=new URL(route.request().url());
       if(["data:","blob:"].includes(u.protocol)||(offline?u.protocol==="file:"&&fileURLToPath(u)===fileURLToPath(entry):u.origin===entry.origin))
@@ -51,6 +52,9 @@ try{
     };
     try{
       await page.goto(url,{timeout:90000});await wait();
+      const initial=await state(),requests=blocks.length;
+      assert(initial.preview&&initial.loaded>0&&initial.exterior.groups===364);
+      assert(offline?requests===0:requests>1);
       await pick("#roadmap summary");await pick("#roadmapWiring");
       assert(await el("#wiringPanel").isVisible());
       assert.equal(await el("#wiringScope a").getAttribute("href"),pdfPage(1));
@@ -103,7 +107,8 @@ try{
       assert.equal(await el('#fuseMatches [data-fuse="hood:19"] button').count(),0);
       assert.equal(await el('#fuseMatches [data-fuse="glove:12"] button').getAttribute("data-example"),"tail-lamps-liftback-light-bar");
       await el("#search").fill("");await pick("#wiringShortcut");
-      if(!offline){assert.equal(blocks.length,1);assert.equal((await state()).loaded,0);}
+      // Browsing drawings alone must not load additional model geometry.
+      assert.equal(blocks.length,requests);assert.equal((await state()).loaded,initial.loaded);
       await el("#wiringSystem").selectOption("Lighting");
       await seek("lamp");
       const bar="tail-lamps-liftback-light-bar",sheet='[data-page="129"]';
@@ -115,7 +120,9 @@ try{
       const before=await scroll();assert(before>0);
       await pick(button);
       const selected=await state();
-      assert.equal(selected.selected,bar);assert.equal(selected.accents,1);
+      assert.equal(selected.selected,bar);assert.equal(selected.surfaceOwner,bar);
+      // The light bar is on the exterior and keeps its surroundings opaque.
+      assert.equal(selected.accents,0);assert.equal(selected.strength,1);
       await pick("#partWiring summary");
       assert.deepEqual(await el("#partWiring a").evaluateAll(a=>a.map(b=>b.href)),[pdfPage(38),pdfPage(129)]);
       assert.match(await el("#partWiring").innerText(),/10\/416.*group only/);

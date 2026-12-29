@@ -1,14 +1,21 @@
 #!/bin/sh
-# Read back a fresh complete or preview bundle. Run in the worktree root.
-# Writes reports and screenshots. Do not run against a sealed delivery.
+# The default product is the parked project. Keep native diagnostics separate.
 set -eu
-app=${1:-build/p2}
-app=$(cd "$(dirname "$app")" && pwd)/$(basename "$app")
-root=${2:-out/P2-v2}
 python=${PYTHON:-.venv/bin/python}
+if [ "${3:-}" != --technical-input ]; then
+    exec "$python" -B -u tools/project_set.py verify "$@"
+fi
+test "$#" = 3
+app=$1
+app=$(cd "$(dirname "$app")" && pwd)/$(basename "$app")
 bin=$(dirname "$app")
-test -x "$app"
-test -f "$root/Open model.html"
+root=$2
+. tools/project_set_native.sh
+if [ -e "$root/project-map.json" ] || [ -e "$root/reports/project-set.json" ]; then
+    echo 'Use a native diagnostic input, never a project set.' >&2
+    exit 2
+fi
+test -s "$root/reports/parts.json"
 if [ -e "$root/SHA256SUMS" ]; then
     echo 'A sealed set is read-only. Run verification on the staged output.' >&2
     exit 2
@@ -27,12 +34,6 @@ for check in trim aperture rear-seat cargo front-belt weatherstrip seat-track co
 done
 "$python" -u tools/book.py "$root" --verify-only
 node viewer/glb-check.mjs "$root"
-node viewer/roundtrip.mjs "$root"
-node viewer/check.mjs "$root" "$root/previews/viewer"
-node viewer/controls-check.mjs "$root" "$root/previews/controls"
-node viewer/survey-check.mjs "$root" "$root/previews/survey" "$app"
-"$python" -u tools/surface-check.py "$root"
-node viewer/stress.mjs "$root"
 if [ -s "$root/reports/step.json" ]; then
     "$bin/p2_door_sweep" "$root" "$root/reports/paired-doors.json"
     "$python" -u tools/hood-check.py "$root"

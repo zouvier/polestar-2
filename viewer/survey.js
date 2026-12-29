@@ -1,5 +1,5 @@
 import {pointCSV,probeSTL,parsePoints,views,summary,probePlane,profileDXF,pointSection,profilePaths} from "./probes.js";
-import {binarySTL,geometry,mm,world} from "./geometry.js";
+import {mm,world} from "./geometry.js";
 
 const $=id=>document.getElementById(id);
 const text=(id,label)=>$(id).textContent=label;
@@ -21,14 +21,15 @@ function direction(view){
   return k===1?[.20,.13,-s]:k===0?[s,.13,.21]:[.23,s,.19];
 }
 function normal(r){
-  const p=r.min.map((v,k)=>(v+r.max[k])/2);
+  const {min,max}=r.display||r;
+  const p=min.map((v,k)=>(v+max[k])/2);
   if(p[1]>1.21)return "top";
   if(p[0]<.4)return "front";
   if(p[0]>4.22)return "rear";
   if(p[1]<.25)return "bottom";
   return p[2]>0?"left":"right";
 }
-export function surveyTool({view,lookup,active,showPart,getMesh,onPins,save,toParts,contrast}){
+export function surveyTool({view,lookup,active,showPart,getMeshes,surfaceFile,onPins,save,toParts,contrast}){
   let rows=[],index=0,menu=[],target=null,working=false,picking=false,draft=null,kind="",serial=0,stats=null;
   let marks=[],stored=null,detail=false;
   const notice=(label,bad=false)=>{
@@ -106,20 +107,16 @@ export function surveyTool({view,lookup,active,showPart,getMesh,onPins,save,toPa
   async function bytes(id){
     const record=lookup(id);
     if(stored?.r===record)return stored.bytes;
-    const mesh=getMesh(record);
-    const geom=mesh?.geometry||await geometry(record);
-    try{
-      const data=await (await binarySTL(geom,record)).arrayBuffer();
-      if(active())stored={r:record,bytes:data};
-      return data;
-    }finally{if(!mesh)geom.dispose();}
+    const data=await (await surfaceFile(record)).arrayBuffer();
+    if(active())stored={r:record,bytes:data};
+    return data;
   }
   function idle(){
     if(kind==="example")return sampleText;
     if(kind==="json")return "C++ report · checked against installed STL";
     if(kind==="csv")return "Local CSV · registered coordinates required";
     if(kind==="manual")return "Entered coordinates · installed position";
-    return "Load registered points or pick a spot on the component.";
+    return "Pick a spot or load registered points. Checks use the visible surface at reset.";
   }
   function cancelPick(){
     picking=false;draft=null;
@@ -168,8 +165,8 @@ export function surveyTool({view,lookup,active,showPart,getMesh,onPins,save,toPa
     contrast(detail);
   }
   function aim(section=false){
-    const m=getMesh(target),r=current();
-    if(!m||!active())return;
+    const m=getMeshes(target),r=current();
+    if(!m.length||!active())return;
     setDetail(Boolean(section&&r?.model_mm));
     const plane=detail?probePlane(r):null;
     if(plane){
@@ -205,7 +202,7 @@ export function surveyTool({view,lookup,active,showPart,getMesh,onPins,save,toPa
     const token=++serial;
     disable(true);cancelPick();markers();
     try{
-      notice("Checking points against installed part files…");
+      notice("Checking points on the installed surfaces…");
       const incoming=await collect();
       if(token!==serial||!active())return;
       const groups=new Map();

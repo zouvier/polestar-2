@@ -1,7 +1,7 @@
 import { stepFiles } from "./step-files.js";
 import {loadExterior} from "./exterior.js";
 import {cabinSurround} from "./interior-fit.js";
-import {bodyView} from "./body-view.js";
+import {parkedSettings,surfaceSTL,restoreSolid} from "./appearance-parts.js";
 import {plate} from "./plate.js";
 import {meshCache} from "./mesh-cache.js";
 import {partBrowser} from "./catalogue.js";
@@ -28,7 +28,7 @@ import { remote,signalSurface,litFinish } from "./remote.js";
 import { configuration } from "./appearance.js";
 import { viewport } from "./stage.js";
 import { overlays } from "./overlay.js";
-import {unpack,geometry,position,poseMatrices,posedMatrix,mm,finish,binarySTL,previewIndex,previewOrder,loadPreview,previewGeometry} from "./geometry.js";
+import {unpack,geometry,position,poseMatrices,posedMatrix,mm,finish,binarySTL,checkedSTL,previewIndex,previewOrder,loadPreview,previewGeometry} from "./geometry.js";
 
 const $=id=>document.getElementById(id),all=q=>document.querySelectorAll(q);
 const show=(id,on)=>$(id).hidden=!on;
@@ -92,14 +92,14 @@ async function main(){
     }
   }
   const keys=Object.keys(channels);
-  const native=Object.fromEntries(keys.map(k=>[k,0])),parked={...native};
+  const parked=parkedSettings(src),rest=poseMatrices(src,parked);
   const s={mode:"car",pack:"alone",cut:"closed",bay:"",wheel:src.selected,axle:"front",tool:"",selected:"",isolated:null,
     hidden:new Set(),explode:0,stack:0,deep:false,compare:false,section:false,
-    axis:"x",at:2303,flip:false,channels:{...native},
+    axis:"x",at:2303,flip:false,channels:{...parked},
     points:[],collapsed:false};
   const stage=$("stage"),wheel=()=>wheels.find(r=>r.id===s.wheel);
   const expanded=()=>!!(s.explode||s.stack),posed=()=>keys.some(k=>s.channels[k]!==parked[k]);
-  const settings=()=>s.tool==="survey"?native:s.channels;
+  const settings=()=>s.tool==="survey"?parked:s.channels;
   const view=viewport(picked,displayViews,fatal);
   const lamps=lights(view);
   const trial=src.phone?testBlock(src.phone,view,save,()=>trayView("left")):null;
@@ -113,39 +113,50 @@ async function main(){
   });
   cached.background(document.hidden);
   document.addEventListener("visibilitychange",()=>cached.background(document.hidden));
-  const body=bodyView(meshFor);
-  // A missing optional block must not disable the component model.
-  let exterior=null,exteriorError=false;
+  // Never mount a substitute body while the project pack is loading or
+  // after an integrity failure. The Vehicle action retries a cold start.
+  let exterior;
   try{exterior=await loadExterior(src,material);}
-  catch{exteriorError=true;}
-  // The hosted display starts partway along the sampled seat rails.
-  // The installed survey, saved study poses and standalone files keep
-  // their original coordinates. Fixed belt anchors have no seat track.
-  if(exterior)for(const k of ["front-seat-l","front-seat-r"]){
-    if(src.tracks[k]?.[55])s.channels[k]=parked[k]=55;
+  catch(error){
+    fatal(error);
+    stage.dataset.exteriorError="true";
+    text("progress","Project exterior unavailable. Choose Vehicle to reload.");
+    document.querySelector('[data-mode="car"]').onclick=()=>location.reload();
+    return;
   }
-  let originals=[],styled=0;
+  const {owner}=exterior;
+  let visibleCount=0;
   const preview=previewIndex(),proxies=new Map();
-  // Keep the installed cabin in the exact cache even when the rest of the
-  // car uses the streamed preview. Standalone and fallback views are unchanged.
-  const cabin=new Set(preview&&exterior?
-    previewOrder([...layers.cabin,...layers.exterior.filter(cabinSurround)]):[]);
+  // Keep the complete cabin, including trim catalogued with the exterior.
+  const cabin=new Set(previewOrder([...layers.cabin,...layers.exterior.filter(cabinSurround)]));
   let previewData,showingPreview=false,displayed;
   let lookup=new Map(),records=[],epoch=0,shown=[],scrollList=0;
-  const current=()=>lookup.get(s.selected);
-  let cutaway=false;
+  const current=()=>lookup.get(s.selected),selectedPart=()=>owner(current());
+  const hidden=r=>s.hidden.has(owner(r).component_id);
+  const ready=r=>!!r&&!!(r.display||r.mm)&&(!r.blob||!!cached.get(r));
+  async function surfaceFile(r){
+    const cachedMesh=cached.get(r);
+    const mesh=cachedMesh||(r.blob?meshFor(r,await geometry(r)):null);
+    try{
+      if(!r.display)return await binarySTL(mesh.geometry,r);
+      const bytes=surfaceSTL(exterior.part(r,mesh),rest);
+      return new Blob([bytes],{type:"model/stl"});
+    }finally{if(!cachedMesh)mesh?.geometry.dispose();}
+  }
+  let cutaway=false,surveyOrigin;
   const survey=surveyTool({view,save,contrast:on=>{cutaway=on;showContext();},active:()=>s.tool==="survey",lookup:id=>lookup.get(id),
-    getMesh:r=>cached.get(r),toParts:r=>select(r),onPins:f=>view.pins(f),
+    getMeshes:r=>shown.filter(m=>m.userData.record===r),surfaceFile,toParts:r=>select(selectedPart()===r?current():r),onPins:f=>view.pins(f),
     async showPart(r){
       if(s.tool!=="survey")return;
       browser.drawings.clearSelection();
-      s.selected=r.component_id;
+      s.selected=surveyOrigin&&owner(surveyOrigin)===r?surveyOrigin.component_id:r.component_id;
       await sync();
     }
   });
   function openSurvey(demo=false){
-    const r=demo?lookup.get("panels-front-door-r"):(current()||lookup.get("panels-front-door-r"));
-    if(!r?.mm){message("Choose a part with an installed STL.");return;}
+    surveyOrigin=demo?null:current();
+    const r=(!demo&&selectedPart())||lookup.get("panels-front-door-r");
+    if(!r?.mm&&!r?.display){message("Choose a part with an installed surface.");return;}
     if(s.collapsed)collapse(false);
     actuator.reset();keySim.reset();returnToVehicle();resetPoses();drawer("survey");
     return survey.open(r,demo);
@@ -246,20 +257,20 @@ async function main(){
     return true;
   }
   function visible(r){
-    if(s.hidden.has(r.component_id))return false;
+    if(hidden(r))return false;
     if(s.isolated)return inIsolation(s.isolated,r);
     if(installed()&&cabin.has(r))return true;
     return baseScope(r)&&(!r.hiddenStructure||roof?.active()||ducts()||leaf?.active()||full()||r.component_id===s.selected||s.mode==="battery"&&isPack(r));
   }
   function material(r){
-    const highlight=s.tool==="parts"&&r.component_id===s.selected&&s.isolated?.field!=="component_id";
+    const highlight=s.tool==="parts"&&r.component_id===selectedPart()?.component_id&&s.isolated?.field!=="component_id";
     const lit=keySim?.isLit(r.signal)||false;
     const lamp=highlight||lit?"":r.optic;
     const circuit=ducts()&&!highlight?airCircuit(r):"";
     const lift=highlight?"":leaf?.partColor(r);
     const reading=!highlight&&roof?.bright(r);
     const latch=highlight?"":opening?.partTint(r);
-    const lettered=r.component_id==="rear-bumper-plate-insert"&&(exterior||(!highlight&&intact()&&!technical(s.tool)));
+    const lettered=r.component_id==="rear-bumper-plate-insert";
     // Moving sheets and glass are visible from the inside even at rest.
     // Keep their sidedness independent of the other controls.
     const exposed=!!r.skin&&(!!r.motion_track||r.skin==="glass"||r.skin==="roof"||
@@ -332,7 +343,7 @@ async function main(){
       if(trial)parts.push(trial.sample);
       view.accent(parts,.13);return;
     }
-    const r=current();
+    const r=selectedPart();
     if(r&&(s.tool==="parts"||s.tool==="survey")&&!s.compare&&!s.hidden.has(r.component_id)&&s.isolated?.field!=="component_id"){
       const targets=shown.filter(m=>m.userData.record===r);
       if(targets.length&&shown.length>targets.length){
@@ -354,37 +365,16 @@ async function main(){
     }
     view.accent([],1);
   }
-  const technical=tool=>["measure","survey","section","inlet","cargo","motion","explode"].includes(tool);
-  const intact=()=>installed()&&!expanded()&&!posed()&&!s.moving&&!s.hidden.size&&!s.section&&!opening?.active();
-  function present(meshes){
-    let count=0;
-    // Keep the established closed-car framing. Everywhere else fit the
-    // actual displayed geometry, including posed, hidden or separated parts.
-    const inspection=s.tool==="survey"?current():s.compare&&overlay.selected?.study?
-      lookup.get(overlay.selected.id):null;
-    // The cabin is inside the envelope. Do not build extra display copies
-    // of its exact meshes for framing.
-    const rest=intact()&&(exterior||!technical(s.tool))?meshes.filter(m=>!cabin.has(m.userData.record)).map(mesh=>{
-      const part=body(mesh);
-      if(part!==mesh)count++;
-      part.matrix.identity();
-      return part;
-    }):null;
-    // A registered check compares one exact part with its own native data.
-    // The display package remains the surrounding vehicle in that case too.
-    shown=exterior?exterior.compose(meshes,{selected:current(),inspection,section:s.section}):rest||meshes;
-    originals=meshes;styled=count;
+  function present(meshes,scope,quick){
+    shown=exterior.compose(meshes,scope);
+    visibleCount=scope.length;
     for(const m of shown)if(screenPart(m.name))m.visible=true;
     retint();pose();
-    const tiresPresent=layers[s.wheel].every(r=>r.role!=="tyre"||!s.hidden.has(r.component_id));
-    view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent,!!exterior||styled>0,exterior?rest:null);
+    const tiresPresent=layers[s.wheel].every(r=>r.role!=="tyre"||!hidden(r));
+    view.set(shown,wheel(),installed()&&!expanded()&&tiresPresent,true,quick);
   }
   function retint(){
-    if(exterior)exterior.tint();
-    else for(const mesh of shown){
-      const r=mesh.userData.record;
-      if(r)mesh.material=material(r);
-    }
+    exterior.tint();
     showContext();
   }
   function meshFor(r,geo){
@@ -458,9 +448,9 @@ async function main(){
       view.frame(kind,"persp",shown.filter(m=>isPack(m.userData.record)),.71);
     }else if(kind==="bay"&&s.bay){
       view.frame("keep",view.projection,shown.filter(m=>bay(m.userData.record)===s.bay),.68);
-    }else if(["selected","pillar","example"].includes(kind)&&s.selected){
-      const targets=shown.filter(m=>m.name===s.selected);
-      let angle=kind==="pillar"?[-6.35,2.4,s.selected.endsWith("-l")?7.7:-7.7]:"keep";
+    }else if(["selected","outside","example"].includes(kind)&&s.selected){
+      const targets=shown.filter(m=>m.userData.record===selectedPart());
+      let angle=kind==="outside"?[-6.35,2.4,selectedPart().component_id.endsWith("-l")?7.7:-7.7]:"keep";
       // Look at the rear-facing ports, screen and light bar from behind.
       // The phone tray is easiest to read from above.
       if(kind==="example")angle=s.selected.startsWith("centre-console-charging-")?"phone":[1,.23,.34];
@@ -504,17 +494,16 @@ async function main(){
     }
     const id=++epoch;
     cached.begin();
-    // The native selection and its seats remain available independently
-    // of the display meshes. Cuts, measurements and motion load full detail.
+    // A catalogue detail may share another record's surfaces. Keep its
+    // identity for navigation, but load and render each owner only once.
     const quick=!unit&&!!preview&&installed()&&s.wheel===src.selected&&!full()&&
-      !["measure","inlet","cargo"].includes(s.tool);
-    const chosen=unit?null:current();
-    // Stage a related view without changing the selected ID, open drawing or
-    // previous isolation. A failed or superseded request leaves them intact.
+      !["measure","survey","inlet","cargo"].includes(s.tool);
+    const chosen=unit?null:selectedPart();
     const needed=unit?records.filter(r=>inIsolation(unit.scope,r)):
-      records.filter(r=>quick?r===chosen||cabin.has(r)||!!preview.ranges[r.blob]:visible(r));
-    const detailed=quick?new Set([...cabin,...previewOriginals(chosen,needed)]):null;
-    const exact=detailed?[...detailed]:needed;
+      records.filter(r=>quick?!r.blob||r===chosen||cabin.has(r)||!!preview.ranges[r.blob]:visible(r));
+    const nativeRows=[...new Set(needed.map(owner))].filter(r=>r.blob);
+    const detailed=quick?new Set([...cabin,...previewOriginals(chosen,nativeRows)]):null;
+    const exact=detailed?[...detailed].filter(r=>r.blob):nativeRows;
     const todo=exact.filter(r=>!cached.get(r));
     stage.dataset.busy="true";
     show("resolution",false);
@@ -554,9 +543,9 @@ async function main(){
         s.isolated=unit.scope;
         if(hadHidden&&s.tool==="parts")browser.clearHiddenLabels();
       }
-      const meshes=needed.map(r=>detailed&&!detailed.has(r)?proxies.get(r):cached.get(r));
+      const meshes=nativeRows.map(r=>detailed&&!detailed.has(r)?proxies.get(r):cached.get(r));
       if(s.compare&&overlay.selected)meshes.push(...overlay.meshes);
-      present(meshes);
+      present(meshes,needed,quick);
       showingPreview=quick;
       // Keep the controls tied to the last scene that actually made it to
       // the screen, even if several newer requests supersede one another.
@@ -571,23 +560,17 @@ async function main(){
       stage.toggleAttribute("data-unit-only",s.isolated?.field==="unit");
       flags();
       if(focus)frame(focus);
-      stage.dataset.shown=String(originals.length);
+      stage.dataset.shown=String(visibleCount);
       stage.dataset.ready=(s.compare?"compare":s.mode)+"-"+s.wheel;
       stage.dataset.busy="false";
       stage.dataset.revision=String(id);
       show("quickView",quick);
       show("resolution",quick&&!!chosen);
       const count=needed.length.toLocaleString("en-US")+" of "+records.length.toLocaleString("en-US");
-      text("density",exterior?count+" components loaded. Select a surface to inspect the corresponding part or assembly.":count+
-        (quick?" components. Simplified exterior and cabin context. Select a part to load its full geometry.":" components. Opening, sectioning or removing parts also reveals concealed structure."));
+      text("density",count+" catalogue records in view. Some details share a surface with their parent part.");
       show("loading",false);
-      if(exteriorError&&!stage.dataset.exteriorError){
-        stage.dataset.exteriorError="true";
-        text("toast","Exterior unavailable. Showing original model. Reload to retry.");
-        show("toast",true);
-      }
       if(!shown.length)message("No components visible. Use Restore all.");
-      $("export").disabled=!current()?.mm||!cached.get(current());
+      $("export").disabled=!ready(selectedPart());
     }catch(e){
       if(id!==epoch)return;
       ++epoch; // Stop the other loaders before they request another group.
@@ -648,11 +631,7 @@ async function main(){
     text("heading",headings[tool]||"");
     $("scroll").scrollTop=0;
     flags();
-    // Switching tools on an already loaded car need not start a new load.
-    if((exterior&&previous==="survey"&&tool!==previous)||
-       (!exterior&&intact()&&displayed?.mode==="car"&&!displayed.compare&&!displayed.isolated&&
-         technical(previous)!==technical(tool)))present(originals);
-    else retint();
+    retint();
     if(loomMotion&&!view.manual)frameConsoleMotion();
     if(tool&&document.activeElement?.matches(":focus-visible"))$("closeTool").focus({preventScroll:true});
     if(!tool&&previous)document.querySelector('[data-tool="'+previous+'"]')?.focus({preventScroll:true});
@@ -738,7 +717,7 @@ async function main(){
   let fromExample=false;
   const browser=partBrowser({$,show,text,node,click,press,save,copyText,
     inView:r=>(!roof?.active()||roof.inView(r))&&(!leaf?.active()||leaf.inView(r))&&(!ducts()||airPart(r)),
-    hidden:r=>s.hidden.has(r.component_id),
+    hidden,
     showUnit:unit=>{
       if(!current()&&s.tool==="parts"&&browser.unitScope(unit.scope.id)===unit.scope&&availableUnit(unit.scope,lookup))
         sync(unit.camera,{unit});
@@ -779,25 +758,30 @@ async function main(){
     const sameScope=baseScope(r);
     if(!sameScope){s.mode="car";s.compare=false;views();}
     if(s.isolated&&!inIsolation(s.isolated,r))s.isolated=null;
-    s.hidden.delete(r.component_id);s.selected=r.component_id;
-    if(exterior&&!contextEdited){
+    s.hidden.delete(owner(r).component_id);s.selected=r.component_id;
+    if(!contextEdited){
       // Direct picks are already visible. Keep the full finish around them.
       // Internal parts reached via search can be behind an opaque panel.
       const level=surface||exterior.has(r)?100:28;
       $("contextLevel").value=level;text("contextRead",level+"%");
     }
-    if(surface&&exterior)view.hold();
+    if(surface)view.hold();
     drawer("parts");catalogue();clearPoints();
     $("partData").open=false;
     if(fromList)$("back").focus({preventScroll:true});
     // Approach the thin trim from outside on a list pick. Keep the user's
     // orbit on scene picks, refocus and return from isolation.
-    const pillar=fromList&&s.mode==="car"&&/^glazing-seals-a-pillar-applique-[lr]$/.test(s.selected);
-    sync(surface&&exterior?null:pillar?"pillar":fromList&&fromExample?"example":"selected",{row});
+    const outside=fromList&&!fromExample&&s.mode==="car"&&exterior.has(r)&&/-[lr]$/.test(owner(r).component_id);
+    sync(surface?null:outside?"outside":fromList&&fromExample?"example":"selected",{row});
   }
-  const stepButtons=stepFiles({$,current,save,message});
+  const stepButtons=stepFiles({$,current:selectedPart,save,message});
   function detail(r){
+    const part=owner(r),shared=part!==r;
     text("partName",displayName(r.component));text("partId",r.component_id);
+    show("sharedSurface",shared);
+    text("sharedSurface",shared?"Shown with "+displayName(part.component)+" ("+part.component_id+"). This detail has no separate mesh. Isolation, dimensions, checks and STL use the parent surface.":"");
+    text("isolate",shared?"Parent only":"Part only");
+    text("checkPart",shared?"Check parent surface":"Check surface");
     browser.showReferences(r.component_id);
     text("partAssembly",displayName(r.assembly)+" · Browse assembly");
     const mode=s.isolated?.field;
@@ -806,27 +790,39 @@ async function main(){
     const assembly=records.filter(a=>a.assembly_id===r.assembly_id).length;
     text("isolateAssembly","Assembly ("+assembly+")");
     $("isolateAssembly").setAttribute("aria-label","Isolate assembly");
-    text("hidePart",s.hidden.has(r.component_id)?"Show part":"Hide part");
-    text("hideAssembly",records.every(a=>a.assembly_id!==r.assembly_id||s.hidden.has(a.component_id))?"Show assembly":"Hide assembly");
-    $("focusPart").disabled=s.hidden.has(r.component_id);
-    $("focusControls").hidden=s.hidden.has(r.component_id);
+    text("hidePart",(hidden(r)?"Show ":"Hide ")+(shared?"parent":"part"));
+    text("hideAssembly",records.every(a=>a.assembly_id!==r.assembly_id||hidden(a))?"Show assembly":"Hide assembly");
+    $("focusPart").disabled=hidden(r);
+    $("focusControls").hidden=hidden(r);
     $("contextLevel").closest("label").hidden=s.compare||s.isolated?.field==="component_id";
-    $("export").disabled=!r.mm||!cached.get(r);
-    const rows=[["Assembly",r.assembly],["ID",r.assembly_id],["Type",r.class+" · "+r.role],
-      ["Finish",material(r).name],["Triangles",(r.i/3).toLocaleString("en-US")]];
-    if(r.motion_track)rows.push(["Track",r.motion_track]);
-    if(r.native_step){
-      const {file,product,scope}=r.native_step;
+    $("export").disabled=!ready(part);
+    const open=part.display&&!part.solid;
+    text("export",(shared?"Parent ":open?"":"Part ")+(open?"Surface STL":"STL"));
+    text("exportNote",open?"Installed surface in vehicle mm. May include open sheets. No wall thickness or printability is implied.":
+      part.solid?"Installed solid in vehicle mm. Added walls or closed edges may differ from the visible surface.":
+      "Installed position in vehicle mm. Poses and cuts are omitted. Verify fit and printability.");
+    const {min,max,i}=part.display||part;
+    const finishes=part.display&&ready(part)?
+      [...new Set(exterior.part(part,cached.get(part)).map(m=>material(m.userData.finish||part).name))].join(", "):
+      part.display?.materials.map(k=>src.materials[k].name).join(", ")||material(part).name;
+    const rows=[["Assembly",r.assembly],["ID",r.assembly_id],["Type",r.class+" · "+r.role]];
+    if(shared)rows.push(["Surface owner",part.component_id]);
+    rows.push(["Finish",finishes],["Triangles",(i/3).toLocaleString("en-US")]);
+    if(part.solid_triangles)rows.push(["Solid triangles",part.solid_triangles.toLocaleString("en-US")]);
+    if(part.motion_track)rows.push(["Track",part.motion_track]);
+    if(part.step_sets)rows.push(["Installed STEP set",part.step_sets.join(", ")]);
+    else if(part.native_step){
+      const {file,product,scope}=part.native_step;
       rows.push(["STEP set",file],["Product",product],["Scope",scope]);
-    }else if(!r.individual_step)rows.push(["STEP",src.step?"Mesh only":"CAD set omitted"]);
-    const part=r.individual_step;
-    stepButtons(r);
-    if(part)rows.push(["Part STEP",part.file],["Geometry",part.representation==="native"?"Native B-rep":"Faceted solid"]);
-    if(r.assembly_step)rows.push(["Assembly STEP",r.assembly_step.file]);
+    }else if(!part.individual_step)rows.push(["STEP",src.step?"Mesh only":"CAD set omitted"]);
+    const step=part.individual_step;
+    stepButtons(part);
+    if(step)rows.push(["Part STEP",step.file],["Geometry",step.representation==="native"?"Native B-rep":"Faceted solid"]);
+    if(part.assembly_step)rows.push(["Assembly STEP",part.assembly_step.file]);
     $("facts").replaceChildren(...rows.map(([k,v])=>{const d=node("div");d.append(node("dt",k),node("dd",v));return d;}));
-    const lo=[r.min[0],-r.max[2],r.min[1]],hi=[r.max[0],-r.min[2],r.max[1]];
+    const lo=[min[0],-max[2],min[1]],hi=[max[0],-min[2],max[1]];
     table("bounds",[["Axis","Min","Max","Span"],...lo.map((v,i)=>["XYZ"[i],fmt(v*1000),fmt(hi[i]*1000),fmt((hi[i]-v)*1000)])]);
-    text("evidence",r.evidence||"Illustrative reconstruction. No independent verification.");
+    text("evidence",(part.display?"Installed project surfaces are estimates. ":"")+(r.evidence||"Illustrative reconstruction. No independent verification."));
   }
   function isolate(field){
     const r=current();if(!r)return;
@@ -847,12 +843,13 @@ async function main(){
     const r=current();if(!r)return;
     const leaving=!!s.isolated&&s.isolated.field==="component_id";
     if(leaving)s.isolated=null;
-    if(s.hidden.has(s.selected))s.hidden.delete(s.selected);else s.hidden.add(s.selected);
+    const id=owner(r).component_id;
+    if(s.hidden.has(id))s.hidden.delete(id);else s.hidden.add(id);
     detail(r);clearPoints();sync(leaving?defaultView():null);
   });
   click("hideAssembly",()=>{
     const r=current();if(!r)return;
-    const family=records.filter(a=>a.assembly_id===r.assembly_id);
+    const family=records.filter(a=>a.assembly_id===r.assembly_id&&!a.shared_owner);
     const restore=family.every(a=>s.hidden.has(a.component_id));
     for(const a of family){
       if(restore)s.hidden.delete(a.component_id);
@@ -867,7 +864,7 @@ async function main(){
     // Check the Wiring close-up before the preview can replace its mesh.
     // Fit the next vehicle scene without changing direction or projection.
     const refit=installed()&&displayed?.selected===id&&browser.wiring.isOrigin(id)&&
-      view.framedOn(shown.find(m=>m.userData.record===current()));
+      view.framedOn(shown.find(m=>m.userData.record===selectedPart()));
     s.selected="";catalogue();flags();retint();sync(refit?"keep":null,{back:true});
     if(!browser.drawings.active())$("scroll").scrollTop=scrollList;
     if(browser.wiring.resume()||browser.drawings.resume()){fromExample=false;return;}
@@ -943,9 +940,12 @@ async function main(){
   }
   click("copyId",()=>copyText($("partId"),"Component ID copied"));
   click("export",async()=>{
-    const r=current(),m=cached.get(r);
-    if(!m||!r.mm)return;
-    try{save(await binarySTL(m.geometry,r),r.component_id+".stl");}
+    const r=selectedPart();
+    if(!ready(r))return;
+    try{
+      const file=r.solid?checkedSTL(restoreSolid(await unpack(r.solid)),r):await surfaceFile(r);
+      save(file,r.component_id+(r.display&&!r.solid?"-surface":"")+".stl");
+    }
     catch(e){message(e.message);}
   });
   for(const k of ["restore","restoreDetail","visibilityFlag"])click(k,restore);
@@ -1440,7 +1440,29 @@ async function main(){
       " at "+fmt(lowest.z_mm)+" mm. "+r.basis);
   }
   table("dimensions",src.checks.filter(r=>/manual|drawing/i.test(r.basis)).map(r=>[r.dimension,fmt(r.target_mm)]),false);
-  text("sourceNote",(exteriorError?"Exterior unavailable. Showing the original model. Reload to retry.":exterior?"Select an exterior surface to inspect its corresponding reconstructed part or assembly.":"The assembled car shows estimated body contours.")+" Measure and Section use the visible surfaces. Display fits are estimates. Surface checks, saved comparisons, part dimensions, drawings, STEP and STL files use original component data. The dimension sheet describes the generated "+wheel().label+" setup. Local STL previews stay on this device.");
+  text("sourceNote","The project exterior and fitted parts are estimates. Measure and Section follow the current pose. Dimensions, surface checks and part STLs use the installed reset pose. Some details share a parent surface. Surface files can be open. Solid files can add walls. Check fit and printability independently. Local previews stay on this device.");
+  // A display-only build can still show measured reset extents. Never
+  // include a sheet traced from the superseded technical shell.
+  if(!$("sheet").querySelector("svg")){
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox","0 0 920 500");
+    svg.setAttribute("fill","#20252b");
+    const {bounds,body}=src.reach;
+    const label=(x,y,size,value)=>{
+      const el=document.createElementNS(ns,"text");
+      el.setAttribute("x",x);el.setAttribute("y",y);el.setAttribute("font-size",size);
+      el.textContent=value;svg.append(el);
+    };
+    label(50,68,32,"Installed model bounds · mm");
+    label(50,106,18,"Reset pose with "+src.selected+" wheels. All dimensions are estimates.");
+    const rows=[["Axis","Minimum","Maximum","Span"]];
+    for(const [axis,i,a] of [["X · rearward",0,bounds],["Y · with mirrors",1,bounds],["Y · body only",1,body],["Z · up",2,bounds]])
+      rows.push([axis,...[a.min_mm[i],a.max_mm[i],a.spans_mm[i]].map(fmt)]);
+    rows.forEach((row,j)=>row.forEach((t,i)=>label([50,375,570,750][i],174+46*j,22,t)));
+    label(50,418,18,"Body width excludes wheels and mirrors. X = 0 is the nominal front datum.");
+    label(50,449,18,"Reconstructed geometry. Verify all dimensions and clearances on the vehicle.");
+    $("sheet").append(svg);
+  }
   let sheetZoom=1;
   function sheet(delta){
     sheetZoom=T.MathUtils.clamp(sheetZoom+delta,1,8);
@@ -1785,7 +1807,7 @@ async function main(){
   keySim=remote({s,player:actuator,seeCar,lamps,home:()=>{
     resetPoses();seeCar();
   },change(){
-    exterior?.signals();
+    exterior.signals();
     for(const m of shown){
       const r=m.userData.finish||m.userData.record;
       if(r?.signal&&!r.skin)m.material=material(r);
@@ -1809,15 +1831,15 @@ async function main(){
       })
     }:null,opening:opening?.stats(),remote:keySim.stats(),lighting:lamps.stats(),packMotion:packMotion.state(),animation:actuator.state(),block:trial?.stats(),
     signals:shown.filter(m=>m.userData.record?.signal&&keySim.isLit(m.userData.record.signal)).map(m=>m.name),
-    ...view.stats(),exterior:exterior?.stats()??null,styled,preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
-    trayGlass:shown.some(m=>m.visible&&screenPart(m.name)),inlet:inlet?.stats(),cargo:cargo?.stats(),survey:survey.read(),trayCamera,isolatedCharger,switchSet,switchSide,pattern:switchNotes.stats(),visible:originals.length,rendered:shown.length,loaded:cached.size,
-    channels:s.compare&&overlay.poses?{...native,...overlay.selected.study.info[overlay.state].settings}:{...settings()},
+    ...view.stats(),exterior:exterior.stats(),surfaceOwner:selectedPart()?.component_id||"",preview:showingPreview,previewMeshes:proxies.size,appearance:{...styling?.state},wheel:s.wheel,mode:s.mode,pack:s.pack,cut:s.cut,bay:s.bay,selected:s.selected,components:records.length,
+    trayGlass:shown.some(m=>m.visible&&screenPart(m.name)),inlet:inlet?.stats(),cargo:cargo?.stats(),survey:survey.read(),trayCamera,isolatedCharger,switchSet,switchSide,pattern:switchNotes.stats(),visible:visibleCount,rendered:shown.length,loaded:cached.size,
+    channels:s.compare&&overlay.poses?{...parked,...overlay.selected.study.info[overlay.state].settings}:{...settings()},
     explode:s.explode,stack:s.stack,
     measurements:s.points.map(mm),isolated:s.isolated&&{...s.isolated},hidden:s.hidden.size,
-    overlay:s.compare?overlay.selected?.name||null:null,check:s.compare?overlay.state:null,source:{...src.files},
+    overlay:s.compare?overlay.selected?.name||null:null,check:s.compare?overlay.state:null,source:{...src.files,...src.projectFiles},
     matrices:Object.fromEntries(shown.filter(m=>ids.includes(m.name)).map(m=>[m.name,m.matrix.toArray()])),
     surfaces:shown.filter(m=>ids.includes(m.name)).map(m=>({id:m.name,kind:m.userData.finish?.skin||"",
-      finish:m.material.name,visible:m.visible,accent:m.layers.isEnabled(1),matrix:m.matrix.toArray(),
+      finish:m.material.name,triangles:m.geometry.index.count/3,visible:m.visible,accent:m.layers.isEnabled(1),matrix:m.matrix.toArray(),
       at:view.project(m.geometry.boundingBox.getCenter(new T.Vector3()).applyMatrix4(m.matrix))}))
   })});
   setupCatalogue();wheelInfo();views();flags();clearPoints();

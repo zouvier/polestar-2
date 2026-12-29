@@ -59,7 +59,8 @@ function hardware(r,key,detail){
 }
 
 export function openingInspector({src,s,view,save,switchLens,adjust,settle,refresh,playRelease,playback}){
-  const {openings,nominal}=src.reach;
+  const {openings,nominal,bounds,body}=src.reach;
+  if(!nominal)document.querySelector('[data-lens="travel"]').hidden=true;
   let mode="all",key="hood",focus=[],extra=[],drawing=[],moving=new Set();
   let detail="all";
   const options=$("linkageDetail"),play=$("playLatch");
@@ -124,21 +125,23 @@ export function openingInspector({src,s,view,save,switchLens,adjust,settle,refre
     if(doors(key)){
       const side=key.endsWith("-l")?-minY:maxY;
       number("extent","From centerline",mm(side));
-      number("other","Beyond body",mm(Math.max(0,side-nominal.width/2)));
-      number("peak","Max beyond body",mm(group.outboard.mm-nominal.width/2)+" at "+group.outboard.degrees+"°");
+      const edge=key.endsWith("-l")?-body.min_mm[1]:body.max_mm[1];
+      number("other","Beyond body",mm(Math.max(0,side-edge)));
+      number("peak","Max beyond body",mm(Math.max(0,group.outboard.mm-edge))+" at "+group.outboard.degrees+"°");
     }else{
       const trunk=key==="liftback";
       number("extent","Height now",mm(maxZ));
       if(trunk){
-        number("other","Behind bumper",mm(Math.max(0,maxX-nominal.length)));
-        number("peak","Max behind",mm(group.rearward.mm-nominal.length)+" at "+group.rearward.degrees+"°");
+        number("other","Behind bumper",mm(Math.max(0,maxX-bounds.max_mm[0])));
+        number("peak","Max behind bumper",mm(Math.max(0,group.rearward.mm-bounds.max_mm[0]))+" at "+group.rearward.degrees+"°");
       }else{
-        number("other","Aft of nose",mm(minX));
+        number("other","From X = 0",mm(minX));
         number("peak","Peak height",mm(group.highest.mm)+" at "+group.highest.degrees+"°");
       }
     }
   }
   function select(next,id){
+    if(!nominal&&next==="travel")next="hinges";
     if(next!==mode||key!==id){
       clean();
       if(next!==mode||!doors(key)||!doors(id)||detail==="latch")detail="all";
@@ -167,10 +170,10 @@ export function openingInspector({src,s,view,save,switchLens,adjust,settle,refre
     $("reachRange").step=release() ? .01 : src.playback ? .1 : 1;
     $("reachSave").hidden=!projection();
     $("reframeMotion").textContent=projection()?"Recenter":"Frame hardware";
-    const basis=key==="liftback"?"Peak height "+mm(group.highest.mm)+" at "+group.highest.degrees+"°. ":
-      doors(key)?"Measured from the outer flare plane. Windows up, mirrors extended. ":"Heights use nominal ground. ";
+    const basis=projection()&&key==="liftback"?"Peak height "+mm(group.highest.mm)+" at "+group.highest.degrees+"°. From the model’s rear edge. ":
+      doors(key)?"Body width excludes mirrors and wheels. Windows up, mirrors extended. ":"Heights use nominal ground. ";
     $("reachNote").textContent=projection()?basis+
-      "Blue outlines show positions. Gold encloses the samples at 0.1° intervals. Convex projections fill gaps. Full model travel, fit unverified.":
+      "Blue outlines show positions. Gold encloses 0.1° samples. Convex projections fill gaps. Estimated travel only. Verify clearance on the vehicle.":
       (notes[bonnetStudy(detail)?detail.replace(/R$/,""):detail]||(key==="hood"?"Two links guide the hood while the spring extends. Left side shown.":
        key==="liftback"?"The upper hinge turns as the powered support extends. Left side shown.":
        "Two hinges carry the door. Watch the strap slide through the check mechanism."))+

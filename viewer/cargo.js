@@ -87,6 +87,7 @@ export function cargoPanel({s,src,view,meshes,choose,player,follow,adjust,save,p
   $("cargoFrame").onclick=frame;
   for(const b of modes)b.onclick=()=>open(b.dataset.cargo);
   for(const id of ["cabinCargo","motionCargo"])$(id).onclick=()=>open("installed",true);
+  if(src.cargoWarning)text("cargoWarning",src.cargoWarning);
   $("cargoDXF").hidden=!src.cargo;
   if(src.cargo){
     drawing.onchange=()=>{

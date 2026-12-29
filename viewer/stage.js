@@ -1,6 +1,7 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mm } from "./geometry.js";
+import {stockFrame} from "./appearance-framing.js";
 import { ambient } from "./ambient.js";
 
 const $=id=>document.getElementById(id);
@@ -179,7 +180,8 @@ export function viewport(onPick,onMove,onFail){
     focused=focus;aimPadding=padding;
     // For an adjustable spacing, frame the two end positions once. The
     // slider leaves the orbit target, zoom and view direction untouched.
-    const bounds=frameReference||model.children;
+    const preset=stock&&!focus&&!extra.length&&typeof view==="string"&&stockFrame(view,w/h<.95);
+    const bounds=model.children;
     const subjects=focus?(Array.isArray(focus)?focus:[focus]).flatMap(m=>m.userData?.frameLimits||m):
       extra.length?bounds.concat(extra):bounds;
     // Both framing passes take extrema of linear functions of a vertex.
@@ -210,7 +212,11 @@ export function viewport(onPick,onMove,onFail){
     };
     const eps=1e-5; // metres, leave a margin around rounded bounds
     let lo=Infinity,hi=-Infinity,b=Infinity,t=-Infinity,near=-Infinity,far=Infinity;
-    scan((u,v,d)=>u>lo+eps&&u<hi-eps&&v>b+eps&&v<t-eps&&d>far+eps&&d<near-eps,(u,v,d)=>{
+    if(preset){
+      [near,lo,hi,b,t]=preset;
+      far=near;
+    }
+    else scan((u,v,d)=>u>lo+eps&&u<hi-eps&&v>b+eps&&v<t-eps&&d>far+eps&&d<near-eps,(u,v,d)=>{
       lo=Math.min(lo,u);hi=Math.max(hi,u);b=Math.min(b,v);t=Math.max(t,v);
       near=Math.max(near,d);far=Math.min(far,d);
     });
@@ -240,7 +246,8 @@ export function viewport(onPick,onMove,onFail){
       const ySlope=Math.tan(persp.fov*Math.PI/360)*rh;
       const xSlope=ySlope*w/h*rw/rh;
       let l=Infinity,r=-Infinity,bt=Infinity,tp=-Infinity;
-      scan((a,b,c)=>a-(c-d)*xSlope>l+eps&&a+(c-d)*xSlope<r-eps&&
+      if(preset)[d,l,r,bt,tp]=stockFrame(view,w/h<.95,xSlope,ySlope);
+      else scan((a,b,c)=>a-(c-d)*xSlope>l+eps&&a+(c-d)*xSlope<r-eps&&
         b-(c-d)*ySlope>bt+eps&&b+(c-d)*ySlope<tp-eps,(a,b,c)=>{
         l=Math.min(l,a-(c-d)*xSlope);r=Math.max(r,a+(c-d)*xSlope);
         bt=Math.min(bt,b-(c-d)*ySlope);tp=Math.max(tp,b+(c-d)*ySlope);
@@ -352,9 +359,9 @@ export function viewport(onPick,onMove,onFail){
       badge.style.top=T.MathUtils.clamp((p[0][1]+p[1][1])*.5,52,h)+"px";
     }
   }
-  let frameReference=null;
-  function set(meshes,wheel,showFloor,styled=false,reference=null){
-    frameReference=reference;
+  let stock=false;
+  function set(meshes,wheel,showFloor,styled=false,stockView=false){
+    stock=stockView;
     shaped=styled;
     model.clear();
     for(const mesh of meshes)model.add(mesh);

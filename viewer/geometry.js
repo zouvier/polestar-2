@@ -18,18 +18,30 @@ async function groupBytes(id){
   if(!(start>=0&&start<end&&end<=bytes.length))throw Error("Bad geometry offsets");
   return bytes.subarray(start,end);
 }
+function embeddedBytes(block){
+  const text=block.content.firstChild.data;
+  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(text);
+  const s=atob(text),bytes=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
+  return bytes;
+}
+export async function verifyHash(bytes,hash){
+  const check=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+  if(Array.from(check,v=>v.toString(16).padStart(2,"0")).join("")!==hash)
+    throw Error("Model data changed. Reload this page.");
+  return bytes;
+}
 export function verifiedBytes(hash){
   if(!/^[a-f0-9]{64}$/.test(hash))throw Error("Invalid geometry hash");
   let result=pages.get(hash);
   if(!result){
     result=(async()=>{
+      const block=globalThis.document?.getElementById("asset-"+hash);
+      if(block)return verifyHash(embeddedBytes(block),hash);
+      if(globalThis.document&&!document.getElementById("groups"))throw Error("Embedded model data unavailable");
       const response=await fetch("blocks/"+hash+".bin",{mode:"same-origin",credentials:"omit"});
       if(!response.ok)throw Error("Geometry group unavailable");
-      const b=await response.arrayBuffer();
-      const check=new Uint8Array(await crypto.subtle.digest("SHA-256",b));
-      if(Array.from(check,v=>v.toString(16).padStart(2,"0")).join("")!==hash)
-        throw Error("Preview data changed. Reload this page.");
-      return new Uint8Array(b);
+      return verifyHash(new Uint8Array(await response.arrayBuffer()),hash);
     })();
     pages.set(hash,result);
     result.catch(()=>pages.delete(hash));
@@ -38,7 +50,7 @@ export function verifiedBytes(hash){
 }
 export function previewIndex(){
   const groups=document.getElementById("groups");
-  if(!groups)return null;
+  if(!groups)return JSON.parse(document.getElementById("preview").textContent);
   directory??=JSON.parse(groups.textContent);
   return directory.preview;
 }
@@ -46,6 +58,7 @@ export function previewIndex(){
 // loaders start different blocks first instead of waiting on the same fetch.
 // Only request order changes. Display order still comes from the catalogue.
 export function previewOrder(records){
+  if(!directory)return records;
   const seen=new Set(),first=[],rest=[];
   for(const r of records){
     const group=directory.entries?.[Number(r.blob.slice(1))]?.[0];
@@ -56,24 +69,13 @@ export function previewOrder(records){
 }
 export async function unpack(id){
   const block=document.getElementById(id);
-  let bytes;
-  if(!block)bytes=await groupBytes(id);
-  else{
-    const text=block.content.firstChild.data;
-    if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(text);
-    else{
-      const s=atob(text);
-      bytes=new Uint8Array(s.length);
-      for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
-    }
-  }
-  return inflate(bytes);
+  return inflate(block?embeddedBytes(block):await groupBytes(id));
 }
 export async function inflate(bytes){
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
-// Only the HTTP viewer has this separate display layer. Keep it out of the
+// The same initial preview is embedded or streamed. Keep it out of the
 // exact geometry cache used by the STL correction and surface check paths.
 export async function loadPreview({hash}){
   if(!/^[0-9a-f]{64}$/.test(hash))throw Error("Invalid preview hash");
@@ -304,6 +306,9 @@ export function finish(m,vertexColors,selected=false,record,styling){
 export async function binarySTL(geo,record){
   if(!record.mm)throw Error("This build has no STL for "+record.component_id);
   const data=restoreSTL(geo.getAttribute("position").array,geo.index.array,await unpack(record.mm));
+  return checkedSTL(data,record);
+}
+export function checkedSTL(data,record){
   if(record.stl_crc32!==undefined){
     const table=new Uint32Array(256);
     for(let i=0;i<256;i++){

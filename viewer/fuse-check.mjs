@@ -1,5 +1,5 @@
 // Run against the streamed viewer. Use the actual Parts controls, then verify
-// the selected mesh and its installed STL against the matching stock export.
+// the selected installed surfaces against the project map.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -9,6 +9,7 @@ import {fuses,fuseKey,systems,unassigned} from "./fuses.js";
 const [url,root,dest="output/playwright/fuses"]=process.argv.slice(2);
 assert(url&&root,"Pass the streamed URL and matching model directory");
 const {components:parts,reference_sources:sources}=JSON.parse(fs.readFileSync(path.join(root,"reports/parts.json")));
+const map=JSON.parse(fs.readFileSync(path.join(root,"project-map.json")));
 const mat="centre-console-charging-mat",bar="tail-lamps-liftback-light-bar",usb="centre-console-rear-port-module";
 const cases=[
   ["rear lighting",bar],["slot 1",usb],["hood 1","centre-console-rear-usb-upper"],
@@ -18,11 +19,13 @@ const cases=[
   ["glove 5","hatch-linkage-gate-drive-barrel-r"],["glove 6","front-seats-cushion-motor-l"]
 ];
 fs.mkdirSync(dest,{recursive:true});
-const browser=await chromium.launch({channel:"chrome"});
+const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+const browser=await chromium.launch({channel:executablePath?undefined:"chrome",executablePath,headless:true,
+  args:["--enable-gpu","--disable-background-networking","--num-raster-threads=1"]});
 try{
   for(const [label,width,height] of [["desktop",1440,900],["phone",390,844]]){
     const touch=label==="phone",errors=[],blocks=[];
-    const page=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
+    const page=await browser.newPage({acceptDownloads:false,viewport:{width,height},isMobile:touch,hasTouch:touch});
     page.on("pageerror",e=>errors.push(e.message));
     page.on("console",e=>{if(e.type()==="error")errors.push(e.text());});
     page.on("request",r=>{if(r.url().includes("/blocks/"))blocks.push(r.url());});
@@ -39,6 +42,8 @@ try{
     try{
       await page.goto(new URL("#parts?q=rear%20lighting",url).href);
       await wait();
+      const initial=await state(),requests=blocks.length;
+      assert(initial.preview&&initial.loaded>0&&initial.exterior.groups===364&&requests>1);
       assert.deepEqual(await positions("#fuseMatches"),["hood:19","glove:12"]);
       await shot("rear");
       await search("");
@@ -87,7 +92,7 @@ try{
       assert.equal(await el("#fuseMatches button").count(),0);
       await shot("optional");
       await search("fuse 999");assert.match(await el("#results").innerText(),/No matches/);
-      assert.equal((await state()).loaded,0);assert.equal(blocks.length,1);
+      assert.equal((await state()).loaded,initial.loaded);assert.equal(blocks.length,requests);
       for(const [q,id] of cases){
         await search(q);
         const example='[data-example="'+id+'"]';
@@ -96,8 +101,11 @@ try{
           assert(await el(example).evaluate(b=>b===document.activeElement));
           await page.keyboard.press("Enter");await wait();
         }else await pick(example);
-        const chosen=await state();
-        assert.equal(chosen.selected,id);assert.equal(chosen.accents,1);
+        const chosen=await state(),part=map.parts[id];
+        const outer=part.surfaces.some(i=>map.surfaces[i].source==="project");
+        assert.equal(chosen.selected,id);assert.equal(chosen.surfaceOwner,part.owners[0]);
+        assert.equal(chosen.accents,outer?0:part.surfaces.length);
+        assert.equal(chosen.strength,outer?1:.28);
         assert.equal(await el("#partId").innerText(),id);
         const known=new Map([[mat,"31689535"],[usb,"32371568"],["greenhouse-heated-rear-glass","31688224"]]);
         if(known.has(id))assert((await el("#partReferences").innerText()).includes(known.get(id)));
@@ -105,13 +113,14 @@ try{
         await shot(id+"-context");
         await pick("#partFuses summary");assert(await el("#partFuses .fuseRows").isVisible());
         await pick("#isolate");
-        const isolated=await state();
+        const isolated=await page.evaluate(ids=>p2Inspect(ids),part.owners);
+        assert.equal(isolated.surfaceOwner,part.owners[0]);
+        assert.equal(isolated.rendered,part.surfaces.length);
+        assert.deepEqual(isolated.surfaces.map(m=>m.triangles),part.surfaces.map(i=>map.surfaces[i].triangles));
         assert.equal(isolated.visible,1);assert.equal(isolated.isolated.id,id);
         await pick("#turnRight");assert.notDeepEqual((await state()).camera,isolated.camera);
         await pick("#focusPart");
         await shot(id+"-only");
-        const [file]=await Promise.all([page.waitForEvent("download"),pick("#export")]);
-        assert(fs.readFileSync(await file.path()).equals(fs.readFileSync(path.join(root,parts.find(r=>r.component_id===id).stl))),id);
         await pick("#inContext");await pick("#back");
         assert.equal(await el("#search").inputValue(),q);
         if(!touch)assert(await el(example).evaluate(b=>b===document.activeElement));
@@ -155,7 +164,7 @@ try{
       await page.goto(new URL("#battery",url).href);await wait();assert.equal((await state()).mode,"battery");
       await shot("pack");
       assert.deepEqual(errors,[]);
-      console.log(label,fuses.length,"positions,",cases.length,"isolated examples and matching STLs,",blocks.length,"block requests");
+      console.log(label,fuses.length,"positions,",cases.length,"isolated examples and matching surfaces,",blocks.length,"block requests");
     }catch(e){
       console.error(label,errors);await shot("failed");throw e;
     }finally{await page.close();}

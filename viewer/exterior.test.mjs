@@ -80,7 +80,7 @@ test("missing and changed blocks are rejected and a new request can recover",asy
   assert.deepEqual(a,new Uint8Array(data));
 });
 
-test("optional exterior routes clicks to native records and follows hazard pulses",async t=>{
+test("required exterior keeps all owner surfaces and follows hazard pulses",async t=>{
   const guide={...record("guide","Headlights"),signal:"front"},star=record("star","Badges");
   const layout=[[3,3,"drl",guide.component_id],[3,3,"badge",star.component_id],[3,3,"paint",star.component_id]];
   const blocks=new Map();
@@ -89,14 +89,20 @@ test("optional exterior routes clicks to native records and follows hazard pulse
   const manifest={version:1,layout,geometry:[save(gzipSync(data))],base:save("color"),mask:save("mask")};
   let block=null;
   const saved=globalThis.document;
-  globalThis.document={getElementById:id=>id==="exterior"?block:null};
+  globalThis.document={getElementById:id=>id==="exterior"?block:id==="groups"?{}:null};
   t.after(()=>{if(saved===undefined)delete globalThis.document;else globalThis.document=saved;});
   t.mock.method(globalThis,"fetch",async url=>new Response(blocks.get(url)));
   t.mock.method(TextureLoader.prototype,"loadAsync",async()=>new Texture());
-  assert.equal(await loadExterior(),null);
+  await assert.rejects(loadExterior(),/Missing project exterior/);
   block={textContent:JSON.stringify(manifest)};
-  const src={layers:{exterior:[guide,star,record("smartzone-vent-vanes"),record("front-bumper-lower-grille-duct"),record("front-bumper-chin-inset")]},
+  const detail=record("smartzone-shield-cassette","SmartZone");
+  const src={exterior:hash(block.textContent),layers:{exterior:[guide,star,record("smartzone-vent-vanes"),record("front-bumper-lower-grille-duct"),record("front-bumper-chin-inset"),detail,record("smartzone-lower-shield-surround","SmartZone")]},
     materials:["Daytime LED","Magnesium","Wheel liner"].map(name=>({name}))};
+  layout.push([3,3,"paint","smartzone-lower-shield-surround"]);
+  manifest.geometry=[save(gzipSync(encodeExterior(new Uint32Array(layout.flatMap(()=>[...triangle()])),layout)))];
+  block.textContent=JSON.stringify(manifest);
+  await assert.rejects(loadExterior(src),/changed/);
+  src.exterior=hash(block.textContent);
   let pulse=false;
   const skin=await loadExterior(src,r=>{
     const mat=new MeshStandardMaterial();
@@ -118,9 +124,13 @@ test("optional exterior routes clicks to native records and follows hazard pulse
   }
   assert.deepEqual(skin.compose([badge]),scene.slice(1,3));
   assert.deepEqual(skin.compose([lamp,native]),[scene[0],native]);
-  assert.deepEqual(skin.compose([lamp,badge],{inspection:star}),[scene[0],badge]);
-  const missing=part(record("shared","Badges"));
-  assert.deepEqual(skin.compose([badge,missing],{selected:missing.userData.record}),[...scene.slice(1,3),missing]);
+  assert.deepEqual(skin.part(star,badge),scene.slice(1,3));
+  assert.deepEqual(skin.compose([], [guide,star]),scene.slice(0,3));
+  const alias=part(detail),owner=skin.owner(detail);
+  assert.equal(owner.component_id,"smartzone-lower-shield-surround");
+  const [parent]=skin.compose([alias]);
+  assert.notEqual(parent,alias);assert.equal(parent.userData.record,owner);
+  assert.deepEqual(skin.compose([], [detail,owner]),[parent]);
   const screen=part(src.layers.exterior[2]);
   const screens=skin.compose([screen]);
   assert.equal(screens.length,2);

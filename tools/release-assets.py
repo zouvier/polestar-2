@@ -1,13 +1,14 @@
-"""Package the public review downloads. Never include the local workspace or private handoff."""
+"""Build or check the public downloads against a sealed full project."""
+
 import argparse
-import concurrent.futures
-import hashlib
 from pathlib import Path
 import shutil
-from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
+from zipfile import BadZipFile
 
-# This snapshot predates a full per-part STEP release. Only the selected sets
-# below belong in the CAD download. Work from a fresh, reviewed model folder.
+from package import SEAL, archive, digest, manifest, record, release, tree
+from project_set_check import CAD, match, require
+
+
 SINGLE = {
     "Polestar-2-offline.html": "Open model.html",
     "Polestar-2.glb": "vehicle.glb",
@@ -18,16 +19,13 @@ SINGLE = {
     "door-creases.pdf": "gauges/door-creases.pdf",
 }
 SETS = {
-    "Polestar-2-STEP.zip": [
-        "cad/hood-assembly-119.step", "cad/bonnet-locks.step", "cad/hood-linkage.step",
-        "cad/carpet-and-pins.step", "cad/floor-pins.step",
-    ],
-    "Polestar-2-print-kit.zip": ["print", "gauges", "coupons", "parts/door-gap-proof", "reports/prints.json"],
-    "Polestar-2-parts.zip": ["parts/stl", "parts/wheels", "parts/parts.csv", "reports/parts.json", "reports/wheels.json"],
-    "Polestar-2-layers.zip": ["layers", "reports/motion.json", "reports/wheels.json", "reports/playback.json"],
-    "Polestar-2-reference.zip": ["dimensions.svg", "dimensions.pdf", "reports", "sections", "surface-examples", "references"],
+    "Polestar-2-STEP.zip": ("reports/project-step.json", *(f"cad/{key}.step" for key in CAD)),
+    "Polestar-2-print-kit.zip": ("print/", "gauges/", "coupons/", "parts/door-gap-proof/", "reports/prints.json"),
+    "Polestar-2-parts.zip": ("parts/stl/", "parts/wheels/", "parts/parts.csv", "reports/parts.json", "reports/wheels.json"),
+    "Polestar-2-layers.zip": ("layers/", "reports/motion.json", "reports/wheels.json", "reports/playback.json"),
+    "Polestar-2-reference.zip": ("dimensions.svg", "dimensions.pdf", "reports/", "sections/", "surface-examples/", "references/"),
 }
-ALLOWED = {".step",".json",".3mf",".stl",".csv",".svg",".pdf",".dxf",".glb",".png"}
+TABLE = "SHA256SUMS.txt"
 USE_NOTICE = (Path(__file__).resolve().parents[1] / "docs" / "MODEL-USE.txt").read_text(encoding="utf-8")
 NOTE = f"""Polestar 2 MY24 | Long range Dual motor | Pilot, Plus and Performance
 
@@ -37,7 +35,11 @@ actual vehicle before designing parts. Physical fit and safety are unverified.
 Never use the model to approve safety-critical vehicle modifications.
 
 Keep installed transforms. STEP, STL, 3MF and DXF use millimetres. GLB uses
-metres. The origin is the nose at ground level on the centreline.
+metres. X increases aft from the nominal front plane. The parked body
+projects ahead of X=0. Y is right of centre, Z up from nominal ground.
+Read project-map.json for owner links. A shared reference has no separate
+mesh or STL. Count each owner once. Use the parked seats at 55 percent.
+Use a GLB reader with KHR_materials_transmission for the glazing.
 Use only one wheel set at a time. The alternative sets are envelope studies.
 For the display print choose factory20-1to24.3mf at 100 percent.
 The 119-piece hood and carpet-and-pins STEP assemblies include hardware also
@@ -47,63 +49,65 @@ https://github.com/zouvier/polestar-2
 https://zouvier.github.io/polestar-2/
 """
 
-def digest(file):
-    result=hashlib.sha256()
-    with file.open("rb") as stream:
-        while data:=stream.read(2**20):
-            result.update(data)
-    return result.hexdigest()
+def members(name, art):
+    selected = {"README.txt": NOTE.encode(), "project-map.json": art["project-map.json"]}
+    for path in SETS[name]:
+        group = {key: item for key, item in art.items() if key == path or path.endswith("/") and key.startswith(path)}
+        require(group, "Missing project content " + path)
+        selected.update(group)
+    return selected
 
-def create(base,out,name):
-    def checked(rel):
-        p=base/rel
-        if p.resolve(strict=True)!=p or not p.is_relative_to(base):
-            raise ValueError(rel)
-        return p
-    target=out/name
-    if target.exists() or target.is_symlink():
-        raise FileExistsError(target)
-    if name in SINGLE:
-        entry=checked(SINGLE[name])
-        shutil.copyfile(entry,target)
-        if digest(target)!=digest(entry):
-            raise ValueError(name)
-    else:
-        prefix=target.stem+"/"
-        with ZipFile(target,"x",compression=ZIP_DEFLATED,compresslevel=4) as archive:
-            archive.writestr(prefix+"README.txt",NOTE)
-            for rel in SETS[name]:
-                src=checked(rel)
-                for p in sorted(src.rglob("*")) if src.is_dir() else [src]:
-                    if p.is_symlink():
-                        raise ValueError(p)
-                    if p.is_dir() or p.name==".DS_Store":
-                        continue
-                    if p.suffix not in ALLOWED or any(q.startswith(".") for q in p.relative_to(base).parts):
-                        raise ValueError(p)
-                    compression=ZIP_STORED if p.suffix in {".png",".3mf",".pdf"} else ZIP_DEFLATED
-                    archive.write(p,prefix+p.relative_to(base).as_posix(),compress_type=compression)
-        with ZipFile(target) as archive:
-            if archive.testzip() or len(archive.namelist())!=len(set(archive.namelist())):
-                raise ValueError(name)
-    size=target.stat().st_size
-    if not 0<size<2**31:
-        raise ValueError(name)
-    print(name,size,flush=True)
-    return digest(target)+"  "+name+"\n"
 
-if __name__=="__main__":
-    ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("model",type=Path)
-    ap.add_argument("destination",type=Path)
-    args=ap.parse_args()
-    root=args.model.resolve(strict=True)
-    dest=args.destination.resolve()
-    if dest.is_relative_to(root):
-        ap.error("Choose a new destination outside the model folder")
-    dest.mkdir(parents=True,exist_ok=True)
-    if any(dest.iterdir()):
-        ap.error("Use an empty folder")
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        rows=pool.map(lambda n:create(root,dest,n),sorted([*SINGLE,*SETS]))
-        (dest/"SHA256SUMS.txt").write_text("".join(rows))
+def download_files(art, dest, create):
+    outputs = {}
+    for name in sorted([*SINGLE, *SETS]):
+        target = dest / name
+        if name in SINGLE:
+            entry = art[SINGLE[name]]
+            if create:
+                with entry.open("rb") as source, target.open("xb") as writer:
+                    shutil.copyfileobj(source, writer, 2**20)
+            require(digest(target) == digest(entry), "Changed single file " + name)
+        else:
+            archive(dest, target.stem, members(name, art), create)
+        require(0 < target.stat().st_size < 2**31, "Asset size outside release limit " + name)
+        outputs[name] = target
+    table = manifest(outputs)
+    if create:
+        record(dest / TABLE, table)
+    require(digest(dest / TABLE) == digest(table), "Download checksum file differs")
+    match(tree(dest), {*outputs, TABLE}, "Download directory")
+    print(len(outputs), "verified downloads.", TABLE, digest(table))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("model", type=Path)
+    ap.add_argument("destination", type=Path)
+    ap.add_argument("--check", action="store_true", help="Read back existing files without changing them")
+    ap.add_argument("--expected-manifest", help="Require a previously reviewed project SHA256SUMS digest")
+    args = ap.parse_args()
+    if args.model.is_symlink() or args.destination.is_symlink():
+        ap.error("Use real directories")
+    root = args.model.resolve(strict=True)
+    dest = args.destination.resolve()
+    if dest.is_relative_to(root) or root.is_relative_to(dest):
+        ap.error("Choose a separate destination outside the project")
+    if args.check:
+        match(tree(dest), {*SINGLE, *SETS, TABLE}, "Download directory")
+    elif dest.exists() and any(dest.iterdir()):
+        ap.error("Choose an empty or new folder")
+    if args.expected_manifest and digest(root / SEAL) != args.expected_manifest:
+        ap.error("Reviewed project checksum does not match")
+    art = release(root)
+    if not args.check:
+        dest.mkdir(parents=True, exist_ok=True)
+    download_files(art, dest, not args.check)
+    require(digest(root / SEAL) == digest(manifest(art)), "Project changed during packaging")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (BadZipFile, OSError, ValueError, KeyError) as exc:
+        raise SystemExit(f"Downloads: {exc}") from exc

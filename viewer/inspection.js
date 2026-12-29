@@ -25,12 +25,12 @@ export function inspection(buffer,src){
   const glb=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(buffer,20,head-20)));
   const info=glb.extras?.p2_inspection;
   require(info?.version===1&&info.fit_verified===false&&info.units==="mm"&&info.axes==="+X rearward, +Y vehicle right, +Z up"&&glb.extras.units==="metre");
-  require(info.catalogue_crc32===src.inventory&&info.wheel===src.selected,
+  require(Number.isInteger(src.inventory)&&info.catalogue_crc32===src.inventory&&info.wheel===src.selected,
           "This check uses another vehicle export. Use the inspector from its original bundle.");
   const records=[...src.layers.exterior,...src.layers.cabin,...src.layers[src.selected]];
   const pair=info.critical;
   const part=records.find(r=>r.component_id===pair?.component_id);
-  require(info.component_count===records.length&&part&&part.motion_track===pair.motion_track,
+  require(info.component_count===records.filter(r=>!r.shared_owner).length&&part&&!part.shared_owner&&part.motion_track===pair.motion_track,
           "The critical component does not match the vehicle.");
   require(["overlap","contact","separate"].includes(pair.state)&&vector(pair.on_candidate_mm)&&vector(pair.on_component_mm));
   require(bounded(pair.material_gap_mm,30000)&&pair.material_gap_mm>=0&&bounded(pair.common_volume_mm3,1e13)&&pair.common_volume_mm3>=0);

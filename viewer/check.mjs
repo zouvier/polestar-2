@@ -1,5 +1,5 @@
 // Exercise the actual standalone file in a fresh offline browser context.
-// Test against this generated set, not hard-coded part or triangle totals.
+// Use the installed project directory and keep all evidence outside the checked set.
 import { chromium } from "playwright";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -18,14 +18,24 @@ const report=k=>JSON.parse(read("reports/"+k+".json"));
 // the full engineering drawing set from accidental replacement by a test.
 const book=path.join(root,"dimensions.pdf");
 const bookDigest=fs.existsSync(book)?sha(fs.readFileSync(book)):null;
-const {channels,tracks,fold_limits,requires_open,visor_limits=[]}=report("motion"),parts=report("parts").components;
+const {channels,tracks,fold_limits,requires_open,visor_limits=[]}=report("motion");
+const {components:parts,installed_solid_count,project_map_sha256}=report("parts");
+const inputs=JSON.parse(read("viewer-inputs.json"));
+const scene=read("project-map.json");
+assert.equal(sha(scene),project_map_sha256);
+const map=JSON.parse(scene);
+const owners=parts.filter(p=>p.individual_stl);
+assert.equal(owners.length,installed_solid_count);
+assert.equal(Object.keys(inputs.parts).length,owners.length);
+for(const p of parts){
+  const id=p.component_id;
+  assert.deepEqual(map.parts[id].owners,[p.shared_owner||id]);
+  assert.equal(!!inputs.parts[id],p.individual_stl,id);
+  if(p.individual_stl)assert.equal(inputs.parts[id].file,p.stl,id);
+}
 const wheels=report("wheels"),stock=report("dimensions").wheels.id;
 const gauges=["door-right","hood-right"].filter(k=>fs.existsSync(path.join(root,"gauges",k,"profile.json")));
 const door=parts.find(r=>r.motion_track==="front-door-l"&&r.role==="skin");
-const singlePath="parts/step-index.json";
-const singles=fs.existsSync(path.join(root,singlePath))?JSON.parse(read(singlePath)).layers[stock]:null;
-const assemblyPath="cad/assemblies/index.json";
-const assemblies=fs.existsSync(path.join(root,assemblyPath))?JSON.parse(read(assemblyPath)).layers[stock]:null;
 const withThigh=parts.some(p=>p.component_id.startsWith("front-seats-thigh-"));
 const hasFold=parts.some(p=>p.component_id.startsWith("mirrors-mirror-rotor-sleeve-"));
 assert(door&&Object.keys(channels).length===(withThigh?21:19)+(hasFold?2:0)+(channels['usb-inner']?2:0)+(channels.divider?1:0)+2*visor_limits.length);
@@ -47,30 +57,40 @@ if(withThigh)for(const side of ["l","r"]){
   assert.deepEqual(tracks[id][100].mm,[-48,0,0]);
 }
 const samples=Object.keys(tracks).map(key=>{
-  const r=parts.find(p=>p.motion_track===key);
+  const r=owners.find(p=>p.motion_track===key);
   assert(r,"No component assigned to "+key);return r;
 });
 const ids=samples.map(r=>r.component_id);
 const html=pathToFileURL(path.join(root,"Open model.html")).href;
-const browser=await chromium.launch({channel:"chrome",headless:true});
+const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+const browser=await chromium.launch({channel:executablePath?undefined:"chrome",executablePath,headless:true,
+  args:["--enable-gpu","--disable-background-networking","--num-raster-threads=1"]});
 const checks={browser:browser.version(),network:"offline",html_sha256:sha(read("Open model.html")),pages:[]};
 const xyz=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 function assertPose(state,records=samples){
   // Independent source-axis point rotation. Check each basis vector and
   // translation, including parent-child composition and both spread terms.
-  function transform(key,p){
+  function transform(key,p,values=state.channels){
     if(!key)return p;
     const control=key.split("/")[0];
-    const {q,mm}=tracks[key][state.channels[control]];
+    const {q,mm}=tracks[key][values[control]];
     const cross=(u,v)=>[0,1,2].map(i=>u[(i+1)%3]*v[(i+2)%3]-u[(i+2)%3]*v[(i+1)%3]);
     const a=cross(q,p),b=cross(q,a);
-    return transform(channels[control].parent,p.map((v,i)=>v+2*(q[3]*a[i]+b[i])+mm[i]));
+    return transform(channels[control].parent,p.map((v,i)=>v+2*(q[3]*a[i]+b[i])+mm[i]),values);
   }
   let worst=0;
   for(const r of records){
     const m=state.matrices[r.component_id];assert(m,r.component_id);
+    // Remove the parked track displacement from the installed translation.
+    // Linkages move as a set in vehicle axes. Mirror fittings rotate with the door.
+    const [tx,tz,ny]=map.parts[r.component_id].translation;
+    const rest=transform(r.motion_track,[0,0,0],map.parked);
+    const offset=[tx,-ny,tz].map((v,i)=>1000*v-rest[i]);
+    const local=r.class==="Mirrors";
     for(const p of [[0,0,0],[1000,0,0],[0,1000,0],[0,0,1000]]){
-      const goal=transform(r.motion_track,p).map((v,i)=>v+(state.explode*r.explode_mm[i]+state.stack*r.stack_mm[i])/100);
+      const point=local?p.map((v,i)=>v+offset[i]):p;
+      const goal=transform(r.motion_track,point).map((v,i)=>v+(local?0:offset[i])+
+        (state.explode*r.explode_mm[i]+state.stack*r.stack_mm[i])/100);
       const [x,y,z]=p;
       const result=[0,1,2].map(i=>m[i]*x+m[i+4]*z-m[i+8]*y+m[i+12]*1000);
       const err=xyz([result[0],-result[2],result[1]],goal);
@@ -79,32 +99,9 @@ function assertPose(state,records=samples){
   }
   return worst;
 }
-function verifyDownload(bytes){
-  // Compare every exported vertex in original index order to the exterior
-  // GLB in storage. An open door must export in its installed position.
-  const native=read(door.stl);
-  if(report("parts").alternate_wheel_stl)assert(bytes.equals(native),"Browser and native STL data must match");
-  const b=read("layers/exterior.glb"),h=b.readUInt32LE(12)+20;
-  const doc=JSON.parse(b.toString("utf8",20,h));
-  const obj=doc.nodes.find(n=>n.extras?.component_id===door.component_id);
-  const p=doc.meshes[obj.mesh].primitives[0];
-  const offset=a=>h+8+(doc.bufferViews[a.bufferView].byteOffset||0)+(a.byteOffset||0);
-  const idx=doc.accessors[p.indices],pos=doc.accessors[p.attributes.POSITION];
-  const start=offset(idx),base=offset(pos);
-  assert.equal(idx.componentType,5125);
-  assert.equal(bytes.length,84+idx.count/3*50);
-  assert.equal(bytes.readUInt32LE(80),idx.count/3);
-  for(let j=0;j<idx.count;j++){
-    const v=base+12*b.readUInt32LE(start+4*j),k=96+50*Math.floor(j/3)+12*(j%3);
-    const src=[b.readFloatLE(v),-b.readFloatLE(v+8),b.readFloatLE(v+4)];
-    for(let i=0;i<3;i++){
-      if(bytes.readFloatLE(k+i*4)!==native.readFloatLE(k+i*4)||Math.abs(bytes.readFloatLE(k+i*4)-src[i]*1000)>.00055)throw Error("Incorrect STL vertex "+j);
-    }
-  }
-}
 async function run(viewport,mobile=false){
   const label=mobile?"phone":"desktop";
-  const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1,acceptDownloads:true});
+  const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1,acceptDownloads:false});
   page.setDefaultTimeout(30000);
   const context=page.context(),errors=[],network=[],screenshots=[];
   const started=Date.now();
@@ -178,10 +175,21 @@ async function run(viewport,mobile=false){
     assert(initial.camera[0]<0&&initial.camera[1]<0&&initial.camera[2]>0);
     assert.equal(await page.locator("canvas").count(),1);
     assert.equal(await page.evaluate(()=>document.body.innerText.length<10000),true);
-    for(const [f,digest] of Object.entries(initial.source))assert.equal(sha(read(f)),digest,"Stale embedded source "+f);
+    assert.deepEqual(initial.channels,map.parked);
+    assert.equal(initial.exterior.groups,364);
+    assert.equal(initial.exterior.screens,4);
+    assert.equal(initial.exterior.triangles,530350);
+    // Raw technical layer GLBs are intentionally absent from the project.
+    // Validate each embedded project dependency and retained motion/trim file.
+    for(const [f,digest] of Object.entries(inputs.files))assert.equal(initial.source[f],digest,f);
+    for(const [f,digest] of Object.entries(initial.source)){
+      if(/^layers\/[a-z0-9_-]+\.glb$/.test(f))continue;
+      if(f.startsWith("references/"))assert.equal(inputs.files[f],digest,f);
+      assert.equal(sha(read(f)),digest,"Stale embedded source "+f);
+    }
     info.exteriorCount=initial.visible;info.components=initial.components;
     await width();await snap("model");console.log(label,"ready",info.ready_ms,"ms",initial.visible,"meshes");
-    await click("collapse");assert(!(await el("bar").isVisible()));await snap("studio");await click("reveal");
+    await click("collapse");assert(await el("modes").isHidden()&&await el("tools").isHidden()&&await el("reveal").isVisible());await snap("studio");await click("reveal");
     await tool("views");await view("left");assert.equal((await state()).projection,"ortho");
     await click("closeTool");await tap(.405,.525);
     const ray=await state();assert(ray.selected,"No ray selection");
@@ -190,10 +198,7 @@ async function run(viewport,mobile=false){
     await el("search").fill(door.component_id);await press('[data-id="'+door.component_id+'"]');
     assert.equal(await el("partId").innerText(),door.component_id);
     await press("#partData summary");
-    if(door.native_step){
-      const body=await el("facts").innerText();
-      assert(body.includes(door.native_step.file)&&body.includes(door.native_step.product));
-    }
+    assert((await el("facts").innerText()).includes(door.geometry.triangles.toLocaleString("en-US")));
     assert.match(await el("bounds").innerText(),/Span/);
     await width();await snap("part");
     await click("isolate");assert.equal((await state()).visible,1);
@@ -202,7 +207,7 @@ async function run(viewport,mobile=false){
     await click("hidePart");assert.equal((await state()).hidden,1);
     await snap("removed");await click("restoreDetail");assert.equal((await state()).hidden,0);
     await click("hideAssembly");
-    assert.equal((await state()).hidden,parts.filter(p=>p.assembly_id===door.assembly_id).length);
+    assert.equal((await state()).hidden,owners.filter(p=>p.assembly_id===door.assembly_id).length);
     await snap("door-out");await click("hideAssembly");assert.equal((await state()).hidden,0);
     if(hasFold){
       await click("back");await el("search").fill("mirrors-housing-l");
@@ -217,7 +222,10 @@ async function run(viewport,mobile=false){
       // below exercises all the tracks together.
       await set("front-door-l",32);
       const folded=await state(items.map(r=>r.component_id));
-      assertPose(folded,items);
+      assertPose(folded,items.filter(p=>p.individual_stl));
+      for(const r of items.filter(p=>p.shared_owner)){
+        assert(!folded.matrices[r.component_id]&&folded.matrices[r.shared_owner],r.component_id);
+      }
       assert.equal(folded.channels["mirror-l"],channels["mirror-l"].max);
       assert.equal(folded.channels["front-door-l"],32);
       await click("motionFit");await snap("mirror-fold");
@@ -290,50 +298,13 @@ async function run(viewport,mobile=false){
     info.max_pose_error_mm=assertPose(posed);
     info.channels=Object.keys(channels).length;info.tracks=samples.length;
     await tool("parts");await click("isolateAssembly");await snap("assembly");
-    const finish=page.waitForEvent("download");await click("export");
-    const download=await finish;
-    assert.equal(download.suggestedFilename(),door.component_id+".stl");
-    const stl=fs.readFileSync(await download.path());verifyDownload(stl);
-    info.stl={id:door.component_id,sha256:sha(stl),triangles:stl.readUInt32LE(80),verified:"Every installed XYZ vertex"};
-    assert.equal(await el("stepFile").isVisible(),!!singles);
-    assert.equal(await el("stepAssembly").isVisible(),!!assemblies);
-    if(singles){
-      assert.match(await el("stepFile").innerText(),/Link cad/);
-      const chooseCAD=page.waitForEvent("filechooser");
-      await click("stepFile");await (await chooseCAD).setFiles(path.join(root,"cad"));
-      await el("stepFile").filter({hasText:"Download part STEP"}).waitFor({state:"visible"});
-      async function checkDownload(row){
-        const item=singles[row.component_id];
-        // A new selection collapses the details opened for the previous part.
-        if(!(await el("facts").isVisible()))await press("#partData summary");
-        assert((await el("facts").innerText()).includes(item.file),"Missing STEP path for "+row.component_id);
-        const when=page.waitForEvent("download");await click("stepFile");
-        const saved=await when;
-        assert.equal(saved.suggestedFilename(),row.component_id+".step");
-        const hash=sha(fs.readFileSync(await saved.path()));
-        assert.equal(hash,item.sha256);
-        assert.equal(hash,sha(read(item.file)));
-        return {id:row.component_id,sha256:hash,representation:item.representation};
-      }
-      info.step=[await checkDownload(door)];
-      if(assemblies){
-        const entry=assemblies[door.assembly_id];
-        assert.match(await el("stepAssembly").innerText(),/Download assembly/);
-        assert((await el("assemblyNote").innerText()).includes(entry.solids+" separate solids"));
-        assert((await el("facts").innerText()).includes(entry.file));
-        const when=page.waitForEvent("download");await click("stepAssembly");
-        const saved=await when;assert.equal(saved.suggestedFilename(),door.assembly_id+".step");
-        const bytes=fs.readFileSync(await saved.path());
-        assert.equal(bytes.length,entry.bytes);assert.equal(sha(bytes),entry.sha256);
-        info.assembly={id:door.assembly_id,sha256:entry.sha256,solids:entry.solids};
-      }
-      const other=parts.find(r=>singles[r.component_id].representation==="faceted"&&!r.native_step);
-      await click("restoreDetail");await click("back");await click("filtersButton");await choose("assembly","");await click("applyParts");
-      await el("search").fill(other.component_id);await press('[data-id="'+other.component_id+'"]');
-      info.step.push(await checkDownload(other));
-      await click("back");await el("search").fill(door.component_id);
-      await press('[data-id="'+door.component_id+'"]');await click("isolateAssembly");
-    }
+    const stl=read(door.stl);
+    assert.equal(sha(stl),inputs.parts[door.component_id].sha256);
+    assert.equal(stl.readUInt32LE(80),door.geometry.triangles);
+    assert.equal((await state()).surfaceOwner,door.component_id);
+    const surfaces=(await state([door.component_id])).surfaces;
+    assert.equal(surfaces.length,map.parts[door.component_id].surfaces.length);
+    assert(surfaces.every(m=>m.kind==="paint"&&m.visible));
     await click("restoreDetail");
     await tool("views");await click("chooseWheels");
     for(const w of wheels){
@@ -360,7 +331,7 @@ async function run(viewport,mobile=false){
     const measured=await state(),distance=await el("result").innerText();
     assert.equal(measured.measurements.length,2);
     const sample=xyz(...measured.measurements);
-    assert.equal(distance,sample.toFixed(1)+" mm");assert(sample>250&&sample<3500);
+    assert.equal(distance,"Display estimate ≈ "+sample.toFixed(0)+" mm");assert(sample>250&&sample<3500);
     const line=page.locator("#markers line"),x1=await line.getAttribute("x1");
     const rect=await el("car").boundingBox();
     await page.mouse.move(rect.x+rect.width*.42,rect.y+rect.height*.5);
@@ -371,7 +342,7 @@ async function run(viewport,mobile=false){
     await tool("section");await axis("y");await set("slider",0);await tool("measure");await tap(.46,.54);
     const sampleCut=await state();assert(sampleCut.clip&&sampleCut.measurements[0]?.[1]>=-1e-4);
     info.clipping=true;await click("sectionFlag");
-    console.log(label,"pose, export, wheel swaps, measurement and section passed");
+    console.log(label,"pose, installed surfaces, wheel swaps, measurement and section passed");
     await mode("wheel");await width();await snap("wheel");
     if(await el("proxy").isVisible()){
       await press("#proxy summary");await width();
@@ -415,17 +386,47 @@ async function run(viewport,mobile=false){
       const size=(await state()).visible;assert(size>0&&size<info.cabinCount,k);
     }
     await choose("cabinGroup","");await snap("cabin");
+    await click("cabinPhone");
+    for(const size of ["small","large"]){
+      const folder="references/phone/"+(size==="large"?"large/":"");
+      const trial=JSON.parse(read(folder+"path.json"));
+      assert.equal(trial.catalogue_links,parts.length);
+      assert.equal(trial.installed_solid_count,owners.length);
+      assert.equal(trial.shared_references,parts.length-owners.length);
+      for(const move of trial.moves)assert.equal(move.checked_components,owners.length);
+      await click(size==="large"?"phoneLarge":"phoneSmall");
+      await set("phoneRange",100);
+      const block=(await state()).block;
+      assert.deepEqual(block.size,trial.size_mm);
+      assert.equal(block.contact,!trial.complete_in_model);
+      assert.equal(block.position,block.limit);
+      assert.equal(block.position===100,size==="small");
+      await click("trialLocate");
+      const detail=(await state()).block;
+      assert(detail.cut&&detail.shown);
+      const pair=trial.moves[trial.first_stop?.move??1].critical_pair;
+      assert.deepEqual(detail.witness,pair.on_component_mm);
+      assert((await el("cutLabel").innerText()).includes(pair.component));
+      await snap("console-"+size);
+      await click("trialLocate");await click("phoneClear");
+    }
     await tool("compare");await width();
     const overlays=[];
+    async function wholeOverlay(count){
+      const scene=await state();
+      assert.equal(scene.visible,parts.length);
+      assert.equal(scene.rendered,map.surfaces.length+count);
+    }
     for(const name of gauges){
       await choose("overlaySelect",name);
       await page.waitForFunction(n=>window.p2Inspect().overlay===n,name);await wait();
       const g=JSON.parse(read("gauges/"+name+"/profile.json"));
       const now=await state([g.contact_surface.component_id]);
-      assert(now.matrices[g.contact_surface.component_id]);assert.equal(now.visible,2);
+      assert(now.matrices[g.contact_surface.component_id]);assert.equal(now.visible,1);
+      assert.equal(now.rendered,map.parts[g.contact_surface.component_id].surfaces.length+1);
       assert((await el("overlayDescription").innerText()).includes(String(g.station_mm)));
       await snap(name);overlays.push(name);
-      await click("locate");assert.equal((await state()).visible,parts.length+1);
+      await click("locate");await wholeOverlay(1);
       assert(await el("locator").isVisible());await snap(name+"-location");
       await choose("contextLayer","contact");assert(!(await el("locator").isVisible()));
     }
@@ -434,19 +435,15 @@ async function run(viewport,mobile=false){
       await choose("overlaySelect",name);
       await page.waitForFunction(n=>window.p2Inspect().overlay===n,name);await wait();
       const info=await state();
-      assert.equal(info.visible,3);assert.equal(info.accents,2);
+      assert.equal(info.visible,1);assert.equal(info.accents,2);
+      assert.equal(info.rendered,info.exterior.groups+2);
       await width();await snap(name);overlays.push(name);
       await click("mate");assert.equal(await el("gapValue").innerText(),"0 mm");
       await set("separation",132);assert.equal(await el("gapValue").innerText(),"132 mm");
       await set("sampleFade",10);assert.equal((await state()).strength,.10);
       await click("apart");assert.equal(await el("gapValue").innerText(),"96 mm");
-      for(const side of ["positive","negative"]){
-        const event=page.waitForEvent("download");await click(side);
-        const file=await event;
-        assert.equal(file.suggestedFilename(),source+"-"+side+".3mf");
-        assert(fs.readFileSync(await file.path()).equals(read("coupons/"+source+"/"+side+".3mf")));
-      }
-      await click("locate");assert.equal((await state()).visible,parts.length+2);
+
+      await click("locate");await wholeOverlay(2);
       assert(await el("locator").isVisible());
       await choose("contextLayer","contact");
     }
@@ -460,7 +457,8 @@ async function run(viewport,mobile=false){
       const id=frames.critical.component_id;
       const verified=async phase=>{
         const current=await state([id]);
-        assert.equal(current.check,phase);assert.equal(current.visible,2);
+        assert.equal(current.check,phase);assert.equal(current.visible,1);
+        assert.equal(current.rendered,map.parts[id].surfaces.length+1);
         const t=frames[phase].transforms[frames.critical.motion_track];
         const [x,y,z]=t.mm,mat=current.matrices[id];
         assert(xyz(mat.slice(12,15),[x/1000,z/1000,-y/1000])<1.e-9);
@@ -477,15 +475,11 @@ async function run(viewport,mobile=false){
       if(frames.section){
         assert(await el("pairCut").isVisible());assert.equal((await state()).accents,3);
         await width();await snap("sweep-section");
-        const event=page.waitForEvent("download");await click("pairDXF");
-        const dxf=await event;
-        assert.equal(dxf.suggestedFilename(),"door-intersection.dxf");
-        assert(fs.readFileSync(await dxf.path()).equals(read("references/door-sweep/inspection.dxf")));
       }
       await click("inspectPair");assert(!(await el("pairCut").isVisible()));
       await set("checkFade",27);assert.equal((await state()).strength,.27);
       await click("inspectPair");await verified("review");
-      await click("locate");assert.equal((await state()).visible,parts.length+1);
+      await click("locate");await wholeOverlay(1);
       await snap("sweep-location");await choose("contextLayer","contact");
       const input=el("checkInput");
       const broken=Buffer.from(file),mark=Buffer.from('"catalogue_crc32":');
@@ -498,7 +492,7 @@ async function run(viewport,mobile=false){
       const clear=fs.existsSync(path.join(root,alternate));
       await input.setInputFiles({name:"inspection.glb",mimeType:"model/gltf-binary",buffer:clear?read(alternate):file});
       await page.waitForFunction(()=>window.p2Inspect().overlay==="local-check");await wait();
-      assert.equal((await state()).visible,2);assert(!await el("overlayError").isVisible());
+      assert.equal((await state()).visible,1);assert(!await el("overlayError").isVisible());
       if(clear)assert.match(await el("pairNote").innerText(),/throughout/);
       overlays.push("mismatched check rejected","local check");
       await choose("contextLayer","car");
@@ -510,10 +504,10 @@ async function run(viewport,mobile=false){
     const pick=page.waitForEvent("filechooser");await click("importStl");
     await (await pick).setFiles({name:"registered-door.stl",mimeType:"model/stl",buffer:stl});
     await page.waitForFunction(()=>window.p2Inspect().overlay==="local");await wait();
-    assert(!await el("overlayError").isVisible());assert.equal((await state()).visible,parts.length+1);
+    assert(!await el("overlayError").isVisible());await wholeOverlay(1);
     await click("showThrough");await set("opacity",60);await click("frameContext");await snap("local");
-    await choose("contextLayer","cabin");assert.equal((await state()).visible,info.cabinCount+1);
-    await choose("contextLayer","none");await click("framePart");assert.equal((await state()).visible,1);
+    await choose("contextLayer","cabin");assert.equal((await state()).rendered,info.cabinCount+1);
+    await choose("contextLayer","none");await click("framePart");assert.equal((await state()).rendered,1);
     await click("endCompare");info.overlay=[...overlays,"invalid file","registered binary STL"];
     await tool("drawing");assert(await el("drawing").isVisible());await width();
     await click("larger");await click("smaller");
@@ -523,12 +517,12 @@ async function run(viewport,mobile=false){
     }),"Initial drawing fits viewport");
     await snap("drawing");
     if(!mobile){
-      const pdf=await page.pdf({path:path.join(output,"visible-sheet.pdf"),preferCSSPageSize:true,printBackground:true});
-      const doc=pdf.toString("latin1");
-      assert.equal((doc.match(/\/Type\s*\/Page\b/g)||[]).length,1);
-      const size=doc.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/);
-      assert(size&&Math.abs(+size[1]-1191)<3&&Math.abs(+size[2]-842)<3,"A3 PDF");
-      info.printed_sheet_sha256=sha(pdf);
+      await page.emulateMedia({media:"print"});
+      assert(!(await el("studio").isVisible()));
+      assert.equal(await page.locator("#sheet svg").count(),1);
+      const rect=await el("sheet").boundingBox();
+      assert(Math.abs(rect.width*25.4/96-410)<.1,"A3 landscape print area");
+      await page.emulateMedia({media:"screen"});
       assert.equal(bookDigest,fs.existsSync(book)?sha(fs.readFileSync(book)):null,"The drawing book changed");
       info.book_sha256=bookDigest;
     }
@@ -561,5 +555,5 @@ async function run(viewport,mobile=false){
 try{
   await run({width:1440,height:900});
   await run({width:390,height:844},true);
-  fs.writeFileSync(path.join(root,"reports/viewer-check.json"),JSON.stringify(checks,null,2)+"\n");
+  fs.writeFileSync(path.join(output,"viewer-check.json"),JSON.stringify(checks,null,2)+"\n");
 }finally{await browser.close();}

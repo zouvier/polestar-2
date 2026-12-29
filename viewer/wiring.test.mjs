@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import drawings from "../config/wiring.json" with {type:"json"};
 import links from "../config/fuse-links.json" with {type:"json"};
+import catalogue from "../config/part-numbers.json" with {type:"json"};
 import {fuseKey,fuses,unassigned} from "./fuses.js";
 import {drawingReferences,findAssemblies,sourceLink} from "./assembly-index.js";
 import {references} from "./part-numbers.js";
@@ -62,6 +63,150 @@ test("only the exact reference owns its 3D links, including shared group keys",(
   assert.deepEqual(numbers("4/378","Networks"),[17,24]);
   assert.deepEqual(numbers("4/378","Lighting"),[]);
   assert.deepEqual(find("10/1").flatMap(d=>d.devices.map(r=>r.id)),["10/1","10/1"]);
+});
+
+const chargerPages=[30,48,54],chargerCodes=["32324575","32324662"];
+test("only the three drawing-only OBC rows cite the standalone module and board",()=>{
+  assert.deepEqual(catalogue.sources.obc24,["Polestar · US/CA TJ 36664.1.0",
+    "https://static.nhtsa.gov/odi/tsbs/2023/MC-10239100-0001.pdf"]);
+  const hits=find("4 / 238"),rows=hits.flatMap(s=>s.devices);
+  assert.deepEqual(hits.map(s=>s.page),chargerPages);
+  assert.deepEqual(find().flatMap(s=>s.devices.filter(d=>d.obc)),rows);
+  for(const d of rows){
+    assert.deepEqual([d.id,d.relationship,d.parts],["4/238","context",[]]);
+    assert.equal(d.obc.source,catalogue.sources.obc24);
+    assert.equal(d.obc.scope,"US and Canada MY24 type 534, structure weeks 202317–202417.");
+    assert.deepEqual(d.obc.refs.map(r=>[r.number,r.type,r.status,r.sources]),
+      [["32324575","oe","known",["obc24"]],["32324662","hardware","known",["obc24"]]]);
+    assert(!d.words.some(w=>chargerCodes.includes(w)));
+  }
+  for(const wheel of ["factory20","square20","study19","study21"]){
+    const index=references(wheel);
+    for(const ref of rows[0].obc.refs){
+      const match=index.search(ref.number);
+      assert.equal(match.standalone.length,1);
+      assert.equal(match.standalone[0].references[0],ref);
+      assert.deepEqual(match.kits,[]);
+      assert(![...index.byId.keys()].some(component_id=>match.accepts({component_id,index:""})));
+      assert.deepEqual(relatedDrawings(ref.number),[]);
+    }
+  }
+});
+
+test("Wiring and Parts agree on every single safe split of both charger numbers",()=>{
+  const parts=references("factory20"),target=find("4/238");
+  for(const code of chargerCodes){
+    const [entry]=parts.search(code).standalone;
+    for(const sep of " \u00a0.-\u2010\u2011\u2012\u2013\u2014\u2015"){
+      for(let i=1;i<code.length;i++){
+        const q=code.slice(0,i)+sep+code.slice(i);
+        assert.deepEqual(parts.search(q).standalone,[entry],q);
+        assert.deepEqual(find(q),target,q);
+      }
+    }
+  }
+});
+
+test("whole charger codes bypass page parsing and never match a fuse or a neighbouring device",()=>{
+  for(const code of chargerCodes){
+    const a=code.slice(0,4),b=code.slice(4);
+    for(const q of [code,"  "+a+" - "+b+"  ","32 32-"+b,"3.23\u00a02 – "+b,code.split("").join(" ")]){
+      assert.deepEqual(find(q),find("4/238"),q);
+      assert.deepEqual(numbers(q,"Drive & charging"),chargerPages,q);
+      assert.deepEqual(numbers(q,"Networks"),[30],q);
+      assert.deepEqual(numbers(q,"12 V fuses"),[],q);
+      assert.deepEqual(numbers(q,"Lighting"),[],q);
+    }
+    for(const sep of ["--","–-","‑ –","..",".-","- .","/","_",",","+","\t","\n","\r","\u2007","\u200b","\u202e","−"])
+      assert.deepEqual(numbers(a+sep+b),[],JSON.stringify(sep));
+    for(const q of [a,code.slice(0,-1),code.slice(1),"0"+code,code+"0","-"+code,code+"-","#"+code,"."+code,code+".",
+      "PDF "+code,"sheet "+code,"OBC "+code,code+"!",code+"A",code+"\n","\t"+code,code+"\u00a0","\ufeff"+code,"３"+code.slice(1)])
+      assert.deepEqual(numbers(q),[],q);
+  }
+  for(const q of ["32361035","32361036","32406169","32383807","36003738","36003802","32426251","32265998",
+    "32362923","32376031","32395039","00000030","4/238.1","4/238.１","4/238.","4/2380","4/0238","04/238"])
+    assert.deepEqual(numbers(q),[],q);
+});
+
+test("charger name searches also find the separate manual entry for hood 27",()=>{
+  for(const q of ["OBC","oBc","on-board charger","on board charger","Onboard charger (OBC)"]){
+    assert.deepEqual(find(q),[...find("hood 27"),...find("4/238")],q);
+    assert.deepEqual(numbers(q,"Drive & charging"),chargerPages,q);
+    assert.deepEqual(numbers(q,"Networks"),[30],q);
+    assert.deepEqual(numbers(q,"12 V fuses"),[7],q);
+  }
+  const [slot]=find("OBC","12 V fuses")[0].devices;
+  assert.equal(fuseKey(slot.fuse),"hood:27");
+  assert.equal(slot.obc,undefined);
+  assert.deepEqual(slot.fuse.examples,[]);
+  assert.deepEqual(numbers("charger"),[7,30,38,48,54,117]);
+});
+
+test("editing the charger notes or citation label leaves the scoped identifiers intact",()=>{
+  const {standalone,sources}=catalogue,source=sources.obc24;
+  try{
+    catalogue.standalone=standalone.map(g=>chargerCodes.includes(g.references[0].number)?{
+      ...g,applicability:g.applicability.split(". ")[0]+". Revised description.",note:"Additional context",
+      references:g.references.map(r=>({...r,note:"Reworded"}))
+    }:g);
+    sources.obc24=["Polestar TJ 36664.1.0",source[1]];
+    const search=wiringIndex(new Map());
+    for(const code of chargerCodes){
+      const results=search(code);
+      assert.deepEqual(results.map(s=>s.page),chargerPages);
+      assert.equal(results[0].devices[0].obc.source,sources.obc24);
+    }
+  }finally{catalogue.standalone=standalone;sources.obc24=source;}
+});
+
+test("missing, competing or variant charger evidence suppresses both numbers, preserving the drawings",()=>{
+  const {standalone,kits,sources}=catalogue;
+  const [unit,board]=chargerCodes.map(code=>standalone.find(g=>g.references[0].number===code));
+  function reject(obj,key,value){
+    const old=obj[key];
+    try{
+      obj[key]=value;
+      const search=wiringIndex(new Map());
+      for(const code of chargerCodes)assert.deepEqual(search(code),[]);
+      assert.deepEqual(search("OBC").map(s=>s.page),[7,...chargerPages]);
+      assert(search().every(s=>s.devices.every(d=>!d.obc)));
+    }finally{obj[key]=old;}
+  }
+  for(const group of [unit,board]){
+    const [ref]=group.references;
+    reject(catalogue,"standalone",standalone.filter(g=>g!==group));
+    reject(catalogue,"standalone",[...standalone,structuredClone(group)]);
+    reject(group,"references",[]);
+    reject(group,"references",[ref,ref]);
+    reject(group,"references",[{...ref,aliases:["32406169"]}]);
+    reject(group,"applicability",group.applicability.replace("202417","202418"));
+    reject(group,"applicability",group.applicability.replace("type 534","type 534 FC19"));
+    for(const extra of [{variant:"FC19"},{wheel:"study19"},{ids:["charging-inlet-base"]}])
+      reject(catalogue,"standalone",standalone.map(g=>g===group?{...g,...extra}:g));
+    reject(ref,"type",ref.type==="oe"?"hardware":"oe");
+    reject(ref,"status","possible");
+    reject(ref,"sources",["wiring13_e19"]);
+    reject(ref,"number","32361035");
+    reject(ref,"number","0"+ref.number);
+  }
+  reject(board.references[0],"number",unit.references[0].number);
+  reject(sources,"obc24",undefined);
+  reject(sources,"obc24",[sources.obc24[0],""]);
+  reject(catalogue,"kits",[...kits,{...unit,name:"Unrelated kit"}]);
+  reject(catalogue,"standalone",[...standalone,{name:"Other",references:[{number:"12345678",aliases:["3232-4662"]}]}]);
+});
+
+test("a changed or ambiguous drawing row cannot inherit the charger numbers",()=>{
+  const sheet=drawings.find(s=>s.page===48),original=sheet.devices;
+  const charger=original.find(d=>d.id==="4/238"),others=original.filter(d=>d!==charger);
+  try{
+    for(const rows of [[],[charger,charger],[{...charger,id:"4/238.1"}],[{...charger,label:"Other charger"}],
+      [{...charger,relationship:"group",parts:["charging-inlet-base"]}]]){
+      sheet.devices=[...others,...rows];
+      const search=wiringIndex(new Map());
+      for(const code of chargerCodes)assert.deepEqual(search(code).map(s=>s.page),[30,54]);
+    }
+  }finally{sheet.devices=original;}
 });
 
 test("parking harnesses, estimated junctions and sensor faces keep distinct links",()=>{

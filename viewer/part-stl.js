@@ -32,6 +32,13 @@ export function restoreSTL(pos,indices,delta){
     bits[i]=patch.getUint32(p+4,true);
     p+=8;
   }
+  return indexedSTL(xyz,indices,patch,p);
+}
+
+// Coordinates are already in installed vehicle millimetres. This path also
+// accepts project surfaces without the original binary32 correction stream.
+export function indexedSTL(xyz,indices,patch=null,p=0){
+  const bits=new Uint32Array(xyz.buffer,xyz.byteOffset,xyz.length);
   const bytes=new Uint8Array(84+50*(indices.length/3)),view=new DataView(bytes.buffer);
   bytes.set(new TextEncoder().encode(header));view.setUint32(80,indices.length/3,true);
   for(let i=0,k=84;i<indices.length;i+=3,k+=50){
@@ -49,7 +56,7 @@ export function restoreSTL(pos,indices,delta){
   }
   // Rare differences such as a signed-zero normal are stored explicitly.
   // The correction table cannot change any vertex or triangle index.
-  for(;p<delta.length;p+=8){
+  for(;patch&&p<patch.byteLength;p+=8){
     const i=patch.getUint32(p,true);
     if(i>=indices.length)throw Error("Invalid normal reference");
     view.setUint32(84+50*Math.floor(i/3)+4*(i%3),patch.getUint32(p+4,true),true);

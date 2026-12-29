@@ -1,6 +1,7 @@
 #include "p2/assembly.hpp"
 #include "p2/clearance.hpp"
 #include "p2/excursion.hpp"
+#include "../tools/project_cli.hpp"
 #include <zlib.h>
 #include <algorithm>
 #include <bit>
@@ -409,8 +410,8 @@ struct Reader{
 } // namespace
 Solid candidate(const fs::path& file){return Reader(file).load(true);}
 namespace {
-struct Item {
-    std::string id,group,title,track,assembly;
+struct Item:project::Frame {
+    std::string id,group,title,assembly;
     Box box;
     fs::path file;
     uint32_t checksum=0;
@@ -467,6 +468,7 @@ Box verifyStl(const fs::path& path,uint32_t crc,const Json& geometry){
     return b;
 }
 struct Vehicle{
+    bool installed=false;
     std::string wheel;
     std::vector<Item> items;
     // A static inspection can select one installed component or assembly.
@@ -485,8 +487,10 @@ struct Vehicle{
         }else{
             auto root=req.bundle/"reports";
             auto doc=readJson(root/"parts.json");
+            installed=doc.contains("installed_solid_count");
+            if(installed)project::checkCatalogue(doc);
             if(doc.at("units")!="mm"||doc.at("axes")!="+X rearward, +Y vehicle right, +Z up"||
-               doc.at("origin")!="Front plane, car center plane, nominal ground"||
+               (!installed&&doc.at("origin")!="Front plane, car center plane, nominal ground")||
                !doc.at("components").is_array()||doc.value("component_count",0u)!=doc.at("components").size())
                 throw std::invalid_argument("Expected a complete current P2 export in vehicle mm");
             if(!equivalent(links::keyframes(),readJson(root/"motion.json")))
@@ -502,8 +506,18 @@ struct Vehicle{
                 item.track=links::track(p);item.assembly=fileId(classify(p).title);
                 auto local=fs::path("parts")/"stl"/item.assembly/(item.id+".stl");
                 if(row.at("component_id")!=item.id||row.at("motion_track")!=item.track||
-                   row.at("assembly_id")!=item.assembly||row.at("stl")!=local.generic_string()||
-                   !seen.insert(item.id).second||!row.at("individual_stl").get<bool>()||!row.contains("stl_crc32"))
+                   row.at("assembly_id")!=item.assembly||!seen.insert(item.id).second)
+                    throw std::invalid_argument("Stale bundle identity for "+item.id);
+                if(installed&&!row.at("individual_stl").get<bool>()){
+                    if((selected&&!assembly&&id==item.id)||req.attach==item.id)
+                        throw std::invalid_argument(item.id+" shares a surface. Use its owner "+
+                                                    row.at("shared_owner").get<std::string>());
+                    items.pop_back();
+                    continue;
+                }
+                if(installed)item.install(row);
+                if(row.at("stl")!=local.generic_string()||
+                   !row.at("individual_stl").get<bool>()||!row.contains("stl_crc32"))
                     throw std::invalid_argument("Stale or incomplete bundle record for "+item.id);
                 if(selected&&(assembly?(id!="all"&&id!=item.assembly):id!=item.id)){
                     items.pop_back();
@@ -588,11 +602,11 @@ std::vector<State> positions(const Request& req,const std::vector<Item>& items){
     if(req.sweep.empty()!=(req.intervals==0)||req.intervals<0||
        req.settings.contains(req.sweep)||(!req.sweep.empty()&&!links::channels().contains(req.sweep)))
         throw std::invalid_argument("Specify one known sweep channel, positive intervals, and only other motions in --open");
-    std::string track;
+    project::Frame attachment;
     if(!req.attach.empty()){
         auto i=std::find_if(items.begin(),items.end(),[&](auto& p){return p.id==req.attach;});
         if(i==items.end())throw std::invalid_argument("Unknown component to follow "+req.attach);
-        track=i->track;
+        attachment=*i;
     }
     std::vector<State> result;
     for(int k=0;k<=req.intervals;++k){
@@ -600,31 +614,31 @@ std::vector<State> positions(const Request& req,const std::vector<Item>& items){
         state.open=req.settings;
         if(req.intervals)state.open.emplace(req.sweep,links::channels().at(req.sweep).maximum*(double(k)/req.intervals));
         links::validatePose(state.open);
-        state.carrier=links::resolve(track,state.open);
+        state.carrier=attachment.pose(state.open);
     }
     return result;
 }
 void run(State& state,int k,double within,const Solid& tool,std::vector<Item>& items){
     const Box candidateBox=Box{low(tool),high(tool)}.move(state.carrier);
     std::vector<std::pair<double,size_t>> order;
-    std::map<std::string,Rigid> world;
+    std::map<project::FrameKey,Rigid> world;
     for(size_t i=0;i<items.size();++i){
         auto& p=items[i];
-        auto [it,added]=world.emplace(p.track,Rigid{});
-        if(added)it->second=links::resolve(p.track,state.open);
+        auto [it,added]=world.emplace(p.key(),Rigid{});
+        if(added)it->second=p.pose(state.open);
         auto box=p.track.empty()?p.box:p.box.move(it->second);
         order.emplace_back(std::sqrt(candidateBox.d2(box)),i);
     }
     std::sort(order.begin(),order.end());
-    std::map<std::string,Located> local;
+    std::map<project::FrameKey,Located> local;
     double nearest=std::numeric_limits<double>::infinity();
     for(auto [bound,i]:order){
         // Include the nearest part even outside the requested distance.
         // A contact is always inspected even with --within 0.
         if(bound>std::max(within,nearest)+eps)break;
         auto& p=items[i];
-        auto& t=world.at(p.track);
-        auto it=local.try_emplace(p.track,tool,relative(state.carrier,t)).first;
+        auto& t=world.at(p.key());
+        auto it=local.try_emplace(p.key(),tool,relative(state.carrier,t)).first;
         auto test=it->second.against(i,k,p,t);
         nearest=std::min(nearest,test.distance);
         state.hits.push_back(test);
@@ -639,14 +653,14 @@ void review(const Request& req,const State& state,const std::vector<Item>& car,c
     m.add("Clearance study","Candidate",Gold,tool.Transform(state.carrier.matrix()),Print::Skip,"User test solid");
     for(const auto& r:state.hits){
         auto& p=car[r.index];
-        auto t=links::resolve(p.track,state.open);
+        auto t=p.pose(state.open);
         m.add("Clearance study",p.id,r.interference()?Red:r.distance<=eps?Led:Graphite,
               p.mesh.Transform(t.matrix()),Print::Skip,"Reconstructed reference in one sampled pose");
     }
     writeGlb(req.output/"review.glb",m);
     if(!state.hits.front().interference())return;
     auto& p=car[state.hits.front().index];
-    auto t=links::resolve(p.track,state.open);
+    auto t=p.pose(state.open);
     auto both=tool.Transform(relative(state.carrier,t).matrix())^p.mesh;
     writeStl(req.output/"peak-overlap.stl",both.Transform(t.matrix()));
 }
@@ -660,7 +674,7 @@ struct SweepGuard {
     const Solid& tool;
     std::vector<Item>& car;
     Box toolBox;
-    std::string attachment;
+    project::Frame attachment;
     std::vector<links::Excursion> bounds;
     size_t intervals=0,tests=0,boxes=0,pruned=0,unresolved=0,unchanged=0;
     double limit,lower=std::numeric_limits<double>::infinity();
@@ -672,10 +686,13 @@ struct SweepGuard {
         req(r),tool(candidate),car(items),toolBox{low(tool),high(tool)},limit(*req.guard){
         bounds.reserve(car.size()+1);
         for(const auto& p:car){
-            if(p.id==req.attach)attachment=p.track;
-            bounds.emplace_back(p.track,req.sweep,req.settings,p.box.lo,p.box.hi);
+            if(p.id==req.attach)attachment=p;
+            // Excursion uses the native pivot frame, before any fixed
+            // linkage registration or parked seat displacement.
+            bounds.emplace_back(p.track,req.sweep,req.settings,p.box.lo-p.offset,p.box.hi-p.offset);
         }
-        bounds.emplace_back(attachment,req.sweep,req.settings,toolBox.lo,toolBox.hi);
+        bounds.emplace_back(attachment.track,req.sweep,req.settings,
+                            toolBox.lo-attachment.offset,toolBox.hi-attachment.offset);
     }
     void unknown(size_t index,double a,double b,const char* reason){
         if(!unresolved)example={{"component_id",car[index].id},{"from",a},{"to",b},{"reason",reason}};
@@ -700,16 +717,16 @@ struct SweepGuard {
         Settings pose=req.settings;
         pose[req.sweep]=mid;
         links::validatePose(pose);
-        auto frame=links::resolve(attachment,pose);
+        auto frame=attachment.pose(pose);
         auto box=toolBox.move(frame);
         const double travel=bounds.back().bound(mid,half);
-        std::map<std::string,Rigid> world;
-        std::map<std::string,Located> local;
+        std::map<project::FrameKey,Rigid> world;
+        std::map<project::FrameKey,Located> local;
         std::vector<size_t> tight;
         for(size_t i:candidates){
             Item& item=car[i];
-            auto [it,added]=world.emplace(item.track,Rigid{});
-            if(added)it->second=links::resolve(item.track,pose);
+            auto [it,added]=world.emplace(item.key(),Rigid{});
+            if(added)it->second=item.pose(pose);
             const auto& t=it->second;
             double span=travel+bounds[i].bound(mid,half);
             auto target=item.track.empty()?item.box:item.box.move(t);
@@ -719,7 +736,7 @@ struct SweepGuard {
                 unknown(i,a,b,"Detailed test budget");
                 return false;
             }
-            auto& placed=local.try_emplace(item.track,tool,relative(frame,t)).first->second;
+            auto& placed=local.try_emplace(item.key(),tool,relative(frame,t)).first->second;
             ++tests;
             auto result=placed.against(i,-1,item,t);
             if(result.distance<=limit+eps){
@@ -744,7 +761,10 @@ struct SweepGuard {
         auto& sampled=states.at(worst);
         std::vector<size_t> varying;
         for(size_t i=0;i<car.size();++i){
-            if(bounds[i].driver==bounds.back().driver)++unchanged;
+            // Equal drivers with different post-motion translations need
+            // separate tests. Their relative motion can vary with rotation.
+            if(bounds[i].driver==bounds.back().driver&&
+               (bounds[i].driver.empty()||norm2(car[i].offset-attachment.offset)==0.))++unchanged;
             else varying.push_back(i);
         }
         auto& nearest=sampled.hits.front();
@@ -800,6 +820,8 @@ Json inspection(const Request& req,const Solid& tool,const Vehicle& vehicle,
     }
     auto frame=[&](const State& state){
         Json entries=Json::object();
+        // Inspection overlays are replayed on native viewer tracks. Only
+        // the candidate and the checked STLs start in installed coordinates.
         for(const auto& id:tracks)entries[id]=links::resolve(id,state.open).json();
         return Json{{"transforms",entries},{"candidate",state.carrier.json()},
             {"settings",state.open.empty()?Json::object():Json(state.open)}};
@@ -819,7 +841,7 @@ Json inspection(const Request& req,const Solid& tool,const Vehicle& vehicle,
     // both surface witnesses. Do not move the plane to force a section.
     const auto& hit=selected.hits.front();
     const auto& part=items.at(hit.index);
-    const auto pose=links::resolve(part.track,selected.open);
+    const auto pose=part.pose(selected.open);
     auto cut=contact::pairSection(req.output/"inspection.dxf",part.id,tool.Transform(selected.carrier.matrix()),
                                   part.mesh.Transform(pose.matrix()),hit.a,hit.b,9000);
     if(!cut.is_null())data["section"]=cut;
@@ -889,24 +911,24 @@ Json travelStudy(const Request& req,const Solid& tool,Vehicle& car,const State& 
     auto candidateBox=Box{low(tool),high(tool)}.move(start.carrier);
     const Box sweptBox{low3(candidateBox.lo,candidateBox.lo+delta),high3(candidateBox.hi,candidateBox.hi+delta)};
     std::vector<std::pair<double,size_t>> order;
-    std::map<std::string,Rigid> world;
+    std::map<project::FrameKey,Rigid> world;
     for(size_t i=0;i<items.size();++i){
         auto& p=items[i];
-        auto [it,newTrack]=world.try_emplace(p.track);
-        if(newTrack)it->second=links::resolve(p.track,start.open);
+        auto [it,newTrack]=world.try_emplace(p.key());
+        if(newTrack)it->second=p.pose(start.open);
         auto box=p.track.empty()?p.box:p.box.move(it->second);
         order.emplace_back(std::sqrt(sweptBox.d2(box)),i);
     }
     std::sort(order.begin(),order.end());
-    std::map<std::string,Translating> local;
+    std::map<project::FrameKey,Translating> local;
     double nearest=std::numeric_limits<double>::infinity();
     std::vector<Passage> paths;
     size_t triangles=0,encounters=0,overlaps=0;
     for(auto [bound,i]:order){
         if(bound>std::max(nearest,req.within)+eps)break;
         auto& p=items[i];
-        auto& pose=world.at(p.track);
-        auto it=local.try_emplace(p.track,tool,relative(start.carrier,pose),inverse(pose).rotate(delta)).first;
+        auto& pose=world.at(p.key());
+        auto it=local.try_emplace(p.key(),tool,relative(start.carrier,pose),inverse(pose).rotate(delta)).first;
         auto trial=it->second.inspect(i,p,pose,triangles);
         if(trial.encountered)encounters++;
         if(trial.initialVolume>0.)overlaps++;
@@ -957,7 +979,7 @@ Json travelStudy(const Request& req,const Solid& tool,Vehicle& car,const State& 
         for(auto& path:paths){
             auto& p=items[path.index];
             m.add("Clearance study",p.id,first.index==path.index?Red:(path.encountered?Led:Graphite),
-                  p.mesh.Transform(world.at(p.track).matrix()),Print::Skip,"Fixed reference");
+                  p.mesh.Transform(world.at(p.key()).matrix()),Print::Skip,"Fixed reference");
         }
         writeGlb(req.output/"review.glb",m);
         std::ofstream out(req.output/"pairs.csv");
@@ -970,13 +992,15 @@ Json travelStudy(const Request& req,const Solid& tool,Vehicle& car,const State& 
 }
 } // namespace
 
-Json evaluate(const Request& req,const Solid& tool,const Model& source){
+Json evaluate(const Request& request,const Solid& tool,const Model& source){
+    Request req=request;
     auto directory=req.output;
     if(!directory.empty()&&fs::exists(directory)&&(!fs::is_directory(directory)||!fs::is_empty(directory)))
         throw std::invalid_argument("Use a new or empty directory for the clearance study");
     if(req.guard&&(req.sweep.empty()||req.travel||!std::isfinite(*req.guard)||*req.guard<0.))
         throw std::invalid_argument("A nonnegative gap guard requires a single sweep");
     Vehicle vehicle(req,source);
+    if(vehicle.installed)project::parked(req.settings,req.sweep);
     auto& items=vehicle.items;
     auto states=positions(req,items);
     if(req.travel)return travelStudy(req,tool,vehicle,states.front());

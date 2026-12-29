@@ -1,15 +1,17 @@
-"""Seal and verify the V2 release from the project root.
+"""Package a checked full project, or the reproducible sources alone.
 
-manifest writes the first checksum file for a complete, unsealed directory.
-pack builds the selected archives, verifies each by streaming it back and writes
-ARCHIVES-v2.sha256 when all four pass. check repeats verification against disk.
-An existing archive or seal is never replaced.
+Run tools/verify-set.sh first. The manifest action prints the verified seal
+digest. Pass that reviewed digest with --expected-manifest to pack or check.
+Existing files must match byte for byte and are never overwritten.
 """
 
 import argparse
 from hashlib import sha256
+import shutil
 from pathlib import Path, PurePosixPath
-from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile, ZipInfo
+
+from project_set_check import RECEIPT, check, descriptor, read, require
 
 BASE = Path("out/P2-v2")
 PRODUCT = "Polestar-2-MY24-PPP-v2"
@@ -34,18 +36,18 @@ EXCLUDE = {
 READ = 2**20
 
 
-def files(folder):
+def files(folder, *, strict=False):
     if folder.is_symlink() or not folder.is_dir():
         raise ValueError(f"Expected a project directory at {folder}")
     for path in sorted(folder.iterdir()):
-        if path.name in EXCLUDE or path.suffix in {".pyc", ".blend1"}:
+        if not strict and (path.name in EXCLUDE or path.suffix in {".pyc", ".blend1"}):
             continue
         if path.is_symlink():
             raise ValueError(f"Refusing to follow {path}")
         if path.is_file():
             yield path
         elif path.is_dir():
-            yield from files(path)
+            yield from files(path, strict=strict)
         else:
             raise ValueError(f"Unsupported entry {path}")
 
@@ -101,60 +103,37 @@ def record(path, data):
         f.write(data)
 
 
-def release(base):
-    entries = {p.relative_to(base).as_posix(): p for p in files(base) if p != base / SEAL}
-    allowed = {
-        "Open model.html",
-        "dimensions.pdf",
-        "dimensions.svg",
-        "START-HERE.txt",
-        "vehicle.glb",
-        "P2-reference.blend",
-        "bin",
-        "cad",
-        "gauges",
-        "coupons",
-        "layers",
-        "parts",
-        "references",
-        "previews",
-        "print",
-        "reports",
-        "sections",
-        "surface-examples",
-    }
-    found = {k.split("/")[0] for k in entries}
-    if found != allowed:
-        raise ValueError(f"Review top-level entries. Missing {allowed - found}, extra {found - allowed}")
-    needs = {
-        "bin/p2-macos-arm64",
-        "bin/wheels.json",
-        "cad/vehicle.step",
-        "parts/P2-assembled-mm.3mf",
-        "parts/step-index.json",
-        "parts/step-index.csv",
-        "parts/parts.csv",
-        "reports/readback.json",
-        "reports/parts-check.json",
-        "reports/native-static.json",
-        "reports/tests/motion-check.json",
-        "reports/controls-check.json",
-        "reports/representation.json",
-        "reports/cargo-check.json",
-        "reports/blender-check.json",
-        "reports/slicing.txt",
-        "reports/tests/ctest.log",
-        "previews/front34.png",
-        "print/factory20-1to24.3mf",
-        "gauges/print-at-100-percent.pdf",
-        "references/phone/block.3mf",
-        "parts/door-gap-proof/both-edges-mm.3mf",
-    }
-    if missing := needs - entries.keys():
-        raise ValueError(f"Missing release files {missing}")
+def tree(root):
+    return {path.relative_to(root).as_posix(): path for path in files(root, strict=True)}
+
+
+def products(base, full, native):
+    entries = tree(base)
+    entries.pop(SEAL, None)
+    entries.pop(RECEIPT, None)
     for key, path in entries.items():
-        if path.stat().st_size == 0 or path.suffix in {".tmp", ".partial", ".gcode"}:
-            raise ValueError(f"Check {key} before sealing")
+        if not path.stat().st_size:
+            raise ValueError(f"Empty product {key}")
+    table = manifest(entries)
+    hashes = {line[66:]: line[:64] for line in table.decode().splitlines()}
+    check(base, hashes, full, native)
+    return entries, digest(table)
+
+
+def release(base, *, verified=True):
+    # A manifest command must never bless an arbitrary tree, even one that
+    # contains old checks, valid STL files and a plausible viewer.
+    require(not any(path.is_symlink() for path in (base, base / "reports", base / RECEIPT)), "Linked project or report")
+    stamp = read(base / RECEIPT)
+    full = stamp["mode"] == "full"
+    require(stamp["version"] == 1 and stamp["mode"] in ("preview", "full"), "Unknown project set")
+    require(not verified or full, "Release packaging needs the full project")
+    require(stamp["source_sha256"] == source_digest(), "Different project source. Rebuild before packaging.")
+    entries, current = products(base, full, stamp["technical_inputs_sha256"])
+    require(stamp["products_sha256"] == current, "Project changed since generation")
+    entries[RECEIPT] = base / RECEIPT
+    if verified or (base / SEAL).exists():
+        require(digest(base / SEAL) == digest(manifest(entries)), "Changed or unverified project seal")
     return entries
 
 
@@ -163,7 +142,29 @@ def source():
     src = [Path(p) for p in roots]
     for folder in ("config", "docs", "examples", "include", "src", "tests", "tools", "viewer"):
         src.extend(files(Path(folder)))
-    return {f.as_posix(): f for f in src}
+    # Keep tooling and reviewed documentation. Only the converted project
+    # package may supply binary geometry. Never take arbitrary local assets.
+    _, blocks = descriptor(Path("viewer/project-exterior"))
+    media = {"viewer/project-exterior/blocks/" + k + ".bin" for k in blocks}
+    media.update({"docs/viewer.png", "docs/pillar-review.jpg"})
+    media.update(f"docs/joints/{name}-{stage}.png" for stage in ("before", "after")
+                 for name in ("center", "front", "lamp"))
+    text = {".cpp", ".hpp", ".in", ".md", ".sh", ".py", ".js", ".mjs", ".css", ".html", ".json", ".csv", ".txt"}
+    for path in src:
+        if path.as_posix() not in roots and path.as_posix() not in media:
+            require(path.suffix in text and not any(p.startswith(".") for p in path.parts),
+                    f"Review unexpected source file {path}")
+    contents = {f.as_posix(): f for f in src}
+    for key in ("viewer/project-model.mjs", "viewer/appearance-inputs.mjs", "viewer/package-lock.json",
+                "src/main.cpp", "tools/project_cli.py", "tools/project_set.py", "tools/project_solid.py",
+                "tools/project_profiles.py", "tools/project_step.py", "tools/project_reference.py",
+                "tools/project_draw.py", "tools/requirements-qa.txt", "docs/MODEL-USE.txt", "docs/THIRD-PARTY.md"):
+        require(key in contents, "Missing project source " + key)
+    return contents
+
+
+def source_digest():
+    return digest(manifest(source()))
 
 
 def check_zip(file, name, contents, hashes):
@@ -194,18 +195,21 @@ def archive(dest, name, contents, create):
         raise ValueError(filename)
     hashes = manifest(contents)
     if create and not filename.exists():
-        with ZipFile(
-            temp, "x", compression=ZIP_DEFLATED, compresslevel=5, allowZip64=True, strict_timestamps=False
-        ) as arc:
-            arc.writestr(name + "/" + SEAL, hashes)
-            for key, item in sorted(contents.items()):
-                member = name + "/" + key
+        # Fix timestamps and permissions. Read multi-hundred MB assets as
+        # streams, and verify against the original input digest after close.
+        with ZipFile(temp, "x", allowZip64=True) as arc:
+            for key, item in sorted({**contents, SEAL: hashes}.items()):
+                info = ZipInfo(name + "/" + key)
+                info.create_system = 3
+                executable = isinstance(item, Path) and item.stat().st_mode & 0o111
+                info.external_attr = (0o100755 if executable else 0o100644) << 16
+                info.compress_type = ZIP_STORED if Path(key).suffix in PACKED else ZIP_DEFLATED
                 if isinstance(item, bytes):
-                    arc.writestr(member, item)
+                    arc.writestr(info, item)
                 else:
-                    arc.write(
-                        item, member, compress_type=ZIP_STORED if item.suffix in PACKED else ZIP_DEFLATED
-                    )
+                    info.file_size = item.stat().st_size
+                    with item.open("rb") as stream, arc.open(info, "w") as writer:
+                        shutil.copyfileobj(stream, writer, READ)
         check_zip(temp, name, contents, hashes)
         # Exclusive creation. A racing writer cannot replace a prior verified delivery.
         filename.hardlink_to(temp)
@@ -218,108 +222,56 @@ def archive(dest, name, contents, create):
 
 USE_NOTICE = (Path(__file__).resolve().parents[1] / "docs" / "MODEL-USE.txt").read_bytes()
 HEADER = b"POLESTAR 2 / MY24 / LONG RANGE DUAL MOTOR / PILOT + PLUS + PERFORMANCE\n\n" + USE_NOTICE + b"\n"
-CAD_NOTE = HEADER + b"""Use millimeters. X increases from nose to tail, Y to vehicle right and Z upward.
-Stock layout: cad/vehicle.step contains the native subset. It omits components.
-Use parts/step-index.csv for the individual STEP paths. Filter by vehicle or
-selected wheel set. Import each required part once, at the existing origin.
-Keep alternatives out of the installed assembly. The faceted STEP solids
-preserve the meshes. Their polygon edges are not design curves.
-The base envelope is an alternate reference surface. It fills the interior.
+CAD_NOTE = HEADER + b"""Use millimetres. X increases towards the rear, Y right and Z up.
+X=0 is the nominal front plane. The parked body extends ahead of it.
+The five STEP assemblies contain selected installed products only. The
+hood includes its locks and linkage. The carpet includes its floor pins.
+Do not load those subsets twice. The hood uses flat triangular faces.
+Read project-map.json and parts/parts.csv before importing solids. Shared
+catalogue IDs refer to an owner. Import its STL once at the installed origin.
+Use one wheel set at a time. Alternative wheels are envelope studies.
 
-Check sections/assembly and references for cuts and estimated opening travel.
-The geometry is full size. Local fit, hardware and clearances are unverified.
-Never drill or certify wheel, brake, battery or structural work from this model.
-Consult docs/SOURCES.md and docs/MEASUREMENT.md before using an interface.
+Read docs/SOURCES.md and docs/MEASUREMENT.md. Local fit, hardware, travel,
+safety and clearances are unverified. Never drill or certify wheel, brake,
+battery or structural work from these estimates.
 """
 
-PRINT_NOTE = HEADER + b"""Start with print/factory20-1to24.3mf at 100 percent. It is 191.917 mm long.
-The full-mm display is 4,606 mm long. STL units are millimeters.
-The display uses fixed wheels and reinforced features in one solid.
-Place tires down. Review supports under the body, mirrors and arches.
-The layer tests are software checks. No physical print or car was measured.
+PRINT_NOTE = HEADER + b"""Start with print/factory20-1to24.3mf at 100 percent. See reports/prints.json
+for digital spans. STL units are millimetres. The display print has a filled
+interior, fixed wheels and simplified features. Place tyres down and review
+supports under the body, mirrors and arches. Physical printability is unverified.
 
-Keep the remaining samples full size. Use parts/door-gap-proof for the two
-separate door edges. The two pieces in that 3MF are already aligned.
-In gauges/ choose a gauge.3mf or print the Letter PDF at actual size.
-Verify the 100 mm reference and each 180 mm outline. In coupons/ print
-positive and negative separately. Use files labelled in-place only in CAD.
-The phone samples under references/phone are inert blocks, with no battery,
-charging electronics, buttons or camera bump. Use the assembled vehicle
-from the complete archive for component-level work.
+Keep the remaining samples full size. The two door edges in the 3MF under
+parts/door-gap-proof are aligned. In gauges/ choose a gauge.3mf or print
+the Letter PDF at actual size. Verify the 100 mm reference and each 180 mm
+outline. In coupons/ print positive and negative separately. Use files
+labelled in-place only in CAD. The phone samples are inert blocks with no
+battery, charging electronics, buttons or camera bump.
 
-See docs/MEASUREMENT.md. These files are for comparison and prototypes only.
-Verify interfaces on your own car. Never drive with samples attached.
+See docs/MEASUREMENT.md. Verify interfaces on your own vehicle. Never
+drive with samples attached. No measurements of the actual car are implied.
 """
 
 
 def selected(kind, base, art):
-    if kind == "source":
-        return source()
-    if kind == "complete":
+    if kind in ("source", "complete"):
         contents = source()
-        for key, item in {**art, SEAL: base / SEAL}.items():
-            contents["out/P2-v2/" + key] = item
+        if kind == "complete":
+            contents.update({"out/P2-v2/" + k: p for k, p in {**art, SEAL: base / SEAL}.items()})
         return contents
-    core = {
-        "dimensions.pdf",
-        "dimensions.svg",
-        "previews/front34.png",
-        "reports/wheels.json",
-        "reports/dimensions.json",
-        "reports/readback.json",
-    }
-    common = {k: v for k, v in art.items() if k in core or k.startswith("gauges/")}
-    common.update({p.as_posix(): p for p in files(Path("docs"))})
+    common = {"dimensions.pdf", "dimensions.svg", "project-map.json", "reports/wheels.json",
+              "reports/dimensions.json", "reports/prints.json"}
     if kind == "CAD":
-        common["README.txt"] = CAD_NOTE
-        common["config/wheels.json"] = Path("config/wheels.json")
-        common.update(
-            {
-                k: v
-                for k, v in art.items()
-                if k.startswith(
-                    (
-                        "cad/",
-                        "sections/",
-                        "surface-examples/",
-                        "references/",
-                        "parts/",
-                        "coupons/",
-                    )
-                )
-                or k
-                in {
-                    "reports/step.json",
-                    "reports/representation.json",
-                    "reports/parts.json",
-                    "reports/motion.json",
-                    "reports/native-static.json",
-                    "reports/native-sections.json",
-                    "reports/section-comparison.json",
-                }
-            }
-        )
+        folders = ("cad/", "sections/", "references/", "parts/", "coupons/", "surface-examples/", "reports/", "gauges/")
+        contents = {"README.txt": CAD_NOTE, "config/wheels.json": Path("config/wheels.json")}
     elif kind == "print-kit":
-        common["README.txt"] = PRINT_NOTE
-        common.update(
-            {
-                k: v
-                for k, v in art.items()
-                if k.startswith(
-                    ("print/", "previews/display/", "parts/door-gap-proof/", "coupons/", "references/phone/")
-                )
-                or k
-                in {
-                    "reports/prints.json",
-                    "reports/slicing.txt",
-                    "reports/coupon-check.json",
-                    "reports/travel-check.json",
-                }
-            }
-        )
+        folders = ("print/", "gauges/", "parts/door-gap-proof/", "coupons/", "references/phone/")
+        contents = {"README.txt": PRINT_NOTE}
     else:
         raise ValueError(kind)
-    return common
+    contents.update({k: v for k, v in art.items() if k in common or k.startswith(folders)})
+    contents.update({k: v for k, v in source().items() if k.startswith("docs/") or k == "LICENSE"})
+    return contents
 
 
 def main():
@@ -331,7 +283,7 @@ def main():
     ap.add_argument("--expected-manifest", help="Previously reviewed SHA-256 of the release manifest")
     args = ap.parse_args()
     base, dest = args.base, args.dest
-    if base.resolve() == Path("out/P2").resolve() or dest.resolve().is_relative_to(base.resolve()):
+    if base.is_symlink() or dest.is_symlink() or dest.resolve().is_relative_to(base.resolve()):
         ap.error("Use a V2 release folder and write the archives outside it.")
     art = {}
     if args.kind != "source" or args.action == "manifest":
@@ -339,14 +291,10 @@ def main():
         seal = manifest(art)
         path = base / SEAL
         if args.action == "manifest":
-            record(path, seal)
             print(len(art), "artifacts", digest(seal))
             return
-        handoff = Path("HANDOFF.md")
-        reviewed = (args.expected_manifest == digest(seal) if args.expected_manifest else
-                    handoff.is_file() and digest(seal) in handoff.read_text())
-        if digest(path) != digest(seal) or not reviewed:
-            raise ValueError("Release changed. Check the files and the reviewed manifest digest.")
+        if args.expected_manifest != digest(seal) or digest(path) != digest(seal):
+            raise ValueError("Supply the reviewed manifest digest with --expected-manifest")
     create = args.action == "pack"
     if create:
         dest.mkdir(exist_ok=True, parents=True)
@@ -364,4 +312,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (BadZipFile, OSError, ValueError, KeyError) as exc:
+        raise SystemExit(f"Package: {exc}") from exc

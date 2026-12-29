@@ -250,6 +250,7 @@
         </div>
         <div id="detail" hidden>
           <h3 id="partName"></h3>
+          <p id="sharedSurface" hidden></p>
           <button id="partAssembly" class="link" title="Browse every part in this assembly"></button>
           <div class="partTabs" role="group" aria-label="3D view">
             <button id="inContext">In context</button><button id="isolate">Part only</button><button id="isolateAssembly">Assembly</button>
@@ -275,7 +276,7 @@
           <button id="checkPart" class="wide">Check surface</button>
           <details id="partData">
             <summary>Dimensions &amp; model details</summary>
-            <h4>Installed bounds · mm</h4><table id="bounds"></table>
+            <h4>Surface bounds at reset · mm</h4><table id="bounds"></table>
             <dl id="facts"></dl>
             <p id="evidence"></p>
           </details>
@@ -287,7 +288,7 @@
             <p id="stepNote" hidden>Keep the CAD folder beside this viewer to access STEP files.</p>
             <button class="wide" id="stepAssembly" hidden>Download assembly STEP</button>
             <p id="assemblyNote" hidden></p>
-            <p>Vehicle mm · Installed position. Poses and cuts are omitted. Verify fit and printability.</p>
+            <p id="exportNote">Vehicle mm · Installed position. Poses and cuts are omitted. Verify fit and printability.</p>
           </div>
         </div>
       </section>
@@ -397,14 +398,14 @@
         <div id="spreads"></div>
         <div class="row"><button id="assemble">Reassemble</button><button id="spreadFit">Frame visible</button></div>
         <p>These offsets illustrate grouping only. They do not show clearance or removal order. Parts with zero offset keep their current pose.</p>
-        <p>Part STLs use the original installed position.</p>
+        <p>Part STLs use the installed reset pose.</p>
         <p>Spreading clears sections and distances and pauses comparison. Set both sliders to zero to use those tools.</p>
       </section>
       <section id="measurePanel" hidden>
         <output id="result" aria-live="polite">Choose the first point.</output>
         <div id="points"></div><div class="row"><button id="clear">Clear</button><button id="endMeasure">Finish</button></div>
         <button class="wide" id="startSurvey">Check a surface</button>
-        <p>Pick two visible surfaces for a straight-line distance in the current pose. Display fits are estimates. Check a surface to study the original component. X runs aft, Y right and Z up. A new pick starts another pair.</p>
+        <p>Pick two visible surfaces for a straight-line distance in the current pose. Display fits are estimates. Surface checks use the visible component in its reset pose. X runs aft, Y right and Z up. A new pick starts another pair.</p>
       </section>
       <section id="surveyPanel" hidden>
         <div class="split" id="spotName"><strong id="surveyPart"></strong><button id="backPart" class="link">Part details</button></div>
@@ -448,7 +449,7 @@
         </div>
         <details id="probeGuide"><summary>How to check a surface</summary>
           <p>Choose the component in Parts. Pick a spot and enter the coordinate you measured in the vehicle frame. The model uses the first surface of this component from the chosen side. X points aft, Y right and Z up.</p>
-          <p>Or load a local CSV of registered points. Use one row per ID, in millimetres. Add the last column for several parts. A component-specific JSON report from <code>p2 compare --bundle</code> also works.</p>
+          <p>Or load a local CSV of registered points. Use one row per ID, in millimetres. Add the last column for several parts. Use the surface owner’s ID for shared details. Component JSON from <code>p2 compare --bundle</code> requires an unchanged part with the same STL checksum. Use CSV for fitted parts and exterior surfaces.</p>
           <code>id,view,x_mm,y_mm,z_mm,component_id</code>
           <p>Orange means farther out than the model, blue means farther in. Rings show the input position and dots mark the model. Markers remain visible through the surface. Check registration and obstructions independently.</p>
           <p>The viewer works locally. Export your readings before leaving this tool. A comparison alone cannot verify fit.</p>
@@ -601,6 +602,7 @@
         <div class="reachNumbers"><span>Load floor</span><strong>1,020 × 939 mm</strong></div>
         <div class="reachNumbers"><span>Seats folded</span><strong>1,776 mm</strong></div>
         <p>Polestar’s nominal lengths and width. The seatbacks slope up and the sill rises above the carpet.</p>
+        <p id="cargoWarning">Nominal dimensions do not establish usable space. Check the closed liftback and trim on the vehicle.</p>
         <div id="cargoDXF">
           <label class="label" for="cargoDrawing">Fixed sections · millimeters</label>
           <select id="cargoDrawing">
@@ -727,7 +729,7 @@
         <label class="check"><input id="showThrough" type="checkbox">Show through model</label>
         <label class="rangeLabel">Opacity<input type="range" id="opacity" min="10" max="100" value="100"></label>
         <button id="endCompare" class="wide">Remove overlay</button>
-        <p>Open a registered binary STL in vehicle mm or load <b>inspection.glb</b> from a C++ clearance check on this bundle. Files up to 128 MiB stay in this tab. No automatic alignment. The ring marks the selected point even when hidden.</p>
+        <p>Open a registered binary STL in vehicle mm. Compatible solid checks require the same installed parts. Solid walls can differ from visible surfaces. Files up to 128 MiB stay in this tab. No automatic alignment. The ring marks the selected point even when hidden.</p>
       </section>
     </div>
   </aside>
@@ -772,7 +774,7 @@
       <table id="groundReport"></table>
       <p id="groundLimit"></p>
     </div>
-    <p>The origin is at the nose on the ground centerline. X points rearward, Y to vehicle right and Z up. Mesh readings in mm describe the reconstruction only. Verify against the vehicle independently.</p>
+    <p>The origin is on the ground centerline at the nominal nose datum. The front lip extends past X = 0. Nominal dimensions can differ from the model. X points rearward, Y to vehicle right and Z up. Mesh readings in mm describe the reconstruction only. Verify against the vehicle independently.</p>
     <p>The viewer initially defers concealed structures. Views can load them on demand. Body panels stay in their installed vehicle coordinates for export. Section and pick positions follow the current pose.</p>
     <h4>Keyboard</h4>
     <p>Focus the canvas to orbit with arrow keys and zoom with + or −. F frames visible geometry, R resets the model, H hides or restores controls, and Esc closes the active panel. Use Tab and Enter to browse tools.</p>

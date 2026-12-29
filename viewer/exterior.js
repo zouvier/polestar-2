@@ -3,14 +3,15 @@ import {shadeIntake,screens} from "./intake.js";
 import {fitInterior} from "./interior-fit.js";
 import {fitClosure} from "./closure-fit.js";
 import {BackSide,DoubleSide,BufferAttribute,BufferGeometry,Mesh,TextureLoader,SRGBColorSpace,LinearFilter} from "three";
-import {verifiedBytes,inflate} from "./geometry.js";
+import {surfaceOwners} from "./appearance-parts.js";
+import {verifiedBytes,verifyHash,inflate} from "./geometry.js";
 import {decodeExterior} from "./exterior-codec.js";
 import {bindExterior} from "./exterior-bindings.js";
 import {seatAttachment} from "./attachments.js";
 
 // The material palette belongs to the viewer. Surface groups bind to existing
 // records so a click still opens a part from the component catalogue.
-const finishes={
+export const finishes={
   baffle:"Wheel liner",vane:"Wheel liner",well:"Gloss black",web:"Wheel liner",throat:"Wheel liner",
   paint:"Magnesium",badge:"Magnesium",black:"Weather seal",gloss:"Gloss black",grille:"Wheel liner",
   cladding:"Textured sill",chrome:"Diamond cut",lens:"Clear polycarbonate",drl:"Daytime LED",
@@ -89,9 +90,30 @@ export function retain(r){
   return fitting?fitting.test(r.component_id):!skins.has(r.class);
 }
 
+// Share the same fitted rest geometry with the model writer and the viewer.
+// Do not apply motion or spread offsets to these coordinates.
+export function installedMesh(mesh){
+  const r=mesh.userData.record;
+  const geo=seatFrontDetail(r,seatAttachment(r,mesh.geometry));
+  const m=new Mesh(geo,mesh.material);
+  m.name=mesh.name;m.matrixAutoUpdate=false;m.userData.record=r;
+  fitInterior(r,m);
+  const closure=fitClosure(r,m);
+  if(!closure&&m.geometry===mesh.geometry&&!m.matrix.elements.slice(12,15).some(Boolean)){
+    return mesh;
+  }
+  // Keep the installed offset in the part's rest frame. The runtime
+  // rebuilds its world transform from the motion samples on every tick.
+  m.userData.seat=m.matrix.clone();
+  if(r.component_id==="front-bumper-front-tow-eye-cap-r")m.userData.finish={...r,color:true};
+  if(m.geometry!==mesh.geometry)mesh.geometry.addEventListener("dispose",()=>m.geometry.dispose());
+  return m;
+}
+
 export async function loadExterior(src,material){
   const block=document.getElementById("exterior");
-  if(!block)return null;
+  if(!block)throw Error("Missing project exterior");
+  await verifyHash(new TextEncoder().encode(block.textContent),src.exterior);
   const {version,layout,geometry,base,mask}=JSON.parse(block.textContent);
   if(version!==1||!layout?.length||layout.length>4096||!geometry?.length||geometry.length>32)
     throw Error("Invalid exterior manifest");
@@ -101,6 +123,57 @@ export async function loadExterior(src,material){
     return decodeExterior(await inflate(packed),layout);
   };
   const [decoded,color,channels]=await Promise.all([buffer(),texture(base,true),texture(mask,false)]);
+  const {fixed,owner}=projectSurfaces(src,decoded);
+  const byRecord=new Map();
+  for(const m of fixed){
+    const r=m.userData.record;
+    if(!byRecord.has(r))byRecord.set(r,[]);
+    byRecord.get(r).push(m);
+  }
+  const variants=new WeakMap();
+  function attach(mesh){
+    if(!variants.has(mesh))variants.set(mesh,installedMesh(mesh));
+    return variants.get(mesh);
+  }
+  let surfaces=[],attached=[];
+  return {
+    owner,
+    apply(mat,kind,exposed){surface(mat,kind,color,channels,exposed);},
+    has:r=>byRecord.has(owner(r)),
+    part(r,native){
+      const group=byRecord.get(owner(r))||[];
+      if(!retain(owner(r)))return group;
+      if(!native||native.userData.record!==owner(r))throw Error("Missing installed component");
+      return [...group,attach(native)];
+    },
+    compose(meshes,scope=meshes.map(m=>m.userData.record)){
+      // Fixed surfaces are independent of technical mesh loading. Shared
+      // records resolve to the same owner for visibility, motion and picks.
+      const visible=new Set(scope.map(owner));
+      surfaces=fixed.filter(m=>visible.has(m.userData.record));
+      attached=meshes.filter(m=>!m.userData.record||retain(m.userData.record))
+        .map(m=>m.userData.record?attach(m):m);
+      return surfaces.concat(attached);
+    },
+    release(){attached=[];surfaces=[];},
+    signals(){
+      for(const m of surfaces)if(m.userData.finish.signal)m.material=material(m.userData.finish);
+    },
+    tint(){
+      for(const m of surfaces)m.material=material(m.userData.finish);
+      for(const m of attached)if(m.userData.record)m.material=material(m.userData.finish||m.userData.record);
+    },
+    stats(){
+      const groups=surfaces.filter(m=>!m.userData.screen);
+      return {sourceGroups:layout.length,groups:groups.length,screens:surfaces.length-groups.length,retained:attached.length,
+        lit:groups.filter(m=>m.userData.finish.signal&&m.material.emissive.r>3).map(m=>m.name),
+        triangles:groups.reduce((n,m)=>n+m.geometry.index.count/3,0)};
+    }
+  };
+}
+
+
+export function projectSurfaces(src,decoded){
   const records=new Map(src.layers.exterior.map(r=>[r.component_id,r]));
   const data=bindExterior(decoded,records);
   const materials=new Map(src.materials.map((m,i)=>[m.name,i]));
@@ -126,61 +199,7 @@ export async function loadExterior(src,material){
     m.userData.finish={...r,mat:materials.get(finishes.baffle),optic:"",color:false,finish_role:"",skin:"baffle"};
     fixed.push(m);
   }
-  const variants=new WeakMap(),bound=new Set(fixed.map(m=>m.userData.record));
-  let surfaces=[],attached=[];
-  function attach(mesh){
-    const r=mesh.userData.record;
-    if(variants.has(mesh))return variants.get(mesh);
-    const geo=seatFrontDetail(r,seatAttachment(r,mesh.geometry));
-    const m=new Mesh(geo,mesh.material);
-    m.name=mesh.name;m.matrixAutoUpdate=false;m.userData.record=r;
-    fitInterior(r,m);
-    const closure=fitClosure(r,m);
-    if(!closure&&m.geometry===mesh.geometry&&!m.matrix.elements.slice(12,15).some(Boolean)){
-      variants.set(mesh,mesh);
-      return mesh;
-    }
-    // Keep the installed offset in the part's rest frame. The runtime
-    // rebuilds its world transform from the motion samples on every tick.
-    m.userData.seat=m.matrix.clone();
-    if(r.component_id==="front-bumper-front-tow-eye-cap-r")m.userData.finish={...r,color:true};
-    if(m.geometry!==mesh.geometry)mesh.geometry.addEventListener("dispose",()=>m.geometry.dispose());
-    variants.set(mesh,m);
-    return m;
-  }
-  return {
-    apply(mat,kind,exposed){surface(mat,kind,color,channels,exposed);},
-    has:r=>bound.has(r),
-    compose(meshes,{selected,inspection,section=false}={}){
-      // The catalogue decides visibility. All surfaces of an ID travel
-      // together. A surface check needs the unmodified study subject only.
-      const visible=new Set(meshes.map(m=>m.userData.record));
-      surfaces=fixed.filter(m=>m.userData.record!==inspection&&visible.has(m.userData.record)&&
-        !(section&&m.userData.screen));
-      attached=[];
-      for(const mesh of meshes){
-        const r=mesh.userData.record;
-        if(!r||r===inspection)attached.push(mesh);
-        else if(retain(r))attached.push(attach(mesh));
-        // Some detail records share an assembly skin. They still need
-        // their own selectable native geometry when requested by name.
-        else if(!bound.has(r)&&(r===selected||!surfaces.length))attached.push(mesh);
-      }
-      return surfaces.concat(attached);
-    },
-    release(){attached=[];surfaces=[];},
-    signals(){
-      for(const m of surfaces)if(m.userData.finish.signal)m.material=material(m.userData.finish);
-    },
-    tint(){
-      for(const m of surfaces)m.material=material(m.userData.finish);
-      for(const m of attached)if(m.userData.record)m.material=material(m.userData.finish||m.userData.record);
-    },
-    stats(){
-      const groups=surfaces.filter(m=>!m.userData.screen);
-      return {sourceGroups:layout.length,groups:groups.length,screens:surfaces.length-groups.length,retained:attached.length,
-        lit:groups.filter(m=>m.userData.finish.signal&&m.material.emissive.r>3).map(m=>m.name),
-        triangles:groups.reduce((n,m)=>n+m.geometry.index.count/3,0)};
-    }
-  };
+  const bound=new Set(fixed.map(m=>m.userData.record));
+  const owner=surfaceOwners(records,r=>bound.has(r)||retain(r));
+  return {fixed,owner};
 }

@@ -7,17 +7,18 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {hiddenStructure} from "./layers.js";
-import {installExterior} from "./exterior-package.mjs";
-import {buildPreview} from "./preview.mjs";
+import {marker,streamAssets,exteriorHash} from "./appearance-package.mjs";
 
 const root=path.resolve(process.argv[2]||"out/P2-v2");
 assert(process.argv[3],"Pass the preview destination directory as the second argument");
 const out=path.resolve(process.argv[3]),dir=path.join(out,"blocks");
 fs.mkdirSync(dir,{recursive:true});
 const page=fs.readFileSync(path.join(root,"Open model.html"));
-const start=page.indexOf('<template id="b0">'),end=page.lastIndexOf('<script id="program"');
-assert(start>0&&start<end);
-const tail=page.toString("utf8",end);
+const start=page.indexOf('<template id="b0">'),end=page.indexOf(marker,start);
+const program=page.lastIndexOf('<script id="program"');
+assert(start>0&&start<end&&end<program,"Expected a standalone viewer with the project exterior");
+const {descriptor,preview}=streamAssets(page.toString("utf8",end,program),dir);
+const tail=page.toString("utf8",program);
 assert(tail.includes("Unknown geometry group"),"Rebuild the standalone viewer with stream support");
 const manifest=tail.match(/data-source="(b\d+)"/)[1];
 const blocks=new Map();
@@ -34,6 +35,7 @@ while(p<end){
   while(p<end&&page[p]<=32)++p;
 }
 const src=JSON.parse(gunzipSync(blocks.get(manifest)));
+assert.equal(src.exterior,exteriorHash);
 const batches=new Map(),assigned=new Set();
 function group(id,bucket){
   if(!id||assigned.has(id)||id===manifest)return;
@@ -51,6 +53,7 @@ for(const [layer,rows] of Object.entries(src.layers)){
     }else if(layer==="exterior"&&hiddenStructure(layer,r))name+="/"+r.class;
     group(r.blob,name);
     group(r.mm,"millimetres/"+layer);
+    group(r.solid,"solids/"+layer);
   }
 }
 for(const id of blocks.keys())group(id,"other");
@@ -76,17 +79,7 @@ for(const ids of batches.values()){
 assert.equal(entries.filter(Boolean).length,blocks.size-1);
 const head=page.toString("utf8",0,start).replace("connect-src 'none'","connect-src 'self'");
 const inline='<template id="'+manifest+'"><!--'+blocks.get(manifest).toString("base64")+'--></template>\n';
-const {index:preview,bytes}=await buildPreview(src,id=>blocks.get(id));
-const previewFile=path.join(dir,preview.hash+".bin");
-if(!fs.existsSync(previewFile))fs.writeFileSync(previewFile,bytes,{flag:"wx"});
-assert(fs.readFileSync(previewFile).equals(bytes));
-let contents=head+inline+'<script type="application/json" id="groups">'+JSON.stringify({files,entries,preview})+'</script>\n'+tail;
-// A separate, prepacked display skin may accompany the component viewer.
-if(process.argv[4]){
-  const skin=path.resolve(process.argv[4]);
-  const descriptor=JSON.parse(fs.readFileSync(path.join(skin,"exterior.json"),"utf8"));
-  contents=installExterior(contents,descriptor,path.join(skin,"blocks"),dir);
-}
+const contents=head+descriptor+inline+'<script type="application/json" id="groups">'+JSON.stringify({files,entries,preview})+'</script>\n'+tail;
 const file=path.join(out,"fast.html"),temp=file+"."+process.pid+".tmp";
 fs.writeFileSync(temp,contents,{flag:"wx"});fs.renameSync(temp,file);
 console.log("Entry bytes",Buffer.byteLength(contents),"offline bytes",page.length,"groups",files.length,"blocks",assigned.size);

@@ -1,6 +1,5 @@
-// All coordinates here are vehicle millimetres. Work from the original
-// STL vertex bytes. View transforms, glTF rounding, transparency and the
-// current camera direction do not change these queries.
+// Coordinates are in vehicle millimetres. Probe the installed visible
+// surfaces, independently of transient pose, clipping and camera direction.
 export const views=new Map(Object.entries({
   left:[1,-1],right:[1,1],front:[0,-1],rear:[0,1],top:[2,1],bottom:[2,-1]
 }));
@@ -22,7 +21,9 @@ function validate(rows,lookup){
     seen.add(r.id);
     if(!views.has(r.view))throw Error(n+"expected left, right, front, rear, top or bottom.");
     if(!finitePoint(r.observed_mm))throw Error(n+"check vehicle coordinates in mm.");
-    if(!lookup(r.component_id)?.mm)throw Error(n+"component unavailable. Check the part ID and wheel setup.");
+    const part=lookup(r.component_id);
+    if(part?.shared_owner)throw Error(n+"use the parent surface "+part.shared_owner+".");
+    if(!part?.mm&&!part?.display)throw Error(n+"component unavailable. Check the part ID and wheel setup.");
   }
 }
 function parseCSV(text,component){
@@ -46,6 +47,7 @@ export function parsePoints(raw,component,lookup){
     validate(doc.samples,lookup);
     const rows=doc.samples.map(r=>{
       const {id,view,observed_mm,component_id:key}=r;
+      if(lookup(key).display)throw Error("Use registered CSV points to check the displayed surface for "+key+".");
       if(!Object.hasOwn(doc.components,key)||doc.components[key].component_id!==key||
         doc.components[key].stl_crc32!==lookup(key)?.stl_crc32||!Number.isInteger(doc.components[key].stl_crc32))
         throw Error("Part geometry differs for "+key+". Recheck the active wheel set and bundle.");

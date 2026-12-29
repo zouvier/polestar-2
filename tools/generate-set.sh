@@ -1,18 +1,21 @@
 #!/bin/sh
-# Run from the project root with a fresh output path. Native and faceted
-# exports take much longer than a review build. Both paths use the C++ car.
+# The default product is the parked project. Keep native diagnostics separate.
 set -eu
-app=${1:-build/p2}
-app=$(cd "$(dirname "$app")" && pwd)/$(basename "$app")
-root=${2:-out/P2-v2}
-mode=${3:-full}
-bin=$(dirname "$app")
 python=${PYTHON:-.venv/bin/python}
+if [ "${4:-}" != --technical-input ]; then
+    exec "$python" -B -u tools/project_set.py build "$@"
+fi
+test "$#" = 4
+app=$1
+app=$(cd "$(dirname "$app")" && pwd)/$(basename "$app")
+bin=$(dirname "$app")
+root=$2
+. tools/project_set_native.sh
+mode=$3
 if [ -e "$root" ] || [ -L "$root" ]; then
     echo "Output exists at $root. Choose a fresh location." >&2
     exit 2
 fi
-test -x "$app"
 test -d viewer/node_modules
 case "$mode" in
     full)
@@ -25,7 +28,7 @@ case "$mode" in
         "$app" generate --all-wheels --out "$root" ;;
     preview)
         "$app" generate --no-step --all-wheels --out "$root" ;;
-    *) echo "usage: sh tools/generate-set.sh build/p2 NEW_DIR [full|preview]" >&2; exit 2 ;;
+    *) echo "usage: sh tools/generate-set.sh build/p2 NATIVE_DIR full|preview --technical-input" >&2; exit 2 ;;
 esac
 sh tools/examples.sh "$app" "$root"
 "$python" -u tools/profiles.py "$root"
@@ -41,7 +44,5 @@ if [ "$mode" = full ]; then
 fi
 "$python" -u tools/cargo-check.py "$root"
 "$python" -u tools/book.py "$root"
-node viewer/build.mjs "$root"
 node viewer/glb-check.mjs "$root"
-printf 'Viewer ready at %s/Open model.html\n' "$root"
-printf 'Use sh tools/verify-set.sh "%s" "%s" for independent checks.\n' "$app" "$root"
+printf 'Native diagnostic inputs only. Keep %s outside the project set.\n' "$root"

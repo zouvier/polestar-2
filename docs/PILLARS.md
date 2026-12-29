@@ -1,16 +1,18 @@
 # Windshield trim
 
-[Inspect both covers](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) in **Parts**. Select **In context** to see how one sits against the windshield and door frame. Choose **Part only** to inspect the folded edge or download the installed STL in millimetres. Each cover stays on the body when the door opens.
+[Find the windshield trim](https://zouvier.github.io/polestar-2/#parts?q=windshield%20trim) in **Parts**. Select **In context** to see the cover beside the windshield and door frame. Use **Part only** for the cover, then open the door. The two covers stay on the body. The windshield seal shares `glazing-seals-windscreen-frit`. Use the parent for surface checks and the installed STL.
 
-![Matched views before and after. The middle of the black cover now spans the exposed paint. Blue identifies the right cover in the second row.](pillar-review.jpg)
+Use [a matching build](../README.md#generate-the-viewer-and-verify-the-set) for sections. The exterior solids have estimated backing and returns. Verify both sides of an interface on the car before designing a mating part.
 
 ## What changed
 
-These views and figures describe the [earlier windshield trim revision](VERIFICATION.md#windshield-trim-revision). For the current source, inspect the full mesh in a [local build](../README.md#generate-the-viewer-and-verify-the-set). The [reduced preview](VERIFICATION.md#seams-and-roof-openings) simplifies the windshield edges.
+**Earlier trim study only.** The image, profile ratios, gaps and test below belong to the [5,380-part windshield revision](VERIFICATION.md#windshield-trim-revision). They do not describe the current project surfaces.
 
-The original strip followed the recessed roof rail. Its middle narrowed enough to show a strip of painted metal next to each door. The revised cover extends toward the sash and folds back behind its visible edge. A dark joint and a small area of paint beside the mirror remain. The two covers, fixed frame, door sashes, glass and seals are separate solids.
+![Earlier trim study. The revised black cover spans more of the painted strip. Blue identifies the right cover in the second row.](pillar-review.jpg)
 
-Only two installed STL files changed among the 5,380 stock components. Six nearby painted panels also have updated vertex shading in the GLB. The windscreen geometry, panel positions, wheel options and motion tracks are unchanged. The [v2.0.0 downloads](https://github.com/zouvier/polestar-2/releases/tag/v2.0.0) retain the earlier covers.
+The original strip followed the recessed roof rail. Its middle narrowed enough to show a strip of painted metal next to each door. That revision extended the cover toward the sash and folded it behind its visible edge. A dark joint and some paint remained beside the mirror. The study used separate solids for the covers, fixed frame, door sashes, glass and seals.
+
+In that study, only two installed STL files changed among the 5,380 stock components. Six nearby painted panels also had updated vertex shading in the GLB. The windscreen geometry, panel positions, wheel options and motion tracks were unchanged. The v2.0.0 model retained the earlier covers.
 
 | Side | Fixed component ID | Candidate reference |
 | --- | --- | --- |
@@ -21,11 +23,11 @@ The [catalogue](../config/part-numbers.json) lists the supporting references. Th
 
 ## How to interpret the measurements
 
-The [MY24 press gallery](https://www.caranddriver.com/photos/g42636028/2024-polestar-2-gallery/) shows a continuous dark band. In the [left](https://hips.hearstapps.com/hmg-prod/images/663198-20230124-polestar-2-my24-1674573137.jpg) and [right](https://hips.hearstapps.com/hmg-prod/images/663201-20230124-polestar-2-my24-1674573139.jpg) views, the band at halfway is roughly 96% and 98% of the average width at 20% and 80% of the distance from the cowl to the roof. Width was read perpendicular to the projected door-edge chord. The old model measured 52% in a side projection. The revised one measures 91%. The band still widens toward the roof.
+The [MY24 press gallery](https://www.caranddriver.com/photos/g42636028/2024-polestar-2-gallery/) shows a continuous dark band. In the [left](https://hips.hearstapps.com/hmg-prod/images/663198-20230124-polestar-2-my24-1674573137.jpg) and [right](https://hips.hearstapps.com/hmg-prod/images/663201-20230124-polestar-2-my24-1674573139.jpg) views, the band at halfway is roughly 96% and 98% of the average width at 20% and 80% of the distance from the cowl to the roof. Width was read perpendicular to the projected door-edge chord. The old model measured 52% in a side projection. The revised trim measured 91% and still widened toward the roof.
 
 We also checked [dual-motor road-test views](https://www.caranddriver.com/photos/g44961950/2024-polestar-2-drive-gallery/) and [photos of a 2024 donor car](https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/local-pickup-only-front-windshield-window-glass-oem-31688222-polestar-2-2024). Reflections and perspective obscure the seam. Moving the apparent boundary by two pixels affects the side ratios. These images support changing the trim but do not resolve the true glass curvature, wall thickness or mounting locations.
 
-The gap below is the shortest distance between the cover and the outer sash pressing within a section perpendicular to the model's rake. The section runs through the entire solid including the folded return. The numbers describe both sides of the reconstruction.
+The gap below is the shortest distance between the cover and the outer sash pressing within a section perpendicular to the model's rake. The section runs through the entire solid including the folded return. The numbers describe both sides of that earlier reconstruction.
 
 | Section from cowl to roof | Previous gap | Revised gap |
 | --- | ---: | ---: |
@@ -37,6 +39,4 @@ Across the full surfaces, the smallest sampled distance to the moving door was 1
 
 ## Recheck a build
 
-Run `.venv/bin/python tools/pillar-check.py review-model` after [generating the model](../README.md#generate-the-viewer-and-verify-the-set). It reads the GLB and motion table, checks both closed solids, compares five sections per side and evaluates five neighboring moving parts through 68 poses per door, from 0° to 67°. The report is `reports/pillar-check.json`. The test limits apply to this design only.
-
-Use the [measurement workflow](MEASUREMENT.md) to register a scan or verify the actual interface before designing a mating part.
+The earlier [pillar check](../tools/pillar-check.py) sampled five sections per side and 68 door poses on that revision. For the installed project, inspect the cover IDs above with **Section**. Use [registered measurements](MEASUREMENT.md) to check the actual interface.

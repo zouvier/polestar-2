@@ -122,7 +122,13 @@ if(site)test("assembled exterior keeps every triangle and the native motion owne
   const totals={};
   for(const g of bound){
     const r=native.get(g.id);
-    assert(preview[r.blob],g.id);
+    assert(r.display&&!r.shared_owner&&!r.mm,g.id);
+    // Only the cowl also has a retained technical mesh. Packed groups
+    // render directly, without a second shell in the preview or full scene.
+    if(r.blob){
+      assert.equal(g.id,"front-compartment-lower-windscreen-cowl");
+      assert(preview[r.blob],g.id);
+    }else assert(!r.v&&!r.i&&!r.min&&!r.max,g.id);
     const key=r.motion_track||"fixed";
     totals[key]=(totals[key]||0)+g.index.length/3;
   }

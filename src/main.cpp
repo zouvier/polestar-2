@@ -10,6 +10,7 @@
 #include "p2/assembly.hpp"
 #include "p2/contact.hpp"
 #include "p2/linkages.hpp"
+#include "../tools/project_cli_export.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -23,31 +24,29 @@ namespace {
 const char* usage=R"(P2 Reference | MY24 Long range Dual motor | Pilot + Plus + Performance
 Millimetres. Reconstructed reference geometry. Physical fit is unverified.
 
-  p2 generate [--out DIR] [--wheel ID] [--config FILE] [--scale N]
-              [--all-wheels] [--no-step] [--no-print] [--paint ID] [--seats ID]
+Build the installed project first with sh tools/generate-set.sh build/p2 NEW_DIR.
+Use --bundle NEW_DIR for that parked vehicle, including both seats at 55%.
   p2 finishes
-  p2 wheels   [--config FILE] [--out FILE] [--check]
-  p2 reach    --out NEW_DIR [--wheel ID] [--config FILE]
-  p2 pose     --open front-door-l=67,front-window-l=100,liftback=60 --out FILE.glb|.3mf [--wheel ID] [--config FILE]
+  p2 wheels   [--config FILE] [--out FILE]
+  p2 reach    --bundle DIR --out NEW_DIR
+  p2 pose     --bundle DIR --open front-door-l=67,front-window-l=100,liftback=60 --out NEW.glb|.3mf
   p2 clearance --file REGISTERED.stl --out NEW_DIR [--within MM]
-               [--bundle GENERATED_DIR | --wheel ID --config FILE]
+               --bundle DIR
                [--attach PART_ID] [--open NAME=VALUE,...]
                [--sweep NAME [--intervals N] [--guard MM] | --travel DX,DY,DZ]
   p2 phone    --out NEW_DIR [--bundle GENERATED_DIR] [--length MM] [--width MM] [--thickness MM] [--radius MM]
   p2 interfaces --out DIR
   p2 motions  [--out TRACKS.json]
-  p2 extract  --part ID | --assembly ID --out FILE.3mf|.glb|.stl
-              [--wheel ID] [--config FILE] [--scale N]
+  p2 extract  --bundle DIR (--part ID | --assembly ID) --out NEW.3mf|.glb|.stl [--scale N]
   p2 section  --axis x|y|z --at MM --out FILE.dxf
-              [--assembly all|ID | --part ID | --envelope] [--bundle DIR | --wheel ID --config FILE]
+              --bundle DIR [--assembly all|ID | --part ID]
   p2 coupon   --view DIRECTION --region REGION.json --out NEW_DIR [--base MM]
-              (--part ID [--bundle DIR | --wheel ID --config FILE] | --scan REGISTERED.stl)
+              (--bundle DIR --part ID | --scan REGISTERED.stl)
   p2 gauge    --view left|right|front|rear|top|bottom --station MM
               --start MM --end MM --out DIR [--spacing MM] [--thickness MM] [--stand-off MM]
-              [--scan REGISTERED.stl | --part ID | --assembly all|ID | --envelope] [--bundle DIR]
-              [--wheel ID] [--config FILE]
+              (--scan REGISTERED.stl | --bundle DIR [--part ID | --assembly all|ID])
   p2 compare  --points POINTS.csv [--frame DATUMS.json] --out REPORT.json
-              [--part ID | --assembly all|ID | --envelope] [--bundle DIR | --wheel ID --config FILE]
+              --bundle DIR [--part ID | --assembly all|ID]
   p2 mounts   --points CIRCLES.csv [--frame HUBS.json] --out DIR
   p2 frame --frame DATUMS.json --out REPORT.json
   p2 compare-mounts --baseline A.csv --candidate B.csv --out REPORT.json
@@ -55,7 +54,7 @@ Millimetres. Reconstructed reference geometry. Physical fit is unverified.
   p2 patch    --points GRID.csv [--frame DATUMS.json] --out DIR
   p2 scan-patch --scan REGISTERED.stl --region REGION.json --out NEW_DIR
   p2 panel-patch --part ID --view DIRECTION --region REGION.json --out NEW_DIR
-                 [--bundle DIR | --wheel ID --config FILE]
+                 --bundle DIR
   p2 align    --file BINARY.stl --frame DATUMS.json --out DIR
   p2 inspect-step --file FILE.step
 
@@ -65,23 +64,27 @@ full opening at N+1 positions (default 21). Add --guard MM to bound gaps
 between samples and flag any unresolved interval. Reporting distance defaults
 to 10 mm. --bundle reuses a generated assembly and its selected wheels.
 
-Defaults are out/P2-v2, factory20, config/wheels.json and scale 1:24.
-generate, pose and extract accept --paint magnesium|snow|thunder|midnight|jupiter|space
-and --seats zinc|slate|charcoal. Defaults are magnesium and zinc. Colour is illustrative.
---all-wheels includes the other wheel layers and scaled display prints.
-extract uses scale 1:N, default 1:1. Use .3mf or .glb for multiple pieces.
+Extract uses scale 1:N, default 1:1. GLB stays full size in metres with
+installed finishes. Use .3mf or .glb for multiple pieces. Keep the build
+source tree and its project Python environment for GLB and 3MF exports.
+Pose values are absolute. Shared surface IDs require their listed owner.
 Read component and assembly IDs in parts/parts.csv.
 Section, gauge and compare default to all installed components. Each
-component crossed by a section gets its own DXF layer. To inspect generated
-STLs without rebuilding, use --bundle DIR. Use --envelope only for the
-separate styling reference. Installed gauges require a continuous contact
-surface and a new or empty directory. --stand-off adds outward placement
+component crossed by a section gets its own DXF layer. Installed gauges
+require a continuous contact surface and a new or empty directory. --stand-off adds outward placement
 in mm, default 0. Local print contours and source depths stay the same.
 For multiple targets append
 component_id to the probe CSV header and label each row.
 For clearance, --sweep samples an articulated movement. --travel tests
 a continuous straight translation in vehicle millimetres at a fixed pose.
 The STL is the start position before the optional attachment transform.
+
+Internal builder and native studies only (intermediate geometry):
+  p2 generate --technical-input --out DIR [--wheel ID] [--config FILE] [--scale N]
+              [--all-wheels] [--no-step] [--no-print] [--paint ID] [--seats ID]
+  p2 wheels --technical-input --check
+Use --technical-input for procedural studies, --envelope or a reduced
+technical --bundle. Those files do not represent the installed project.
 )";
 struct Args {
     std::string command;
@@ -92,10 +95,10 @@ struct Args {
             {"finishes",{}},{"generate",{"--paint","--seats","--out","--wheel","--scale","--config","--no-step","--no-print","--all-wheels"}},
             {"wheels",{"--config","--out","--check"}},{"section",{"--envelope","--bundle","--axis","--at","--out","--wheel","--config","--assembly","--part"}},
             {"clearance",{"--file","--out","--within","--wheel","--config","--bundle","--attach","--open","--sweep","--intervals","--guard","--travel"}},
-            {"reach",{"--out","--wheel","--config"}},
+            {"reach",{"--out","--wheel","--config","--bundle"}},
             {"phone",{"--out","--bundle","--length","--width","--thickness","--radius"}},
-            {"interfaces",{"--out"}},{"motions",{"--out"}},{"pose",{"--paint","--seats","--open","--wheel","--config","--out"}},
-            {"extract",{"--paint","--seats","--assembly","--part","--out","--wheel","--config","--scale"}},
+            {"interfaces",{"--out"}},{"motions",{"--out"}},{"pose",{"--bundle","--paint","--seats","--open","--wheel","--config","--out"}},
+            {"extract",{"--bundle","--paint","--seats","--assembly","--part","--out","--wheel","--config","--scale"}},
             {"coupon",{"--part","--bundle","--view","--region","--out","--scan","--wheel","--config","--base"}},
             {"gauge",{"--envelope","--bundle","--out","--view","--station","--start","--end","--thickness","--spacing","--stand-off","--scan","--part","--assembly","--wheel","--config"}},
             {"compare",{"--envelope","--bundle","--points","--out","--frame","--part","--assembly","--wheel","--config"}},{"mounts",{"--points","--out","--frame"}},
@@ -106,15 +109,39 @@ struct Args {
             {"panel-patch",{"--part","--view","--bundle","--wheel","--config","--region","--out"}},
             {"inspect-step",{"--file"}},{"-h",{}},{"--help",{}}};
         if(!allowed.contains(command))throw std::invalid_argument("Unknown command "+command);
+        const std::set<std::string> studies{"generate","wheels","reach","pose","extract","section",
+            "clearance","phone","coupon","gauge","compare","panel-patch"};
         for(int i=2;i<argc;++i){
             std::string key=argv[i];
-            if(!allowed.at(command).contains(key))throw std::invalid_argument("Unknown option "+key);
             if(values.contains(key))throw std::invalid_argument("Repeated option "+key);
+            if(key=="--technical-input"&&studies.contains(command)){values[key]="yes";continue;}
+            if(!allowed.at(command).contains(key))throw std::invalid_argument("Unknown option "+key);
             if(key=="--envelope"||key=="--check"||key=="--no-step"||key=="--no-print"||key=="--all-wheels"){values[key]="yes";continue;}
             if(++i>=argc||std::string(argv[i]).starts_with("--")||!*argv[i])
                 throw std::invalid_argument("Expected a value after "+key);
             values[key]=argv[i];
         }
+        if(!studies.contains(command))return;
+        const bool technical=has("--technical-input");
+        if(has("--bundle")){
+            if(has("--wheel")||has("--config")||has("--paint")||has("--seats"))
+                throw std::invalid_argument("Use the bundle's installed wheels and finishes without overrides");
+            if(technical&&(command=="reach"||command=="pose"||command=="extract"))
+                throw std::invalid_argument("Omit --technical-input for installed exports");
+            auto doc=readJson(fs::path(require("--bundle"))/"reports"/"parts.json");
+            const bool installed=doc.contains("installed_solid_count");
+            if((technical&&installed)||(!technical&&!installed))
+                throw std::invalid_argument("Use --bundle with a complete project set. Only native or reduced studies take --technical-input");
+            if(!technical&&command=="reach")project::checkCatalogue(doc);
+        }else if(!technical){
+            if(command=="wheels"&&has("--check"))
+                throw std::invalid_argument("Wheel checks require --technical-input and cover only procedural geometry");
+            if(command=="generate"||has("--envelope"))
+                throw std::invalid_argument("Build the installed project with sh tools/generate-set.sh build/p2 NEW_DIR. Internal inputs require --technical-input");
+            if(command!="phone"&&command!="wheels"&&!has("--scan"))
+                throw std::invalid_argument("Use --bundle DIR with the installed project from tools/generate-set.sh");
+        }
+        if(technical)std::cerr<<"Technical input only. Geometry and checks do not represent the installed project.\n";
     }
     bool has(const std::string& key)const{return values.contains(key);}
     std::string get(const std::string& key,std::string fallback) const {return has(key)?values.at(key):fallback;}
@@ -266,7 +293,9 @@ void generate(const Args& args,const std::vector<Setup>& all){
     const auto finishes=scheme(args);
     auto& chosen=selectSetup(all,args.get("--wheel","factory20"));
     auto n=asNumber<int>(args.get("--scale","24"),1,250);
-    fs::path out=args.get("--out","out/P2-v2");
+    fs::path out=args.require("--out");
+    if(fs::exists(out)&&(!fs::is_directory(out)||!fs::is_empty(out)))
+        throw std::invalid_argument("Choose a new or empty directory for technical inputs");
     auto layers=out/"layers",print=out/"print",reports=out/"reports";
     fs::create_directories(layers);fs::create_directories(reports);
     appearance::writeTrim(layers/"trim");
@@ -397,7 +426,7 @@ void generate(const Args& args,const std::vector<Setup>& all){
     if(!nominal.at("complete_in_model").get<bool>()||wide.at("complete_in_model").get<bool>())
         throw std::runtime_error("Charging tray controls changed. Inspect both phone path reports");
     writeJson(reports/"dimensions.json",report);
-    std::cout<<"Created "<<out<<" with "<<chosen.id<<". Dimensions in mm. Physical fit unverified.\n";
+    std::cout<<"Created technical inputs in "<<out<<" with "<<chosen.id<<". Dimensions in mm. Physical fit unverified.\n";
 }
 } // namespace
 
@@ -413,7 +442,8 @@ int main(int argc,char** argv)try{
         fs::path path=args.require("--out");
         if(path.empty()||(fs::exists(path)&&(!fs::is_directory(path)||!fs::is_empty(path))))
             throw std::invalid_argument("Choose a new or empty directory for the opening study");
-        auto report=openingReach(path,selectedModel(args));
+        auto report=args.has("--bundle")?project::openings(args.require("--bundle"),path):
+                                         openingReach(path,selectedModel(args));
         std::cout<<report.at("openings").size()<<" sampled projections in "<<path<<"\n"
                  <<report.at("projection").get<std::string>()<<"\n";
     }else if(cmd=="phone"){
@@ -505,6 +535,11 @@ int main(int argc,char** argv)try{
         auto angles=parseMotion(args.require("--open"));
         fs::path out=args.require("--out");
         if(out.extension()!=".glb"&&out.extension()!=".3mf")throw std::invalid_argument("Choose .3mf or .glb");
+        if(args.has("--bundle")){
+            project::parked(angles);
+            links::validatePose(angles);
+            return project::exportFile(args.require("--bundle"),out,"all",true,1.,angles);
+        }
         auto model=selectedModel(args);
         auto report=links::pose(model,angles);
         if(out.extension()==".glb")writeGlb(prepareFile(out),model);
@@ -513,7 +548,11 @@ int main(int argc,char** argv)try{
     }else if(cmd=="extract"){
         if(args.has("--assembly")==args.has("--part"))throw std::invalid_argument("Choose exactly one of --assembly or --part");
         auto n=asNumber<double>(args.get("--scale","1"),1,250);
-        extract(args.require("--out"),selectedModel(args),args.get("--part",args.get("--assembly","")),args.has("--assembly"),1./n);
+        auto id=args.get("--part",args.get("--assembly",""));
+        auto path=args.require("--out");
+        if(args.has("--bundle"))
+            return project::exportFile(args.require("--bundle"),path,id,args.has("--assembly"),1./n,{});
+        extract(path,selectedModel(args),id,args.has("--assembly"),1./n);
     }else if(cmd=="section"){
         auto a=args.require("--axis");
         if(a.size()!=1)throw std::invalid_argument("Expected one axis letter");

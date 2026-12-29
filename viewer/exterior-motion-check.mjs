@@ -11,7 +11,7 @@ const args=["--disable-background-networking","--enable-gpu","--num-raster-threa
 if(process.platform==="darwin")args.push("--use-gl=angle","--use-angle=metal");
 const browser=await chromium.launch({headless:true,executablePath,args});
 try{
-  const page=await browser.newPage({viewport:{width:1440,height:900},offline:true,serviceWorkers:"block"});
+  const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:false,offline:true,serviceWorkers:"block"});
   const errors=[],blocks=[];
   // Observe the meshes Three actually renders, including the first populated
   // frame. A matching catalogue or matrix alone cannot distinguish a proxy.
@@ -29,6 +29,8 @@ try{
         let count=0;
         for(const mesh of model.children){
           const r=mesh.userData.record,skin=mesh.userData.finish?.skin;
+          if(r?.shared_owner||r?.layer==="exterior"&&!r.blob&&!skin)
+            check.problem="Unexpected substitute surface "+mesh.name;
           if(r?.layer==="cabin"){
             ++count;
             const g=mesh.geometry;
@@ -97,8 +99,11 @@ try{
   assert.equal(initial.problem,"");
   // 1,577 interior meshes plus 335 body pieces around the cabin.
   assert.equal(start.loaded,1912);
-  assert.equal(start.previewMeshes,1201);
-  assert.equal(start.visible,start.previewMeshes+start.loaded);
+  assert.equal(start.previewMeshes,733);
+  // The other 468 catalogue rows reference project surfaces or parents.
+  assert.equal(start.visible,start.previewMeshes+start.loaded+468);
+  assert.equal(start.exterior.groups,364);
+  assert.equal(start.exterior.screens,4);
   assert.equal(blocks.length,38);
   await page.mouse.click(850,465);
   const pick=await read();
@@ -138,6 +143,23 @@ try{
   await page.locator('#stage[data-ready^="cabin-"][data-busy=false]').waitFor();
   assert.equal(await page.evaluate(()=>p2Inspect().visible),1577);
   await parked(await click('[data-mode="car"]'));
+  await tool("parts");
+  const alias="door-frames-front-door-sash-closing-plate-r";
+  const parent="door-frames-front-door-sash-outer-pressing-r";
+  const mixed="front-compartment-lower-windscreen-cowl";
+  for(const [id,owner,count] of [[alias,parent,1],[mixed,mixed,2],["smartzone-vent-vanes","smartzone-vent-vanes",24]]){
+    await page.locator("#search").fill(id);
+    const row='#results [data-id="'+id+'"]';
+    const pick=await click(row);
+    assert.equal(pick.selected,id);
+    assert.equal(pick.surfaceOwner,owner);
+    assert.equal(await page.locator("#sharedSurface").isVisible(),id!==owner);
+    const active=await page.evaluate(id=>p2Inspect([id]).surfaces,owner);
+    assert.equal(active.length,count);
+    const total=active.reduce((n,m)=>n+m.triangles,0);
+    assert((await page.locator("#facts").textContent()).includes(total.toLocaleString("en-US")));
+    await click("#back");
+  }
   const final=await page.evaluate(()=>window.cabinCheck);
   assert(final.frames>initial.frames);
   assert.equal(final.problem,"");

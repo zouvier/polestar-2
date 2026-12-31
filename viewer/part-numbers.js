@@ -1,4 +1,5 @@
 import catalogue from "../config/part-numbers.json" with {type:"json"};
+import drawings from "../config/assemblies.json" with {type:"json"};
 
 /** @typedef {{type:"oe"|"manufacturer"|"eurocode"|"supplier"|"hardware", number:string,
  * aliases?:string[], status:"known"|"candidate"|"possible", sources:string[]}} Reference
@@ -88,6 +89,37 @@ for(const axle of ["front","rear"])for(const hand of ["left","right"]){
 
 const kitSet=new Set(catalogue.kits);
 const entries=/** @type {(ComponentGroup|SeparateReference)[]} */([...catalogue.components,...catalogue.kits,...catalogue.standalone]);
+
+export const batteryMonitorId="4/221";
+// The journal identifies a device, not an OE number. Only link standalone
+// evidence that cites the cable drawing and occurs at position 4 alone.
+function batteryMonitors(){
+  const cables=drawings.filter(t=>"https://sweden-parts.pl/schemat/"+t.sheet===sources.wiring13_e35?.[1]);
+  const [table]=cables,values=table?.positions?.["4"];
+  if(cables.length!==1||table.name!=="12 V cables and battery monitoring"||
+     table.system!=="Electrical"||table.relation!=="location"||!Array.isArray(values))return new Set();
+  const uses=new Map(values.map(n=>[n,0]));
+  function count(value){
+    const key=normalize(value).replace(/^VOLVO/,"");
+    if(uses.has(key))uses.set(key,uses.get(key)+1);
+  }
+  for(const t of drawings)for(const row of Object.values(t.positions))for(const n of row)count(n);
+  for(const list of [catalogue.standalone,catalogue.kits,catalogue.components]){
+    for(const g of list)for(const ref of g.references){
+      count(ref.number);
+      for(const alias of ref.aliases||[])count(alias);
+    }
+  }
+  return new Set(catalogue.standalone.filter(g=>{
+    const [ref]=g.references;
+    // Exactly one printed position and one evidence record across all wheels.
+    if(g.references.length!==1||"ids" in g||"wheel" in g||uses.get(ref.number)!==2||
+       ref.type!=="oe"||ref.aliases?.length||!ref.sources.includes("wiring13_e35"))return false;
+    if(g.name==="12 V battery negative terminal with monitoring sensor")
+      return ref.status==="candidate"&&ref.sources.includes("terminalClamp");
+    return /^12 V battery monitoring sensor · (middle|later) range$/.test(g.name)&&ref.status==="possible";
+  }));
+}
 
 // These labels and numbers are fixed across wheels. Normalize each once,
 // outside the search path, even when several parts share a source.
@@ -220,6 +252,7 @@ export function validateReferences(layers){
 /** @param {string} wheel */
 export function references(wheel){
   const byId=new Map(),byNumber=new Map();
+  const monitors=batteryMonitors();
   for(const group of entries){
     if(group.wheel&&group.wheel!==wheel)continue;
     for(const id of group.ids||[]){
@@ -259,6 +292,8 @@ export function references(wheel){
     return {number,words:[...tokens.slice(0,start),...tokens.slice(end)]};
   }
   function search(query){
+    // Only spaces around the slash may vary. Do not strip punctuation from a device ID.
+    const monitorQuery=query.includes("/")&&query.trim().replace(/\s*\/\s*/g,"/")===batteryMonitorId;
     const tokens=canonical(query).split(" ");
     // A plus between two option codes is a conjunction, never part of a number.
     const {number,words}=splitCode(query.includes("+")?tokens.flatMap(token=>{
@@ -291,6 +326,7 @@ export function references(wheel){
       choices.set(group,choice);
     }
     const matches=(group,text,side,name)=>{
+      if(monitorQuery)return monitors.has(group);
       if(number&&!(exact?exact.has(group):group?.references.some(hasCode))){
         // "Board for <module>" is a title, not an alias for the board.
         // A module number alone must still find only the module.
@@ -301,6 +337,7 @@ export function references(wheel){
       if(!choice&&choices?.has(group))return false;
       const evidence=choice?undefined:evidenceText.get(group);
       return words.every((w,i)=>{
+        if((w==="bms"||w==="(bms)")&&monitors.has(group))return true;
         if(choice&&(choice.title||choice.terms.includes(w)||w==="+"||w==="and"))return true;
         if(i===local){
           const end=local+2,hand=words[end]==="left"||words[end]==="right";
@@ -349,7 +386,7 @@ export function references(wheel){
     }
     return lists;
   }
-  return {byId,search,partition};
+  return {byId,search,partition,isBatteryMonitor:group=>monitors.has(group)};
 }
 
 /** @param {Evidence|undefined} group */

@@ -2,6 +2,15 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2026-12-31 · [PR #33](https://github.com/zouvier/polestar-2/pull/33)
+
+Search Parts for 12 V BMS or 4/221 to compare three battery monitor references. Open Wiring from any result to see both drawings, then go back to the same reference.
+
+### Changed
+
+- The 12 V battery guide also links to device `4/221` on PDF pages 15 and 38. Page 67 covers the fuse box.
+- The catalog lists one candidate and two possible matches. The installed variant, fit and cable routing remain unverified. The monitor has no 3D assignment.
+
 ## 2026-12-29 · [PR #31](https://github.com/zouvier/polestar-2/pull/31)
 
 The hosted and offline viewers now show the same exterior as the parked model. The assembly, printable parts and drawings follow that shape. Shared details point to the part that owns the surface.

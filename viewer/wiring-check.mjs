@@ -112,6 +112,32 @@ try{
       }
       await pick("#wiringBack");
       assert(await el("#findFuses").isVisible());await shot("parts");
+      // Exercise both devices in one session. They share a drawing, but
+      // their references and return points must stay independent.
+      for(const [query,id,codes,expected] of [
+        ["12 V BMS","4/221",["31652054","32301076","32412660"],[15,38]],
+        ["BFB","15/42",["32359043"],[15,67,68]]
+      ]){
+        await el("#search").fill(query);
+        assert.deepEqual((await el("#results summary code").allTextContents()).sort(),codes);
+        assert.equal(await el("#results [data-id]").count(),0);
+        for(const code of [...codes,null]){
+          if(code)await pick('#results summary:has(code:text-is("'+code+'"))');
+          else await el("#search").fill("12 V battery");
+          const parent=code?'#results details:has(summary code:text-is("'+code+'"))':"#auxReference";
+          const link=parent+' button:has-text("Wiring '+id+'")';
+          await el(link).scrollIntoViewIfNeeded();
+          const top=await scroll();
+          await pick(link);
+          assert.equal(await el("#wiringQuery").inputValue(),id);
+          assert.deepEqual(await pages(),expected);
+          assert.equal(await el("#wiringResults [data-model]").count(),0);
+          await pick("#wiringBack");
+          assert(await focus(link));assert.equal(await scroll(),top);
+          assert.equal(await el("#search").inputValue(),code?query:"12 V battery");
+        }
+      }
+      await el("#search").fill("");
       await pick("#findFuses");
       const fuseRows=await el("#fuseMatches [data-fuse]").evaluateAll(rows=>rows.map(r=>[
         r.dataset.fuse,r.querySelector(":scope > a").href,r.querySelector(".wiringPDF").href,

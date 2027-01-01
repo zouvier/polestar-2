@@ -2,6 +2,15 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2027-01-01 · [PR #35](https://github.com/zouvier/polestar-2/pull/35)
+
+Find the onboard charger in Wiring by module or board number. In Parts, use 4/221 for the 12 V battery monitor and 15/42 for the fuse box. Both shortcuts return to the reference you opened.
+
+### Fixed
+
+- Restored charger lookup and the two battery shortcuts after their changes overlapped. The cable drawing now distinguishes which pages show each device.
+- Added a browser check for switching between the two battery searches, including keyboard focus and scroll position. These devices have no 3D link. Installed variants and fit remain unverified.
+
 ## 2027-01-01 · [PR #34](https://github.com/zouvier/polestar-2/pull/34)
 
 Search Parts for BFB or 15/42 to find the 12 V battery fuse box. Open Wiring from the candidate or the battery guide to compare three drawings. Back returns to your search.

@@ -2,6 +2,7 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+
 ## 2026-12-31 · [PR #33](https://github.com/zouvier/polestar-2/pull/33)
 
 Search Parts for 12 V BMS or 4/221 to compare three battery monitor references. Open Wiring from any result to see both drawings, then go back to the same reference.

@@ -1,15 +1,17 @@
 import {displayName} from "./categories.js";
 import {fuseRows} from "./fuses.js";
 import {icon} from "./icons.js";
+import {statusName} from "./part-numbers.js";
 import {drawingCount,fuseLink,pdfPage,relatedDrawings,subsystems,wiringIndex} from "./wiring.js";
 
 const relationship={component:"3D component",group:"3D group only",context:"Drawing only · no 3D link"};
 const quantity=(n,name)=>n+" "+name+(n===1?"":"s");
-function pdf(node,page,label){
+function sourceLink(node,label,url){
   const a=node("a",label+" ↗","wiringPDF");
-  a.href=pdfPage(page);a.target="_blank";a.rel="noopener noreferrer";
+  a.href=url;a.target="_blank";a.rel="noopener noreferrer";
   return a;
 }
+const pdf=(node,page,label)=>sourceLink(node,label,pdfPage(page));
 
 // The manual stays authoritative for ratings, options and unassigned slots.
 // Never derive a journal ID from a fuse number or a component from its load.
@@ -53,6 +55,16 @@ export function wiringPanel({$,node,select,focus,enterFinder,closeFinder}){
     const row=node("div",undefined,"wireDevice");
     row.dataset.device=d.id;row.dataset.relationship=d.relationship;
     row.append(node("code",d.id)," ",node("strong",d.label),node("small",relationship[d.relationship]));
+    if(d.obc){
+      const {refs,source,scope}=d.obc;
+      for(const ref of refs){
+        const line=node("small"),label=ref.type==="oe"?"Polestar OE module":"Board hardware ID";
+        line.append(node("code",ref.number)," "+label+" · "+statusName[ref.status]);
+        row.append(line);
+      }
+      row.append(sourceLink(node,...source),node("small",scope+
+        " Installed revision, fit and separate board availability unverified."));
+    }
     for(const id of d.parts){
       const part=ids.get(id);
       if(!part){row.append(node("small","Part unavailable in this model."));continue;}

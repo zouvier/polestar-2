@@ -8,6 +8,7 @@ import {fileURLToPath} from "node:url";
 import drawings from "../config/wiring.json" with {type:"json"};
 import links from "../config/fuse-links.json" with {type:"json"};
 import {displayName} from "./categories.js";
+import {sources} from "./part-numbers.js";
 import {pdfPage,wiringIndex} from "./wiring.js";
 
 const [url,root,dest="output/playwright/wiring"]=process.argv.slice(2);
@@ -70,6 +71,29 @@ try{
       assert.deepEqual(rows,drawings.flatMap(s=>s.devices.map(d=>[
         s.page,d.id,d.relationship,d.parts.map(id=>[id,displayName(ids.get(id).component)])])));
       assert.deepEqual(await el("#wiringResults .wireBody>.split a").evaluateAll(a=>a.map(b=>b.href)),(await pages()).map(pdfPage));
+      const chargers=el('#wiringResults [data-device="4/238"]');
+      assert.deepEqual(await chargers.evaluateAll(rows=>rows.map(r=>+r.closest("details").dataset.page)),[30,48,54]);
+      for(const row of await chargers.all()){
+        const text=await row.innerText(),source=row.locator("a");
+        assert.match(text,/Drawing only · no 3D link/);
+        assert.match(text,/32324575\s+Polestar OE module · Documented/);
+        assert.match(text,/32324662\s+Board hardware ID · Documented/);
+        assert.match(text,/US and Canada MY24 type 534, structure weeks 202317–202417/);
+        assert.match(text,/Installed revision, fit and separate board availability unverified/);
+        assert.equal(await source.getAttribute("href"),sources.obc24[1]);
+        assert.equal(await source.getAttribute("rel"),"noopener noreferrer");
+        assert.equal(await row.locator("button,[data-model]").count(),0);
+      }
+      for(const q of ["32324575","3232-4662","3\u20112324575","3232.4662","3232\u00a04575"]){
+        await seek(q);assert.deepEqual(await pages(),[30,48,54]);
+      }
+      await el("#wiringSystem").selectOption("Networks");assert.deepEqual(await pages(),[30]);
+      assert.equal(await el("#wiringResults [data-model]").count(),0);
+      await el("#wiringSystem").selectOption("12 V fuses");assert.deepEqual(await pages(),[]);
+      await seek("on-board charger");assert.deepEqual(await pages(),[7]);
+      assert(await el('#wiringResults [data-fuse="hood:27"]').isVisible());
+      assert.doesNotMatch(await el("#wiringResults").innerText(),/32324575|32324662/);
+      await pick("#wiringClear");
       await seek("sheet 63");assert.deepEqual(await pages(),[67]);
       await seek("4/56");assert.deepEqual(await pages(),[15,18,19,34,38,127]);
       await seek("page 117");assert.deepEqual(await pages(),[117]);

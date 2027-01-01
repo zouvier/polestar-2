@@ -184,11 +184,25 @@ To inspect the whole model again, choose **Related model ×**. Check the individ
 
 The [drawing list](../config/wiring.json) links by PDF page and preserves printed sheet numbers for search. [SJ 1001860P, p. 1](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=1) is an interim US and Canadian MY24 reference from structure week 202317. It spans several configurations and can contain errors or omissions. Use the [US manual references](../config/fuses.json) for ratings. The two [fuse distribution drawings](../config/fuse-links.json) are counted separately.
 
-The 60 system drawings contain 253 device rows with 165 distinct keys. The 46 individual rows each link to one catalog ID. The 145 group rows provide 319 links. The remaining 62 rows have no 3D link. The 365 links reach 286 distinct IDs. Of these, 36 have an individual link and 250 appear only in groups. See [page 95](#parking-sensor-harnesses) for both parking looms.
+The 60 system drawings contain 254 device rows with 165 distinct keys. The 46 individual rows each link to one catalog ID. The 145 group rows provide 319 links. The remaining 63 rows have no 3D link. The 365 links reach 286 distinct IDs. Of these, 36 have an individual link and 250 appear only in groups. See [page 95](#parking-sensor-harnesses) for both parking looms.
 
 Check drawing links against the local index and verify return navigation in both viewer forms. A model link cannot validate equipment, wiring, pinouts or repair procedures.
 
 **Returning after a wheel change.** Search `centre-console-loom`. Pages 38 and 105 both list the rear switch tail under `4/170`. Select it on page 105 and change wheels. **Parts → Results** should restore focus to that same row on page 105. Repeat in the stream and the standalone file.
+
+### 12 V battery monitoring sensor
+
+In **Wiring**, search `4/221`, `BMS` or `battery monitoring sensor`. SJ 1001860P shows this device on [PDF page 15](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=15) (sheet 14/146) and [PDF page 38](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=38) (sheet 38/146). Both rows are drawing references only. The shared CMA journal gives no verified fit, location, wiring path, pinout or fuse assignment for this car.
+
+In **Parts**, search `12 V BMS` or `4/221`. Position 4 on the [12 V cables drawing](https://sweden-parts.pl/schemat/przewod-akumulatora-p-033103703000-20900c8af8a47fab8) has three separate [catalog references](../config/part-numbers.json). Search each number to check its own evidence. The journal does not identify which variant is installed.
+
+| Reference | Catalog status | MY24 E400V36 chassis listing |
+| --- | --- | --- |
+| `31652054` · [Negative terminal with monitor](https://www.skandix.de/en/spare-parts/electrics/battery/battery-pole-lock-negative-pole-with-bms/1095693/) | Candidate | Through 310000 |
+| `32412660` · Monitoring sensor | Possible match | 310001–317729 |
+| `32301076` · Monitoring sensor | Possible match | From 317730 |
+
+Open any of the three references or the **12 V battery** guide. Choose **12 V BMS · Wiring 4/221**, then **Back**. Check the restored button focus, scroll position and open row on desktop and phone. The sensor has no 3D link. The traction pack and alarm sounder are separate.
 
 ### Rear lamp leads
 

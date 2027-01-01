@@ -22,7 +22,7 @@
       },
       {
         "id": "4/221",
-        "label": "Battery monitoring sensor",
+        "label": "12 V battery monitoring sensor (BMS)",
         "relationship": "context",
         "parts": []
       },
@@ -473,6 +473,12 @@
         ]
       },
       {
+        "id": "4/221",
+        "label": "12 V battery monitoring sensor (BMS)",
+        "relationship": "context",
+        "parts": []
+      },
+      {
         "id": "4/56",
         "label": "Central electronics (CEM)",
         "relationship": "context",
@@ -485,7 +491,7 @@
         "parts": []
       }
     ],
-    "note": "V331 lamps and optional hands-free opening, wireless charging (INCHARGE) and rear heat (RSHEAT). The estimated charger plug and lead are separate from the rear tail, which stops short of the switch panel. The two fixed lamp leads are estimates. Both ends of each stub are unassigned.",
+    "note": "The battery monitor has no model link. V331 lamps and optional hands-free opening, wireless charging (INCHARGE) and rear heat (RSHEAT). The estimated charger plug and lead are separate from the rear tail, which stops short of the switch panel. The two fixed lamp leads are estimates. Both ends of each stub are unassigned.",
     "printed": "38/146"
   },
   {

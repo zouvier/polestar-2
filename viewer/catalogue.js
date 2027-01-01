@@ -1,5 +1,5 @@
 import {assemblies,categories,displayName,examples,vehicleAreas} from "./categories.js";
-import {references,referenceCSV,sources,statusName,typeName} from "./part-numbers.js";
+import {batteryMonitorId,references,referenceCSV,sources,statusName,typeName} from "./part-numbers.js";
 import {auxiliaryMatch,blankRows,fuses,fuseKey,isOverview,searchFuses,systems,unassigned,unassignedMatches} from "./fuses.js";
 import {linkedFuses,wiringPanel} from "./wiring-panel.js";
 import {assemblyPanel} from "./assembly-panel.js";
@@ -94,6 +94,13 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
       for(const view of new Set(values.map(n=>views.at(table,pos,n))))unitButton(line,view,values,true);
     }});
   const wiring=wiringPanel({$,node,select,focus,enterFinder,closeFinder});
+  function monitorLink(){
+    const box=node("section",undefined,"unitView"),button=node("button","12 V BMS · Wiring "+batteryMonitorId);
+    button.onclick=()=>wiring.open(button,batteryMonitorId);
+    box.append(node("small","12 V battery monitoring sensor · No 3D link. The drawings do not confirm a part number, fit or wiring path."),button);
+    return box;
+  }
+  $("viewTraction").before(monitorLink());
   const top=()=>{scroll.scrollTop=0;};
   const jump=$("partsTop");
   scroll.addEventListener("scroll",()=>{
@@ -199,6 +206,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
     row.addEventListener("toggle",()=>{
       if(!row.open||box.childElementCount)return;
       evidence(box,group,node);
+      if(!isKit&&numbers.isBatteryMonitor(group))box.append(monitorLink());
       unitButton(box,view,[ref.number]);
     });
     return row;

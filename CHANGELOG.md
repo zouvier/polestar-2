@@ -2,6 +2,14 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2027-01-01 · [PR #35](https://github.com/zouvier/polestar-2/pull/35)
+
+Find the onboard charger in Wiring by module or board number. In Parts, use 4/221 for the 12 V battery monitor and 15/42 for the fuse box. Both shortcuts return to the reference you opened.
+
+### Fixed
+
+- Restored charger lookup and the two battery shortcuts after their changes overlapped. The cable drawing now distinguishes which pages show each device.
+- Added a browser check for switching between the two battery searches, including keyboard focus and scroll position. These devices have no 3D link. Installed variants and fit remain unverified.
 
 ## 2027-01-01 · [PR #34](https://github.com/zouvier/polestar-2/pull/34)
 
@@ -11,7 +19,6 @@ Search Parts for BFB or 15/42 to find the 12 V battery fuse box. Open Wiring fro
 
 - The battery fuse box appears on PDF pages 15, 67 and 68. The cable diagram also keeps its page 38 link.
 - The catalog lists `32359043` as a candidate. Fit remains unverified. The box has no 3D link and no assigned fuse slots in this viewer.
-=======
 
 ## 2026-12-31 · [PR #33](https://github.com/zouvier/polestar-2/pull/33)
 
@@ -22,6 +29,14 @@ Search Parts for 12 V BMS or 4/221 to compare three battery monitor references. 
 - The 12 V battery guide also links to device `4/221` on PDF pages 15 and 38. Page 67 covers the fuse box.
 - The catalog lists one candidate and two possible matches. The installed variant, fit and cable routing remain unverified. The monitor has no 3D assignment.
 
+## 2026-12-29 · [PR #32](https://github.com/zouvier/polestar-2/pull/32)
+
+Search Wiring for the onboard charger module (32324575) or its circuit board (32324662) to find three drawings. Searching OBC also finds under-hood fuse 27 by name.
+
+### Changed
+
+- Device `4/238` shows the documented Polestar module and board references separately on PDF pages 30, 48 and 54. Neither identifier selects a 3D part.
+- Wiring and Parts accept the same common number separators. Installed revision, fit and separate board availability remain unverified.
 
 ## 2026-12-29 · [PR #31](https://github.com/zouvier/polestar-2/pull/31)
 

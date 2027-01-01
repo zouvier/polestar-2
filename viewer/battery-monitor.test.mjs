@@ -17,8 +17,8 @@ const groups=variants.map(([n])=>catalogue.standalone.find(g=>g.references.some(
 
 test("4/221 is a context row on two physical pages, with no model or fuse assignment",()=>{
   const rows=drawings.flatMap(s=>s.devices),links=rows.flatMap(d=>d.parts);
-  assert.deepEqual([drawingCount,drawings.length,rows.length,new Set(rows.map(d=>d.id)).size],[62,60,254,165]);
-  assert.deepEqual(["component","group","context"].map(k=>rows.filter(d=>d.relationship===k).length),[46,145,63]);
+  assert.deepEqual([drawingCount,drawings.length,rows.length,new Set(rows.map(d=>d.id)).size],[62,60,257,166]);
+  assert.deepEqual(["component","group","context"].map(k=>rows.filter(d=>d.relationship===k).length),[46,145,66]);
   assert.deepEqual([links.length,new Set(links).size],[365,286]);
   const device=["4/221","12 V battery monitoring sensor (BMS)","context",[]];
   for(const q of ["4/221","4 / 221","BMS","12-V bms","battery monitoring sensor",device[1]]){
@@ -33,7 +33,7 @@ test("4/221 is a context row on two physical pages, with no model or fuse assign
 
 test("the cable position connects only three distinct standalone references to Wiring",()=>{
   assert.equal(sourceLink(table.sheet),catalogue.sources.wiring13_e35[1]);
-  assert.deepEqual(table.wiring,[15,38,67]);
+  assert.deepEqual(table.wiring,[15,38,67,68]);
   assert.deepEqual(new Set(table.positions["4"]),new Set(variants.map(v=>v[0])));
   for(const wheel of ["factory20","square20","study19","study21"]){
     const index=references(wheel),direct=drawingReferences(index.byId);

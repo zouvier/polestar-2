@@ -94,7 +94,7 @@ export const batteryMonitorId="4/221";
 // The journal identifies a device, not an OE number. Only link standalone
 // evidence that cites the cable drawing and occurs at position 4 alone.
 function batteryMonitors(){
-  const cables=drawings.filter(t=>"https://sweden-parts.pl/schemat/"+t.sheet===sources.wiring13_e35?.[1]);
+  const cables=tables.filter(t=>"https://sweden-parts.pl/schemat/"+t.sheet===sources.wiring13_e35?.[1]);
   const [table]=cables,values=table?.positions?.["4"];
   if(cables.length!==1||table.name!=="12 V cables and battery monitoring"||
      table.system!=="Electrical"||table.relation!=="location"||!Array.isArray(values))return new Set();
@@ -103,7 +103,7 @@ function batteryMonitors(){
     const key=normalize(value).replace(/^VOLVO/,"");
     if(uses.has(key))uses.set(key,uses.get(key)+1);
   }
-  for(const t of drawings)for(const row of Object.values(t.positions))for(const n of row)count(n);
+  for(const t of tables)for(const row of Object.values(t.positions))for(const n of row)count(n);
   for(const list of [catalogue.standalone,catalogue.kits,catalogue.components]){
     for(const g of list)for(const ref of g.references){
       count(ref.number);
@@ -326,7 +326,9 @@ export function references(wheel){
     return {number,words:[...tokens.slice(0,start),...tokens.slice(end)]};
   }
   function search(query){
-    const device=/^\s*(?:15\s*\/\s*42|bfb)\s*$/i.test(query);
+    // Only spaces around the slash may vary. Do not strip punctuation from a device ID.
+    const monitorQuery=query.includes("/")&&query.trim().replace(/\s*\/\s*/g,"/")===batteryMonitorId;
+    const fuseBoxQuery=/^\s*(?:15\s*\/\s*42|bfb)\s*$/i.test(query);
     const tokens=canonical(query).split(" ");
     // A plus between two option codes is a conjunction, never part of a number.
     const {number,words}=splitCode(query.includes("+")?tokens.flatMap(token=>{
@@ -390,13 +392,13 @@ export function references(wheel){
     // Most exact searches need to inspect only the evidence group(s)
     // for this code. A full title may also refer to another product.
     const separate=items=>{
-      if(device)return items===catalogue.standalone&&batteryFuseBox?[batteryFuseBox]:[];
+      if(fuseBoxQuery)return items===catalogue.standalone&&batteryFuseBox?[batteryFuseBox]:[];
       if(!query)return items;
       if(exact&&!words.length)return [...exact].filter(g=>g.name&&kitSet.has(g)===(items===catalogue.kits));
       return items.filter(g=>matches(g,names.get(g)));
     };
     return {
-      accepts:r=>!device&&matches(byId.get(r.component_id),abs?absTitles.get(r.component_id)||"":r.index,r.searchSide,r.searchName),
+      accepts:r=>!fuseBoxQuery&&matches(byId.get(r.component_id),abs?absTitles.get(r.component_id)||"":r.index,r.searchSide,r.searchName),
       rank:r=>{
         let score=rank(abs?absTitles.get(r.component_id)||"":r.searchName,phrase,words);
         for(const alias of r.searchAliases||[])score=Math.min(score,rank(alias,phrase,words));
@@ -420,7 +422,7 @@ export function references(wheel){
     }
     return lists;
   }
-  return {byId,search,partition,batteryFuseBox};
+  return {byId,search,partition,batteryFuseBox,isBatteryMonitor:group=>monitors.has(group)};
 }
 
 /** @param {Evidence|undefined} group */

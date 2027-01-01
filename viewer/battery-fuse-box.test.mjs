@@ -21,7 +21,7 @@ test("15/42 identifies only the drawing context on three shared BEV sheets",()=>
       [["15/42","12 V battery fuse box (BFB)","context",[]]]);
   }
   for(const q of ["15/42.1","15 / 42.1","15/42.BR","15/042","15/420",code])assert.deepEqual(find(q),[],q);
-  for(const [id,pages] of [["4/221",[15]],["4/238",[30,48,54]]]){
+  for(const [id,pages] of [["4/221",[15,38]],["4/238",[30,48,54]]]){
     assert.deepEqual(find(id).map(s=>s.page),pages);
     assert(find(id).every(s=>s.devices.length===1&&s.devices[0].id===id&&!s.devices[0].parts.length));
   }
@@ -54,7 +54,8 @@ test("only cable position 7 supplies the standalone candidate on every wheel set
       assert.equal(result.standalone[0],group);
       assert.equal(result.matchingReference(group),group.references[0]);
     }
-    for(const q of ["15/42.1","15/42.BR","15/49","15/50","4/221","4/238","15/999","015/42","15/042",
+    assert.deepEqual(new Set(lookup("4/221")),new Set(cable.positions[4]));
+    for(const q of ["15/42.1","15/42.BR","15/49","15/50","4/238","15/999","015/42","15/042",
       "BFB.1","BFB left","BFB 15/42","1 5 / 42","15/4","15/420","15/42 left","15 / 42 right","0"+code,code+" left",code+" right"])
       assert.deepEqual(lookup(q),[],q);
     for(const n of ["32142366","31252282","32264198"])assert.deepEqual(lookup(n),[n]);

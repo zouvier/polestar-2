@@ -1,5 +1,5 @@
 import {assemblies,categories,displayName,examples,vehicleAreas} from "./categories.js";
-import {references,referenceCSV,sources,statusName,typeName} from "./part-numbers.js";
+import {batteryMonitorId,references,referenceCSV,sources,statusName,typeName} from "./part-numbers.js";
 import {auxiliaryMatch,blankRows,fuses,fuseKey,isOverview,searchFuses,systems,unassigned,unassignedMatches} from "./fuses.js";
 import {linkedFuses,wiringPanel} from "./wiring-panel.js";
 import {assemblyPanel} from "./assembly-panel.js";

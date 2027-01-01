@@ -1781,8 +1781,8 @@
     "sheet": "przewod-akumulatora-p-033103703000-20900c8af8a47fab8",
     "relation": "location",
     "near": ["front-compartment-front-side-service-shroud-l", "front-compartment-front-storage-bin"],
-    "wiring": [15, 38, 67],
-    "note": "The shroud and bin mark the area only. The model omits the ground lead, sensor and battery fuse box. Position 4 lists three alternatives. Only PDF pages 15 and 38 show the 12 V monitor (4/221). Fit and routing are unverified.",
+    "wiring": [15, 38, 67, 68],
+    "note": "The drawing places the cable and monitor under the hood. The shroud and bin mark that area only. The ground lead, sensor and battery fuse box are missing. Three sensor ranges are listed.",
     "positions": {"1": ["32359834"], "2": ["31109417", "999286"], "3": ["999356"], "4": ["31652054", "32301076", "32412660"], "5": ["30769390"], "6": ["32142366"], "7": ["32359043"], "8": ["32300338"]}
   },
   {

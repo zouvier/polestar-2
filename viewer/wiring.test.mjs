@@ -274,7 +274,7 @@ test("parking harnesses, estimated junctions and sensor faces keep distinct link
 test("AWD and LHD examples keep alternative equipment and absent sensors separate",()=>{
   assert.deepEqual(numbers("sheet 14/146"),[15]);
   assert.deepEqual(numbers("4/378"),[15,17,24,48,51]);
-  assert.deepEqual(find("15")[0].devices.filter(d=>!d.parts.length).map(d=>d.id),["1/1","4/221","4/56"]);
+  assert.deepEqual(find("15")[0].devices.filter(d=>!d.parts.length).map(d=>d.id),["1/1","4/221","4/56","15/42"]);
   assert.deepEqual(numbers("4/563"),[]); // RWD converter
   assert.deepEqual(numbers("sheet 79/146"),[80]);
   for(const [id,page,part,fuse] of [["7/51",80,"accelerator","hood:15"],["7/124",129,"brake","hood:22"]]){

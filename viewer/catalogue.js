@@ -94,13 +94,13 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
       for(const view of new Set(values.map(n=>views.at(table,pos,n))))unitButton(line,view,values,true);
     }});
   const wiring=wiringPanel({$,node,select,focus,enterFinder,closeFinder});
-  function monitorLink(){
-    const box=node("section",undefined,"unitView"),button=node("button","12 V BMS · Wiring "+batteryMonitorId);
-    button.onclick=()=>wiring.open(button,batteryMonitorId);
-    box.append(node("small","12 V battery monitoring sensor · No 3D link. The drawings do not confirm a part number, fit or wiring path."),button);
-    return box;
+  function fuseBoxLink(){
+    const button=node("button","Battery fuse box · Wiring 15/42","wide");
+    button.onclick=()=>wiring.open(button,"15/42");
+    return button;
   }
-  $("viewTraction").before(monitorLink());
+  const fuseBoxGuide=fuseBoxLink();
+  $("auxReference").append(fuseBoxGuide);
   const top=()=>{scroll.scrollTop=0;};
   const jump=$("partsTop");
   scroll.addEventListener("scroll",()=>{
@@ -113,6 +113,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
     records=items;wheel=config;previousItems=null;
     ids=new Map(items.map(r=>[r.component_id,r]));
     numbers=references(wheel);
+    fuseBoxGuide.hidden=!numbers.batteryFuseBox;
     views=unitViews(ids);
     wiring.setup(ids);drawings.setup(ids,numbers.byId);
     sections=categories(items);
@@ -206,7 +207,9 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
     row.addEventListener("toggle",()=>{
       if(!row.open||box.childElementCount)return;
       evidence(box,group,node);
-      if(!isKit&&numbers.isBatteryMonitor(group))box.append(monitorLink());
+      if(group===numbers.batteryFuseBox){
+        box.append(node("small","The MY24 cable drawing lists this candidate at position 7. SJ 1001860P identifies the box without assigning an OE number. US fit is unknown."),fuseBoxLink());
+      }
       unitButton(box,view,[ref.number]);
     });
     return row;

@@ -102,17 +102,13 @@ export function wiringIndex(records){
     const page=q.match(/^(?:pdf\s*)?(?:page|p\.?)?\s*#?\s*(\d+)$/);
     const printed=q.match(/^sheet\s*(\d+)(?:\/146)?$/);
     const words=terms(q.replace(/\s*\/\s*/g,"/"));
-    // Tokenization must not discard a malformed variant suffix on this ID.
-    if(words.length===1&&words[0]==="4/238"&&query.replaceAll(" ","")!==words[0])return [];
+    // A fuse overview lists manual slots. A battery fuse box is a separate device.
+    const fuseOverview=words.includes("fuse")&&words.every(w=>w==="fuse"||w==="12v");
     const matches=(tokens,w)=>tokens.some(token=>token===w||(/^[a-z]{3,}$/.test(w)&&token.startsWith(w)));
     const results=[];
     for(const sheet of pages){
       if(system&&!systems[system]?.includes(sheet.page))continue;
-      if(code){
-        const devices=sheet.devices.filter(d=>d.obc?.refs.some(ref=>ref.number===code));
-        if(devices.length)results.push({...sheet,devices});
-        continue;
-      }
+      if(fuseOverview&&!sheet.box)continue;
       if(!q||page||printed){
         if(!q||page&&sheet.page===Number(page[1])||printed&&sheet.printed===printed[1]+"/146")
           results.push(sheet);

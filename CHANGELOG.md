@@ -2,6 +2,15 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2027-01-01 · [PR #34](https://github.com/zouvier/polestar-2/pull/34)
+
+Search Parts for BFB or 15/42 to find the 12 V battery fuse box. Open Wiring from the candidate or the battery guide to compare three drawings. Back returns to your search.
+
+### Changed
+
+- The battery fuse box appears on PDF pages 15, 67 and 68. The cable diagram also keeps its page 38 link.
+- The catalog lists `32359043` as a candidate. Fit remains unverified. The box has no 3D link and no assigned fuse slots in this viewer.
+
 ## 2026-12-29 · [PR #31](https://github.com/zouvier/polestar-2/pull/31)
 
 The hosted and offline viewers now show the same exterior as the parked model. The assembly, printable parts and drawings follow that shape. Shared details point to the part that owns the surface.

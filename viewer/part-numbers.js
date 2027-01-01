@@ -1,4 +1,5 @@
 import catalogue from "../config/part-numbers.json" with {type:"json"};
+import tables from "../config/assemblies.json" with {type:"json"};
 
 /** @typedef {{type:"oe"|"manufacturer"|"eurocode"|"supplier"|"hardware", number:string,
  * aliases?:string[], status:"known"|"candidate"|"possible", sources:string[]}} Reference
@@ -217,8 +218,42 @@ export function validateReferences(layers){
   }
 }
 
+// The journal identifies the device only. Resolve the single
+// candidate from the cable drawing before narrowing the index by wheel.
+function terminalFuseBox(){
+  const url=sources.wiring13_e35?.[1];
+  const sheets=tables.filter(t=>"https://sweden-parts.pl/schemat/"+t.sheet===url);
+  if(sheets.length!==1)return;
+  const [sheet]=sheets,position=sheet.positions?.[7];
+  if(sheet.name!=="12 V cables and battery monitoring"||sheet.system!=="Electrical"||
+     sheet.relation!=="location"||sheet.targets||sheet.shared||
+     !Array.isArray(position)||position.length!==1||typeof position[0]!=="string"||!/^\d{8}$/.test(position[0]))return;
+  const [number]=position;
+  if(sources.unit_terminal_al?.[0]!=="Aleto · "+number||
+     sources.unit_terminal_al[1]!=="https://aleto.ua/detail/klemma-plyusovaya-polestar-2-21-/"||
+     sources.unit_terminal_pm?.[1]!=="https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/battery-positive-terminal-fuse-box-block-junction-"+number+"-oem-polestar-2-2022")return;
+
+  // Count printed aliases and appearances on other drawings too.
+  const same=value=>typeof value==="string"&&normalize(value).replace(/^VOLVO/,"")===number;
+  for(const t of tables)for(const [pos,values] of Object.entries(t.positions)){
+    if(t===sheet&&pos==="7")continue;
+    if(!Array.isArray(values)||values.some(same))return;
+  }
+  const uses=g=>g.references.some(r=>same(r.number)||r.aliases?.some(same));
+  const groups=catalogue.standalone.filter(uses);
+  if(groups.length!==1||catalogue.kits.some(uses)||catalogue.components.some(uses))return;
+  const [group]=groups,[ref]=group.references;
+  const required=["unit_terminal_al","unit_terminal_pm","wiring13_e35"];
+  if(group.name!=="12 V battery positive terminal fuse box · 2022 donor"||Object.keys(group).length!==3||
+     !group.applicability?.endsWith("MY24 E400V36 also lists this fuse box at the 12 V positive terminal.")||
+     group.references.length!==1||ref.number!==number||ref.type!=="oe"||ref.status!=="candidate"||Object.keys(ref).length!==4||
+     !Array.isArray(ref.sources)||ref.sources.length!==required.length||!required.every(k=>ref.sources.includes(k)))return;
+  return group;
+}
+
 /** @param {string} wheel */
 export function references(wheel){
+  const batteryFuseBox=terminalFuseBox();
   const byId=new Map(),byNumber=new Map();
   for(const group of entries){
     if(group.wheel&&group.wheel!==wheel)continue;
@@ -259,6 +294,7 @@ export function references(wheel){
     return {number,words:[...tokens.slice(0,start),...tokens.slice(end)]};
   }
   function search(query){
+    const device=/^\s*(?:15\s*\/\s*42|bfb)\s*$/i.test(query);
     const tokens=canonical(query).split(" ");
     // A plus between two option codes is a conjunction, never part of a number.
     const {number,words}=splitCode(query.includes("+")?tokens.flatMap(token=>{
@@ -320,12 +356,13 @@ export function references(wheel){
     // Most exact searches need to inspect only the evidence group(s)
     // for this code. A full title may also refer to another product.
     const separate=items=>{
+      if(device)return items===catalogue.standalone&&batteryFuseBox?[batteryFuseBox]:[];
       if(!query)return items;
       if(exact&&!words.length)return [...exact].filter(g=>g.name&&kitSet.has(g)===(items===catalogue.kits));
       return items.filter(g=>matches(g,names.get(g)));
     };
     return {
-      accepts:r=>matches(byId.get(r.component_id),abs?absTitles.get(r.component_id)||"":r.index,r.searchSide,r.searchName),
+      accepts:r=>!device&&matches(byId.get(r.component_id),abs?absTitles.get(r.component_id)||"":r.index,r.searchSide,r.searchName),
       rank:r=>{
         let score=rank(abs?absTitles.get(r.component_id)||"":r.searchName,phrase,words);
         for(const alias of r.searchAliases||[])score=Math.min(score,rank(alias,phrase,words));
@@ -349,7 +386,7 @@ export function references(wheel){
     }
     return lists;
   }
-  return {byId,search,partition};
+  return {byId,search,partition,batteryFuseBox};
 }
 
 /** @param {Evidence|undefined} group */

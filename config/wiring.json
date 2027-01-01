@@ -31,6 +31,12 @@
         "label": "Central electronics (CEM)",
         "relationship": "context",
         "parts": []
+      },
+      {
+        "id": "15/42",
+        "label": "12 V battery fuse box (BFB)",
+        "relationship": "context",
+        "parts": []
       }
     ],
     "note": "The BEV AWD branch shows the front inverter. Its case represents the assembly. The battery, monitor and CEM have no model links. The RWD converter is excluded.",
@@ -809,6 +815,12 @@
         "parts": [
           "suspension-rear-wheel-speed-sensor-r"
         ]
+      },
+      {
+        "id": "15/42",
+        "label": "12 V battery fuse box (BFB)",
+        "relationship": "context",
+        "parts": []
       }
     ],
     "note": "The shared BEV/V317 drawing identifies each wheel. The four sensor links select only the pickups. Each of the four estimated pickups has a separate estimated plug and short lead section. Twin bands mark the cut. No encoder or onward harness is modeled. V331 applicability, rear FC19 variant, termination, pinout and fit are unverified. The case and selector represent assemblies.",
@@ -830,6 +842,12 @@
           "suspension-front-rack-assist-barrel",
           "suspension-front-steering-rack"
         ]
+      },
+      {
+        "id": "15/42",
+        "label": "12 V battery fuse box (BFB)",
+        "relationship": "context",
+        "parts": []
       }
     ],
     "note": "Use the BEV branch. The rack and barrel illustrate the steering assembly.",

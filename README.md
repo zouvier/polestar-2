@@ -62,7 +62,9 @@ Check the drawing position and vehicle variant before ordering. For example, `32
 
 ### Follow a drawing or a wire
 
-Open **Parts → Wiring**. Search by part, device ID or PDF page. Choose a result to inspect it in 3D. **Results** returns to the drawing. On a linked part, choose **Wiring** to go the other way.
+Open **Parts → Wiring**. Search by part, device ID or PDF page. Choose a linked part to inspect it in 3D. **Results** returns to the drawing. On a linked part, choose **Wiring** to go the other way.
+
+**Onboard charger.** Enter `32324575` (Polestar OE module) or `32324662` (board hardware ID) to find device `4/238` on PDF pages 30, 48 and 54. These rows have no 3D link. Searching `OBC` also finds under-hood fuse 27 on page 7 by name only. [Polestar TJ 36664.1.0](https://static.nhtsa.gov/odi/tsbs/2023/MC-10239100-0001.pdf) lists the two identifiers for US and Canadian MY24 type 534, structure weeks 202317–202417. Installed revision, fit and separate board availability remain unverified.
 
 **Compare the rear lamps.** On PDF page 129, select the lead under `10/314` and then the one under `10/415`. Open the liftback. The left outer lead stays on the body. The upper lead follows the lid. [Both ends of each lead are unassigned](docs/VERIFICATION.md#rear-lamp-leads).
 

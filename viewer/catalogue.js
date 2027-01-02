@@ -90,6 +90,10 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
   }
   const drawings=assemblyPanel({$,node,select,focus,copyText,enterFinder,closeFinder,
     unitAt(line,table,pos,values){
+      const cable=numbers.batteryGroundCable;
+      if(cable&&pos==="1"&&values.includes(cable.references[0].number)){
+        line.append(node("small",cable.name+" · Candidate only. US Performance fit and routing are unverified.","drawingRefs"));
+      }
       // Several chassis choices on a drawing can share one view per side.
       for(const view of new Set(values.map(n=>views.at(table,pos,n))))unitButton(line,view,values,true);
     }});
@@ -105,8 +109,13 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
     button.onclick=()=>wiring.open(button,"15/42");
     return button;
   }
-  const fuseBoxGuide=fuseBoxLink();
-  $("viewTraction").before(monitorLink(),fuseBoxGuide);
+  function groundCableLink(){
+    const button=node("button","Ground cable · Diagram position 1","wide");
+    button.onclick=()=>drawings.open(button,numbers.batteryGroundCable.references[0].number);
+    return button;
+  }
+  const fuseBoxGuide=fuseBoxLink(),groundGuide=groundCableLink();
+  $("viewTraction").before(groundGuide,monitorLink(),fuseBoxGuide);
   const top=()=>{scroll.scrollTop=0;};
   const jump=$("partsTop");
   scroll.addEventListener("scroll",()=>{
@@ -120,6 +129,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
     ids=new Map(items.map(r=>[r.component_id,r]));
     numbers=references(wheel);
     fuseBoxGuide.hidden=!numbers.batteryFuseBox;
+    groundGuide.hidden=!numbers.batteryGroundCable;
     views=unitViews(ids);
     wiring.setup(ids);drawings.setup(ids,numbers.byId);
     sections=categories(items);
@@ -213,6 +223,7 @@ export function partBrowser({$,show,text,node,click,press,save,select,showUnit,i
     row.addEventListener("toggle",()=>{
       if(!row.open||box.childElementCount)return;
       evidence(box,group,node);
+      if(group===numbers.batteryGroundCable)box.append(groundCableLink());
       if(!isKit&&numbers.isBatteryMonitor(group))box.append(monitorLink());
       if(group===numbers.batteryFuseBox){
         box.append(node("small","The MY24 cable drawing lists this candidate at position 7. SJ 1001860P identifies the box without assigning an OE number. US fit is unknown."),fuseBoxLink());

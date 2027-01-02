@@ -137,6 +137,28 @@ try{
           assert.equal(await el("#search").inputValue(),code?query:"12 V battery");
         }
       }
+      // The negative lead has a catalogue position, with no Wiring device or model ID.
+      for(const query of ["negative battery cable","12 V battery"]){
+        await el("#search").fill(query);
+        const guide=query==="12 V battery";
+        if(!guide){
+          assert.deepEqual(await el("#results summary code").allTextContents(),["32359834"]);
+          assert.equal(await el("#results [data-id]").count(),0);
+          await pick("#results summary");
+        }
+        const link=(guide?"#auxReference":"#results details[open]")+' button:has-text("Ground cable")';
+        await el(link).scrollIntoViewIfNeeded();
+        const top=await scroll();
+        await pick(link);
+        assert.equal(await el("#assemblyQuery").inputValue(),"32359834");
+        const position=el('#assemblyResults [data-position="1"]');
+        assert.equal(await position.locator(".found").textContent(),"32359834");
+        assert.match(await position.innerText(),/ground cable · Candidate only/);
+        assert.equal(await position.locator("[data-near],[data-unit-view]").count(),0);
+        await pick("#assemblyBack");
+        assert(await focus(link));assert.equal(await scroll(),top);
+        assert.equal(await el("#search").inputValue(),query);
+      }
       await el("#search").fill("");
       await pick("#findFuses");
       const fuseRows=await el("#fuseMatches [data-fuse]").evaluateAll(rows=>rows.map(r=>[

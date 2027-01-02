@@ -510,7 +510,29 @@ void printAntenna(const Model& outer,const Solid& print){
         near(body.front().position.z,std::max(cover[0].position.z,cover[1].position.z),.002);
     }
 }
-void vehicle(const Skin& skin,const std::vector<Setup>& sets){
+void batteryReferences(const Model& outer,const fs::path& config,const fs::path& out,const std::string& wheel){
+    // Exercise the native exporter with the two landmarks shown by the cable drawing.
+    Model nearby;
+    for(const auto& part:outer.parts)
+        if(part.name=="Front side service shroud L"||part.name=="Front storage bin")
+            nearby.parts.push_back(part);
+    require(nearby.parts.size()==2,"Battery drawing landmarks");
+    writeComponents(out,nearby,false,Json::array(),wheel);
+    const auto catalogue=readJson(config/"part-numbers.json");
+    const auto report=readJson(out/"reports"/"parts.json");
+    require(report.at("reference_only")==catalogue.at("standalone")&&
+            report.at("reference_sources")==catalogue.at("sources"),"Embedded catalogue differs from source");
+    std::set<std::string> ids;
+    for(const auto& row:report.at("components")){
+        ids.insert(row.at("component_id").get<std::string>());
+        for(const auto& ref:row.at("references"))
+            require(ref.at("number")!="32359834","Ground cable number assigned to a nearby part");
+    }
+    require(ids==std::set<std::string>{"front-compartment-front-side-service-shroud-l","front-compartment-front-storage-bin"},
+            "Battery drawing landmark IDs");
+    require(slurp(out/"parts"/"parts.csv").find("32359834")==std::string::npos,"Ground cable in component CSV");
+}
+void vehicle(const Skin& skin,const std::vector<Setup>& sets,const fs::path& config,const fs::path& temp){
     require(skin.patches.size()==10&&skin.cut.Genus()==0,"Closed symmetric B-spline body");
     for(auto& p:skin.patches){
         near(length(p.at(0,0)-p.poles[0][0]),0);
@@ -536,6 +558,7 @@ void vehicle(const Skin& skin,const std::vector<Setup>& sets){
             !trial.at("fit_verified").get<bool>(),"Roof survey status");
     auto outer=buildExterior(skin);
     require(outer.parts.size()>150,"Exterior missing features");
+    batteryReferences(outer,config,temp/"battery-references",sets.front().id);
     greenhouse(outer);
     auto cabin=buildCockpit();
     require(cabin.parts.size()>100,"Cabin missing features");
@@ -678,7 +701,7 @@ int main(int argc,char**argv)try{
     }
     auto skin=buildSkin();
     survey(config.parent_path()/"tests"/"fixtures",temp,skin);
-    vehicle(skin,sets);
+    vehicle(skin,sets,config,temp);
 #ifdef P2_HAS_STEP
     // Release the exterior and cabin meshes before the large STEP assemblies.
     vehicleCad(skin,sets.front(),temp/"cad");

@@ -2,6 +2,15 @@
 
 Entries are newest first. Dates use UTC. Viewer updates can ship independently of model downloads.
 
+## 2027-01-02 · [PR #36](https://github.com/zouvier/polestar-2/pull/36)
+
+Search Parts for negative battery cable or earth lead. Open the 12 V ground cable at diagram position 1 from the result or battery guide. Back returns to your search.
+
+### Changed
+
+- The catalog and CSV show the evidence for candidate `32359834`. US Performance fit and routing remain unverified.
+- The cable has no 3D part. The nearby shroud and bin keep their own numbers. The monitor and fuse box remain separate at positions 4 and 7.
+
 ## 2027-01-01 · [PR #35](https://github.com/zouvier/polestar-2/pull/35)
 
 Find the onboard charger in Wiring by module or board number. In Parts, use 4/221 for the 12 V battery monitor and 15/42 for the fuse box. Both shortcuts return to the reference you opened.

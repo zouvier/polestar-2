@@ -842,7 +842,9 @@
     "sp24body090": ["Sweden Parts · MY24 E400V36 · Front seat wiring", "https://sweden-parts.pl/schemat/wiazka-przewodow-siedzenie-przednie-p-033108502100-10900c8af88fd1680"],
     "sp24body091": ["Sweden Parts · MY24 E400V36 · Rear seat wiring", "https://sweden-parts.pl/schemat/wiazka-przewodow-tylne-siedzenie-p-033108503200-10900c8af89043234"],
     "sp24body093": ["Sweden Parts · MY24 E400V36 · Rear carpet", "https://sweden-parts.pl/schemat/wykladzina-podlogowa-tyl-p-033108505130-10900c8af88f7f213"],
-    "sp24body095": ["Sweden Parts · MY24 E400V36 · Rear head restraint mechanism", "https://sweden-parts.pl/schemat/zaglowek-p-033108802300-10900c8af890559c8"]
+    "sp24body095": ["Sweden Parts · MY24 E400V36 · Rear head restraint mechanism", "https://sweden-parts.pl/schemat/zaglowek-p-033108802300-10900c8af890559c8"],
+    "groundCableVolvo": ["Volvo via Keystone Motors · XC40 Recharge", "https://www.volvocarsoempartsdirect.com/oem-parts/volvo-2024-2025-volvo-battery-cable-32359834"],
+    "groundCableDonor": ["Norfolk Vehicle Breakers · E400V26 donor", "https://www.nvb.biz/product?pid=2024+Polestar+2+Negative+Battery+Cable&sku=7045"]
   },
   "components": [
     {
@@ -12633,9 +12635,9 @@
     },
     {
       "name": "12 V battery ground cable",
-      "applicability": "Polestar 2 MY24 E400V36. Negative lead at 1. US Performance fit unverified.",
+      "applicability": "Polestar 2 MY24 E400V36 1EDT AWD. Negative lead at position 1. The monitor is separate at position 4. The Volvo XC40 Recharge listing and a right-hand-drive E400V26 donor support the number only. US Performance fit and routing are unverified.",
       "references": [
-        {"type": "oe", "number": "32359834", "status": "candidate", "sources": ["wiring13_e35"]}
+        {"type": "oe", "number": "32359834", "status": "candidate", "sources": ["wiring13_e35", "groundCableVolvo", "groundCableDonor"]}
       ]
     },
     {

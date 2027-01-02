@@ -190,6 +190,14 @@ Check drawing links against the local index and verify return navigation in both
 
 **Returning after a wheel change.** Search `centre-console-loom`. Pages 38 and 105 both list the rear switch tail under `4/170`. Select it on page 105 and change wheels. **Parts → Results** should restore focus to that same row on page 105. Repeat in the stream and the standalone file.
 
+### 12 V battery ground cable
+
+Search **Parts** for `negative battery cable`, `earth lead` or `3235-9834`. Expand the candidate and choose **Ground cable · Diagram position 1**. Repeat from the **12 V battery** guide. Check that **Back** restores the same search, focus and scroll position on desktop and phone.
+
+The [MY24 E400V36 1EDT AWD parts drawing](https://sweden-parts.pl/schemat/przewod-akumulatora-p-033103703000-20900c8af8a47fab8) lists `32359834` at position 1. Show all numbers to compare the monitor at 4 and fuse box at 7. The [Volvo dealer listing](https://www.volvocarsoempartsdirect.com/oem-parts/volvo-2024-2025-volvo-battery-cable-32359834) identifies a negative cable for the XC40 Recharge. The [Polestar 2 donor listing](https://www.nvb.biz/product?pid=2024+Polestar+2+Negative+Battery+Cable&sku=7045) gives the same number, but describes a right-hand-drive E400V26 built in 2023 under a 2024 title. These sources support a candidate only. US Performance fit, interchange, dimensions and routing remain unknown.
+
+The CSV should contain one reference-only row with no component ID. The nearby shroud and bin keep their own IDs. The drawing gives the cable no 3D selection, Wiring device ID or fuse slot.
+
 ### 12 V battery monitoring sensor
 
 In **Wiring**, search `4/221`, `BMS` or `battery monitoring sensor`. SJ 1001860P shows this device on [PDF page 15](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=15) (sheet 14/146) and [PDF page 38](https://static.nhtsa.gov/odi/tsbs/2023/MC-10236792-9999.pdf#page=38) (sheet 38/146). Both rows are drawing references only. The shared CMA journal gives no verified fit, location, wiring path, pinout or fuse assignment for this car.

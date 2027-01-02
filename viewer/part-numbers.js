@@ -249,42 +249,57 @@ export function validateReferences(layers){
   }
 }
 
-// The journal identifies the device only. Resolve the single
-// candidate from the cable drawing before narrowing the index by wheel.
-function terminalFuseBox(){
+// Resolve a single standalone candidate before narrowing the index by wheel.
+// A drawing position and an OE reference are independent of any Wiring ID.
+function cableCandidate(slot,name,required){
   const url=sources.wiring13_e35?.[1];
   const sheets=tables.filter(t=>"https://sweden-parts.pl/schemat/"+t.sheet===url);
   if(sheets.length!==1)return;
-  const [sheet]=sheets,position=sheet.positions?.[7];
+  const [sheet]=sheets,position=sheet.positions?.[slot];
   if(sheet.name!=="12 V cables and battery monitoring"||sheet.system!=="Electrical"||
      sheet.relation!=="location"||sheet.targets||sheet.shared||
      !Array.isArray(position)||position.length!==1||typeof position[0]!=="string"||!/^\d{8}$/.test(position[0]))return;
   const [number]=position;
-  if(sources.unit_terminal_al?.[0]!=="Aleto · "+number||
-     sources.unit_terminal_al[1]!=="https://aleto.ua/detail/klemma-plyusovaya-polestar-2-21-/"||
-     sources.unit_terminal_pm?.[1]!=="https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/battery-positive-terminal-fuse-box-block-junction-"+number+"-oem-polestar-2-2022")return;
 
   // Count printed aliases and appearances on other drawings too.
   const same=value=>typeof value==="string"&&normalize(value).replace(/^VOLVO/,"")===number;
   for(const t of tables)for(const [pos,values] of Object.entries(t.positions)){
-    if(t===sheet&&pos==="7")continue;
+    if(t===sheet&&pos===slot)continue;
     if(!Array.isArray(values)||values.some(same))return;
   }
   const uses=g=>g.references.some(r=>same(r.number)||r.aliases?.some(same));
   const groups=catalogue.standalone.filter(uses);
   if(groups.length!==1||catalogue.kits.some(uses)||catalogue.components.some(uses))return;
   const [group]=groups,[ref]=group.references;
-  const required=["unit_terminal_al","unit_terminal_pm","wiring13_e35"];
-  if(group.name!=="12 V battery positive terminal fuse box · 2022 donor"||Object.keys(group).length!==3||
-     !group.applicability?.endsWith("MY24 E400V36 also lists this fuse box at the 12 V positive terminal.")||
+  if(group.name!==name||Object.keys(group).length!==3||
      group.references.length!==1||ref.number!==number||ref.type!=="oe"||ref.status!=="candidate"||Object.keys(ref).length!==4||
      !Array.isArray(ref.sources)||ref.sources.length!==required.length||!required.every(k=>ref.sources.includes(k)))return;
   return group;
 }
 
+function terminalFuseBox(){
+  const group=cableCandidate("7","12 V battery positive terminal fuse box · 2022 donor",
+    ["unit_terminal_al","unit_terminal_pm","wiring13_e35"]);
+  if(!group?.applicability?.endsWith("MY24 E400V36 also lists this fuse box at the 12 V positive terminal."))return;
+  const number=group.references[0].number;
+  if(sources.unit_terminal_al?.[0]!=="Aleto · "+number||
+     sources.unit_terminal_al[1]!=="https://aleto.ua/detail/klemma-plyusovaya-polestar-2-21-/"||
+     sources.unit_terminal_pm?.[1]!=="https://pacificmotors.com/parts/polestar/polestar-polestar-2-present/battery-positive-terminal-fuse-box-block-junction-"+number+"-oem-polestar-2-2022")return;
+  return group;
+}
+
+function groundCable(){
+  const group=cableCandidate("1","12 V battery ground cable",["wiring13_e35","groundCableVolvo","groundCableDonor"]);
+  if(!group?.applicability?.startsWith("Polestar 2 MY24 E400V36 1EDT AWD. Negative lead at position 1."))return;
+  const number=group.references[0].number;
+  if(sources.groundCableVolvo?.[1]!=="https://www.volvocarsoempartsdirect.com/oem-parts/volvo-2024-2025-volvo-battery-cable-"+number||
+     sources.groundCableDonor?.[1]!=="https://www.nvb.biz/product?pid=2024+Polestar+2+Negative+Battery+Cable&sku=7045")return;
+  return group;
+}
+
 /** @param {string} wheel */
 export function references(wheel){
-  const batteryFuseBox=terminalFuseBox();
+  const batteryFuseBox=terminalFuseBox(),batteryGroundCable=groundCable();
   const byId=new Map(),byNumber=new Map();
   const monitors=batteryMonitors();
   for(const group of entries){
@@ -373,6 +388,11 @@ export function references(wheel){
       const evidence=choice?undefined:evidenceText.get(group);
       return words.every((w,i)=>{
         if((w==="bms"||w==="(bms)")&&monitors.has(group))return true;
+        if(batteryGroundCable&&group===batteryGroundCable){
+          // Extra digits or a side must not match a substring of "12 V" or "cable".
+          if(number&&/^(?:\d+|l|r)$/.test(w))return false;
+          if(w==="negative"||w==="earth"||w==="lead")return true;
+        }
         if(choice&&(choice.title||choice.terms.includes(w)||w==="+"||w==="and"))return true;
         if(i===local){
           const end=local+2,hand=words[end]==="left"||words[end]==="right";
@@ -422,7 +442,7 @@ export function references(wheel){
     }
     return lists;
   }
-  return {byId,search,partition,batteryFuseBox,isBatteryMonitor:group=>monitors.has(group)};
+  return {byId,search,partition,batteryFuseBox,batteryGroundCable,isBatteryMonitor:group=>monitors.has(group)};
 }
 
 /** @param {Evidence|undefined} group */
